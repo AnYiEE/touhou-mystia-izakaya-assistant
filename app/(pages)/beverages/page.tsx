@@ -46,9 +46,9 @@ export default memo(function Beverages() {
 
 	const [filters, setFilters] = useState({
 		dlc: [] as string[],
+		level: [] as string[],
 		tag: [] as string[],
 		noTag: [] as string[],
-		level: [] as string[],
 	});
 	const {dlc: filterDlc, level: filterLevel, tag: filterTag, noTag: filterNoTag} = filters;
 
@@ -56,11 +56,11 @@ export default memo(function Beverages() {
 		() =>
 			searchResult.filter(({dlc, level, tag: tags}) => {
 				const isDlcMatch = filterDlc.length ? filterDlc.includes(dlc.toString()) : true;
+				const isLevelMatch = filterLevel.length ? filterLevel.includes(level.toString()) : true;
 				const isTagMatch = filterTag.length ? filterTag.some((tag) => (tags as string[]).includes(tag)) : true;
 				const isNoTagMatch = filterNoTag.length
 					? !filterNoTag.some((tag) => (tags as string[]).includes(tag))
 					: true;
-				const isLevelMatch = filterLevel.length ? filterLevel.includes(level.toString()) : true;
 
 				return isDlcMatch && isLevelMatch && isTagMatch && isNoTagMatch;
 			}),
