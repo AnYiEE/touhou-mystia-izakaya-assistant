@@ -25,7 +25,6 @@ import {
 	PopoverTrigger,
 	Select,
 	SelectItem,
-	SortDescriptor,
 	Table,
 	TableBody,
 	TableCell,
@@ -43,39 +42,29 @@ import FontAwesomeIconButton from '@/components/fontAwesomeIconButton';
 import Sprite from '@/components/sprite';
 import Tags from '@/components/tags';
 
-import {customerTagStyleMap} from './constants';
-import type {ICurrentCustomer, TRecipe} from './types';
+import {customerTagStyleMap, instance_recipe} from './constants';
+import type {
+	ICurrentCustomer,
+	ITableColumn,
+	ITableSortDescriptor,
+	TRecipe,
+	TRecipeWithSuitability,
+	TRecipesWithSuitability,
+} from './types';
 import {getCustomerInstance} from './utils';
-import {foodInstances} from '@/methods/food/index';
 import {pinyinSort, numberSort} from '@/utils';
 
-type TRecipeWithSuitability = TRecipe & {
-	suitability: number;
-	matchedPositiveTags: string[];
-	matchedNegativeTags: string[];
-};
-type TRecipesWithSuitability = TRecipeWithSuitability[];
+const {data: originalData} = instance_recipe;
 
-const {recipe: instance} = foodInstances;
-const {data: originalData} = instance;
-
-const allKitchenwares = instance.getValuesByProp(originalData, 'kitchenware', true).sort(pinyinSort);
-const allRecipeNames = instance.getValuesByProp(originalData, 'name', true).sort(pinyinSort);
-const allRecipeTags = instance.getValuesByProp(originalData, 'positive', true).sort(pinyinSort);
+const allKitchenwares = instance_recipe.getValuesByProp(originalData, 'kitchenware', true).sort(pinyinSort);
+const allRecipeNames = instance_recipe.getValuesByProp(originalData, 'name', true).sort(pinyinSort);
+const allRecipeTags = instance_recipe.getValuesByProp(originalData, 'positive', true).sort(pinyinSort);
 
 type TTableColumnKey = 'recipe' | 'kitchenware' | 'ingredient' | 'price' | 'suitability' | 'action';
-interface ITableColumn {
-	key: TTableColumnKey;
-	label: string;
-	sortable: boolean;
-}
-type TTableColumns = ITableColumn[];
+type TTableColumns = ITableColumn<TTableColumnKey>[];
 
 type TTableSortKey = Exclude<TTableColumnKey, 'kitchenware' | 'ingredient' | 'action'>;
-interface ITableSortDescriptor extends SortDescriptor {
-	column?: TTableSortKey;
-	direction?: NonNullable<SortDescriptor['direction']>;
-}
+type TTableSortDescriptor = ITableSortDescriptor<TTableSortKey>;
 
 const tableColumns = [
 	{key: 'recipe', label: '料理', sortable: true},
@@ -107,11 +96,11 @@ export default memo(
 	) {
 		const [selectedKitchenwares, setSelectedKitchenwares] = useState<Selection>(new Set());
 		const [searchValue, setSearchValue] = useState('');
-		const hasRecipeNameFilter = useMemo(() => Boolean(searchValue), [searchValue]);
+		const hasNameFilter = useMemo(() => Boolean(searchValue), [searchValue]);
 
 		const [tableCurrentPage, setTableCurrentPage] = useState(1);
 		const [tableRowsPerPage, setTableRowsPerPage] = useState(7);
-		const [tableSortDescriptor, setSortDescriptor] = useState<ITableSortDescriptor>({});
+		const [tableSortDescriptor, setSortDescriptor] = useState<TTableSortDescriptor>({});
 		const [tableVisibleColumns, setTableVisibleColumns] = useState<Selection>(
 			new Set(tableColumns.filter(({key}) => key !== 'kitchenware').map(({key}) => key))
 		);
@@ -137,7 +126,7 @@ export default memo(
 					suitability,
 					positive: matchedPositiveTags,
 					negative: matchedNegativeTags,
-				} = instance.getCustomerSuitability(item.name, positive, negative);
+				} = instance_recipe.getCustomerSuitability(item.name, positive, negative);
 
 				return {
 					...item,
@@ -148,7 +137,7 @@ export default memo(
 			});
 
 			if (
-				!hasRecipeNameFilter &&
+				!hasNameFilter &&
 				(selectedKitchenwares === 'all' || !selectedKitchenwares.size) &&
 				(selectedCustomerPositiveTags === 'all' || !selectedCustomerPositiveTags.size)
 			) {
@@ -156,7 +145,7 @@ export default memo(
 			}
 
 			return clonedData.filter(({name, kitchenware, positive: tags}) => {
-				const isNameMatch = hasRecipeNameFilter ? name.includes(searchValue) : true;
+				const isNameMatch = hasNameFilter ? name.includes(searchValue) : true;
 				const isKitchenwareMatch =
 					selectedKitchenwares !== 'all' && selectedKitchenwares.size
 						? selectedKitchenwares.has(kitchenware)
@@ -168,7 +157,7 @@ export default memo(
 
 				return isNameMatch && isKitchenwareMatch && isPositiveTagsMatch;
 			});
-		}, [currentCustomer, hasRecipeNameFilter, searchValue, selectedKitchenwares, selectedCustomerPositiveTags]);
+		}, [currentCustomer, hasNameFilter, searchValue, selectedKitchenwares, selectedCustomerPositiveTags]);
 
 		const sortedData = useMemo(() => {
 			const {column, direction} = tableSortDescriptor;
@@ -309,7 +298,7 @@ export default memo(
 										size="sm"
 										variant="light"
 										onPress={() => {
-											setCurrentRecipe(instance.getPropsByName(name));
+											setCurrentRecipe(instance_recipe.getPropsByName(name));
 										}}
 									>
 										<FontAwesomeIcon icon={faPlus} />
@@ -335,7 +324,7 @@ export default memo(
 			[setSelectedCustomerPositiveTags]
 		);
 
-		const onRecipeSearchValueChange = useCallback((value: Key | null) => {
+		const onSearchValueChange = useCallback((value: Key | null) => {
 			if (value) {
 				setSearchValue(value as string);
 				setTableCurrentPage(1);
@@ -368,8 +357,8 @@ export default memo(
 								startContent={<FontAwesomeIcon icon={faMagnifyingGlass} />}
 								variant="flat"
 								onClear={onSearchValueClear}
-								onInputChange={onRecipeSearchValueChange}
-								onSelectionChange={onRecipeSearchValueChange}
+								onInputChange={onSearchValueChange}
+								onSelectionChange={onSearchValueChange}
 								aria-label="选择或输入料理名称"
 							>
 								{({value}) => <AutocompleteItem key={value}>{value}</AutocompleteItem>}
@@ -470,14 +459,14 @@ export default memo(
 			),
 			[
 				filteredData.length,
-				onRecipeSearchValueChange,
+				onSearchValueChange,
 				onSearchValueClear,
 				onSelectedKitchenwaresChange,
 				onSelectedPositiveTagsChange,
 				onTableRowsPerPageChange,
 				searchValue,
-				selectedKitchenwares,
 				selectedCustomerPositiveTags,
+				selectedKitchenwares,
 				tableRowsPerPage,
 				tableVisibleColumns,
 			]
@@ -511,7 +500,7 @@ export default memo(
 				sortDescriptor={tableSortDescriptor}
 				topContent={tableToolbar}
 				topContentPlacement="outside"
-				onSortChange={(config) => setSortDescriptor(config as ITableSortDescriptor)}
+				onSortChange={(config) => setSortDescriptor(config as TTableSortDescriptor)}
 				aria-label="料理选择表格"
 				classNames={{
 					wrapper: 'max-h-[calc(100vh-19rem)]',
