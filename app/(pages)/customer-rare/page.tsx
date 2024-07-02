@@ -266,11 +266,11 @@ export default memo(function CustomerRare() {
 					selectedKey={selectedTabKey}
 					onSelectionChange={(key) => {
 						store.share.tab.set(key);
-						store.share.customer.filterVisibility.set(key === 'customer_rare');
+						store.share.customer.filterVisibility.set(key === 'customer');
 						store.share.ingredient.filterVisibility.set(key === 'ingredient');
 					}}
 				>
-					<Tab key="customer_rare" title="稀客" className="relative">
+					<Tab key="customer" title="稀客" className="relative">
 						<CustomerTabContent customerTabStyle={customerTabStyle} sortedData={customerSortedData} />
 					</Tab>
 					<Tab isDisabled={!currentCustomer} key="recipe" title="料理">
