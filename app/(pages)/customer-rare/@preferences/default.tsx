@@ -1,3 +1,1 @@
-export default function PreferencesModalDefault() {
-	return null;
-}
+export {PreferencesModalDefault as default} from '@/(pages)/preferences/modal';
