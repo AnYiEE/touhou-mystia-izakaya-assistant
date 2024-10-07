@@ -35,7 +35,7 @@ export default memo<IProps>(function Content({data}) {
 
 	// const isHighAppearance = globalStore.persistence.highAppearance.use();
 
-	const instance_clothes = clothesStore.instance.get();
+	const instance = clothesStore.instance.get();
 
 	return data.map(({dlc, from, izakaya, name}, dataIndex) => (
 		<Popover
@@ -102,7 +102,7 @@ export default memo<IProps>(function Content({data}) {
 					<p className="text-justify">
 						<span className="font-semibold">立绘：</span>
 						{(() => {
-							const tachie = <Tachie alt={name} src={instance_clothes.getTachiePath(name)} width={240} />;
+							const tachie = <Tachie alt={name} src={instance.getTachiePath(name)} width={240} />;
 							return (
 								<Popover placement={placement} showArrow={placement === 'top'}>
 									<PopoverTrigger>
