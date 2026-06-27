@@ -83,6 +83,9 @@ export async function POST(request: NextRequest) {
 	if (!authModule.verifyAccountCsrf(request, auth.data.sessionTokenHash)) {
 		return createNoStoreErrorResponse('forbidden', 403);
 	}
+	if (auth.data.credential.password_set !== 1) {
+		return createNoStoreErrorResponse('password-not-set', 409);
+	}
 	if (!passwordModule.checkPasswordPolicy(body.new_password)) {
 		return createNoStoreErrorResponse('invalid-password-rule', 400);
 	}
@@ -155,6 +158,7 @@ export async function POST(request: NextRequest) {
 					body.new_password
 				),
 				password_must_change: 0,
+				password_set: 1,
 				updated_at: now,
 			},
 			lastSeenAt: now,
@@ -204,6 +208,7 @@ export async function POST(request: NextRequest) {
 		csrf_token: authModule.createAccountCsrfToken(
 			auth.data.sessionTokenHash
 		),
+		has_password: true,
 		password_must_change: false,
 		user: userModule.createAccountUserProfile(auth.data.user),
 	} satisfies IAuthLoginSuccessResponse);
