@@ -19,7 +19,8 @@
 - 已完成：重复快捷键、教程拒绝、文本输入避让与事件消费规则的纯状态脚本。
 - 已完成：Host 接管 Modal、Drawer、NavbarMenu 的 Esc；局部浮层优先规则上移，Drawer 只保留 Tab 圈闭。
 - 已完成：NavbarMenu 路由回调等待协调器关闭完成 Promise，不再维护组件内退出 timer；登记时长作为统一兜底。
-- 待实施：Modal/Drawer 的真实动画完成信号。为避免无浏览器验证时改变现有离场动画，本切口不改 HeroUI `motionProps` 或 Drawer variants。
+- 已完成：基础 Modal 的内容入场和离场统一为 `300ms`，避免关闭明显快于打开；调用方传入的 `motionProps` 继续优先。
+- 待实施：Modal/Drawer 的真实动画完成信号。协调器当前仍按登记的 `300ms` 退出时长推进，不修改 Drawer variants。
 
 ## 实施前问题（快捷键与 Esc 已解决）
 

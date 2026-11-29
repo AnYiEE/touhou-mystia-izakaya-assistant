@@ -23,6 +23,7 @@ import {
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
+import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
 import ScrollMask from './scrollMask';
 import {
@@ -49,6 +50,29 @@ interface IModalScrollBodyProps {
 	scrollMode: 'mask' | 'none' | 'shadow';
 	scrollShadowSize: number;
 }
+
+const MODAL_MOTION_PROPS = {
+	variants: {
+		enter: {
+			opacity: 1,
+			scale: 'var(--scale-enter)',
+			transition: {
+				duration: MOTION_DURATION_S.slow,
+				ease: MOTION_EASE.standard,
+			},
+			y: 'var(--slide-enter)',
+		},
+		exit: {
+			opacity: 0,
+			scale: 'var(--scale-exit)',
+			transition: {
+				duration: MOTION_DURATION_S.slow,
+				ease: MOTION_EASE.standard,
+			},
+			y: 'var(--slide-exit)',
+		},
+	},
+} as const;
 
 function ModalScrollBody({
 	bodyClassName,
@@ -208,6 +232,7 @@ export const ModalPresentation = memo<IModalPresentationProps>(
 		isKeyboardDismissDisabled,
 		isOpen = false,
 		isReducedMotion,
+		motionProps,
 		onClose,
 		onOpenChange,
 		portalContainer,
@@ -278,6 +303,7 @@ export const ModalPresentation = memo<IModalPresentationProps>(
 				disableAnimation={disableAnimation ?? isReducedMotion}
 				isDismissable={isDismissable}
 				isOpen={isOpen}
+				motionProps={motionProps ?? MODAL_MOTION_PROPS}
 				scrollBehavior={scrollBehavior}
 				size={size}
 				classNames={heroUiClassNames}
