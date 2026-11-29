@@ -539,7 +539,6 @@ export function useAccountAuthentication({
 
 		webauthnAutofillRequestIdRef.current += 1;
 		isWebauthnAutofillRequestActiveRef.current = false;
-		workspaceUiStore.isAuthRequestPending.set(false);
 		WebAuthnAbortService.cancelCeremony();
 	}, []);
 
@@ -623,7 +622,6 @@ export function useAccountAuthentication({
 		const requestId = webauthnAutofillRequestIdRef.current + 1;
 		webauthnAutofillRequestIdRef.current = requestId;
 		isWebauthnAutofillRequestActiveRef.current = true;
-		workspaceUiStore.isAuthRequestPending.set(true);
 
 		const expectedAuthContext = {
 			expectedCsrfToken: accountStore.shared.csrfToken.get(),
@@ -636,7 +634,6 @@ export function useAccountAuthentication({
 					return;
 				}
 				isWebauthnAutofillRequestActiveRef.current = false;
-				workspaceUiStore.isAuthRequestPending.set(false);
 
 				if (
 					result.status === 'error' &&
@@ -659,7 +656,6 @@ export function useAccountAuthentication({
 					return;
 				}
 				isWebauthnAutofillRequestActiveRef.current = false;
-				workspaceUiStore.isAuthRequestPending.set(false);
 				if (!checkCurrentAccountAuthContext(expectedAuthContext)) {
 					return;
 				}
