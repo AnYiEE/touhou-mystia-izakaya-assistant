@@ -188,7 +188,7 @@ isProject: false
 18. 历史 `app/lib/account/client/components/accountManager.tsx`：
     - 账号资料区新增“通行密钥”区块：列表（名称/添加时间/最近使用/设备类型）、添加按钮、删除确认、空态/加载/错误态；列表刷新跟随窗口打开与增删事件，不轮询。
     - 登录区新增“使用通行密钥登录”按钮；成功后与口令登录同路径更新历史 `app/stores/account.ts` 并 `postAccountSyncBroadcastMessage` 通知多标签页；**响应含 `redirect_to` 时导航到 SSO 授权页**，与口令登录的 `redirect_to` 处理完全一致。该登录界面同时用于普通登录与 SSO 登录（无独立 SSO 登录页），故通行密钥按钮在 SSO 引导登录时自动出现（P8）。
-    - 能力探测：`browserSupportsWebAuthn()` 为假或账号 feature 未启用或非安全上下文时，隐藏通行密钥入口；可选用 `browserSupportsWebAuthnAutofill()` 做条件式自动填充（本期可不做，仅保留按钮触发）。
+    - 能力探测：`browserSupportsWebAuthn()` 为假或账号 feature 未启用或非安全上下文时，隐藏通行密钥入口；可选用 `browserSupportsWebAuthnAutofill()` 做条件式自动填充。条件式自动填充属于被动能力，不设置 `isAuthRequestPending`，不得锁住账号 Modal；关闭或返回宿主时取消 ceremony。只有用户显式提交密码、通行密钥登录或通行密钥注册时才进入不可关闭的认证请求态。
     - 强制改密态：`accountStore.shared.passwordMustChange` 为真（如管理员刚重置密码）时，强制改密弹窗优先，隐藏/禁用通行密钥管理区块，避免用户点击后撞 `403 password-must-change`；服务端已强制拦截，此处仅为体验一致。
 
 ## 九、安全与边界
