@@ -8,7 +8,15 @@ import { Select, SelectItem } from '@heroui/select';
 import { type Selection } from '@heroui/table';
 import { cn } from '@heroui/theme';
 import { AnimatePresence, motion } from 'framer-motion';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	memo,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -40,8 +48,13 @@ import {
 	getBeverageTagLabel,
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
+import {
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
+import { useElementVisibility } from '@/features/loginGate/client/hooks/useElementVisibility';
 import { recommendationPreferencesFacade } from '@/features/preferences/client/recommendationPreferencesFacade';
 import { specialGuestPlansMessages } from '@/features/specialGuestPlans/client/messages';
 import { specialGuestPlansStore } from '@/features/specialGuestPlans/client/state/store';
@@ -49,6 +62,7 @@ import { useSpecialGuestPlanRecommendations } from '@/features/specialGuestPlans
 import type { IResolvedSpecialGuestPlanGroup } from '@/features/specialGuestPlans/contracts';
 
 import { useI18n } from '@/shared/i18n/useI18n';
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 import { numberSort } from '@/shared/utilities/sort/numberSort';
 
@@ -96,6 +110,7 @@ const RECOMMENDED_SELECT_CLASS_NAMES = {
 		'bg-default-100/70 data-[hover=true]:bg-default-200/70 dark:bg-default-50/10 dark:data-[hover=true]:bg-default-50/15',
 } as const;
 const specialGuestPlanCatalog = SpecialGuestCatalog.getInstance();
+const countedPlanGroupKeys = new Set<string>();
 
 export default memo(function GuestGroup({
 	group,
@@ -163,6 +178,14 @@ export default memo(function GuestGroup({
 	const recommendedMaxResults =
 		recommendationPreferencesFacade.maxResults.use();
 	const cardRef = useRef<HTMLDivElement>(null);
+	const loginGateAccess = useLoginGateAccess(
+		'recommendation.specialGuestPlans',
+		{ initialMode: 'pending', parentId: 'special-guest.plan-drawer' }
+	);
+	const { bypass: bypassLoginGate, request: requestLoginGate } =
+		loginGateAccess;
+	const isDocumentVisible = useDocumentVisibility();
+	const handledGateRequestRef = useRef<string | null>(null);
 	const specialGuestName = specialGuestPlanCatalog.getDisplayPropsById(
 		group.specialGuest,
 		'name'
@@ -396,6 +419,14 @@ export default memo(function GuestGroup({
 		? filteredDisplayMeals.slice(0, renderedRecommendedMealCount)
 		: filteredDisplayMeals;
 	const hasVisibleResults = isExpanded && !checkLengthEmpty(renderedMeals);
+	const shouldGateRecommendations =
+		isRecommendedSource &&
+		isExpanded &&
+		renderedMeals.length > recommendedGateVisibleCount;
+	const isCardVisible = useElementVisibility(
+		cardRef,
+		shouldGateRecommendations
+	);
 	const isRecommendedMealsPending =
 		isRecommendedSource &&
 		isExpanded &&
@@ -408,6 +439,46 @@ export default memo(function GuestGroup({
 			onVisibleResultsChange(group.specialGuest, false);
 		};
 	}, [group.specialGuest, hasVisibleResults, onVisibleResultsChange]);
+
+	useLayoutEffect(() => {
+		if (shouldGateRecommendations) {
+			return;
+		}
+		handledGateRequestRef.current = null;
+		bypassLoginGate();
+	}, [bypassLoginGate, shouldGateRecommendations]);
+
+	useLayoutEffect(() => {
+		if (
+			!shouldGateRecommendations ||
+			document.visibilityState !== 'visible' ||
+			!isDocumentVisible ||
+			!isCardVisible
+		) {
+			return;
+		}
+		const continuationKey = `${recommendationSessionKey}:${group.specialGuest}`;
+		if (handledGateRequestRef.current === continuationKey) {
+			return;
+		}
+		handledGateRequestRef.current = continuationKey;
+		if (countedPlanGroupKeys.has(continuationKey)) {
+			void requestLoginGate({ continuationKey, shouldCount: false });
+			return;
+		}
+		if (countedPlanGroupKeys.size >= 512) {
+			countedPlanGroupKeys.clear();
+		}
+		countedPlanGroupKeys.add(continuationKey);
+		void requestLoginGate({ continuationKey, shouldCount: true });
+	}, [
+		group.specialGuest,
+		isCardVisible,
+		isDocumentVisible,
+		recommendationSessionKey,
+		requestLoginGate,
+		shouldGateRecommendations,
+	]);
 
 	const recommendedStatusNotice = isRecommendedMealsLoading
 		? {
@@ -590,359 +661,368 @@ export default memo(function GuestGroup({
 	);
 
 	return (
-		<Card
-			as="div"
-			ref={cardRef}
-			disableAnimation
-			disableRipple
-			fullWidth
-			isPressable
-			onPress={(event) => {
-				if (isGuestGroupToggleGuarded()) {
-					return;
-				}
+		<LoginGateSurface access={loginGateAccess}>
+			<Card
+				as="div"
+				ref={cardRef}
+				disableAnimation
+				disableRipple
+				fullWidth
+				isPressable
+				onPress={(event) => {
+					if (isGuestGroupToggleGuarded()) {
+						return;
+					}
 
-				if (
-					isSpecialGuestPlanInteractiveTarget(
-						event.target,
-						cardRef.current
-					)
-				) {
-					return;
-				}
+					if (
+						isSpecialGuestPlanInteractiveTarget(
+							event.target,
+							cardRef.current
+						)
+					) {
+						return;
+					}
 
-				onToggleExpanded(group.specialGuest);
-			}}
-			classNames={cardClassNames}
-		>
-			<header className="flex items-center justify-between gap-2">
-				<div className="flex min-w-0 flex-1 items-center gap-2">
-					<Sprite
-						className="shrink-0 rounded-full"
-						recordId={group.specialGuest}
-						size={1.8}
-						target="special_guest"
-					/>
-					<div className="min-w-0">
-						<h3 className="truncate text-base font-semibold">
-							{specialGuestName}
-						</h3>
-						<p className="truncate text-tiny text-foreground-500">
-							{group.specialGuestMaps
-								.map((map) => getMapLabel(map))
-								.join(' / ')}
-						</p>
-					</div>
-				</div>
-				<div className="flex shrink-0 flex-nowrap items-center gap-2">
-					<span className="whitespace-nowrap rounded-small bg-default-100/70 px-2 py-1 text-small text-foreground-600 dark:bg-default-50/10">
-						{mealCountLabel}
-					</span>
-					<Tooltip showArrow content={t('plans.guest.viewGuest')}>
-						<FontAwesomeIconButton
-							icon={faArrowRight}
-							size="sm"
-							variant="light"
-							aria-label={t('plans.guest.viewGuestAria', {
-								name: specialGuestName,
-							})}
-							onPress={() => {
-								onOpenGuest(group.specialGuest);
-							}}
+					onToggleExpanded(group.specialGuest);
+				}}
+				classNames={cardClassNames}
+			>
+				<header className="flex items-center justify-between gap-2">
+					<div className="flex min-w-0 flex-1 items-center gap-2">
+						<Sprite
+							className="shrink-0 rounded-full"
+							recordId={group.specialGuest}
+							size={1.8}
+							target="special_guest"
 						/>
-					</Tooltip>
-					<Tooltip
-						showArrow
-						content={
-							isExpanded
-								? t('plans.guest.collapseMeals')
-								: t('plans.guest.expandMeals')
-						}
-					>
-						<Button
-							isIconOnly
-							radius="full"
-							size="sm"
-							variant="light"
-							aria-expanded={isExpanded}
-							aria-label={t(
-								isExpanded
-									? 'plans.guest.collapseAria'
-									: 'plans.guest.expandAria',
-								{ name: specialGuestName }
-							)}
-							onPress={() => {
-								onToggleExpanded(group.specialGuest);
-							}}
-						>
-							<FontAwesomeIcon
-								className={cn(
-									'transition-transform duration-100 ease-linear motion-reduce:transition-none',
-									isExpanded && 'rotate-180'
-								)}
-								icon={faChevronDown}
-								size="lg"
+						<div className="min-w-0">
+							<h3 className="truncate text-base font-semibold">
+								{specialGuestName}
+							</h3>
+							<p className="truncate text-tiny text-foreground-500">
+								{group.specialGuestMaps
+									.map((map) => getMapLabel(map))
+									.join(' / ')}
+							</p>
+						</div>
+					</div>
+					<div className="flex shrink-0 flex-nowrap items-center gap-2">
+						<span className="whitespace-nowrap rounded-small bg-default-100/70 px-2 py-1 text-small text-foreground-600 dark:bg-default-50/10">
+							{mealCountLabel}
+						</span>
+						<Tooltip showArrow content={t('plans.guest.viewGuest')}>
+							<FontAwesomeIconButton
+								icon={faArrowRight}
+								size="sm"
+								variant="light"
+								aria-label={t('plans.guest.viewGuestAria', {
+									name: specialGuestName,
+								})}
+								onPress={() => {
+									onOpenGuest(group.specialGuest);
+								}}
 							/>
-						</Button>
-					</Tooltip>
-				</div>
-			</header>
-			<AnimatePresence initial={false}>
-				{isExpanded && (
-					<motion.div
-						animate={COLLAPSE_ANIMATE}
-						exit={COLLAPSE_HIDDEN}
-						initial={COLLAPSE_HIDDEN}
-						transition={collapseTransition}
-					>
-						<div className="pt-3">
-							{isRecommendedSource &&
-								!checkLengthEmpty(displayMeals) && (
-									<div
-										data-customer-rare-plan-interactive="true"
-										className={cn(
-											'mb-2 grid grid-cols-1 gap-2',
-											recommendedRowClass
-										)}
-									>
-										<Select
-											disallowEmptySelection
-											isDisabled={
-												availableRecommendedSetIndexes.length <=
-												1
-											}
-											items={recommendedSetSelectItems}
-											label={t(
-												'plans.guest.recommendedPresetLabel'
-											)}
-											selectedKeys={
-												selectedRecommendedSetKeys
-											}
-											selectionMode="single"
-											size="sm"
-											onSelectionChange={
-												handleRecommendedSetChange
-											}
-											popoverProps={
-												recommendedSelectPopoverProps
-											}
-											classNames={
-												RECOMMENDED_SELECT_CLASS_NAMES
-											}
-										>
-											{({ label, value }) => (
-												<SelectItem key={value}>
-													{label}
-												</SelectItem>
-											)}
-										</Select>
-										<Select
-											disallowEmptySelection
-											items={
-												recommendedFoodTagSelectItems
-											}
-											label={t(
-												'plans.guest.foodRequirementLabel'
-											)}
-											selectedKeys={
-												selectedRecommendedFoodTagKeys
-											}
-											selectionMode="single"
-											size="sm"
-											onSelectionChange={
-												handleRecommendedFoodTagFilterChange
-											}
-											popoverProps={
-												recommendedSelectPopoverProps
-											}
-											classNames={
-												RECOMMENDED_SELECT_CLASS_NAMES
-											}
-										>
-											{({ label, value }) => (
-												<SelectItem key={value}>
-													{label}
-												</SelectItem>
-											)}
-										</Select>
-										<Select
-											disallowEmptySelection
-											items={
-												recommendedBeverageTagSelectItems
-											}
-											label={t(
-												'plans.guest.beverageRequirementLabel'
-											)}
-											selectedKeys={
-												selectedRecommendedBeverageTagKeys
-											}
-											selectionMode="single"
-											size="sm"
-											onSelectionChange={
-												handleRecommendedBeverageTagFilterChange
-											}
-											popoverProps={
-												recommendedSelectPopoverProps
-											}
-											classNames={
-												RECOMMENDED_SELECT_CLASS_NAMES
-											}
-										>
-											{({ label, value }) => (
-												<SelectItem key={value}>
-													{label}
-												</SelectItem>
-											)}
-										</Select>
-									</div>
+						</Tooltip>
+						<Tooltip
+							showArrow
+							content={
+								isExpanded
+									? t('plans.guest.collapseMeals')
+									: t('plans.guest.expandMeals')
+							}
+						>
+							<Button
+								isIconOnly
+								radius="full"
+								size="sm"
+								variant="light"
+								aria-expanded={isExpanded}
+								aria-label={t(
+									isExpanded
+										? 'plans.guest.collapseAria'
+										: 'plans.guest.expandAria',
+									{ name: specialGuestName }
 								)}
-							{isRecommendedMealsPending ? (
-								<Placeholder className="rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
-									{t(
-										SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.loading
+								onPress={() => {
+									onToggleExpanded(group.specialGuest);
+								}}
+							>
+								<FontAwesomeIcon
+									className={cn(
+										'transition-transform duration-100 ease-linear motion-reduce:transition-none',
+										isExpanded && 'rotate-180'
 									)}
-								</Placeholder>
-							) : isRecommendedMealsError &&
-							  checkLengthEmpty(filteredDisplayMeals) ? (
-								<Placeholder className="rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
-									{t(
-										SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.totalFailure
-									)}
-								</Placeholder>
-							) : checkLengthEmpty(filteredDisplayMeals) ? (
-								<Placeholder className="space-y-3 rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
-									{group.mealSource === 'recommended' ? (
-										<p>
-											{isRecommendedFilterActive
-												? isRecommendedMealsComplete
-													? t(
-															SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.filteredEmpty
-														)
-													: t(
-															SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.filteredPending
-														)
-												: t(
-														SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.noMatch
-													)}
-										</p>
-									) : (
-										<>
-											<p>
-												{t('plans.guest.noCustomMeals')}
-											</p>
-											<Button
-												color="primary"
+									icon={faChevronDown}
+									size="lg"
+								/>
+							</Button>
+						</Tooltip>
+					</div>
+				</header>
+				<AnimatePresence initial={false}>
+					{isExpanded && (
+						<motion.div
+							animate={COLLAPSE_ANIMATE}
+							exit={COLLAPSE_HIDDEN}
+							initial={COLLAPSE_HIDDEN}
+							transition={collapseTransition}
+						>
+							<div className="pt-3">
+								{isRecommendedSource &&
+									!checkLengthEmpty(displayMeals) && (
+										<div
+											data-customer-rare-plan-interactive="true"
+											className={cn(
+												'mb-2 grid grid-cols-1 gap-2',
+												recommendedRowClass
+											)}
+										>
+											<Select
+												disallowEmptySelection
+												isDisabled={
+													availableRecommendedSetIndexes.length <=
+													1
+												}
+												items={
+													recommendedSetSelectItems
+												}
+												label={t(
+													'plans.guest.recommendedPresetLabel'
+												)}
+												selectedKeys={
+													selectedRecommendedSetKeys
+												}
+												selectionMode="single"
 												size="sm"
-												variant="flat"
-												startContent={
-													<FontAwesomeIcon
-														icon={faPlus}
-													/>
+												onSelectionChange={
+													handleRecommendedSetChange
 												}
-												onPress={() => {
-													onCreateMeal(
-														group.specialGuest
-													);
-												}}
+												popoverProps={
+													recommendedSelectPopoverProps
+												}
+												classNames={
+													RECOMMENDED_SELECT_CLASS_NAMES
+												}
 											>
-												{t('plans.guest.goPlan')}
-											</Button>
-										</>
+												{({ label, value }) => (
+													<SelectItem key={value}>
+														{label}
+													</SelectItem>
+												)}
+											</Select>
+											<Select
+												disallowEmptySelection
+												items={
+													recommendedFoodTagSelectItems
+												}
+												label={t(
+													'plans.guest.foodRequirementLabel'
+												)}
+												selectedKeys={
+													selectedRecommendedFoodTagKeys
+												}
+												selectionMode="single"
+												size="sm"
+												onSelectionChange={
+													handleRecommendedFoodTagFilterChange
+												}
+												popoverProps={
+													recommendedSelectPopoverProps
+												}
+												classNames={
+													RECOMMENDED_SELECT_CLASS_NAMES
+												}
+											>
+												{({ label, value }) => (
+													<SelectItem key={value}>
+														{label}
+													</SelectItem>
+												)}
+											</Select>
+											<Select
+												disallowEmptySelection
+												items={
+													recommendedBeverageTagSelectItems
+												}
+												label={t(
+													'plans.guest.beverageRequirementLabel'
+												)}
+												selectedKeys={
+													selectedRecommendedBeverageTagKeys
+												}
+												selectionMode="single"
+												size="sm"
+												onSelectionChange={
+													handleRecommendedBeverageTagFilterChange
+												}
+												popoverProps={
+													recommendedSelectPopoverProps
+												}
+												classNames={
+													RECOMMENDED_SELECT_CLASS_NAMES
+												}
+											>
+												{({ label, value }) => (
+													<SelectItem key={value}>
+														{label}
+													</SelectItem>
+												)}
+											</Select>
+										</div>
 									)}
-								</Placeholder>
-							) : (
-								<>
-									<AnimatePresence initial={false}>
-										{recommendedStatusNotice !== null && (
-											<motion.div
-												key="recommended-status-notice"
-												animate={
-													RECOMMENDED_STATUS_NOTICE_ANIMATE
-												}
-												exit={
-													RECOMMENDED_STATUS_NOTICE_HIDDEN
-												}
-												initial={
-													RECOMMENDED_STATUS_NOTICE_HIDDEN
-												}
-												transition={
-													recommendedStatusNoticeTransition
-												}
-												className="overflow-hidden"
-											>
-												<p
-													className={cn(
-														'pb-2 text-tiny',
-														recommendedStatusNotice.className
-													)}
-													aria-live="polite"
-												>
-													{
-														recommendedStatusNotice.text
-													}
-												</p>
-											</motion.div>
+								{isRecommendedMealsPending ? (
+									<Placeholder className="rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
+										{t(
+											SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.loading
 										)}
-									</AnimatePresence>
-									<div
-										className={getDrawerMealGridClassName({
-											isControlsCollapsed,
-										})}
-									>
-										<LoginGateList
-											countKind="recommendations"
-											items={renderedMeals}
-											maxBlurredItems={
-												recommendedGatePreviewCount
-											}
-											maxHeight="none"
-											overlay={
-												<LoginGatePrompt
-													count={{
-														kind: 'recommendations',
-														value:
-															filteredDisplayMeals.length -
-															recommendedGateVisibleCount,
+									</Placeholder>
+								) : isRecommendedMealsError &&
+								  checkLengthEmpty(filteredDisplayMeals) ? (
+									<Placeholder className="rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
+										{t(
+											SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.totalFailure
+										)}
+									</Placeholder>
+								) : checkLengthEmpty(filteredDisplayMeals) ? (
+									<Placeholder className="space-y-3 rounded-small border border-dashed border-default-200/80 bg-background/35 px-3 py-5 text-small dark:bg-default-50/5">
+										{group.mealSource === 'recommended' ? (
+											<p>
+												{isRecommendedFilterActive
+													? isRecommendedMealsComplete
+														? t(
+																SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.filteredEmpty
+															)
+														: t(
+																SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.filteredPending
+															)
+													: t(
+															SPECIAL_GUEST_PLAN_RECOMMENDATION_MESSAGE_KEYS.noMatch
+														)}
+											</p>
+										) : (
+											<>
+												<p>
+													{t(
+														'plans.guest.noCustomMeals'
+													)}
+												</p>
+												<Button
+													color="primary"
+													size="sm"
+													variant="flat"
+													startContent={
+														<FontAwesomeIcon
+															icon={faPlus}
+														/>
+													}
+													onPress={() => {
+														onCreateMeal(
+															group.specialGuest
+														);
 													}}
-													moduleKey="recommendation.specialGuestPlans"
-													variant="card"
-												/>
-											}
-											blurClassName="col-span-full"
-											blurContentClassName={getDrawerMealGridClassName(
+												>
+													{t('plans.guest.goPlan')}
+												</Button>
+											</>
+										)}
+									</Placeholder>
+								) : (
+									<>
+										<AnimatePresence initial={false}>
+											{recommendedStatusNotice !==
+												null && (
+												<motion.div
+													key="recommended-status-notice"
+													animate={
+														RECOMMENDED_STATUS_NOTICE_ANIMATE
+													}
+													exit={
+														RECOMMENDED_STATUS_NOTICE_HIDDEN
+													}
+													initial={
+														RECOMMENDED_STATUS_NOTICE_HIDDEN
+													}
+													transition={
+														recommendedStatusNoticeTransition
+													}
+													className="overflow-hidden"
+												>
+													<p
+														className={cn(
+															'pb-2 text-tiny',
+															recommendedStatusNotice.className
+														)}
+														aria-live="polite"
+													>
+														{
+															recommendedStatusNotice.text
+														}
+													</p>
+												</motion.div>
+											)}
+										</AnimatePresence>
+										<div
+											className={getDrawerMealGridClassName(
 												{ isControlsCollapsed }
 											)}
-											visibleCount={
-												recommendedGateVisibleCount
-											}
-											renderItem={(meal) => (
-												<MealRow
-													key={`${group.specialGuest}:${meal.source}:${meal.dataIndex ?? meal.visibleIndex}`}
-													meal={meal}
-													onOpenBeverage={
-														onOpenBeverage
-													}
-													onOpenCooker={onOpenCooker}
-													onOpenIngredient={
-														onOpenIngredient
-													}
-													onOpenFood={onOpenFood}
-													popoverPortalProps={
-														popoverPortalProps
-													}
-													specialGuest={
-														group.specialGuest
-													}
-												/>
-											)}
-										/>
-									</div>
-								</>
-							)}
-						</div>
-					</motion.div>
-				)}
-			</AnimatePresence>
-		</Card>
+										>
+											<LoginGateList
+												countKind="recommendations"
+												items={renderedMeals}
+												maxBlurredItems={
+													recommendedGatePreviewCount
+												}
+												maxHeight="none"
+												overlay={
+													<LoginGatePrompt
+														count={{
+															kind: 'recommendations',
+															value:
+																filteredDisplayMeals.length -
+																recommendedGateVisibleCount,
+														}}
+														moduleKey="recommendation.specialGuestPlans"
+														variant="card"
+													/>
+												}
+												blurClassName="col-span-full"
+												blurContentClassName={getDrawerMealGridClassName(
+													{ isControlsCollapsed }
+												)}
+												visibleCount={
+													recommendedGateVisibleCount
+												}
+												renderItem={(meal) => (
+													<MealRow
+														key={`${group.specialGuest}:${meal.source}:${meal.dataIndex ?? meal.visibleIndex}`}
+														meal={meal}
+														onOpenBeverage={
+															onOpenBeverage
+														}
+														onOpenCooker={
+															onOpenCooker
+														}
+														onOpenIngredient={
+															onOpenIngredient
+														}
+														onOpenFood={onOpenFood}
+														popoverPortalProps={
+															popoverPortalProps
+														}
+														specialGuest={
+															group.specialGuest
+														}
+													/>
+												)}
+											/>
+										</div>
+									</>
+								)}
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
+			</Card>
+		</LoginGateSurface>
 	);
 });

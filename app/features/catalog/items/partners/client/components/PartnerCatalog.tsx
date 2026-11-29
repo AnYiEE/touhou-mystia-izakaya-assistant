@@ -104,8 +104,12 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 	const popoverCardRef = useRef<HTMLDivElement | null>(null);
 	const { defaultOpenedPopover, getPopoverOpenChangeProps } =
 		useOpenedItemPopover(popoverCardRef, data);
-	const { checkDefaultOpen, checkShouldEffect, getPopoverKey } =
-		useItemPopoverState(defaultOpenedPopover);
+	const {
+		checkDefaultOpen,
+		checkShouldEffect,
+		getLoginGateOpenRequest,
+		getPopoverKey,
+	} = useItemPopoverState(defaultOpenedPopover);
 
 	const presentationData = useMemo(
 		() =>
@@ -138,6 +142,8 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 				/** @todo Add it back after {@link https://github.com/heroui-inc/heroui/issues/3736} is fixed. */
 				// backdrop={isHighAppearance ? 'blur' : 'opaque'}
 				defaultOpen={checkDefaultOpen(id)}
+				loginGateOpenRequest={getLoginGateOpenRequest(id)}
+				loginGateRecordId={id}
 				{...getPopoverOpenChangeProps(id)}
 			>
 				<ItemPopoverTrigger supportRecordId={id}>

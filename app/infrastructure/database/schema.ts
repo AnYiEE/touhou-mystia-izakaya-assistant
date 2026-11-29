@@ -22,6 +22,7 @@ import {
 	type TFeatureAccessLevel,
 	type TFeatureAccessOverrideEffect,
 } from '@/domain/featureAccess/contracts';
+import type { TLoginGateModuleKey } from '@/domain/loginGate/contracts';
 
 export type TSsoCallbackEvent = TAccountSsoCallbackEvent;
 
@@ -90,6 +91,25 @@ interface ITableFeatureAccessGroupModule {
 interface ITableFeatureModulePolicy {
 	access_level: TFeatureAccessLevel;
 	module_key: string;
+	updated_at: number;
+	updated_by_admin: string | null;
+}
+
+interface ITableLoginGateModule {
+	enabled: number;
+	force_login: number;
+	gate_key: TLoginGateModuleKey;
+	limit_count: number;
+	revision: number;
+	updated_at: number;
+	updated_by_admin: string | null;
+	window_seconds: number;
+}
+
+interface ITableLoginGateSetting {
+	enabled: number;
+	force_login: number;
+	key: string;
 	updated_at: number;
 	updated_by_admin: string | null;
 }
@@ -306,6 +326,14 @@ export type TFeatureModulePolicy = Selectable<ITableFeatureModulePolicy>;
 export type TFeatureModulePolicyNew = Insertable<ITableFeatureModulePolicy>;
 export type TFeatureModulePolicyUpdate = Updateable<ITableFeatureModulePolicy>;
 
+export type TLoginGateModule = Selectable<ITableLoginGateModule>;
+export type TLoginGateModuleNew = Insertable<ITableLoginGateModule>;
+export type TLoginGateModuleUpdate = Updateable<ITableLoginGateModule>;
+
+export type TLoginGateSetting = Selectable<ITableLoginGateSetting>;
+export type TLoginGateSettingNew = Insertable<ITableLoginGateSetting>;
+export type TLoginGateSettingUpdate = Updateable<ITableLoginGateSetting>;
+
 export type TUser = Selectable<ITableUser>;
 export type TUserNew = Insertable<ITableUser>;
 export type TUserUpdate = Updateable<ITableUser>;
@@ -397,6 +425,8 @@ export interface TDatabase {
 	feature_access_group_modules: ITableFeatureAccessGroupModule;
 	feature_access_groups: ITableFeatureAccessGroup;
 	feature_module_policies: ITableFeatureModulePolicy;
+	login_gate_modules: ITableLoginGateModule;
+	login_gate_settings: ITableLoginGateSetting;
 	sessions: ITableSession;
 	site_runtime_states: ITableSiteRuntimeState;
 	sso_callback_deliveries: ITableSsoCallbackDelivery;

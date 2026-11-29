@@ -8,6 +8,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,7 +23,15 @@ import { useParams } from '@/features/appShell/client/navigation/useParams';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import { GUEST_INFO_QUERY_PARAM } from '@/features/catalog/guests/shared/navigation';
 import { trackSupportGuestInfo } from '@/features/donations/client/state/supportNudgeStore';
-import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
+import {
+	useLoginGate,
+	useLoginGateDisplayMode,
+} from '@/features/loginGate/client/LoginGateContext';
+import {
+	type ILoginGateAccess,
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
 import {
 	CoordinatedModal,
@@ -230,145 +239,201 @@ interface IProps extends Pick<
 	supportGuest?: { id: number; kind: 'normal' | 'special' };
 }
 
-export default memo<IProps>(function InfoButtonBase({
-	cardInfoActionContainer,
-	cardInfoActionSections = DEFAULT_CARD_INFO_ACTION_SECTIONS,
-	children,
-	defaultExpandedKeys,
-	hasProtectedContent = true,
-	onButtonPress,
-	overlayId,
-	supportGuest,
-}) {
-	const { t } = useI18n(catalogGuestsMessages);
-	const loginGateDisplayMode = useLoginGateDisplayMode();
-	const isReducedMotion = useReducedMotion();
-	const { params, replaceState } = useParams();
-	const vibrate = useVibrate();
+const InfoButtonBaseContent = memo<IProps & { access: ILoginGateAccess }>(
+	function InfoButtonBaseContent({
+		access,
+		cardInfoActionContainer,
+		cardInfoActionSections = DEFAULT_CARD_INFO_ACTION_SECTIONS,
+		children,
+		defaultExpandedKeys,
+		hasProtectedContent = true,
+		onButtonPress,
+		overlayId,
+		supportGuest,
+	}) {
+		const { t } = useI18n(catalogGuestsMessages);
+		const { isPending: isLoginGatePending } = useLoginGate();
+		const loginGateDisplayMode = useLoginGateDisplayMode();
+		const isReducedMotion = useReducedMotion();
+		const { params, replaceState } = useParams();
+		const vibrate = useVibrate();
 
-	const [isOpened, setOpened] = useState(false);
-	const [openedSection, setOpenedSection] =
-		useState<TGuestCardInfoSectionKey | null>(null);
+		const [isOpened, setOpened] = useState(false);
+		const [openedSection, setOpenedSection] =
+			useState<TGuestCardInfoSectionKey | null>(null);
+		const requestIdRef = useRef(0);
+		const wasParamOpenRef = useRef(false);
+		const interactionOpenRef = useRef(false);
 
-	const coordination = useMemo(() => ({ id: overlayId }), [overlayId]);
+		const coordination = useMemo(() => ({ id: overlayId }), [overlayId]);
 
-	const handleClose = useCallback(() => {
-		vibrate();
-		setOpened(false);
-		setOpenedSection(null);
-		requestOverlayClose(overlayId);
-
-		const newParams = new URLSearchParams(params);
-		newParams.delete(GUEST_INFO_QUERY_PARAM);
-		replaceState(newParams);
-	}, [overlayId, params, replaceState, vibrate]);
-
-	const handleOpen = useCallback(
-		(sectionKey: TGuestCardInfoSectionKey | null) => {
+		const handleClose = useCallback(() => {
 			vibrate();
-			if (supportGuest !== undefined) {
-				trackSupportGuestInfo(supportGuest.kind, supportGuest.id);
-			}
-			setOpenedSection(sectionKey);
-			setOpened(true);
-			onButtonPress?.();
+			setOpened(false);
+			setOpenedSection(null);
+			interactionOpenRef.current = false;
+			requestOverlayClose(overlayId);
 
 			const newParams = new URLSearchParams(params);
-			newParams.set(GUEST_INFO_QUERY_PARAM, '');
+			newParams.delete(GUEST_INFO_QUERY_PARAM);
 			replaceState(newParams);
-		},
-		[onButtonPress, params, replaceState, supportGuest, vibrate]
-	);
+		}, [overlayId, params, replaceState, vibrate]);
 
-	const handleDefaultPress = useCallback(() => {
-		handleOpen(null);
-	}, [handleOpen]);
+		const handleOpen = useCallback(
+			(sectionKey: TGuestCardInfoSectionKey | null) => {
+				vibrate();
+				const continuationKey = `${supportGuest?.kind ?? 'guest'}:${supportGuest?.id ?? overlayId}:${++requestIdRef.current}`;
+				interactionOpenRef.current = true;
+				if (hasProtectedContent) {
+					void access.request({ continuationKey, shouldCount: true });
+				} else {
+					access.bypass();
+				}
+				if (supportGuest !== undefined) {
+					trackSupportGuestInfo(supportGuest.kind, supportGuest.id);
+				}
+				setOpenedSection(sectionKey);
+				setOpened(true);
+				onButtonPress?.();
 
-	const handleSectionPress = useCallback(
-		(sectionKey: TGuestCardInfoSectionKey) => {
-			handleOpen(sectionKey);
-		},
-		[handleOpen]
-	);
+				const newParams = new URLSearchParams(params);
+				newParams.set(GUEST_INFO_QUERY_PARAM, '');
+				replaceState(newParams);
+			},
+			[
+				access,
+				hasProtectedContent,
+				onButtonPress,
+				overlayId,
+				params,
+				replaceState,
+				supportGuest,
+				vibrate,
+			]
+		);
 
-	useEffect(() => {
-		setOpened(params.has(GUEST_INFO_QUERY_PARAM));
-	}, [params]);
+		const handleDefaultPress = useCallback(() => {
+			handleOpen(null);
+		}, [handleOpen]);
 
-	const initialExpandedKeys = useMemo<
-		NonNullable<AccordionProps['defaultExpandedKeys']>
-	>(
-		() =>
-			openedSection === null
-				? (defaultExpandedKeys ?? EMPTY_ACCORDION_KEYS)
-				: [BASE_INFO_SECTION_KEY, openedSection],
-		[defaultExpandedKeys, openedSection]
-	);
+		const handleSectionPress = useCallback(
+			(sectionKey: TGuestCardInfoSectionKey) => {
+				handleOpen(sectionKey);
+			},
+			[handleOpen]
+		);
 
-	const buttonLabel = t('guests.infoButton.label');
-	const iconButton = (
-		<Tooltip
-			showArrow
-			content={t('guests.infoButton.tooltip')}
-			offset={1}
-			size="sm"
-		>
-			<Button
-				isIconOnly
+		useEffect(() => {
+			const isParamOpen = params.has(GUEST_INFO_QUERY_PARAM);
+			if (!isParamOpen && interactionOpenRef.current) {
+				return;
+			}
+			if (isParamOpen && !wasParamOpenRef.current) {
+				if (!interactionOpenRef.current) {
+					if (hasProtectedContent) {
+						void access.request({
+							continuationKey: `${supportGuest?.kind ?? 'guest'}:${supportGuest?.id ?? overlayId}:${++requestIdRef.current}`,
+							shouldCount: false,
+						});
+					} else {
+						access.bypass();
+					}
+				}
+				interactionOpenRef.current = false;
+			}
+			wasParamOpenRef.current = isParamOpen;
+			setOpened(isParamOpen);
+		}, [access, hasProtectedContent, overlayId, params, supportGuest]);
+
+		const initialExpandedKeys = useMemo<
+			NonNullable<AccordionProps['defaultExpandedKeys']>
+		>(
+			() =>
+				openedSection === null
+					? (defaultExpandedKeys ?? EMPTY_ACCORDION_KEYS)
+					: [BASE_INFO_SECTION_KEY, openedSection],
+			[defaultExpandedKeys, openedSection]
+		);
+
+		const buttonLabel = t('guests.infoButton.label');
+		const iconButton = (
+			<Tooltip
+				showArrow
+				content={t('guests.infoButton.tooltip')}
+				offset={1}
 				size="sm"
-				variant="light"
-				onClick={handleDefaultPress}
-				aria-label={buttonLabel}
-				data-customer-info-trigger="desktop"
-				className="absolute left-[calc(50%+1.15rem)] top-[2.375rem] z-10 h-5 w-5 min-w-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-default/40 bg-content1/95 p-0 text-default-700 shadow-small data-[hover=true]:border-primary data-[pressed=true]:border-primary data-[hover=true]:bg-content1 data-[pressed=true]:bg-content1 data-[focus-visible=true]:outline-offset-1 lg:left-[calc(50%+1.414rem)] lg:top-[3.414rem]"
 			>
-				<FontAwesomeIcon icon={faInfo} className="text-xs" />
-			</Button>
-		</Tooltip>
-	);
-	const cardInfoAction =
-		cardInfoActionContainer === undefined ||
-		cardInfoActionContainer === null
-			? null
-			: createPortal(
-					<GuestCardInfoAction
-						availableSectionKeys={cardInfoActionSections}
-						onDefaultPress={handleDefaultPress}
-						onSectionPress={handleSectionPress}
-					/>,
-					cardInfoActionContainer
-				);
+				<Button
+					isIconOnly
+					size="sm"
+					variant="light"
+					onClick={handleDefaultPress}
+					aria-label={buttonLabel}
+					data-customer-info-trigger="desktop"
+					className="absolute left-[calc(50%+1.15rem)] top-[2.375rem] z-10 h-5 w-5 min-w-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-default/40 bg-content1/95 p-0 text-default-700 shadow-small data-[hover=true]:border-primary data-[pressed=true]:border-primary data-[hover=true]:bg-content1 data-[pressed=true]:bg-content1 data-[focus-visible=true]:outline-offset-1 lg:left-[calc(50%+1.414rem)] lg:top-[3.414rem]"
+				>
+					<FontAwesomeIcon icon={faInfo} className="text-xs" />
+				</Button>
+			</Tooltip>
+		);
+		const cardInfoAction =
+			cardInfoActionContainer === undefined ||
+			cardInfoActionContainer === null
+				? null
+				: createPortal(
+						<GuestCardInfoAction
+							availableSectionKeys={cardInfoActionSections}
+							onDefaultPress={handleDefaultPress}
+							onSectionPress={handleSectionPress}
+						/>,
+						cardInfoActionContainer
+					);
+
+		return (
+			<Fragment>
+				{cardInfoActionContainer === undefined
+					? iconButton
+					: cardInfoAction}
+				<CoordinatedModal
+					classNames={GUEST_INFO_MODAL_CLASS_NAMES}
+					coordination={coordination}
+					footer={
+						hasProtectedContent &&
+						!isLoginGatePending &&
+						loginGateDisplayMode !== 'full' ? (
+							<LoginGatePrompt
+								moduleKey="guest.details"
+								variant="bar"
+							/>
+						) : undefined
+					}
+					isOpen={isOpened}
+					onClose={handleClose}
+				>
+					<Accordion
+						isCompact
+						defaultExpandedKeys={initialExpandedKeys}
+						disableAnimation={isReducedMotion}
+						motionProps={INFO_ACCORDION_MOTION_PROPS}
+						selectionMode="multiple"
+						itemClasses={INFO_ACCORDION_ITEM_CLASSES}
+					>
+						{children}
+					</Accordion>
+				</CoordinatedModal>
+			</Fragment>
+		);
+	}
+);
+
+export default memo<IProps>(function InfoButtonBase(props) {
+	const access = useLoginGateAccess('guest.details', {
+		parentId: props.overlayId,
+	});
 
 	return (
-		<Fragment>
-			{cardInfoActionContainer === undefined
-				? iconButton
-				: cardInfoAction}
-			<CoordinatedModal
-				classNames={GUEST_INFO_MODAL_CLASS_NAMES}
-				coordination={coordination}
-				footer={
-					hasProtectedContent && loginGateDisplayMode !== 'full' ? (
-						<LoginGatePrompt
-							moduleKey="guest.details"
-							variant="bar"
-						/>
-					) : undefined
-				}
-				isOpen={isOpened}
-				onClose={handleClose}
-			>
-				<Accordion
-					isCompact
-					defaultExpandedKeys={initialExpandedKeys}
-					disableAnimation={isReducedMotion}
-					motionProps={INFO_ACCORDION_MOTION_PROPS}
-					selectionMode="multiple"
-					itemClasses={INFO_ACCORDION_ITEM_CLASSES}
-				>
-					{children}
-				</Accordion>
-			</CoordinatedModal>
-		</Fragment>
+		<LoginGateSurface access={access}>
+			<InfoButtonBaseContent {...props} access={access} />
+		</LoginGateSurface>
 	);
 });

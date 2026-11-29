@@ -4,7 +4,14 @@ import { Divider } from '@heroui/divider';
 import { Select, SelectItem } from '@heroui/select';
 import { cn } from '@heroui/theme';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	Fragment,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
 import Avatar from '@/design/ui/components/avatar';
 import Button from '@/design/ui/components/button';
@@ -51,11 +58,17 @@ import {
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import {
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
+import { useElementVisibility } from '@/features/loginGate/client/hooks/useElementVisibility';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 
 import { useI18n } from '@/shared/i18n/useI18n';
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 
 import {
@@ -133,8 +146,14 @@ export default function SuggestedMealCard() {
 		sortProfileOptions,
 		suggestMaxRating,
 		suggestedMealRows,
+		suggestionGeneration,
+		suggestionRequestKey,
 		suggestionStatus,
 	} = useSuggestedMealsViewModel();
+	const loginGateAccess = useLoginGateAccess('recommendation.suggestedMeals');
+	const { bypass: bypassLoginGate, request: requestLoginGate } =
+		loginGateAccess;
+	const isDocumentVisible = useDocumentVisibility();
 	const isRefreshingNoticeVisible = useDeferredRefreshingNotice(
 		suggestionStatus === 'refreshing'
 	);
@@ -145,6 +164,62 @@ export default function SuggestedMealCard() {
 	const hasSuggestedMealRows =
 		suggestedMealRows !== null && !checkLengthEmpty(suggestedMealRows);
 	const blurredPreviewCount = suggestedMealLayout === 'mobile' ? 2 : 3;
+	const handledGateRequestRef = useRef<string | null>(null);
+	const initialSuggestionRequestKeyRef = useRef(
+		isVisible && suggestionRequestKey !== 'inactive'
+			? suggestionRequestKey
+			: null
+	);
+	const shouldSkipInitialRequestRef = useRef(
+		initialSuggestionRequestKeyRef.current !== null
+	);
+	const isCardVisible = useElementVisibility(cardRef, hasSuggestedMealRows);
+
+	useLayoutEffect(() => {
+		if (suggestionStatus !== 'success') {
+			if (!hasSuggestedMealRows) {
+				bypassLoginGate();
+			}
+			return;
+		}
+		if (!hasSuggestedMealRows || suggestedMealRows.length <= 1) {
+			shouldSkipInitialRequestRef.current = false;
+			initialSuggestionRequestKeyRef.current = null;
+			bypassLoginGate();
+			return;
+		}
+		if (
+			document.visibilityState !== 'visible' ||
+			!isDocumentVisible ||
+			!isCardVisible
+		) {
+			return;
+		}
+		const isInitialRequest =
+			shouldSkipInitialRequestRef.current &&
+			initialSuggestionRequestKeyRef.current === suggestionRequestKey;
+		shouldSkipInitialRequestRef.current = false;
+		initialSuggestionRequestKeyRef.current = null;
+		const continuationKey = `${suggestionGeneration}:${suggestionRequestKey}`;
+		if (handledGateRequestRef.current === continuationKey) {
+			return;
+		}
+		handledGateRequestRef.current = continuationKey;
+		void requestLoginGate({
+			continuationKey,
+			shouldCount: !isInitialRequest,
+		});
+	}, [
+		bypassLoginGate,
+		hasSuggestedMealRows,
+		isCardVisible,
+		isDocumentVisible,
+		requestLoginGate,
+		suggestedMealRows,
+		suggestionGeneration,
+		suggestionRequestKey,
+		suggestionStatus,
+	]);
 
 	useSupportRecommendationTracking({
 		cardRef,
@@ -1356,5 +1431,9 @@ export default function SuggestedMealCard() {
 		contentTarget = 'null';
 	}
 
-	return <FadeMotionDiv target={contentTarget}>{content}</FadeMotionDiv>;
+	return (
+		<LoginGateSurface access={loginGateAccess}>
+			<FadeMotionDiv target={contentTarget}>{content}</FadeMotionDiv>
+		</LoginGateSurface>
+	);
 }

@@ -19,7 +19,7 @@ import LoginGateList from '@/features/loginGate/client/components/LoginGateList'
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 
-const DEFAULT_EXPANDED_KEYS = ['description', 'rating'] as const;
+const DEFAULT_EXPANDED_KEYS = ['description', 'rating', 'help'] as const;
 const DEFAULT_EXPANDED_KEYS_WITH_CHAT = [
 	...DEFAULT_EXPANDED_KEYS,
 	'chat',

@@ -1,9 +1,12 @@
 'use client';
 
 import { cn } from '@heroui/theme';
-import { type PropsWithChildren, memo } from 'react';
+import { type PropsWithChildren, memo, useEffect, useRef } from 'react';
 
-import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
+import {
+	useLoginGate,
+	useLoginGateDisplayMode,
+} from '@/features/loginGate/client/LoginGateContext';
 
 interface IProps {
 	as?: 'div' | 'span';
@@ -23,13 +26,47 @@ export default memo<IProps & PropsWithChildren>(
 		variant = 'content',
 	}) {
 		const displayMode = useLoginGateDisplayMode();
+		const { isPending, primaryActionRef } = useLoginGate();
 		const Component = as;
 		const isProtected = displayMode === 'preview';
 		const isIcon = variant === 'icon';
 		const isTachie = variant === 'tachie';
+		const elementRef = useRef<HTMLElement>(null);
+		const hadFocusRef = useRef(false);
+
+		useEffect(() => {
+			if (!isProtected) {
+				hadFocusRef.current = false;
+				return;
+			}
+			if (elementRef.current?.contains(document.activeElement) === true) {
+				hadFocusRef.current = true;
+			}
+			if (isPending || !hadFocusRef.current) {
+				return;
+			}
+			hadFocusRef.current = false;
+			primaryActionRef.current?.focus();
+		}, [isPending, isProtected, primaryActionRef]);
 
 		return (
 			<Component
+				ref={(node: HTMLDivElement | HTMLSpanElement | null) => {
+					elementRef.current = node;
+				}}
+				onBlurCapture={(event) => {
+					if (
+						event.relatedTarget instanceof Node &&
+						elementRef.current?.contains(event.relatedTarget) ===
+							true
+					) {
+						return;
+					}
+					hadFocusRef.current = false;
+				}}
+				onFocusCapture={() => {
+					hadFocusRef.current = true;
+				}}
 				aria-hidden={isProtected ? true : undefined}
 				inert={isProtected}
 				className={cn(className, {

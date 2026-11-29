@@ -7,6 +7,8 @@ export const TABLE_NAME_MAP = {
 	featureAccessGroupMember: 'feature_access_group_members',
 	featureAccessGroupModule: 'feature_access_group_modules',
 	featureModulePolicy: 'feature_module_policies',
+	loginGateModule: 'login_gate_modules',
+	loginGateSetting: 'login_gate_settings',
 	session: 'sessions',
 	siteRuntimeState: 'site_runtime_states',
 	ssoCallbackDelivery: 'sso_callback_deliveries',

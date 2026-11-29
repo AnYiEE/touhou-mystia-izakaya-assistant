@@ -1,0 +1,402 @@
+'use client';
+
+import {
+	type PropsWithChildren,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
+
+import { accountGate } from '@/features/account/client/accountGate';
+import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	type ILoginGateState,
+	LoginGateProvider,
+} from '@/features/loginGate/client/LoginGateContext';
+import { useLoginGateSessionState } from '@/features/loginGate/client/session/loginGateSessionRuntime';
+import { loginGatePolicyStore } from '@/features/loginGate/client/state/loginGatePolicyStore';
+import {
+	type ILoginGateAccessResult,
+	type TLoginGateAccessMode,
+	evaluateLoginGateAccess,
+	getLoginGateRecoveryTimerDelay,
+	loginGateUsageStore,
+	suppressLoginGatePrompt,
+} from '@/features/loginGate/client/state/loginGateUsageStore';
+import type { TLoginGateModuleKey } from '@/features/loginGate/contracts';
+import { useIsTutorialActive } from '@/features/overlays/client';
+import type { TOverlayId } from '@/features/overlays/contracts';
+
+export type TLoginGateSurfaceMode = TLoginGateAccessMode | 'pending';
+
+interface ILoginGatePendingAuth {
+	continuationKey: string;
+	initialUserId: string | null;
+	onAuthenticated: (() => void) | null;
+}
+
+interface ILoginGateRequestDescriptor {
+	continuationKey: string;
+	onAuthenticated: (() => void) | null;
+	onSuppressed: (() => void) | null;
+	shouldCount: boolean;
+	token: number;
+}
+
+interface ILoginGateAccessState {
+	canSuppress: boolean;
+	mode: TLoginGateSurfaceMode;
+	nextRecoveryAt: null | number;
+}
+
+export interface ILoginGateRequestOptions {
+	continuationKey: string;
+	onAuthenticated?: () => void;
+	onSuppressed?: () => void;
+	shouldCount: boolean;
+}
+
+export interface ILoginGateAccess {
+	bypass: () => void;
+	canSuppress: boolean;
+	request: (
+		options: ILoginGateRequestOptions
+	) => Promise<TLoginGateAccessMode | null>;
+	login: () => void;
+	mode: TLoginGateSurfaceMode;
+	isLoginPending: boolean;
+	suppress: () => void;
+}
+
+interface IUseLoginGateAccessOptions {
+	initialMode?: TLoginGateSurfaceMode;
+	parentId?: TOverlayId;
+}
+
+function useAccountGateSnapshot() {
+	const [snapshot, setSnapshot] = useState(accountGate.getSnapshot);
+	useEffect(
+		() =>
+			accountGate.subscribe(() => {
+				setSnapshot(accountGate.getSnapshot());
+			}),
+		[]
+	);
+	return snapshot;
+}
+
+export function useLoginGateAccess(
+	moduleKey: TLoginGateModuleKey,
+	{ initialMode = 'full', parentId }: IUseLoginGateAccessOptions = {}
+): ILoginGateAccess {
+	const [state, setState] = useState<ILoginGateAccessState>({
+		canSuppress: true,
+		mode: initialMode,
+		nextRecoveryAt: null,
+	});
+	const [isLoginPending, setIsLoginPending] = useState(false);
+	const lifecycleActiveRef = useRef(true);
+	const canSuppressRef = useRef(true);
+	const isLoginPendingRef = useRef(false);
+	const isSuppressionPendingRef = useRef(false);
+	const requestTokenRef = useRef(0);
+	const descriptorRef = useRef<ILoginGateRequestDescriptor | null>(null);
+	const pendingAuthRef = useRef<ILoginGatePendingAuth | null>(null);
+	const modalRequestedRef = useRef(false);
+	const modalWasOpenedRef = useRef(false);
+
+	const accountSnapshot = useAccountGateSnapshot();
+	const accountModalIsOpen = accountStore.shared.accountModal.isOpen.use();
+	const accountIsLoggedIn = accountStore.shared.isLoggedIn.use();
+	const currentUser = accountStore.shared.user.use();
+	const policy = loginGatePolicyStore.policy.use();
+	const session = useLoginGateSessionState();
+	const isTutorialActive = useIsTutorialActive();
+
+	const applyResult = useCallback(
+		(token: number, result: ILoginGateAccessResult) => {
+			if (
+				!lifecycleActiveRef.current ||
+				requestTokenRef.current !== token
+			) {
+				return null;
+			}
+			canSuppressRef.current = result.canSuppress;
+			setState({
+				canSuppress: result.canSuppress,
+				mode: result.mode,
+				nextRecoveryAt: result.nextRecoveryAt,
+			});
+			if (!result.isReevaluable) {
+				descriptorRef.current = null;
+			}
+			return result.mode;
+		},
+		[]
+	);
+
+	const request = useCallback(
+		async ({
+			continuationKey,
+			onAuthenticated,
+			onSuppressed,
+			shouldCount,
+		}: ILoginGateRequestOptions) => {
+			const token = requestTokenRef.current + 1;
+			requestTokenRef.current = token;
+			descriptorRef.current = {
+				continuationKey,
+				onAuthenticated: onAuthenticated ?? null,
+				onSuppressed: onSuppressed ?? null,
+				shouldCount,
+				token,
+			};
+			setState((current) => ({ ...current, mode: 'pending' }));
+			const result = await evaluateLoginGateAccess({
+				moduleKey,
+				shouldCount,
+			});
+			return applyResult(token, result);
+		},
+		[applyResult, moduleKey]
+	);
+
+	const bypass = useCallback(() => {
+		requestTokenRef.current += 1;
+		descriptorRef.current = null;
+		pendingAuthRef.current = null;
+		canSuppressRef.current = true;
+		isLoginPendingRef.current = false;
+		setIsLoginPending(false);
+		setState((current) =>
+			current.mode === 'full' &&
+			current.nextRecoveryAt === null &&
+			current.canSuppress
+				? current
+				: { canSuppress: true, mode: 'full', nextRecoveryAt: null }
+		);
+	}, []);
+
+	const reevaluate = useCallback(async () => {
+		const descriptor = descriptorRef.current;
+		if (descriptor === null) {
+			return;
+		}
+		const result = await evaluateLoginGateAccess({
+			moduleKey,
+			shouldCount: false,
+		});
+		applyResult(descriptor.token, result);
+	}, [applyResult, moduleKey]);
+
+	useEffect(() => {
+		if (state.mode !== 'preview') {
+			return;
+		}
+		const descriptor = descriptorRef.current;
+		if (descriptor === null) {
+			return;
+		}
+		void evaluateLoginGateAccess({ moduleKey, shouldCount: false }).then(
+			(result) => {
+				applyResult(descriptor.token, result);
+			}
+		);
+	}, [
+		accountIsLoggedIn,
+		accountSnapshot,
+		applyResult,
+		currentUser?.id,
+		isTutorialActive,
+		moduleKey,
+		policy,
+		session.isAvailable,
+		session.isLoginPromptSuppressed,
+		state.mode,
+	]);
+
+	useEffect(() => {
+		const delay = getLoginGateRecoveryTimerDelay(state.nextRecoveryAt);
+		if (state.mode !== 'preview' || delay === null) {
+			return;
+		}
+		const timeoutId = setTimeout(() => {
+			void reevaluate();
+		}, delay);
+		return () => {
+			clearTimeout(timeoutId);
+		};
+	}, [reevaluate, state.mode, state.nextRecoveryAt]);
+
+	useEffect(() => {
+		if (state.mode !== 'preview') {
+			return;
+		}
+		return loginGateUsageStore.persistence.modules.onChange(() => {
+			void reevaluate();
+		});
+	}, [reevaluate, state.mode]);
+
+	const login = useCallback(() => {
+		const descriptor = descriptorRef.current;
+		if (descriptor === null || isLoginPendingRef.current) {
+			return;
+		}
+		isLoginPendingRef.current = true;
+		pendingAuthRef.current = {
+			continuationKey: descriptor.continuationKey,
+			initialUserId: currentUser?.id ?? null,
+			onAuthenticated: descriptor.onAuthenticated,
+		};
+		modalRequestedRef.current = true;
+		modalWasOpenedRef.current = false;
+		setIsLoginPending(true);
+		accountStore.openAccountModalAfterAuthentication(parentId);
+	}, [currentUser?.id, parentId]);
+
+	const suppress = useCallback(() => {
+		const descriptor = descriptorRef.current;
+		if (
+			descriptor === null ||
+			isSuppressionPendingRef.current ||
+			!canSuppressRef.current
+		) {
+			return;
+		}
+		isSuppressionPendingRef.current = true;
+		const finishSuppression = () => {
+			if (requestTokenRef.current !== descriptor.token) {
+				return;
+			}
+			applyResult(descriptor.token, {
+				canSuppress: true,
+				isReevaluable: false,
+				mode: 'full',
+				nextRecoveryAt: null,
+			});
+			descriptor.onSuppressed?.();
+		};
+		void suppressLoginGatePrompt()
+			.then(finishSuppression)
+			.catch(finishSuppression)
+			.finally(() => {
+				isSuppressionPendingRef.current = false;
+			});
+	}, [applyResult]);
+
+	useEffect(() => {
+		if (accountModalIsOpen) {
+			if (modalRequestedRef.current) {
+				modalWasOpenedRef.current = true;
+			}
+			return;
+		}
+		if (!modalWasOpenedRef.current) {
+			return;
+		}
+
+		modalRequestedRef.current = false;
+		modalWasOpenedRef.current = false;
+		const pending = pendingAuthRef.current;
+		if (pending === null || accountIsLoggedIn) {
+			return;
+		}
+		pendingAuthRef.current = null;
+		isLoginPendingRef.current = false;
+		setIsLoginPending(false);
+	}, [accountIsLoggedIn, accountModalIsOpen]);
+
+	useEffect(() => {
+		const pending = pendingAuthRef.current;
+		const descriptor = descriptorRef.current;
+		if (
+			pending === null ||
+			descriptor === null ||
+			!accountSnapshot.isAuthenticated
+		) {
+			return;
+		}
+		const userId = currentUser?.id ?? null;
+		if (
+			pending.initialUserId !== null &&
+			pending.initialUserId !== userId
+		) {
+			pendingAuthRef.current = null;
+			isLoginPendingRef.current = false;
+			setIsLoginPending(false);
+			return;
+		}
+		if (pending.continuationKey !== descriptor.continuationKey) {
+			pendingAuthRef.current = null;
+			isLoginPendingRef.current = false;
+			setIsLoginPending(false);
+			return;
+		}
+
+		pendingAuthRef.current = null;
+		isLoginPendingRef.current = false;
+		canSuppressRef.current = true;
+		setState({ canSuppress: true, mode: 'full', nextRecoveryAt: null });
+		setIsLoginPending(false);
+		pending.onAuthenticated?.();
+	}, [accountSnapshot.isAuthenticated, currentUser?.id]);
+
+	useEffect(() => {
+		lifecycleActiveRef.current = true;
+		return () => {
+			lifecycleActiveRef.current = false;
+			void Promise.resolve().then(() => {
+				if (lifecycleActiveRef.current) {
+					return;
+				}
+				requestTokenRef.current += 1;
+				descriptorRef.current = null;
+				pendingAuthRef.current = null;
+				isLoginPendingRef.current = false;
+				isSuppressionPendingRef.current = false;
+			});
+		};
+	}, []);
+
+	return useMemo(
+		() => ({
+			bypass,
+			canSuppress: state.canSuppress,
+			isLoginPending,
+			login,
+			mode: state.mode,
+			request,
+			suppress,
+		}),
+		[
+			bypass,
+			isLoginPending,
+			login,
+			request,
+			state.canSuppress,
+			state.mode,
+			suppress,
+		]
+	);
+}
+
+export function LoginGateSurface({
+	access,
+	children,
+}: PropsWithChildren<{ access: ILoginGateAccess }>) {
+	const state = useMemo<ILoginGateState>(
+		() => ({
+			canSuppress: access.canSuppress,
+			isLoginPending: access.isLoginPending,
+			isPending: access.mode === 'pending',
+			mode: access.mode === 'full' ? 'full' : 'preview',
+			onLogin: access.login,
+			onSuppress: access.suppress,
+		}),
+		[access]
+	);
+
+	return <LoginGateProvider state={state}>{children}</LoginGateProvider>;
+}

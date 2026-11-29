@@ -1074,6 +1074,8 @@ export function useSuggestedMealsViewModel() {
 		selectedSortProfileKeys,
 		sortProfileOptions: SUGGESTED_MEAL_SORT_PROFILE_OPTIONS,
 		suggestedMealRows,
+		suggestionGeneration: generation,
+		suggestionRequestKey,
 		suggestionStatus,
 		suggestMaxRating,
 	};

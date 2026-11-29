@@ -7,6 +7,7 @@ import {
 	createRef,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -20,7 +21,9 @@ import type { TLoginGateMode } from '@/features/loginGate/contracts';
  * Host presentation state only. Server policy and metering snapshots must use
  * a separate synchronous store/ref for async cross-tab gate transactions.
  */
-interface ILoginGateState {
+export interface ILoginGateState {
+	canSuppress: boolean;
+	isPending: boolean;
 	isLoginPending: boolean;
 	mode: TLoginGateMode;
 	onLogin: () => void;
@@ -46,7 +49,9 @@ function ignoreAction() {
 }
 
 const FULL_CONTEXT_VALUE: ILoginGateContextValue = {
+	canSuppress: true,
 	isLoginPending: false,
+	isPending: false,
 	mode: 'full',
 	onLogin: ignoreAction,
 	onSuppress: ignoreAction,
@@ -60,11 +65,26 @@ export function LoginGateProvider({
 	state,
 }: PropsWithChildren<{ state: ILoginGateState }>) {
 	const primaryActionRef = useRef<HTMLButtonElement>(null);
-	const { isLoginPending, mode, onLogin, onSuppress } = state;
+	const {
+		canSuppress,
+		isLoginPending,
+		isPending,
+		mode,
+		onLogin,
+		onSuppress,
+	} = state;
 
 	const value = useMemo<ILoginGateContextValue>(
-		() => ({ isLoginPending, mode, onLogin, onSuppress, primaryActionRef }),
-		[isLoginPending, mode, onLogin, onSuppress]
+		() => ({
+			canSuppress,
+			isLoginPending,
+			isPending,
+			mode,
+			onLogin,
+			onSuppress,
+			primaryActionRef,
+		}),
+		[canSuppress, isLoginPending, isPending, mode, onLogin, onSuppress]
 	);
 
 	return <LoginGateContext value={value}>{children}</LoginGateContext>;
@@ -79,18 +99,26 @@ export function useLoginGate(): ILoginGateContextValue {
  * mounted briefly so it can dissolve instead of snapping away.
  */
 export function useLoginGateDisplayMode(): TLoginGateDisplayMode {
-	const { mode } = useLoginGate();
+	const { isPending, mode } = useLoginGate();
 	const isReducedMotion = useReducedMotion();
 
 	const [revealingFrom, setRevealingFrom] = useState<TLoginGateMode>(mode);
 	const [isRevealing, setIsRevealing] = useState(false);
+	const wasPendingRef = useRef(isPending);
 
 	if (revealingFrom !== mode) {
 		setRevealingFrom(mode);
 		setIsRevealing(
-			revealingFrom === 'preview' && mode === 'full' && !isReducedMotion
+			revealingFrom === 'preview' &&
+				mode === 'full' &&
+				!isReducedMotion &&
+				!wasPendingRef.current
 		);
 	}
+
+	useLayoutEffect(() => {
+		wasPendingRef.current = isPending;
+	}, [isPending]);
 
 	useEffect(() => {
 		if (!isRevealing) {

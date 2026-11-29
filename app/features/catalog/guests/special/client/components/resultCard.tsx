@@ -1,5 +1,5 @@
 import { cn } from '@heroui/theme';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -26,7 +26,10 @@ import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages
 import { formatSelectionTip } from '@/features/catalog/guests/shared/presentation/buildSelectionTip';
 import { specialGuestStore } from '@/features/catalog/guests/special/client/state/store';
 import Price from '@/features/catalog/shared/client/components/Price';
-import { useLoginGate } from '@/features/loginGate/client/LoginGateContext';
+import {
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGateActionPopover from '@/features/loginGate/client/components/LoginGateActionPopover';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 import { suggestedMealsUiStore } from '@/features/recommendations/client/state/suggestedMealsUiStore';
@@ -43,6 +46,8 @@ export default function ResultCard() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { t } = useI18n(catalogGuestsMessages);
 	const vibrate = useVibrate();
+	const loginGateAccess = useLoginGateAccess('meal.save');
+	const saveRequestIdRef = useRef(0);
 
 	const resultCardClassNames = useMemo(
 		() => ({
@@ -110,22 +115,68 @@ export default function ResultCard() {
 		[vibrate]
 	);
 
-	const { mode: loginGateMode } = useLoginGate();
 	const [isSaveGateOpen, setIsSaveGateOpen] = useState(false);
-	if (loginGateMode === 'full' && isSaveGateOpen) {
-		setIsSaveGateOpen(false);
-	}
 
-	const handleSaveButtonPress = useCallback(() => {
+	const executeSave = useCallback(() => {
+		vibrate();
+		specialGuestStore.saveMealResult();
+	}, [vibrate]);
+
+	const handleSaveButtonPress = useCallback(async () => {
 		if (isSaveButtonDisabled) {
 			showTooltip();
-		} else if (loginGateMode === 'preview') {
-			setIsSaveGateOpen(true);
-		} else {
-			vibrate();
-			specialGuestStore.saveMealResult();
+			return;
 		}
-	}, [isSaveButtonDisabled, loginGateMode, showTooltip, vibrate]);
+		const valueKey = JSON.stringify({
+			beverage: specialGuestStore.shared.beverage.id.get(),
+			food: specialGuestStore.shared.recipe.data.get(),
+			guest: specialGuestStore.shared.guest.id.get(),
+			hasMystiaCooker:
+				specialGuestStore.shared.guest.hasMystiaCooker.get(),
+			order: specialGuestStore.shared.guest.order.get(),
+			rating: specialGuestStore.shared.guest.rating.get(),
+		});
+		const executeCurrentSave = () => {
+			const latestValueKey = JSON.stringify({
+				beverage: specialGuestStore.shared.beverage.id.get(),
+				food: specialGuestStore.shared.recipe.data.get(),
+				guest: specialGuestStore.shared.guest.id.get(),
+				hasMystiaCooker:
+					specialGuestStore.shared.guest.hasMystiaCooker.get(),
+				order: specialGuestStore.shared.guest.order.get(),
+				rating: specialGuestStore.shared.guest.rating.get(),
+			});
+			if (latestValueKey === valueKey) {
+				executeSave();
+			}
+		};
+		const result = await loginGateAccess.request({
+			continuationKey: `special:${currentSpecialGuest}:${valueKey}:${++saveRequestIdRef.current}`,
+			onAuthenticated: executeCurrentSave,
+			onSuppressed: executeCurrentSave,
+			shouldCount: true,
+		});
+		if (result === null) {
+			return;
+		}
+		if (result === 'full') {
+			executeCurrentSave();
+		} else {
+			setIsSaveGateOpen(true);
+		}
+	}, [
+		currentSpecialGuest,
+		executeSave,
+		isSaveButtonDisabled,
+		loginGateAccess,
+		showTooltip,
+	]);
+
+	useEffect(() => {
+		if (loginGateAccess.mode === 'full') {
+			setIsSaveGateOpen(false);
+		}
+	}, [loginGateAccess.mode]);
 
 	let content: IFadeMotionDivProps['children'];
 	let contentClassName: IFadeMotionDivProps['className'];
@@ -343,7 +394,9 @@ export default function ResultCard() {
 								disableAnimation={isSaveButtonDisabled}
 								size="sm"
 								variant="flat"
-								onPress={handleSaveButtonPress}
+								onPress={() => {
+									void handleSaveButtonPress();
+								}}
 								aria-label={t(
 									'guests.resultCard.saveMealAria',
 									{
@@ -381,12 +434,14 @@ export default function ResultCard() {
 	}
 
 	return (
-		<FadeMotionDiv
-			target={contentTarget}
-			variant={contentVariant}
-			className={contentClassName}
-		>
-			{content}
-		</FadeMotionDiv>
+		<LoginGateSurface access={loginGateAccess}>
+			<FadeMotionDiv
+				target={contentTarget}
+				variant={contentVariant}
+				className={contentClassName}
+			>
+				{content}
+			</FadeMotionDiv>
+		</LoginGateSurface>
 	);
 }

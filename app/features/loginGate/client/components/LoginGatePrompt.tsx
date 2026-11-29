@@ -68,13 +68,19 @@ export default memo<IProps>(function LoginGatePrompt({
 }) {
 	const { t } = useI18n(loginGateMessages);
 	const { isHighAppearance } = useDesignPreferences();
-	const { isLoginPending, onLogin, onSuppress, primaryActionRef } =
-		useLoginGate();
+	const {
+		canSuppress,
+		isLoginPending,
+		isPending,
+		onLogin,
+		onSuppress,
+		primaryActionRef,
+	} = useLoginGate();
 	const displayMode = useLoginGateDisplayMode();
 
 	const headingId = useId();
 
-	if (displayMode === 'full' && !shouldIgnoreMode) {
+	if ((displayMode === 'full' && !shouldIgnoreMode) || isPending) {
 		return null;
 	}
 
@@ -88,7 +94,13 @@ export default memo<IProps>(function LoginGatePrompt({
 			)}
 		>
 			{count === undefined
-				? t(TITLE_MESSAGE_KEYS[moduleKey])
+				? t(
+						canSuppress
+							? TITLE_MESSAGE_KEYS[moduleKey]
+							: moduleKey === 'meal.save'
+								? 'loginGate.title.force.save'
+								: 'loginGate.title.force.view'
+					)
 				: t(
 						count.value === 1
 							? `loginGate.count.${count.kind}.one`
@@ -104,7 +116,7 @@ export default memo<IProps>(function LoginGatePrompt({
 				variant === 'bar' ? 'text-foreground-500' : 'text-default-700'
 			)}
 		>
-			{t('loginGate.reason')}
+			{t(canSuppress ? 'loginGate.reason' : 'loginGate.reason.force')}
 		</p>
 	);
 	const loginButton = (
@@ -148,8 +160,18 @@ export default memo<IProps>(function LoginGatePrompt({
 						: 'mt-2.5'
 			)}
 		>
-			{shouldPlacePrimaryActionLast ? suppressButton : loginButton}
-			{shouldPlacePrimaryActionLast ? loginButton : suppressButton}
+			{canSuppress ? (
+				<>
+					{shouldPlacePrimaryActionLast
+						? suppressButton
+						: loginButton}
+					{shouldPlacePrimaryActionLast
+						? loginButton
+						: suppressButton}
+				</>
+			) : (
+				loginButton
+			)}
 		</div>
 	);
 
