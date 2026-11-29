@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@heroui/theme';
-import { type PropsWithChildren, memo, useEffect, useRef } from 'react';
+import { type PropsWithChildren, memo, useLayoutEffect, useRef } from 'react';
 
 import {
 	useLoginGate,
@@ -33,8 +33,10 @@ export default memo<IProps & PropsWithChildren>(
 		const isTachie = variant === 'tachie';
 		const elementRef = useRef<HTMLElement>(null);
 		const hadFocusRef = useRef(false);
+		const isProtectedRef = useRef(isProtected);
+		isProtectedRef.current = isProtected;
 
-		useEffect(() => {
+		useLayoutEffect(() => {
 			if (!isProtected) {
 				hadFocusRef.current = false;
 				return;
@@ -62,12 +64,13 @@ export default memo<IProps & PropsWithChildren>(
 					) {
 						return;
 					}
-					hadFocusRef.current = false;
+					if (!isProtectedRef.current) {
+						hadFocusRef.current = false;
+					}
 				}}
 				onFocusCapture={() => {
 					hadFocusRef.current = true;
 				}}
-				aria-hidden={isProtected ? true : undefined}
 				inert={isProtected}
 				className={cn(className, {
 					'login-gate-protected-content':

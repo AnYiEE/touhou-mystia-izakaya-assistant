@@ -27,7 +27,10 @@ import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { useItemPopoverState } from '@/features/catalog/shared/client/hooks/useItemPopoverState';
 import { useOpenedItemPopover } from '@/features/catalog/shared/client/hooks/useOpenedItemPopover';
 import { renderContentDlcSections } from '@/features/catalog/shared/client/renderContentDlcSections';
-import type { TItemData } from '@/features/catalog/shared/contracts';
+import type {
+	TItemData,
+	TItemDataItem,
+} from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
@@ -59,6 +62,63 @@ const Name = memo<PropsWithChildren<INameProps>>(function Name({
 	);
 });
 
+const CookerEffect = memo<{
+	effect: TItemDataItem<CookerCatalogModel>['effect'];
+}>(function CookerEffect({ effect }) {
+	const { t } = useI18n(catalogItemsMessages);
+	const displayMode = useLoginGateDisplayMode();
+	const sourcePopoverKey = displayMode === 'preview' ? 'preview' : 'full';
+
+	if (effect === null) {
+		return null;
+	}
+
+	return (
+		<p className="text-cjk-justify">
+			<span className="font-semibold">{t('items.source.effect')}</span>
+			<LoginGateProtectedContent as="span">
+				{Array.isArray(effect) ? (
+					(effect[1] as boolean) ? (
+						<Popover
+							key={sourcePopoverKey}
+							showArrow
+							offset={3}
+							size="sm"
+						>
+							<Tooltip
+								showArrow
+								content={t('items.cooker.mystiaOnly')}
+								offset={1}
+								size="sm"
+							>
+								<span className="underline-dotted-offset2 cursor-pointer">
+									<PopoverTrigger>
+										<span
+											tabIndex={0}
+											className={
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											}
+										>
+											{effect[0]}
+										</span>
+									</PopoverTrigger>
+								</span>
+							</Tooltip>
+							<PopoverContent>
+								{t('items.cooker.mystiaOnly')}
+							</PopoverContent>
+						</Popover>
+					) : (
+						effect[0]
+					)
+				) : (
+					effect
+				)}
+			</LoginGateProtectedContent>
+		</p>
+	);
+});
+
 interface IProps {
 	data: TItemData<CookerCatalogModel>;
 }
@@ -73,9 +133,7 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 		getLoginGateOpenRequest,
 		getPopoverKey,
 	} = useItemPopoverState(defaultOpenedPopover);
-	const { t } = useI18n(catalogItemsMessages);
 	const openWindow = useViewInNewWindow();
-	const displayMode = useLoginGateDisplayMode();
 	const presentationData = useMemo(
 		() =>
 			data.map((record) => {
@@ -171,56 +229,7 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 							from={from}
 							openWindow={openWindow}
 						/>
-						{effect !== null && (
-							<p className="text-cjk-justify">
-								<span className="font-semibold">
-									{t('items.source.effect')}
-								</span>
-								<LoginGateProtectedContent as="span">
-									{Array.isArray(effect) ? (
-										(effect[1] as boolean) ? (
-											<Popover
-												key={displayMode}
-												showArrow
-												offset={3}
-												size="sm"
-											>
-												<Tooltip
-													showArrow
-													content={t(
-														'items.cooker.mystiaOnly'
-													)}
-													offset={1}
-													size="sm"
-												>
-													<span className="underline-dotted-offset2 cursor-pointer">
-														<PopoverTrigger>
-															<span
-																tabIndex={0}
-																className={
-																	CLASSNAME_FOCUS_VISIBLE_OUTLINE
-																}
-															>
-																{effect[0]}
-															</span>
-														</PopoverTrigger>
-													</span>
-												</Tooltip>
-												<PopoverContent>
-													{t(
-														'items.cooker.mystiaOnly'
-													)}
-												</PopoverContent>
-											</Popover>
-										) : (
-											effect[0]
-										)
-									) : (
-										effect
-									)}
-								</LoginGateProtectedContent>
-							</p>
-						)}
+						<CookerEffect effect={effect} />
 					</ItemPopoverCard>
 				</ItemPopoverContent>
 			</ItemPopover>

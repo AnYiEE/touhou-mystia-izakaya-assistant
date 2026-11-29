@@ -52,6 +52,7 @@ interface IProps {
 export default function IngredientSourceDetails({ from, id }: IProps) {
 	const { locale, t } = useI18n(catalogItemsMessages);
 	const displayMode = useLoginGateDisplayMode();
+	const sourcePopoverKey = displayMode === 'preview' ? 'preview' : 'full';
 
 	if (checkObjectOrStringEmpty(from)) {
 		return null;
@@ -310,6 +311,9 @@ export default function IngredientSourceDetails({ from, id }: IProps) {
 															itemContent
 														) : (
 															<Popover
+																key={
+																	sourcePopoverKey
+																}
 																offset={2}
 																size="sm"
 															>
