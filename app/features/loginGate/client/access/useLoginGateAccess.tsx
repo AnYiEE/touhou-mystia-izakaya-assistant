@@ -41,6 +41,7 @@ interface ILoginGateRequestDescriptor {
 	continuationKey: string;
 	onAuthenticated: (() => void) | null;
 	onSuppressed: (() => void) | null;
+	shouldReevaluateWhileFull: boolean;
 	shouldCount: boolean;
 	token: number;
 }
@@ -130,6 +131,11 @@ export function useLoginGateAccess(
 				mode: result.mode,
 				nextRecoveryAt: result.nextRecoveryAt,
 			});
+			const descriptor = descriptorRef.current;
+			if (descriptor !== null) {
+				descriptor.shouldReevaluateWhileFull =
+					result.shouldReevaluateWhileFull;
+			}
 			if (!result.isReevaluable) {
 				descriptorRef.current = null;
 			}
@@ -152,6 +158,7 @@ export function useLoginGateAccess(
 				onAuthenticated: onAuthenticated ?? null,
 				onSuppressed: onSuppressed ?? null,
 				shouldCount,
+				shouldReevaluateWhileFull: false,
 				token,
 			};
 			setState((current) => ({ ...current, mode: 'pending' }));
@@ -265,6 +272,7 @@ export function useLoginGateAccess(
 				isReevaluable: false,
 				mode: 'full',
 				nextRecoveryAt: null,
+				shouldReevaluateWhileFull: false,
 			});
 			descriptor.onSuppressed?.();
 		};
@@ -335,11 +343,11 @@ export function useLoginGateAccess(
 	}, [accountSnapshot.isAuthenticated, currentUser?.id]);
 
 	useEffect(() => {
-		if (state.mode !== 'preview') {
-			return;
-		}
 		const descriptor = descriptorRef.current;
-		if (descriptor === null) {
+		if (
+			descriptor === null ||
+			(state.mode !== 'preview' && !descriptor.shouldReevaluateWhileFull)
+		) {
 			return;
 		}
 		const result = evaluateLoginGateAccess({

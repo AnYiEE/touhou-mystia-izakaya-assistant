@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useState } from 'react';
 
 const CHECK_SCROLL_OVERFLOW_PATTERN = /(?:auto|hidden|overlay|scroll)/u;
 
@@ -59,10 +59,19 @@ export function useElementVisibility(
 	elementRef: RefObject<HTMLElement | null>,
 	isEnabled: boolean
 ) {
+	const [element, setElement] = useState<HTMLElement | null>(
+		() => elementRef.current
+	);
 	const [isVisible, setIsVisible] = useState(false);
+	const setElementRef = useCallback(
+		(nextElement: HTMLElement | null) => {
+			elementRef.current = nextElement;
+			setElement(nextElement);
+		},
+		[elementRef]
+	);
 
 	useEffect(() => {
-		const element = elementRef.current;
 		if (element === null || !isEnabled) {
 			setIsVisible(false);
 			return;
@@ -88,6 +97,12 @@ export function useElementVisibility(
 				: // eslint-disable-next-line compat/compat -- Progressive enhancement; the delayed and scroll checks still handle animated height changes without ResizeObserver.
 					new ResizeObserver(checkVisibility);
 		resizeObserver?.observe(element);
+		const intersectionObserver =
+			typeof IntersectionObserver === 'undefined'
+				? null
+				: // eslint-disable-next-line compat/compat -- Progressive enhancement; resize, scroll, and delayed checks remain available without IntersectionObserver.
+					new IntersectionObserver(checkVisibility);
+		intersectionObserver?.observe(element);
 		// Expansion animations can start from a zero-height box; recheck after
 		// the standard motion duration to support older browsers as well.
 		const initialRecheckTimeoutId = setTimeout(checkVisibility, 350);
@@ -98,13 +113,14 @@ export function useElementVisibility(
 		});
 		return () => {
 			clearTimeout(initialRecheckTimeoutId);
+			intersectionObserver?.disconnect();
 			resizeObserver?.disconnect();
 			globalThis.removeEventListener('resize', checkVisibility);
 			globalThis.removeEventListener('scroll', checkVisibility, {
 				capture: true,
 			});
 		};
-	}, [elementRef, isEnabled]);
+	}, [element, isEnabled]);
 
-	return isVisible;
+	return [setElementRef, isVisible] as const;
 }

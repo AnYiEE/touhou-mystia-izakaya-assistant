@@ -66,6 +66,7 @@ import LoginGateList from '@/features/loginGate/client/components/LoginGateList'
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
 import { useElementVisibility } from '@/features/loginGate/client/hooks/useElementVisibility';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
+import { markSuggestedMealUserRequest } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
@@ -173,7 +174,10 @@ export default function SuggestedMealCard() {
 	const blurredPreviewCount = suggestedMealLayout === 'mobile' ? 2 : 3;
 	const handledGateRequestRef = useRef<string | null>(null);
 	const preparedGateRequestRef = useRef<string | null>(null);
-	const isCardVisible = useElementVisibility(cardRef, hasSuggestedMealRows);
+	const [setCardRef, isCardVisible] = useElementVisibility(
+		cardRef,
+		hasSuggestedMealRows
+	);
 
 	useLayoutEffect(() => {
 		if (suggestionStatus !== 'success') {
@@ -666,7 +670,7 @@ export default function SuggestedMealCard() {
 
 		content = (
 			<Card
-				ref={cardRef}
+				ref={setCardRef}
 				fullWidth
 				shadow="sm"
 				classNames={cardClassNames}
@@ -1390,6 +1394,7 @@ export default function SuggestedMealCard() {
 													variant="flat"
 													onPress={() => {
 														vibrate();
+														markSuggestedMealUserRequest();
 														if (
 															currentFood ===
 																null ||

@@ -58,6 +58,7 @@ export interface ILoginGateAccessResult {
 	isReevaluable: boolean;
 	mode: TLoginGateAccessMode;
 	nextRecoveryAt: null | number;
+	shouldReevaluateWhileFull: boolean;
 }
 
 function createEmptyPersistedState(): ILoginGatePersistedState {
@@ -202,39 +203,85 @@ export const loginGateUsageStore = store<ILoginGateUsageStoreState>(
 	}
 );
 
+function mergeEventTimestamps(
+	left: ReadonlyArray<number>,
+	right: ReadonlyArray<number>
+) {
+	const timestamps = [...new Set([...left, ...right])].sort(
+		(leftTimestamp, rightTimestamp) => leftTimestamp - rightTimestamp
+	);
+	return timestamps.length <= LOGIN_GATE_LIMIT_MAX
+		? timestamps
+		: timestamps.slice(-LOGIN_GATE_LIMIT_MAX);
+}
+
+function checkUsageEqual(
+	left: ILoginGateModuleUsage | undefined,
+	right: ILoginGateModuleUsage | undefined
+) {
+	if (left === undefined || right === undefined) {
+		return left === right;
+	}
+	return (
+		left.revision === right.revision &&
+		left.eventTimestamps.length === right.eventTimestamps.length &&
+		left.eventTimestamps.every(
+			(timestamp, index) => timestamp === right.eventTimestamps[index]
+		)
+	);
+}
+
+export function mergeLoginGateUsageModules(
+	currentModules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>,
+	incomingModules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>
+) {
+	const mergedModules = { ...currentModules };
+	let isChanged = false;
+	for (const [key, incomingUsage] of Object.entries(incomingModules)) {
+		if (!checkLoginGateModuleKey(key)) {
+			continue;
+		}
+		const currentUsage = currentModules[key];
+		if (currentUsage === undefined) {
+			mergedModules[key] = incomingUsage;
+			isChanged = true;
+			continue;
+		}
+		if (incomingUsage.revision < currentUsage.revision) {
+			continue;
+		}
+		const nextUsage =
+			incomingUsage.revision > currentUsage.revision
+				? incomingUsage
+				: {
+						eventTimestamps: mergeEventTimestamps(
+							currentUsage.eventTimestamps,
+							incomingUsage.eventTimestamps
+						),
+						revision: currentUsage.revision,
+					};
+		if (!checkUsageEqual(currentUsage, nextUsage)) {
+			mergedModules[key] = nextUsage;
+			isChanged = true;
+		}
+	}
+	return isChanged ? mergedModules : currentModules;
+}
+
 function setUsageModules(
 	modules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>
 ) {
 	const currentModules = loginGateUsageStore.persistence.modules.get();
-	const currentKeys = Object.keys(currentModules);
-	const nextKeys = Object.keys(modules);
-	const isUnchanged =
-		currentKeys.length === nextKeys.length &&
-		nextKeys.every((key) => {
-			const currentValue = currentModules[key as TLoginGateModuleKey];
-			const nextValue = modules[key as TLoginGateModuleKey];
-			if (currentValue === undefined || nextValue === undefined) {
-				return false;
-			}
-			return (
-				currentValue.revision === nextValue.revision &&
-				currentValue.eventTimestamps.length ===
-					nextValue.eventTimestamps.length &&
-				currentValue.eventTimestamps.every(
-					(timestamp, index) =>
-						timestamp === nextValue.eventTimestamps[index]
-				)
-			);
-		});
-	if (isUnchanged) {
-		return;
+	const mergedModules = mergeLoginGateUsageModules(currentModules, modules);
+	if (mergedModules !== currentModules) {
+		loginGateUsageStore.persistence.modules.set(mergedModules);
 	}
-	loginGateUsageStore.persistence.modules.set(modules);
 }
 
 function createFullResult(
 	isReevaluable: boolean,
-	canSuppress = true
+	canSuppress = true,
+	shouldReevaluateWhileFull = false
 ): ILoginGateAccessResult {
 	return {
 		canSuppress,
@@ -242,6 +289,7 @@ function createFullResult(
 		isReevaluable,
 		mode: 'full',
 		nextRecoveryAt: null,
+		shouldReevaluateWhileFull,
 	};
 }
 
@@ -288,7 +336,7 @@ function evaluatePersistedAccess({
 }): ILoginGateAccessResult {
 	const currentPolicy = readCurrentPolicy(moduleKey);
 	if (currentPolicy === null) {
-		return createFullResult(true);
+		return createFullResult(true, true, true);
 	}
 	if (
 		!isLoginGateUsageStoreHydrated ||
@@ -301,6 +349,9 @@ function evaluatePersistedAccess({
 
 	const usage = persisted[moduleKey];
 	const nextRevision = currentPolicy.module.revision;
+	if (usage !== undefined && usage.revision > nextRevision) {
+		return createFullResult(true, true, true);
+	}
 	const isRevisionCurrent = usage?.revision === nextRevision;
 	const eventTimestamps = isRevisionCurrent ? [...usage.eventTimestamps] : [];
 
@@ -314,7 +365,7 @@ function evaluatePersistedAccess({
 				return createFullResult(false);
 			}
 		}
-		return createFullResult(true);
+		return createFullResult(true, true, true);
 	}
 
 	const evaluation = evaluateLoginGateWindow({
@@ -341,6 +392,7 @@ function evaluatePersistedAccess({
 		isReevaluable: true,
 		mode: evaluation.mode,
 		nextRecoveryAt: evaluation.nextRecoveryAt,
+		shouldReevaluateWhileFull: false,
 	};
 }
 
@@ -353,11 +405,15 @@ export function evaluateLoginGateAccess({
 }): ILoginGateAccessResult {
 	const initialBypass = resolveGlobalBypass();
 	if (initialBypass.isBypass) {
-		return createFullResult(initialBypass.isReevaluable);
+		return createFullResult(
+			initialBypass.isReevaluable,
+			true,
+			initialBypass.isReevaluable
+		);
 	}
 	const initialPolicy = readCurrentPolicy(moduleKey);
 	if (initialPolicy === null) {
-		return createFullResult(true);
+		return createFullResult(true, true, true);
 	}
 	const session = getLoginGateSessionSnapshot();
 	const shouldIgnoreSessionSuppression =

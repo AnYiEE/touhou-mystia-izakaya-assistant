@@ -504,7 +504,6 @@ export function useSuggestedMealsViewModel() {
 		const requestSource: TSuggestedMealRequestSource = hasNewUserRequest
 			? 'user'
 			: 'restore';
-		handledUserRequestRevisionRef.current = userRequestRevision;
 
 		const resultContext: ISuggestionResultContext = {
 			cooker: suggestParams.cooker,
@@ -531,6 +530,7 @@ export function useSuggestedMealsViewModel() {
 				status: 'success',
 				suggestions: memorySuggestions,
 			});
+			handledUserRequestRevisionRef.current = userRequestRevision;
 			return () => {
 				controller.abort();
 			};
@@ -562,6 +562,7 @@ export function useSuggestedMealsViewModel() {
 				) {
 					return;
 				}
+				handledUserRequestRevisionRef.current = userRequestRevision;
 				recordRecommendationCacheResolution(
 					'suggestedMealCard',
 					source

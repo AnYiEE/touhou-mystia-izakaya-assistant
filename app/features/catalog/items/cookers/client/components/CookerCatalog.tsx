@@ -31,6 +31,7 @@ import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -74,6 +75,7 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 	} = useItemPopoverState(defaultOpenedPopover);
 	const { t } = useI18n(catalogItemsMessages);
 	const openWindow = useViewInNewWindow();
+	const displayMode = useLoginGateDisplayMode();
 	const presentationData = useMemo(
 		() =>
 			data.map((record) => {
@@ -178,6 +180,7 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 									{Array.isArray(effect) ? (
 										(effect[1] as boolean) ? (
 											<Popover
+												key={displayMode}
 												showArrow
 												offset={3}
 												size="sm"

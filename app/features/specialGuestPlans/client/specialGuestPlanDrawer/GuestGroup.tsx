@@ -428,7 +428,7 @@ export default memo(function GuestGroup({
 	const hasProtectedRecommendations =
 		shouldMeterRecommendations &&
 		renderedMeals.length > recommendedGateVisibleCount;
-	const isCardVisible = useElementVisibility(
+	const [setCardRef, isCardVisible] = useElementVisibility(
 		cardRef,
 		shouldMeterRecommendations
 	);
@@ -691,7 +691,7 @@ export default memo(function GuestGroup({
 		<LoginGateSurface access={loginGateAccess}>
 			<Card
 				as="div"
-				ref={cardRef}
+				ref={setCardRef}
 				disableAnimation
 				disableRipple
 				fullWidth
