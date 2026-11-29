@@ -410,27 +410,31 @@ export function useSuggestedMealsViewModel() {
 		}
 	}, []);
 
-	useEffect(() => {
+	const currentFoodCooker = useMemo(() => {
 		if (currentFood === null) {
-			suggestedMealsUiStore.cooker.set(null);
-			return;
+			return null;
 		}
-
 		const { cookerType } = foodCatalog.getRecipeOwnerById(
 			currentFood.recipeId
 		).recipe;
-		suggestedMealsUiStore.cooker.set(
-			cookerCatalog.getIdByTypeAndSeries(cookerType, 0)
-		);
+		return cookerCatalog.getIdByTypeAndSeries(cookerType, 0);
 	}, [cookerCatalog, currentFood, foodCatalog]);
+
+	useEffect(() => {
+		suggestedMealsUiStore.cooker.set(currentFoodCooker);
+	}, [currentFoodCooker]);
 
 	const hasSelection = currentBeverage !== null || currentFood !== null;
 	const hasOrderTags =
 		currentGuestOrder.beverageTag !== null &&
 		currentGuestOrder.foodTag !== null;
+	const isCookerSynchronized =
+		currentFood === null ||
+		selectedSuggestMealsCooker === currentFoodCooker;
 	const isActive =
 		isSuggestEnabled &&
 		currentSpecialGuest !== null &&
+		isCookerSynchronized &&
 		(hasOrderTags || (hasMystiaCooker && hasSelection));
 
 	const suggestParams = useMemo<ISuggestParams | null>(

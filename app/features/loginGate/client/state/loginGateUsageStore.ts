@@ -140,69 +140,6 @@ function normalizeLoginGateUsagePersistence(value: unknown) {
 	return result.state;
 }
 
-function normalizeUsageStoreRemoteState(value: unknown) {
-	if (
-		!isObjectTagRecord(value) ||
-		!isObjectTagRecord(value['persistence']) ||
-		!isObjectTagRecord(value['persistence']['modules'])
-	) {
-		return null;
-	}
-	const result = normalizePersistedState({
-		modules: value['persistence']['modules'],
-	});
-	return result === null || result.invalidModules.size > 0
-		? null
-		: { persistence: { modules: result.state.modules } };
-}
-
-const loginGateRemoteStateApplicationGuard = {
-	checkApplyingRemoteState() {
-		return false;
-	},
-};
-
-export const loginGateUsageStore = store<ILoginGateUsageStoreState>(
-	{ persistence: createEmptyPersistedState() },
-	{
-		middlewares: PUBLIC_RUNTIME_CONFIG.isAccountFeatureClientEnabled
-			? [
-					createStoreSyncMiddleware<{
-						persistence: {
-							modules: Partial<
-								Record<
-									TLoginGateModuleKey,
-									ILoginGateModuleUsage
-								>
-							>;
-						};
-					}>({
-						name: 'login-gate-usage',
-						normalizeRemoteState: normalizeUsageStoreRemoteState,
-						remoteStateApplicationGuard:
-							loginGateRemoteStateApplicationGuard,
-						storeVersion: LOGIN_GATE_USAGE_STORAGE_VERSION,
-						watch: ['persistence.modules'],
-					}),
-					createPersistMiddleware<ILoginGateUsageStoreState>({
-						name: LOGIN_GATE_USAGE_STORAGE_KEY,
-						normalize: normalizeLoginGateUsagePersistence,
-						onRehydrateStorage: () => (_state, error) => {
-							if (error !== undefined) {
-								isLoginGateUsageStorageValid = false;
-							}
-							isLoginGateUsageStoreHydrated = true;
-						},
-						partialize: (currentStore) => ({
-							persistence: currentStore.persistence,
-						}),
-						version: LOGIN_GATE_USAGE_STORAGE_VERSION,
-					}),
-				]
-			: [],
-	}
-);
-
 function mergeEventTimestamps(
 	left: ReadonlyArray<number>,
 	right: ReadonlyArray<number>
@@ -267,6 +204,81 @@ export function mergeLoginGateUsageModules(
 	}
 	return isChanged ? mergedModules : currentModules;
 }
+
+function normalizeUsageStoreRemoteState(value: unknown) {
+	if (
+		!isObjectTagRecord(value) ||
+		!isObjectTagRecord(value['persistence']) ||
+		!isObjectTagRecord(value['persistence']['modules'])
+	) {
+		return null;
+	}
+	const result = normalizePersistedState({
+		modules: value['persistence']['modules'],
+	});
+	if (result === null || result.invalidModules.size > 0) {
+		return null;
+	}
+	return { persistence: { modules: result.state.modules } };
+}
+
+const loginGateRemoteStateApplicationGuard = {
+	checkApplyingRemoteState() {
+		return false;
+	},
+};
+
+export const loginGateUsageStore = store<ILoginGateUsageStoreState>(
+	{ persistence: createEmptyPersistedState() },
+	{
+		middlewares: PUBLIC_RUNTIME_CONFIG.isAccountFeatureClientEnabled
+			? [
+					createStoreSyncMiddleware<{
+						persistence: {
+							modules: Partial<
+								Record<
+									TLoginGateModuleKey,
+									ILoginGateModuleUsage
+								>
+							>;
+						};
+					}>({
+						mergeRemoteState(currentState, remoteState) {
+							return {
+								...currentState,
+								persistence: {
+									modules: mergeLoginGateUsageModules(
+										currentState.persistence.modules,
+										remoteState.persistence?.modules ?? {}
+									),
+								},
+							};
+						},
+						name: 'login-gate-usage',
+						normalizeRemoteState: normalizeUsageStoreRemoteState,
+						remoteStateApplicationGuard:
+							loginGateRemoteStateApplicationGuard,
+						storeVersion: LOGIN_GATE_USAGE_STORAGE_VERSION,
+						watch: ['persistence.modules'],
+					}),
+					createPersistMiddleware<ILoginGateUsageStoreState>({
+						name: LOGIN_GATE_USAGE_STORAGE_KEY,
+						normalize: normalizeLoginGateUsagePersistence,
+						onRehydrateStorage: () => (_state, error) => {
+							if (error !== undefined) {
+								isLoginGateUsageStorageValid = false;
+							}
+							isLoginGateUsageStoreHydrated = true;
+						},
+						partialize: (currentStore) => ({
+							persistence: currentStore.persistence,
+						}),
+						version: LOGIN_GATE_USAGE_STORAGE_VERSION,
+					}),
+				]
+			: [],
+	}
+);
 
 function setUsageModules(
 	modules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>

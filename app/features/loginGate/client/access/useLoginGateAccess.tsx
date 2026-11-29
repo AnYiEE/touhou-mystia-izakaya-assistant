@@ -99,6 +99,7 @@ export function useLoginGateAccess(
 		nextRecoveryAt: null,
 	});
 	const [isLoginPending, setIsLoginPending] = useState(false);
+	const [recoveryScheduleRevision, setRecoveryScheduleRevision] = useState(0);
 	const lifecycleActiveRef = useRef(true);
 	const canSuppressRef = useRef(true);
 	const isLoginPendingRef = useRef(false);
@@ -136,7 +137,7 @@ export function useLoginGateAccess(
 				descriptor.shouldReevaluateWhileFull =
 					result.shouldReevaluateWhileFull;
 			}
-			if (!result.isReevaluable) {
+			if (!result.isReevaluable && pendingAuthRef.current === null) {
 				descriptorRef.current = null;
 			}
 			return result;
@@ -220,11 +221,17 @@ export function useLoginGateAccess(
 		}
 		const timeoutId = setTimeout(() => {
 			reevaluate();
+			setRecoveryScheduleRevision((revision) => revision + 1);
 		}, delay);
 		return () => {
 			clearTimeout(timeoutId);
 		};
-	}, [reevaluate, state.mode, state.nextRecoveryAt]);
+	}, [
+		recoveryScheduleRevision,
+		reevaluate,
+		state.mode,
+		state.nextRecoveryAt,
+	]);
 
 	useEffect(() => {
 		if (state.mode !== 'preview') {

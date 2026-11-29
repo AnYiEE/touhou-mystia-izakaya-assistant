@@ -39,6 +39,7 @@ import type { TOverlayId } from '@/features/overlays/contracts';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
+import { markSuggestedMealUserRequest } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
@@ -425,6 +426,45 @@ export default memo<IProps>(function HiddenItems({ onModalClose }) {
 	const hiddenFoods = globalStore.hiddenFoods.use();
 	const hiddenIngredients = globalStore.hiddenIngredients.use();
 
+	const setHiddenBeverages = useCallback(
+		(nextItems: Parameters<typeof globalStore.hiddenBeverages.set>[0]) => {
+			if (
+				hiddenBeverages.size !== nextItems.size ||
+				[...nextItems].some((item) => !hiddenBeverages.has(item))
+			) {
+				markSuggestedMealUserRequest();
+			}
+			globalStore.hiddenBeverages.set(nextItems);
+		},
+		[hiddenBeverages]
+	);
+	const setHiddenFoods = useCallback(
+		(nextItems: Parameters<typeof globalStore.hiddenFoods.set>[0]) => {
+			if (
+				hiddenFoods.size !== nextItems.size ||
+				[...nextItems].some((item) => !hiddenFoods.has(item))
+			) {
+				markSuggestedMealUserRequest();
+			}
+			globalStore.hiddenFoods.set(nextItems);
+		},
+		[hiddenFoods]
+	);
+	const setHiddenIngredients = useCallback(
+		(
+			nextItems: Parameters<typeof globalStore.hiddenIngredients.set>[0]
+		) => {
+			if (
+				hiddenIngredients.size !== nextItems.size ||
+				[...nextItems].some((item) => !hiddenIngredients.has(item))
+			) {
+				markSuggestedMealUserRequest();
+			}
+			globalStore.hiddenIngredients.set(nextItems);
+		},
+		[hiddenIngredients]
+	);
+
 	const beverageInstance = beveragesStore.instance.get();
 	const foodInstance = foodsStore.instance.get();
 	const ingredientInstance = ingredientsStore.instance.get();
@@ -547,7 +587,7 @@ export default memo<IProps>(function HiddenItems({ onModalClose }) {
 					<SettingsPanel
 						data={beverageData}
 						hiddenItems={hiddenBeverages}
-						setHiddenItems={globalStore.hiddenBeverages.set}
+						setHiddenItems={setHiddenBeverages}
 						target="beverage"
 						title={t('preferences.hidden.beverages')}
 					/>
@@ -570,7 +610,7 @@ export default memo<IProps>(function HiddenItems({ onModalClose }) {
 					<SettingsPanel
 						data={foodData}
 						hiddenItems={hiddenFoods}
-						setHiddenItems={globalStore.hiddenFoods.set}
+						setHiddenItems={setHiddenFoods}
 						target="food"
 						title={t('preferences.hidden.foods')}
 					/>
@@ -593,7 +633,7 @@ export default memo<IProps>(function HiddenItems({ onModalClose }) {
 					<SettingsPanel
 						data={ingredientData}
 						hiddenItems={hiddenIngredients}
-						setHiddenItems={globalStore.hiddenIngredients.set}
+						setHiddenItems={setHiddenIngredients}
 						target="ingredient"
 						title={t('preferences.hidden.ingredients')}
 					/>

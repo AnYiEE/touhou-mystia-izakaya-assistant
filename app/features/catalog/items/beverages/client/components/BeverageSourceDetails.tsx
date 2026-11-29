@@ -309,6 +309,9 @@ export default function BeverageSourceDetails({ from, id }: IProps) {
 																itemContent
 															) : (
 																<Popover
+																	key={
+																		displayMode
+																	}
 																	offset={2}
 																	size="sm"
 																>

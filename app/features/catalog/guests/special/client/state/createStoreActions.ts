@@ -161,9 +161,11 @@ export const createSpecialGuestStoreActions = (
 	},
 
 	onBeverageTableAction(beverage: TBeverageId) {
-		markSuggestedMealUserRequest();
+		if (currentStore.shared.beverage.id.get() !== beverage) {
+			markSuggestedMealUserRequest();
+			currentStore.shared.beverage.id.set(beverage);
+		}
 		const beverageName = beverageCatalog.getPropsById(beverage, 'name');
-		currentStore.shared.beverage.id.set(beverage);
 		trackEvent(trackEvent.category.select, 'Beverage', beverageName);
 	},
 	onBeverageTablePageChange(page: number) {
@@ -217,12 +219,18 @@ export const createSpecialGuestStoreActions = (
 	},
 
 	onFoodTableAction(food: TFoodId, recipe: TRecipeId) {
-		markSuggestedMealUserRequest();
+		const currentMeal = currentStore.shared.recipe.data.get();
+		const isMealChanged =
+			currentMeal?.recipeId !== recipe ||
+			currentMeal.extraIngredients.length > 0;
+		if (isMealChanged) {
+			markSuggestedMealUserRequest();
+			currentStore.shared.recipe.data.set({
+				extraIngredients: [],
+				recipeId: recipe,
+			});
+		}
 		const foodName = foodCatalog.getPropsById(food, 'name');
-		currentStore.shared.recipe.data.set({
-			extraIngredients: [],
-			recipeId: recipe,
-		});
 		trackEvent(trackEvent.category.select, 'Recipe', foodName);
 	},
 	onFoodTablePageChange(page: number) {
