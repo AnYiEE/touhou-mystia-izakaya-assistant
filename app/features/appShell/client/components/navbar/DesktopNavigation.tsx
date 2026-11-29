@@ -107,7 +107,7 @@ interface IProps {
 	selectedPaletteKey: string;
 	selectedThemeKeys: ReadonlyArray<string>;
 	shouldShowAccountAction: boolean;
-	shouldShowPreferences: boolean;
+	shouldShowPreferencesNavItem: boolean;
 }
 
 export default function DesktopNavigation({
@@ -126,7 +126,7 @@ export default function DesktopNavigation({
 	selectedPaletteKey,
 	selectedThemeKeys,
 	shouldShowAccountAction,
-	shouldShowPreferences,
+	shouldShowPreferencesNavItem,
 }: IProps) {
 	const { locale, t } = useI18n(appShellMessages);
 	const { t: tSite } = useI18n(siteMessages);
@@ -224,9 +224,9 @@ export default function DesktopNavigation({
 							const { href } = navItem;
 							const isActivated = href === basePathname;
 							return (href === '/preferences' &&
-								!shouldShowPreferences) ||
+								!shouldShowPreferencesNavItem) ||
 								(href === '/maps' &&
-									shouldShowPreferences) ? null : (
+									shouldShowPreferencesNavItem) ? null : (
 								<NavbarItem
 									key={navItemIndex}
 									isActive={isActivated}

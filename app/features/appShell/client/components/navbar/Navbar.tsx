@@ -357,13 +357,10 @@ export default function Navbar() {
 		[handleAccountMenuClick, setDarkPalette, setLightPalette, setTheme]
 	);
 
-	// Support parallel routing pages.
-	const shouldShowPreferences = ![
-		'/',
-		'/about',
-		'/pages',
-		'/preferences',
-	].includes(basePathname);
+	// The desktop navigation shares one slot between preferences and maps.
+	const shouldShowPreferencesNavItem =
+		!basePathname.startsWith('/admin') &&
+		!['/', '/about', '/pages', '/preferences'].includes(basePathname);
 
 	const mobileActionSectionTitle = shouldShowAccountAction
 		? t('appShell.accountTheme.aria')
@@ -398,7 +395,7 @@ export default function Navbar() {
 					selectedPaletteKey={selectedPaletteKey}
 					selectedThemeKeys={selectedThemeKeys}
 					shouldShowAccountAction={shouldShowAccountAction}
-					shouldShowPreferences={shouldShowPreferences}
+					shouldShowPreferencesNavItem={shouldShowPreferencesNavItem}
 				/>
 				<MobileNavigationMenu
 					accountActionLabel={accountActionLabel}
