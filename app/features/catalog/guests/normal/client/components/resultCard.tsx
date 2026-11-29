@@ -139,7 +139,7 @@ export default function NormalGuestResultCard() {
 		if (result === null) {
 			return;
 		}
-		if (result === 'full') {
+		if (result.mode === 'full') {
 			executeCurrentSave();
 		} else {
 			setIsSaveGateOpen(true);

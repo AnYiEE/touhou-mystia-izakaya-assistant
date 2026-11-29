@@ -2,6 +2,42 @@
 
 import { type RefObject, useEffect, useState } from 'react';
 
+const CHECK_SCROLL_OVERFLOW_PATTERN = /(?:auto|hidden|overlay|scroll)/u;
+
+function getVisibleHeight(element: HTMLElement) {
+	const rect = element.getBoundingClientRect();
+	let containerBottom = globalThis.innerHeight;
+	let containerTop = 0;
+
+	for (
+		let ancestor = element.parentElement;
+		ancestor !== null;
+		ancestor = ancestor.parentElement
+	) {
+		const style = getComputedStyle(ancestor);
+		if (
+			!CHECK_SCROLL_OVERFLOW_PATTERN.test(style.overflowY) &&
+			!CHECK_SCROLL_OVERFLOW_PATTERN.test(style.overflowX)
+		) {
+			continue;
+		}
+		const ancestorRect = ancestor.getBoundingClientRect();
+		const ancestorTop = ancestorRect.top + ancestor.clientTop;
+		containerTop = Math.max(containerTop, ancestorTop);
+		containerBottom = Math.min(
+			containerBottom,
+			ancestorTop + ancestor.clientHeight
+		);
+	}
+	const visibleTop = Math.max(rect.top, containerTop);
+	const visibleBottom = Math.min(rect.bottom, containerBottom);
+
+	return {
+		availableHeight: Math.max(0, containerBottom - containerTop),
+		visibleHeight: Math.max(0, visibleBottom - visibleTop),
+	};
+}
+
 export function useElementVisibility(
 	elementRef: RefObject<HTMLElement | null>,
 	isEnabled: boolean
@@ -17,15 +53,12 @@ export function useElementVisibility(
 
 		const checkVisibility = () => {
 			const rect = element.getBoundingClientRect();
-			const visibleHeight = Math.max(
-				0,
-				Math.min(rect.bottom, globalThis.innerHeight) -
-					Math.max(rect.top, 0)
-			);
+			const { availableHeight, visibleHeight } =
+				getVisibleHeight(element);
 			setIsVisible(
 				rect.height > 0 &&
 					visibleHeight >=
-						Math.min(rect.height, globalThis.innerHeight) * 0.25
+						Math.min(rect.height, availableHeight) * 0.25
 			);
 		};
 

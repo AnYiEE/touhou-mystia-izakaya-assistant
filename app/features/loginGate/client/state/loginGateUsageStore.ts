@@ -54,6 +54,7 @@ export type { TLoginGateAccessMode } from '@/features/loginGate/client/state/log
 
 export interface ILoginGateAccessResult {
 	canSuppress: boolean;
+	didCountEvent: boolean;
 	isReevaluable: boolean;
 	mode: TLoginGateAccessMode;
 	nextRecoveryAt: null | number;
@@ -235,7 +236,13 @@ function createFullResult(
 	isReevaluable: boolean,
 	canSuppress = true
 ): ILoginGateAccessResult {
-	return { canSuppress, isReevaluable, mode: 'full', nextRecoveryAt: null };
+	return {
+		canSuppress,
+		didCountEvent: false,
+		isReevaluable,
+		mode: 'full',
+		nextRecoveryAt: null,
+	};
 }
 
 function resolveGlobalBypass() {
@@ -330,6 +337,7 @@ function evaluatePersistedAccess({
 
 	return {
 		canSuppress: !currentPolicy.module.force_login,
+		didCountEvent: evaluation.didCountEvent,
 		isReevaluable: true,
 		mode: evaluation.mode,
 		nextRecoveryAt: evaluation.nextRecoveryAt,

@@ -86,11 +86,7 @@ export const ItemPopoverSupportProvider = memo<IProps>(
 				const continuationKey = `${section}:${recordId}:spotlight:${openRequest.requestId}`;
 				const countedKeys = countedSpotlightOpenKeysRef.current;
 				if (countedKeys.has(continuationKey)) {
-					request({ continuationKey, shouldCount: false });
 					return;
-				}
-				if (countedKeys.size >= 512) {
-					countedKeys.clear();
 				}
 				countedKeys.add(continuationKey);
 				request({ continuationKey, shouldCount: true });

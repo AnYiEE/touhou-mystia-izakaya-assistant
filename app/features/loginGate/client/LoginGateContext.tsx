@@ -19,7 +19,7 @@ import type { TLoginGateMode } from '@/features/loginGate/contracts';
 
 /**
  * Host presentation state only. Server policy and metering snapshots must use
- * a separate synchronous store/ref for async cross-tab gate transactions.
+ * a separate synchronous store/ref rather than a rendered Context snapshot.
  */
 export interface ILoginGateState {
 	canSuppress: boolean;

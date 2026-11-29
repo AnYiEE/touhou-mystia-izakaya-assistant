@@ -61,7 +61,10 @@ export interface ILoginGateRequestOptions {
 export interface ILoginGateAccess {
 	bypass: () => void;
 	canSuppress: boolean;
-	request: (options: ILoginGateRequestOptions) => TLoginGateAccessMode | null;
+	prepare: () => void;
+	request: (
+		options: ILoginGateRequestOptions
+	) => { didCountEvent: boolean; mode: TLoginGateAccessMode } | null;
 	login: () => void;
 	mode: TLoginGateSurfaceMode;
 	isLoginPending: boolean;
@@ -130,7 +133,7 @@ export function useLoginGateAccess(
 			if (!result.isReevaluable) {
 				descriptorRef.current = null;
 			}
-			return result.mode;
+			return result;
 		},
 		[]
 	);
@@ -153,7 +156,13 @@ export function useLoginGateAccess(
 			};
 			setState((current) => ({ ...current, mode: 'pending' }));
 			const result = evaluateLoginGateAccess({ moduleKey, shouldCount });
-			return applyResult(token, result);
+			const appliedResult = applyResult(token, result);
+			return appliedResult === null
+				? null
+				: {
+						didCountEvent: appliedResult.didCountEvent,
+						mode: appliedResult.mode,
+					};
 		},
 		[applyResult, moduleKey]
 	);
@@ -174,6 +183,17 @@ export function useLoginGateAccess(
 		);
 	}, []);
 
+	const prepare = useCallback(() => {
+		requestTokenRef.current += 1;
+		descriptorRef.current = null;
+		canSuppressRef.current = true;
+		setState((current) =>
+			current.mode === 'pending' && current.nextRecoveryAt === null
+				? current
+				: { canSuppress: true, mode: 'pending', nextRecoveryAt: null }
+		);
+	}, []);
+
 	const reevaluate = useCallback(() => {
 		const descriptor = descriptorRef.current;
 		if (descriptor === null) {
@@ -185,32 +205,6 @@ export function useLoginGateAccess(
 		});
 		applyResult(descriptor.token, result);
 	}, [applyResult, moduleKey]);
-
-	useEffect(() => {
-		if (state.mode !== 'preview') {
-			return;
-		}
-		const descriptor = descriptorRef.current;
-		if (descriptor === null) {
-			return;
-		}
-		const result = evaluateLoginGateAccess({
-			moduleKey,
-			shouldCount: false,
-		});
-		applyResult(descriptor.token, result);
-	}, [
-		accountIsLoggedIn,
-		accountSnapshot,
-		applyResult,
-		currentUser?.id,
-		isTutorialActive,
-		moduleKey,
-		policy,
-		session.isAvailable,
-		session.isLoginPromptSuppressed,
-		state.mode,
-	]);
 
 	useEffect(() => {
 		const delay = getLoginGateRecoveryTimerDelay(state.nextRecoveryAt);
@@ -267,6 +261,7 @@ export function useLoginGateAccess(
 			}
 			applyResult(descriptor.token, {
 				canSuppress: true,
+				didCountEvent: false,
 				isReevaluable: false,
 				mode: 'full',
 				nextRecoveryAt: null,
@@ -333,10 +328,37 @@ export function useLoginGateAccess(
 		pendingAuthRef.current = null;
 		isLoginPendingRef.current = false;
 		canSuppressRef.current = true;
+		descriptorRef.current = null;
 		setState({ canSuppress: true, mode: 'full', nextRecoveryAt: null });
 		setIsLoginPending(false);
 		pending.onAuthenticated?.();
 	}, [accountSnapshot.isAuthenticated, currentUser?.id]);
+
+	useEffect(() => {
+		if (state.mode !== 'preview') {
+			return;
+		}
+		const descriptor = descriptorRef.current;
+		if (descriptor === null) {
+			return;
+		}
+		const result = evaluateLoginGateAccess({
+			moduleKey,
+			shouldCount: false,
+		});
+		applyResult(descriptor.token, result);
+	}, [
+		accountIsLoggedIn,
+		accountSnapshot,
+		applyResult,
+		currentUser?.id,
+		isTutorialActive,
+		moduleKey,
+		policy,
+		session.isAvailable,
+		session.isLoginPromptSuppressed,
+		state.mode,
+	]);
 
 	useEffect(() => {
 		lifecycleActiveRef.current = true;
@@ -362,6 +384,7 @@ export function useLoginGateAccess(
 			isLoginPending,
 			login,
 			mode: state.mode,
+			prepare,
 			request,
 			suppress,
 		}),
@@ -369,6 +392,7 @@ export function useLoginGateAccess(
 			bypass,
 			isLoginPending,
 			login,
+			prepare,
 			request,
 			state.canSuppress,
 			state.mode,

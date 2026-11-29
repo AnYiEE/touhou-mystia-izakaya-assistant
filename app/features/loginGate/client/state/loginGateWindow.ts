@@ -3,6 +3,7 @@ import { LOGIN_GATE_WINDOW_SECONDS_INFINITE } from '@/domain/loginGate/registry'
 export type TLoginGateAccessMode = 'full' | 'preview';
 
 export interface ILoginGateWindowEvaluation {
+	didCountEvent: boolean;
 	eventTimestamps: number[];
 	mode: TLoginGateAccessMode;
 	nextRecoveryAt: null | number;
@@ -51,12 +52,14 @@ export function evaluateLoginGateWindow({
 					)
 					.sort((left, right) => left - right);
 	const isAllowed = activeTimestamps.length < limitCount;
-	if (shouldCount && isAllowed) {
+	const didCountEvent = shouldCount && isAllowed;
+	if (didCountEvent) {
 		activeTimestamps.push(now);
 		activeTimestamps.sort((left, right) => left - right);
 	}
 
 	return {
+		didCountEvent,
 		eventTimestamps: activeTimestamps,
 		mode: isAllowed ? 'full' : 'preview',
 		nextRecoveryAt: getNextRecoveryAt(

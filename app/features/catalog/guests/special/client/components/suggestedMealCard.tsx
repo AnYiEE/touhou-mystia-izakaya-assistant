@@ -148,11 +148,18 @@ export default function SuggestedMealCard() {
 		suggestedMealRows,
 		suggestionGeneration,
 		suggestionRequestKey,
+		suggestionRequestSource,
 		suggestionStatus,
 	} = useSuggestedMealsViewModel();
-	const loginGateAccess = useLoginGateAccess('recommendation.suggestedMeals');
-	const { bypass: bypassLoginGate, request: requestLoginGate } =
-		loginGateAccess;
+	const loginGateAccess = useLoginGateAccess(
+		'recommendation.suggestedMeals',
+		{ initialMode: 'pending' }
+	);
+	const {
+		bypass: bypassLoginGate,
+		prepare: prepareLoginGate,
+		request: requestLoginGate,
+	} = loginGateAccess;
 	const isDocumentVisible = useDocumentVisibility();
 	const isRefreshingNoticeVisible = useDeferredRefreshingNotice(
 		suggestionStatus === 'refreshing'
@@ -165,27 +172,33 @@ export default function SuggestedMealCard() {
 		suggestedMealRows !== null && !checkLengthEmpty(suggestedMealRows);
 	const blurredPreviewCount = suggestedMealLayout === 'mobile' ? 2 : 3;
 	const handledGateRequestRef = useRef<string | null>(null);
-	const initialSuggestionRequestKeyRef = useRef(
-		isVisible && suggestionRequestKey !== 'inactive'
-			? suggestionRequestKey
-			: null
-	);
-	const shouldSkipInitialRequestRef = useRef(
-		initialSuggestionRequestKeyRef.current !== null
-	);
+	const preparedGateRequestRef = useRef<string | null>(null);
 	const isCardVisible = useElementVisibility(cardRef, hasSuggestedMealRows);
 
 	useLayoutEffect(() => {
 		if (suggestionStatus !== 'success') {
 			if (!hasSuggestedMealRows) {
+				handledGateRequestRef.current = null;
+				preparedGateRequestRef.current = null;
 				bypassLoginGate();
 			}
 			return;
 		}
 		if (!hasSuggestedMealRows) {
-			shouldSkipInitialRequestRef.current = false;
-			initialSuggestionRequestKeyRef.current = null;
+			handledGateRequestRef.current = null;
+			preparedGateRequestRef.current = null;
 			bypassLoginGate();
+			return;
+		}
+		const continuationKey = `${suggestionGeneration}:${suggestionRequestKey}`;
+		if (
+			suggestedMealRows.length > 1 &&
+			!isCardVisible &&
+			handledGateRequestRef.current !== continuationKey &&
+			preparedGateRequestRef.current !== continuationKey
+		) {
+			preparedGateRequestRef.current = continuationKey;
+			prepareLoginGate();
 			return;
 		}
 		if (
@@ -195,25 +208,25 @@ export default function SuggestedMealCard() {
 		) {
 			return;
 		}
-		const isInitialRequest =
-			shouldSkipInitialRequestRef.current &&
-			initialSuggestionRequestKeyRef.current === suggestionRequestKey;
-		shouldSkipInitialRequestRef.current = false;
-		initialSuggestionRequestKeyRef.current = null;
-		const continuationKey = `${suggestionGeneration}:${suggestionRequestKey}`;
 		if (handledGateRequestRef.current === continuationKey) {
 			return;
 		}
 		handledGateRequestRef.current = continuationKey;
-		requestLoginGate({ continuationKey, shouldCount: !isInitialRequest });
+		preparedGateRequestRef.current = null;
+		requestLoginGate({
+			continuationKey,
+			shouldCount: suggestionRequestSource === 'user',
+		});
 	}, [
 		bypassLoginGate,
 		hasSuggestedMealRows,
 		isCardVisible,
 		isDocumentVisible,
+		prepareLoginGate,
 		requestLoginGate,
 		suggestedMealRows,
 		suggestionGeneration,
+		suggestionRequestSource,
 		suggestionRequestKey,
 		suggestionStatus,
 	]);

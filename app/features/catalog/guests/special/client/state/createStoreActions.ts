@@ -31,6 +31,7 @@ import {
 	createMealValueDedupeKey,
 	createSpecialGuestRecommendationWorkflowKey,
 } from '@/features/donations/client/supportNudgePolicy';
+import { markSuggestedMealUserRequest } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 import { createSpecialGuestPlansActionsDefinition } from '@/features/specialGuestPlans/client/state/planStoreDefinition';
 
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
@@ -93,6 +94,7 @@ export const createSpecialGuestStoreActions = (
 		});
 	},
 	onGuestOrderBeverageTag(tag: TBeverageTagId) {
+		markSuggestedMealUserRequest();
 		currentStore.shared.guest.order.beverageTag.set((prev) => {
 			const tagName = BEVERAGE_TAG_MAP[tag];
 			if (prev === tag) {
@@ -108,6 +110,7 @@ export const createSpecialGuestStoreActions = (
 		});
 	},
 	onGuestOrderFoodTag(tag: TFoodTagId) {
+		markSuggestedMealUserRequest();
 		currentStore.shared.guest.order.foodTag.set((prev) => {
 			const tagName = FOOD_TAG_MAP[tag];
 			if (prev === tag) {
@@ -123,6 +126,7 @@ export const createSpecialGuestStoreActions = (
 		});
 	},
 	onGuestSelectedChange(specialGuest: TSpecialGuestId | null) {
+		markSuggestedMealUserRequest();
 		const guestName =
 			specialGuest === null
 				? null
@@ -157,6 +161,7 @@ export const createSpecialGuestStoreActions = (
 	},
 
 	onBeverageTableAction(beverage: TBeverageId) {
+		markSuggestedMealUserRequest();
 		const beverageName = beverageCatalog.getPropsById(beverage, 'name');
 		currentStore.shared.beverage.id.set(beverage);
 		trackEvent(trackEvent.category.select, 'Beverage', beverageName);
@@ -194,6 +199,7 @@ export const createSpecialGuestStoreActions = (
 		if (mealFood === null) {
 			return;
 		}
+		markSuggestedMealUserRequest();
 		const { recipe } = foodCatalog.getRecipeOwnerById(mealFood.recipeId);
 		currentStore.shared.recipe.data.set((prev) => {
 			if (
@@ -211,6 +217,7 @@ export const createSpecialGuestStoreActions = (
 	},
 
 	onFoodTableAction(food: TFoodId, recipe: TRecipeId) {
+		markSuggestedMealUserRequest();
 		const foodName = foodCatalog.getPropsById(food, 'name');
 		currentStore.shared.recipe.data.set({
 			extraIngredients: [],
@@ -292,6 +299,7 @@ export const createSpecialGuestStoreActions = (
 		currentStore.shared.guest.rating.set(rating);
 	},
 	removeMealIngredient(ingredient: TIngredientId) {
+		markSuggestedMealUserRequest();
 		currentStore.shared.recipe.data.set((prev) => {
 			if (prev !== null) {
 				prev.extraIngredients = removeLastElement(
@@ -417,6 +425,7 @@ export const createSpecialGuestStoreActions = (
 		);
 	},
 	toggleMystiaCooker() {
+		markSuggestedMealUserRequest();
 		const hasMystiaCooker = currentStore.shared.guest.hasMystiaCooker.get();
 		currentStore.shared.guest.hasMystiaCooker.set(!hasMystiaCooker);
 		const currentSpecialGuest = currentStore.shared.guest.id.get();

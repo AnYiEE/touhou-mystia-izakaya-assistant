@@ -172,7 +172,12 @@ export function LoginGateAdminClient({
 
 	const reset = useCallback(
 		(gateKey?: TLoginGateModuleKey) => {
-			if (resettingKey !== null) {
+			if (resettingKey !== null || isDirty) {
+				if (isDirty) {
+					setMessage(
+						'请先保存当前修改，或恢复已保存配置后再重置匿名记录'
+					);
+				}
 				return;
 			}
 			const actionKey = gateKey ?? 'all';
@@ -207,7 +212,7 @@ export function LoginGateAdminClient({
 					setResettingKey(null);
 				});
 		},
-		[admin.csrf_token, resettingKey]
+		[admin.csrf_token, isDirty, resettingKey]
 	);
 
 	return (
@@ -376,7 +381,9 @@ export function LoginGateAdminClient({
 								confirmAction={module.gate_key}
 								confirmLabel="确认重置"
 								icon={faArrowsRotate}
-								isDisabled={resettingKey !== null || isSaving}
+								isDisabled={
+									isDirty || resettingKey !== null || isSaving
+								}
 								isLoading={resettingKey === module.gate_key}
 								openAction={openAction}
 								size="sm"
@@ -399,7 +406,7 @@ export function LoginGateAdminClient({
 					</p>
 					<p className="mt-1 text-tiny leading-5 text-foreground-500">
 						窗口设为 0{' '}
-						时记录永不过期；修改其他窗口或重置会使记录失效，仅修改额度不会清除记录。
+						时记录永不过期；修改其他窗口或重置会使记录失效，仅修改额度不会清除记录。重置前请先保存当前修改或恢复为已保存配置。
 					</p>
 				</div>
 				<div className="flex flex-wrap justify-end gap-2">
@@ -408,7 +415,9 @@ export function LoginGateAdminClient({
 						confirmAction="reset-all"
 						confirmLabel="确认重置全部"
 						icon={faArrowsRotate}
-						isDisabled={resettingKey !== null || isSaving}
+						isDisabled={
+							isDirty || resettingKey !== null || isSaving
+						}
 						isLoading={resettingKey === 'all'}
 						openAction={openAction}
 						onConfirm={() => {

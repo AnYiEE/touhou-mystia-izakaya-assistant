@@ -135,7 +135,6 @@ export default function SiteStatusProvider({ children }: PropsWithChildren) {
 			clearInterval(intervalId);
 			inFlightControllerRef.current?.abort();
 			inFlightControllerRef.current = null;
-			setLoginGatePolicy(null);
 		};
 	}, [fetchSiteStatus, localePreference]);
 

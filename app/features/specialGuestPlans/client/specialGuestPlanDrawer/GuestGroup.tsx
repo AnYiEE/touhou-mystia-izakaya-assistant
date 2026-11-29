@@ -182,10 +182,14 @@ export default memo(function GuestGroup({
 		'recommendation.specialGuestPlans',
 		{ initialMode: 'pending', parentId: 'special-guest.plan-drawer' }
 	);
-	const { bypass: bypassLoginGate, request: requestLoginGate } =
-		loginGateAccess;
+	const {
+		bypass: bypassLoginGate,
+		prepare: prepareLoginGate,
+		request: requestLoginGate,
+	} = loginGateAccess;
 	const isDocumentVisible = useDocumentVisibility();
 	const handledGateRequestRef = useRef<string | null>(null);
+	const preparedGateRequestRef = useRef<string | null>(null);
 	const specialGuestName = specialGuestPlanCatalog.getDisplayPropsById(
 		group.specialGuest,
 		'name'
@@ -421,6 +425,9 @@ export default memo(function GuestGroup({
 	const hasVisibleResults = isExpanded && !checkLengthEmpty(renderedMeals);
 	const shouldMeterRecommendations =
 		isRecommendedSource && isExpanded && !checkLengthEmpty(renderedMeals);
+	const hasProtectedRecommendations =
+		shouldMeterRecommendations &&
+		renderedMeals.length > recommendedGateVisibleCount;
 	const isCardVisible = useElementVisibility(
 		cardRef,
 		shouldMeterRecommendations
@@ -439,12 +446,36 @@ export default memo(function GuestGroup({
 	}, [group.specialGuest, hasVisibleResults, onVisibleResultsChange]);
 
 	useLayoutEffect(() => {
-		if (shouldMeterRecommendations) {
+		if (!shouldMeterRecommendations || !hasProtectedRecommendations) {
+			handledGateRequestRef.current = null;
+			preparedGateRequestRef.current = null;
+			if (isRecommendedSource && !checkLengthEmpty(displayMeals)) {
+				prepareLoginGate();
+			} else {
+				bypassLoginGate();
+			}
 			return;
 		}
-		handledGateRequestRef.current = null;
-		bypassLoginGate();
-	}, [bypassLoginGate, shouldMeterRecommendations]);
+		const continuationKey = `${recommendationSessionKey}:${group.specialGuest}`;
+		if (
+			!isCardVisible &&
+			handledGateRequestRef.current !== continuationKey &&
+			preparedGateRequestRef.current !== continuationKey
+		) {
+			preparedGateRequestRef.current = continuationKey;
+			prepareLoginGate();
+		}
+	}, [
+		bypassLoginGate,
+		displayMeals,
+		group.specialGuest,
+		hasProtectedRecommendations,
+		isCardVisible,
+		isRecommendedSource,
+		prepareLoginGate,
+		recommendationSessionKey,
+		shouldMeterRecommendations,
+	]);
 
 	useLayoutEffect(() => {
 		if (
@@ -460,15 +491,12 @@ export default memo(function GuestGroup({
 			return;
 		}
 		handledGateRequestRef.current = continuationKey;
-		if (countedPlanGroupKeys.has(continuationKey)) {
-			requestLoginGate({ continuationKey, shouldCount: false });
-			return;
+		preparedGateRequestRef.current = null;
+		const shouldCount = !countedPlanGroupKeys.has(continuationKey);
+		const result = requestLoginGate({ continuationKey, shouldCount });
+		if (shouldCount && result?.didCountEvent === true) {
+			countedPlanGroupKeys.add(continuationKey);
 		}
-		if (countedPlanGroupKeys.size >= 512) {
-			countedPlanGroupKeys.clear();
-		}
-		countedPlanGroupKeys.add(continuationKey);
-		requestLoginGate({ continuationKey, shouldCount: true });
 	}, [
 		group.specialGuest,
 		isCardVisible,
