@@ -4,6 +4,23 @@ import { type RefObject, useEffect, useState } from 'react';
 
 const CHECK_SCROLL_OVERFLOW_PATTERN = /(?:auto|hidden|overlay|scroll)/u;
 
+export function checkElementVisibleByThreshold({
+	availableHeight,
+	elementHeight,
+	visibleHeight,
+}: {
+	availableHeight: number;
+	elementHeight: number;
+	visibleHeight: number;
+}) {
+	return (
+		availableHeight > 0 &&
+		elementHeight > 0 &&
+		visibleHeight > 0 &&
+		visibleHeight >= Math.min(elementHeight, availableHeight) * 0.25
+	);
+}
+
 function getVisibleHeight(element: HTMLElement) {
 	const rect = element.getBoundingClientRect();
 	let containerBottom = globalThis.innerHeight;
@@ -56,9 +73,11 @@ export function useElementVisibility(
 			const { availableHeight, visibleHeight } =
 				getVisibleHeight(element);
 			setIsVisible(
-				rect.height > 0 &&
-					visibleHeight >=
-						Math.min(rect.height, availableHeight) * 0.25
+				checkElementVisibleByThreshold({
+					availableHeight,
+					elementHeight: rect.height,
+					visibleHeight,
+				})
 			);
 		};
 

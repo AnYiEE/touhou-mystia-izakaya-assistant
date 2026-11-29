@@ -499,6 +499,7 @@ export default memo(function GuestGroup({
 		}
 	}, [
 		group.specialGuest,
+		hasProtectedRecommendations,
 		isCardVisible,
 		isDocumentVisible,
 		recommendationSessionKey,
