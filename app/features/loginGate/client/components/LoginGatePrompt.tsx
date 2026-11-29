@@ -50,6 +50,7 @@ interface IProps {
 	className?: string;
 	/** Shows "N more …" as the heading instead of the module title. */
 	count?: { kind: TLoginGateCountKind; value: number };
+	headingId?: string;
 	/** Right-aligns the action row and places the primary action last. */
 	isActionsEndAligned?: boolean;
 	moduleKey: TLoginGateModuleKey;
@@ -61,6 +62,7 @@ interface IProps {
 export default memo<IProps>(function LoginGatePrompt({
 	className,
 	count,
+	headingId: providedHeadingId,
 	isActionsEndAligned = false,
 	moduleKey,
 	shouldIgnoreMode = false,
@@ -78,7 +80,8 @@ export default memo<IProps>(function LoginGatePrompt({
 	} = useLoginGate();
 	const displayMode = useLoginGateDisplayMode();
 
-	const headingId = useId();
+	const generatedHeadingId = useId();
+	const headingId = providedHeadingId ?? generatedHeadingId;
 
 	if ((displayMode === 'full' && !shouldIgnoreMode) || isPending) {
 		return null;

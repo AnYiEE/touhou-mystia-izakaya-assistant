@@ -113,6 +113,9 @@ export default function NormalGuestResultCard() {
 			showTooltip();
 			return;
 		}
+		if (loginGateAccess.isLoginPending) {
+			return;
+		}
 		const valueKey = JSON.stringify({
 			beverage: normalGuestStore.shared.beverage.id.get(),
 			food: normalGuestStore.shared.recipe.data.get(),

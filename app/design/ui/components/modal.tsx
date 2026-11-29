@@ -215,6 +215,7 @@ function ModalScrollBody({
 				<ScrollMask
 					className={cn('min-h-0 flex-1 px-6 py-5', bodyClassName)}
 					containerClassName="flex min-h-0 flex-1 flex-col"
+					scrollPaddingBottom={contentBottomPadding}
 				>
 					<div style={{ paddingBottom: contentBottomPadding }}>
 						{children}

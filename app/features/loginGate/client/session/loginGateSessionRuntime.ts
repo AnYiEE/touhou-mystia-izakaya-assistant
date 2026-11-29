@@ -4,12 +4,15 @@ import { store } from '@davstack/store';
 import { BroadcastChannel } from 'broadcast-channel';
 import { useLayoutEffect } from 'react';
 
+import { createAccountClientId } from '@/features/account/client/clientId';
+
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 const LOGIN_GATE_SESSION_COOKIE = 'login_gate_prompt_suppressed';
 const LOGIN_GATE_SESSION_PROBE_COOKIE = 'login_gate_session_probe';
 const LOGIN_GATE_SESSION_CHANNEL = 'login-gate-session-v1';
+const loginGateSessionProbeCookieName = `${LOGIN_GATE_SESSION_PROBE_COOKIE}_${createAccountClientId()}`;
 
 interface ILoginGateSessionMessage {
 	isLoginPromptSuppressed: true;
@@ -42,10 +45,10 @@ function readRawCookie(name: string) {
 
 function checkSessionCookieAvailable() {
 	try {
-		document.cookie = `${LOGIN_GATE_SESSION_PROBE_COOKIE}=1; Path=/; SameSite=Lax${getCookieSuffix()}`;
+		document.cookie = `${loginGateSessionProbeCookieName}=1; Path=/; SameSite=Lax${getCookieSuffix()}`;
 		const isWritable =
-			readRawCookie(LOGIN_GATE_SESSION_PROBE_COOKIE) === '1';
-		expireCookie(LOGIN_GATE_SESSION_PROBE_COOKIE);
+			readRawCookie(loginGateSessionProbeCookieName) === '1';
+		expireCookie(loginGateSessionProbeCookieName);
 		return isWritable;
 	} catch {
 		return false;

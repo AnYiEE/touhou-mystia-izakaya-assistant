@@ -2,6 +2,7 @@
 
 import { cn } from '@heroui/theme';
 import {
+	type CSSProperties,
 	type PropsWithChildren,
 	type UIEvent,
 	memo,
@@ -18,12 +19,14 @@ import { DEFAULT_SCROLL_STATE, getScrollState } from './scrollState';
 interface IProps {
 	className?: string;
 	containerClassName?: string;
+	scrollPaddingBottom?: CSSProperties['scrollPaddingBottom'] | undefined;
 }
 
 export default memo<PropsWithChildren<IProps>>(function ScrollMask({
 	children,
 	className,
 	containerClassName,
+	scrollPaddingBottom,
 }) {
 	const { isHighAppearance } = useDesignPreferences();
 
@@ -109,6 +112,7 @@ export default memo<PropsWithChildren<IProps>>(function ScrollMask({
 					'overflow-y-auto overflow-x-hidden scrollbar-hide',
 					className
 				)}
+				style={{ scrollPaddingBottom }}
 				onScroll={handleScroll}
 			>
 				<div ref={contentRef}>{children}</div>

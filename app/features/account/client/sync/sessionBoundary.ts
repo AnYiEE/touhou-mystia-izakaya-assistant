@@ -45,12 +45,7 @@ function getActiveGuestAdoptionContext() {
 	return pendingAuth;
 }
 
-export function getLoggedInAccountContext() {
-	const guestAdoption = getActiveGuestAdoptionContext();
-	if (guestAdoption !== null) {
-		return { csrfToken: guestAdoption.csrfToken, user: guestAdoption.user };
-	}
-
+export function getAccountSessionContext() {
 	const csrfToken = accountStore.shared.csrfToken.get();
 	const user = accountStore.shared.user.get();
 
@@ -58,13 +53,25 @@ export function getLoggedInAccountContext() {
 		csrfToken === null ||
 		user === null ||
 		workspaceStore.phase.get() !== 'ready' ||
-		!checkWorkspaceAccount(workspaceStore.owner.get(), user.id) ||
-		!isFeatureModuleAllowed('account.sync')
+		!checkWorkspaceAccount(workspaceStore.owner.get(), user.id)
 	) {
 		return null;
 	}
 
 	return { csrfToken, user };
+}
+
+export function getLoggedInAccountContext() {
+	const guestAdoption = getActiveGuestAdoptionContext();
+	if (guestAdoption !== null) {
+		return { csrfToken: guestAdoption.csrfToken, user: guestAdoption.user };
+	}
+
+	const context = getAccountSessionContext();
+	if (context === null || !isFeatureModuleAllowed('account.sync')) {
+		return null;
+	}
+	return context;
 }
 
 export function getCurrentSyncAccountUser() {

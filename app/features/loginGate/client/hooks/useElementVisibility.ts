@@ -3,6 +3,7 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 
 const CHECK_SCROLL_OVERFLOW_PATTERN = /(?:auto|hidden|overlay|scroll)/u;
+const VISIBILITY_INTERSECTION_THRESHOLDS: number[] = [0, 0.25, 0.5, 0.75, 1];
 
 export function checkElementVisibleByThreshold({
 	availableHeight,
@@ -101,7 +102,9 @@ export function useElementVisibility(
 			typeof IntersectionObserver === 'undefined'
 				? null
 				: // eslint-disable-next-line compat/compat -- Progressive enhancement; resize, scroll, and delayed checks remain available without IntersectionObserver.
-					new IntersectionObserver(checkVisibility);
+					new IntersectionObserver(checkVisibility, {
+						threshold: VISIBILITY_INTERSECTION_THRESHOLDS,
+					});
 		intersectionObserver?.observe(element);
 		// Expansion animations can start from a zero-height box; recheck after
 		// the standard motion duration to support older browsers as well.

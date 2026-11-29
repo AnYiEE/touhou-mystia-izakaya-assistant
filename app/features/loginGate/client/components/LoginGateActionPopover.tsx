@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, type RefObject, memo, useRef } from 'react';
+import { type ReactNode, type RefObject, memo, useId, useRef } from 'react';
 
 import Popover, { PopoverContent } from '@/design/ui/components/popover';
 
@@ -26,6 +26,7 @@ export default memo<IProps>(function LoginGateActionPopover({
 	onOpenChange,
 }) {
 	const anchorRef = useRef<HTMLSpanElement>(null);
+	const headingId = useId();
 
 	return (
 		<Popover
@@ -40,9 +41,10 @@ export default memo<IProps>(function LoginGateActionPopover({
 			<span ref={anchorRef} className="inline-flex">
 				{children}
 			</span>
-			<PopoverContent>
+			<PopoverContent aria-labelledby={headingId}>
 				<div className="w-72 max-w-[calc(100vw-2rem)] p-2">
 					<LoginGatePrompt
+						headingId={headingId}
 						isActionsEndAligned
 						shouldIgnoreMode
 						moduleKey={moduleKey}

@@ -127,6 +127,9 @@ export default function ResultCard() {
 			showTooltip();
 			return;
 		}
+		if (loginGateAccess.isLoginPending) {
+			return;
+		}
 		const valueKey = JSON.stringify({
 			beverage: specialGuestStore.shared.beverage.id.get(),
 			food: specialGuestStore.shared.recipe.data.get(),
