@@ -1,6 +1,9 @@
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import { AccountApiError } from '@/features/account/client/api';
-import { resetAccountState } from '@/features/account/client/session';
+import {
+	hasPendingAccountStateInvalidationRefresh,
+	resetAccountState,
+} from '@/features/account/client/session';
 import { accountStore } from '@/features/account/client/state/accountStore';
 import { readAccountWorkspacePendingAuth } from '@/features/account/client/workspace/authRuntime';
 import { checkAccountWorkspaceUserId } from '@/features/account/client/workspace/ownerStorage';
@@ -64,7 +67,11 @@ export function getAccountSessionContext() {
 export function hasAccountSessionRefreshContext() {
 	return (
 		getActiveGuestAdoptionContext() !== null ||
-		getAccountSessionContext() !== null
+		getAccountSessionContext() !== null ||
+		workspaceStore.blocker.get() !== null ||
+		workspaceStore.phase.get() === 'locked' ||
+		workspaceStore.phase.get() === 'password-required' ||
+		hasPendingAccountStateInvalidationRefresh()
 	);
 }
 

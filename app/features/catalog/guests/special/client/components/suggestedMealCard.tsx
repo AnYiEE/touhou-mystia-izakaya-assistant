@@ -25,7 +25,6 @@ import Popover, {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
-import Tooltip from '@/design/ui/components/tooltip';
 import { useBreakpoint } from '@/design/ui/hooks/useBreakpoint';
 import { useMotionProps } from '@/design/ui/hooks/useMotionProps';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
@@ -64,6 +63,7 @@ import {
 } from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	checkElementVisible,
 	useElementVisibility,
@@ -866,7 +866,7 @@ export default function SuggestedMealCard() {
 													}
 												/>
 												<div className="flex items-center gap-2 xl:gap-1">
-													<Tooltip
+													<LoginGateTooltip
 														showArrow
 														content={cookerLabel}
 														offset={8}
@@ -887,8 +887,8 @@ export default function SuggestedMealCard() {
 															}
 															role="button"
 														/>
-													</Tooltip>
-													<Tooltip
+													</LoginGateTooltip>
+													<LoginGateTooltip
 														showArrow
 														content={foodLabel}
 														offset={4}
@@ -909,7 +909,7 @@ export default function SuggestedMealCard() {
 															}
 															role="button"
 														/>
-													</Tooltip>
+													</LoginGateTooltip>
 													<Plus
 														size={0.75}
 														className="mx-2 md:mx-0 lg:mx-2 xl:mx-0"
@@ -929,7 +929,7 @@ export default function SuggestedMealCard() {
 																}
 															}}
 														>
-															<Tooltip
+															<LoginGateTooltip
 																showArrow
 																content={
 																	beverageAlternativesLabel
@@ -953,7 +953,7 @@ export default function SuggestedMealCard() {
 																		/>
 																	</PopoverTrigger>
 																</span>
-															</Tooltip>
+															</LoginGateTooltip>
 															<PopoverContent>
 																<div className="flex max-w-64 flex-col gap-1 p-1">
 																	<div className="flex items-center justify-between gap-2">
@@ -984,7 +984,7 @@ export default function SuggestedMealCard() {
 																								SUGGESTED_MEAL_ALTERNATIVE_STATUS_LABEL_KEYS.ready
 																							)}
 																		</span>
-																		<Tooltip
+																		<LoginGateTooltip
 																			showArrow
 																			content={
 																				beverageDetailsLabel
@@ -1010,7 +1010,7 @@ export default function SuggestedMealCard() {
 																					'guests.suggestedMeal.originalBeverage'
 																				)}
 																			</Button>
-																		</Tooltip>
+																		</LoginGateTooltip>
 																	</div>
 																	{!checkLengthEmpty(
 																		beverageAlternatives
@@ -1035,7 +1035,7 @@ export default function SuggestedMealCard() {
 																							}
 																						);
 																					return (
-																						<Tooltip
+																						<LoginGateTooltip
 																							key={
 																								alternativeBeverage
 																							}
@@ -1137,7 +1137,7 @@ export default function SuggestedMealCard() {
 																									)}
 																								</span>
 																							</span>
-																						</Tooltip>
+																						</LoginGateTooltip>
 																					);
 																				}
 																			)}
@@ -1147,7 +1147,7 @@ export default function SuggestedMealCard() {
 															</PopoverContent>
 														</Popover>
 													) : (
-														<Tooltip
+														<LoginGateTooltip
 															showArrow
 															content={
 																beverageDetailsLabel
@@ -1172,7 +1172,7 @@ export default function SuggestedMealCard() {
 																}
 																role="button"
 															/>
-														</Tooltip>
+														</LoginGateTooltip>
 													)}
 												</div>
 												<Plus
@@ -1190,7 +1190,7 @@ export default function SuggestedMealCard() {
 																{ name }
 															);
 															return (
-																<Tooltip
+																<LoginGateTooltip
 																	key={`${id}-${index}`}
 																	showArrow
 																	content={
@@ -1216,7 +1216,7 @@ export default function SuggestedMealCard() {
 																		}
 																		role="button"
 																	/>
-																</Tooltip>
+																</LoginGateTooltip>
 															);
 														}
 													)}
@@ -1261,7 +1261,7 @@ export default function SuggestedMealCard() {
 																				}
 																			}}
 																		>
-																			<Tooltip
+																			<LoginGateTooltip
 																				showArrow
 																				content={
 																					hasAlternativesLoaded &&
@@ -1294,7 +1294,7 @@ export default function SuggestedMealCard() {
 																						/>
 																					</PopoverTrigger>
 																				</span>
-																			</Tooltip>
+																			</LoginGateTooltip>
 																			<PopoverContent>
 																				<div className="flex flex-col gap-1 p-1">
 																					<span className="text-tiny text-default-700">
@@ -1341,7 +1341,7 @@ export default function SuggestedMealCard() {
 																											}
 																										);
 																									return (
-																										<Tooltip
+																										<LoginGateTooltip
 																											key={
 																												alternativeIngredient
 																											}
@@ -1371,7 +1371,7 @@ export default function SuggestedMealCard() {
 																												}
 																												role="button"
 																											/>
-																										</Tooltip>
+																										</LoginGateTooltip>
 																									);
 																								}
 																							)}

@@ -5,7 +5,6 @@ import {
 	type IPopoverProps,
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
-import Tooltip from '@/design/ui/components/tooltip';
 import { useBreakpoint } from '@/design/ui/hooks/useBreakpoint';
 
 import { BeverageCatalog } from '@/domain/catalog/food/BeverageCatalog';
@@ -35,6 +34,7 @@ import {
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
 import { trackSupportMealRating } from '@/features/donations/client/state/supportNudgeStore';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import { specialGuestPlansMessages } from '@/features/specialGuestPlans/client/messages';
 import type { IResolvedSpecialGuestPlanGroup } from '@/features/specialGuestPlans/contracts';
 
@@ -193,7 +193,11 @@ export default memo<{
 					}
 				/>
 				<div className="flex items-center gap-1 md:gap-2 min-[1202px]:gap-1">
-					<Tooltip showArrow content={cookerLabel} offset={8}>
+					<LoginGateTooltip
+						showArrow
+						content={cookerLabel}
+						offset={8}
+					>
 						<Sprite
 							recordId={cooker}
 							size={1.5}
@@ -204,8 +208,8 @@ export default memo<{
 							aria-label={cookerLabel}
 							role="button"
 						/>
-					</Tooltip>
-					<Tooltip showArrow content={foodLabel} offset={4}>
+					</LoginGateTooltip>
+					<LoginGateTooltip showArrow content={foodLabel} offset={4}>
 						<Sprite
 							recordId={displayFood.id}
 							size={2}
@@ -216,12 +220,16 @@ export default memo<{
 							aria-label={foodLabel}
 							role="button"
 						/>
-					</Tooltip>
+					</LoginGateTooltip>
 					<Plus
 						className="mx-0 md:mx-1 min-[1202px]:mx-0"
 						size={0.75}
 					/>
-					<Tooltip showArrow content={beverageLabel} offset={4}>
+					<LoginGateTooltip
+						showArrow
+						content={beverageLabel}
+						offset={4}
+					>
 						<Sprite
 							recordId={beverage}
 							size={2}
@@ -232,7 +240,7 @@ export default memo<{
 							aria-label={beverageLabel}
 							role="button"
 						/>
-					</Tooltip>
+					</LoginGateTooltip>
 				</div>
 				<Plus className="mx-0 md:mx-1 min-[1202px]:mx-0" size={0.75} />
 				<div className="relative min-w-0">

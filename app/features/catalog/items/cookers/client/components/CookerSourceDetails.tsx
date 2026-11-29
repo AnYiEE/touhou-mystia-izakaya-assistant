@@ -1,7 +1,5 @@
 import { Fragment } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { CookerCatalog } from '@/domain/catalog/items/CookerCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { ICooker } from '@/domain/data/cookers/schema';
@@ -24,6 +22,7 @@ import {
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -80,7 +79,7 @@ function renderCurrencyItemPrice(
 				className="inline-flex"
 				variant="icon"
 			>
-				<Tooltip
+				<LoginGateTooltip
 					showArrow
 					content={t('items.source.actionCurrency', {
 						label: currencyItemName,
@@ -104,7 +103,7 @@ function renderCurrencyItemPrice(
 						})}
 						role="button"
 					/>
-				</Tooltip>
+				</LoginGateTooltip>
 			</LoginGateProtectedContent>
 		</span>
 	);
@@ -129,7 +128,7 @@ function renderCookerItemPrice(
 				className="inline-flex"
 				variant="icon"
 			>
-				<Tooltip
+				<LoginGateTooltip
 					showArrow
 					content={t('items.source.actionCooker', {
 						label: cookerName,
@@ -149,7 +148,7 @@ function renderCookerItemPrice(
 						})}
 						role="button"
 					/>
-				</Tooltip>
+				</LoginGateTooltip>
 			</LoginGateProtectedContent>
 		</span>
 	);

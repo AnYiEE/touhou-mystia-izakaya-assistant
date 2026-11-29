@@ -19,6 +19,7 @@ import Price from '@/features/catalog/shared/client/components/Price';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -138,7 +139,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 								className="inline-flex"
 								variant="icon"
 							>
-								<Tooltip
+								<LoginGateTooltip
 									showArrow
 									content={cooker.name}
 									offset={1}
@@ -150,7 +151,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 										size={1.5}
 										className="mr-2"
 									/>
-								</Tooltip>
+								</LoginGateTooltip>
 							</LoginGateProtectedContent>
 							{ingredients.map((ingredient, index) => {
 								const ingredientName =
@@ -169,7 +170,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 										key={`${ingredient}-${index}`}
 										variant="icon"
 									>
-										<Tooltip
+										<LoginGateTooltip
 											showArrow
 											content={ingredientLabel}
 											offset={1}
@@ -189,7 +190,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 												aria-label={ingredientLabel}
 												role="button"
 											/>
-										</Tooltip>
+										</LoginGateTooltip>
 									</LoginGateProtectedContent>
 								);
 							})}

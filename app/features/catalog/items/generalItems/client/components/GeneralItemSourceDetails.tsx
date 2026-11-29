@@ -1,7 +1,5 @@
 import { Fragment, memo, useMemo } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { IGeneralItem } from '@/domain/data/generalItems/schema';
@@ -25,6 +23,7 @@ import {
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	TaskMapLinks,
@@ -119,7 +118,7 @@ const GeneralItemSource = memo<{
 						className="inline-flex"
 						variant="icon"
 					>
-						<Tooltip
+						<LoginGateTooltip
 							showArrow
 							content={actionLabel}
 							offset={1}
@@ -139,7 +138,7 @@ const GeneralItemSource = memo<{
 								aria-label={actionLabel}
 								role="button"
 							/>
-						</Tooltip>
+						</LoginGateTooltip>
 					</LoginGateProtectedContent>
 				</span>
 				{t('items.source.holdingSuffix')}

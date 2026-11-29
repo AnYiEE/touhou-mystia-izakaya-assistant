@@ -6,7 +6,6 @@ import Popover, {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
-import Tooltip from '@/design/ui/components/tooltip';
 
 import { CookerCatalog as CookerCatalogModel } from '@/domain/catalog/items/CookerCatalog';
 import {
@@ -36,6 +35,7 @@ import { ItemShareButton } from '@/features/itemSharing/client/components/ItemSh
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
 import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -85,7 +85,7 @@ const CookerEffect = memo<{
 							offset={3}
 							size="sm"
 						>
-							<Tooltip
+							<LoginGateTooltip
 								showArrow
 								content={t('items.cooker.mystiaOnly')}
 								offset={1}
@@ -103,7 +103,7 @@ const CookerEffect = memo<{
 										</span>
 									</PopoverTrigger>
 								</span>
-							</Tooltip>
+							</LoginGateTooltip>
 							<PopoverContent>
 								{t('items.cooker.mystiaOnly')}
 							</PopoverContent>

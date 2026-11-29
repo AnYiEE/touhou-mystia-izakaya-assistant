@@ -33,6 +33,7 @@ import {
 } from '@/features/catalog/items/shared/sourceReferenceFormatting';
 import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	CollectionPointMapLink,
@@ -317,7 +318,7 @@ export default function IngredientSourceDetails({ from, id }: IProps) {
 																offset={2}
 																size="sm"
 															>
-																<Tooltip
+																<LoginGateTooltip
 																	content={
 																		tooltipContent
 																	}
@@ -343,7 +344,7 @@ export default function IngredientSourceDetails({ from, id }: IProps) {
 																			</span>
 																		</PopoverTrigger>
 																	</span>
-																</Tooltip>
+																</LoginGateTooltip>
 																<PopoverContent>
 																	{
 																		tooltipContent

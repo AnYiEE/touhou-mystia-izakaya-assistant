@@ -1,7 +1,5 @@
 import { Fragment } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { IClothes } from '@/domain/data/clothes/schema';
 import { formatSchedulerLabels } from '@/domain/data/labels/schedulerFacts';
@@ -23,6 +21,7 @@ import {
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -86,7 +85,7 @@ function renderClothesSource(
 						className="inline-flex"
 						variant="icon"
 					>
-						<Tooltip
+						<LoginGateTooltip
 							showArrow
 							content={t('items.source.actionCurrency', {
 								label: currencyItemName,
@@ -110,7 +109,7 @@ function renderClothesSource(
 								})}
 								role="button"
 							/>
-						</Tooltip>
+						</LoginGateTooltip>
 					</LoginGateProtectedContent>
 				</span>
 				{t('items.source.parenthesisClose')}

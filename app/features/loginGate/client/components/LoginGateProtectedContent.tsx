@@ -1,7 +1,14 @@
 'use client';
 
 import { cn } from '@heroui/theme';
-import { type PropsWithChildren, memo, useEffect, useRef } from 'react';
+import {
+	type PropsWithChildren,
+	createContext,
+	memo,
+	useContext,
+	useEffect,
+	useRef,
+} from 'react';
 
 import {
 	useLoginGate,
@@ -12,6 +19,12 @@ interface IProps {
 	as?: 'div' | 'span';
 	className?: string | undefined;
 	variant?: 'content' | 'icon' | 'tachie';
+}
+
+const LoginGateProtectedContentContext = createContext(false);
+
+export function useIsLoginGateProtectedContent() {
+	return useContext(LoginGateProtectedContentContext);
 }
 
 /**
@@ -53,43 +66,46 @@ export default memo<IProps & PropsWithChildren>(
 		}, [isPending, isProtected, primaryActionRef]);
 
 		return (
-			<Component
-				ref={(node: HTMLDivElement | HTMLSpanElement | null) => {
-					elementRef.current = node;
-				}}
-				onBlurCapture={(event) => {
-					if (
-						event.relatedTarget instanceof Node &&
-						elementRef.current?.contains(event.relatedTarget) ===
-							true
-					) {
-						return;
-					}
-					if (!isProtectedRef.current) {
-						hadFocusRef.current = false;
-					}
-				}}
-				onFocusCapture={() => {
-					hadFocusRef.current = true;
-				}}
-				inert={isProtected}
-				className={cn(className, {
-					'login-gate-protected-content':
-						!isIcon && !isTachie && displayMode === 'preview',
-					'login-gate-protected-content-revealing':
-						!isIcon && !isTachie && displayMode === 'revealing',
-					'login-gate-protected-icon':
-						isIcon && displayMode === 'preview',
-					'login-gate-protected-icon-revealing':
-						isIcon && displayMode === 'revealing',
-					'login-gate-protected-tachie':
-						isTachie && displayMode === 'preview',
-					'login-gate-protected-tachie-revealing':
-						isTachie && displayMode === 'revealing',
-				})}
-			>
-				{children}
-			</Component>
+			<LoginGateProtectedContentContext value={isProtected}>
+				<Component
+					ref={(node: HTMLDivElement | HTMLSpanElement | null) => {
+						elementRef.current = node;
+					}}
+					onBlurCapture={(event) => {
+						if (
+							event.relatedTarget instanceof Node &&
+							elementRef.current?.contains(
+								event.relatedTarget
+							) === true
+						) {
+							return;
+						}
+						if (!isProtectedRef.current) {
+							hadFocusRef.current = false;
+						}
+					}}
+					onFocusCapture={() => {
+						hadFocusRef.current = true;
+					}}
+					inert={isProtected}
+					className={cn(className, {
+						'login-gate-protected-content':
+							!isIcon && !isTachie && displayMode === 'preview',
+						'login-gate-protected-content-revealing':
+							!isIcon && !isTachie && displayMode === 'revealing',
+						'login-gate-protected-icon':
+							isIcon && displayMode === 'preview',
+						'login-gate-protected-icon-revealing':
+							isIcon && displayMode === 'revealing',
+						'login-gate-protected-tachie':
+							isTachie && displayMode === 'preview',
+						'login-gate-protected-tachie-revealing':
+							isTachie && displayMode === 'revealing',
+					})}
+				>
+					{children}
+				</Component>
+			</LoginGateProtectedContentContext>
 		);
 	}
 );

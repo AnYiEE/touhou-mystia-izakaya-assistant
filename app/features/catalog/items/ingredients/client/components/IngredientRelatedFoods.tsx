@@ -6,7 +6,6 @@ import Popover, {
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
 import PressElement from '@/design/ui/components/pressElement';
-import Tooltip from '@/design/ui/components/tooltip';
 
 import { isAvailableWithHiddenDlcs } from '@/domain/availability';
 import { getDlcLabel } from '@/domain/availability/localizedLabels';
@@ -24,6 +23,7 @@ import {
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
@@ -101,7 +101,7 @@ export default function IngredientRelatedFoods({
 												className="inline-flex"
 												key={id}
 											>
-												<Tooltip
+												<LoginGateTooltip
 													showArrow
 													closeDelay={0}
 													content={label}
@@ -138,7 +138,7 @@ export default function IngredientRelatedFoods({
 														</LoginGateProtectedContent>
 														{name}
 													</PressElement>
-												</Tooltip>
+												</LoginGateTooltip>
 											</LoginGateProtectedContent>
 										))}
 									</div>

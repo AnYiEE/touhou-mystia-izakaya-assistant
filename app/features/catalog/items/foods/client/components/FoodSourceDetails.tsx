@@ -1,8 +1,6 @@
 import isObject from 'lodash/isObject.js';
 import { Fragment } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { TCurrencyItemId } from '@/domain/data/currencyItems/types';
@@ -27,6 +25,7 @@ import {
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -70,7 +69,12 @@ function CurrencyItemPrice({
 	return (
 		<span className="inline-flex items-center">
 			<Price showSymbol={false}>{amount}×</Price>
-			<Tooltip showArrow content={actionLabel} offset={1} size="sm">
+			<LoginGateTooltip
+				showArrow
+				content={actionLabel}
+				offset={1}
+				size="sm"
+			>
 				<Sprite
 					target="currency_item"
 					recordId={currencyItem}
@@ -85,7 +89,7 @@ function CurrencyItemPrice({
 					aria-label={actionLabel}
 					role="button"
 				/>
-			</Tooltip>
+			</LoginGateTooltip>
 		</span>
 	);
 }
