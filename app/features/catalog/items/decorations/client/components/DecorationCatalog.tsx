@@ -29,6 +29,7 @@ import { renderContentDlcSections } from '@/features/catalog/shared/client/rende
 import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import {
 	CollaborationMapLink,
 	DecorationMapLink,
@@ -59,6 +60,7 @@ function DecorationSource({ from }: { from: TDecorationSource }) {
 			<>
 				<SpecialGuestBondReference
 					level={level}
+					shouldProtectIcon
 					specialGuest={specialGuest}
 				/>
 				{'task' in from && (
@@ -168,35 +170,44 @@ export default memo<IProps>(function DecorationCatalog({ data }) {
 							<span className="font-semibold">
 								{t('items.source.from')}
 							</span>
-							{getDecorationSources(from).map(
-								(source, sourceIndex) => (
-									<Fragment key={sourceIndex}>
-										{sourceIndex > 0 &&
-											t('items.source.listSeparator')}
-										<DecorationSource from={source} />
-										{'collaboration' in source && (
-											<CollaborationMapLink itemId={id} />
-										)}
-										{'completion' in source && (
-											<DecorationMapLink itemId={id} />
-										)}
-										{'task' in source && (
-											<TaskMapLinks
-												itemId={id}
-												task={
-													source.task.startEventLabel
-												}
-											/>
-										)}
-									</Fragment>
-								)
-							)}
+							<LoginGateProtectedContent as="span">
+								{getDecorationSources(from).map(
+									(source, sourceIndex) => (
+										<Fragment key={sourceIndex}>
+											{sourceIndex > 0 &&
+												t('items.source.listSeparator')}
+											<DecorationSource from={source} />
+											{'collaboration' in source && (
+												<CollaborationMapLink
+													itemId={id}
+												/>
+											)}
+											{'completion' in source && (
+												<DecorationMapLink
+													itemId={id}
+												/>
+											)}
+											{'task' in source && (
+												<TaskMapLinks
+													itemId={id}
+													task={
+														source.task
+															.startEventLabel
+													}
+												/>
+											)}
+										</Fragment>
+									)
+								)}
+							</LoginGateProtectedContent>
 						</p>
 						<p className="text-cjk-flow">
 							<span className="font-semibold">
 								{t('items.source.effect')}
 							</span>
-							{effect}
+							<LoginGateProtectedContent as="span">
+								{effect}
+							</LoginGateProtectedContent>
 						</p>
 					</ItemPopoverCard>
 				</ItemPopoverContent>

@@ -31,6 +31,7 @@ import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -167,40 +168,48 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 								<span className="font-semibold">
 									{t('items.source.effect')}
 								</span>
-								{Array.isArray(effect) ? (
-									(effect[1] as boolean) ? (
-										<Popover showArrow offset={3} size="sm">
-											<Tooltip
+								<LoginGateProtectedContent as="span">
+									{Array.isArray(effect) ? (
+										(effect[1] as boolean) ? (
+											<Popover
 												showArrow
-												content={t(
-													'items.cooker.mystiaOnly'
-												)}
-												offset={1}
+												offset={3}
 												size="sm"
 											>
-												<span className="underline-dotted-offset2 cursor-pointer">
-													<PopoverTrigger>
-														<span
-															tabIndex={0}
-															className={
-																CLASSNAME_FOCUS_VISIBLE_OUTLINE
-															}
-														>
-															{effect[0]}
-														</span>
-													</PopoverTrigger>
-												</span>
-											</Tooltip>
-											<PopoverContent>
-												{t('items.cooker.mystiaOnly')}
-											</PopoverContent>
-										</Popover>
+												<Tooltip
+													showArrow
+													content={t(
+														'items.cooker.mystiaOnly'
+													)}
+													offset={1}
+													size="sm"
+												>
+													<span className="underline-dotted-offset2 cursor-pointer">
+														<PopoverTrigger>
+															<span
+																tabIndex={0}
+																className={
+																	CLASSNAME_FOCUS_VISIBLE_OUTLINE
+																}
+															>
+																{effect[0]}
+															</span>
+														</PopoverTrigger>
+													</span>
+												</Tooltip>
+												<PopoverContent>
+													{t(
+														'items.cooker.mystiaOnly'
+													)}
+												</PopoverContent>
+											</Popover>
+										) : (
+											effect[0]
+										)
 									) : (
-										effect[0]
-									)
-								) : (
-									effect
-								)}
+										effect
+									)}
+								</LoginGateProtectedContent>
 							</p>
 						)}
 					</ItemPopoverCard>

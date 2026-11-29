@@ -29,6 +29,7 @@ import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -123,9 +124,13 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 							<span className="font-semibold">
 								{t('items.source.changeDecoration')}
 							</span>
-							{t(
-								izakaya ? 'items.source.yes' : 'items.source.no'
-							)}
+							<LoginGateProtectedContent as="span">
+								{t(
+									izakaya
+										? 'items.source.yes'
+										: 'items.source.no'
+								)}
+							</LoginGateProtectedContent>
 						</p>
 						<p>
 							<span className="font-semibold">
@@ -148,11 +153,13 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 									</span>
 								</PopoverTrigger>
 								<PopoverContent>
-									<Tachie
-										alt={name}
-										src={getClothesTachiePath(id)}
-										width={240}
-									/>
+									<LoginGateProtectedContent variant="tachie">
+										<Tachie
+											alt={name}
+											src={getClothesTachiePath(id)}
+											width={240}
+										/>
+									</LoginGateProtectedContent>
 								</PopoverContent>
 							</Popover>
 						</p>

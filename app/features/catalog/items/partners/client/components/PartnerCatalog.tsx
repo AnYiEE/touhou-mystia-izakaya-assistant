@@ -35,6 +35,7 @@ import { renderContentDlcSections } from '@/features/catalog/shared/client/rende
 import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -176,40 +177,50 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 							<span className="font-semibold">
 								{t('items.source.from')}
 							</span>
-							{formatPartnerSource(from, t)}
+							<LoginGateProtectedContent as="span">
+								{formatPartnerSource(from, t)}
+							</LoginGateProtectedContent>
 						</p>
 						<p>
 							<span className="font-semibold">
 								{t('items.source.pay')}
 							</span>
-							{pay}%
+							<LoginGateProtectedContent as="span">
+								{pay}%
+							</LoginGateProtectedContent>
 						</p>
 						<p>
 							<span className="font-semibold">
 								{t('items.source.movingSpeed')}
 							</span>
-							{t(
-								CATALOG_ITEMS_SPEED_LABEL_MESSAGE_KEYS[
-									speed.moving
-								]
-							)}
+							<LoginGateProtectedContent as="span">
+								{t(
+									CATALOG_ITEMS_SPEED_LABEL_MESSAGE_KEYS[
+										speed.moving
+									]
+								)}
+							</LoginGateProtectedContent>
 						</p>
 						<p>
 							<span className="font-semibold">
 								{t('items.source.workingSpeed')}
 							</span>
-							{t(
-								CATALOG_ITEMS_SPEED_LABEL_MESSAGE_KEYS[
-									speed.working
-								]
-							)}
+							<LoginGateProtectedContent as="span">
+								{t(
+									CATALOG_ITEMS_SPEED_LABEL_MESSAGE_KEYS[
+										speed.working
+									]
+								)}
+							</LoginGateProtectedContent>
 						</p>
 						{effect !== null && (
 							<p className="text-cjk-flow">
 								<span className="font-semibold">
 									{t('items.source.effect')}
 								</span>
-								{effect}
+								<LoginGateProtectedContent as="span">
+									{effect}
+								</LoginGateProtectedContent>
 							</p>
 						)}
 						<p>
@@ -233,11 +244,13 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 									</span>
 								</PopoverTrigger>
 								<PopoverContent>
-									<Tachie
-										alt={name}
-										src={getPartnerTachiePath(id)}
-										width={240}
-									/>
+									<LoginGateProtectedContent variant="tachie">
+										<Tachie
+											alt={name}
+											src={getPartnerTachiePath(id)}
+											width={240}
+										/>
+									</LoginGateProtectedContent>
 								</PopoverContent>
 							</Popover>
 						</p>

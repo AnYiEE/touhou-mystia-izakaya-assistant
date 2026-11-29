@@ -51,6 +51,8 @@ import {
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
+import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -62,6 +64,7 @@ import {
 } from './suggestedMealCopy';
 
 const REFRESHING_NOTICE_DELAY_MS = 160;
+const SUGGESTED_MEAL_LAYOUT_BREAKPOINT = { desktop: 768, mobile: 0 } as const;
 const STATUS_NOTICE_ANIMATE = { height: 'auto', opacity: 1 } as const;
 const STATUS_NOTICE_HIDDEN = { height: 0, opacity: 0 } as const;
 const RATING_AVATAR_CLASS_NAMES = {
@@ -98,6 +101,10 @@ export default function SuggestedMealCard() {
 	const { breakpoint: placement } = useBreakpoint(
 		{ left: 1280, top: -1 },
 		'top'
+	);
+	const { breakpoint: suggestedMealLayout } = useBreakpoint(
+		SUGGESTED_MEAL_LAYOUT_BREAKPOINT,
+		'mobile'
 	);
 	const {
 		availableFoodCookers,
@@ -137,6 +144,7 @@ export default function SuggestedMealCard() {
 	const cardRef = useRef<HTMLDivElement | null>(null);
 	const hasSuggestedMealRows =
 		suggestedMealRows !== null && !checkLengthEmpty(suggestedMealRows);
+	const blurredPreviewCount = suggestedMealLayout === 'mobile' ? 2 : 3;
 
 	useSupportRecommendationTracking({
 		cardRef,
@@ -611,8 +619,23 @@ export default function SuggestedMealCard() {
 							{t(SUGGESTED_MEAL_STATUS_MESSAGE_KEYS.loading)}
 						</Placeholder>
 					) : hasSuggestedMealRows ? (
-						suggestedMealRows.map(
-							(
+						<LoginGateList
+							countKind="recommendations"
+							items={suggestedMealRows}
+							maxBlurredItems={blurredPreviewCount}
+							maxHeight="none"
+							overlay={
+								<LoginGatePrompt
+									count={{
+										kind: 'recommendations',
+										value: suggestedMealRows.length - 1,
+									}}
+									moduleKey="recommendation.suggestedMeals"
+									variant="card"
+								/>
+							}
+							blurContentClassName="space-y-3"
+							renderItem={(
 								{
 									alternativesStatus,
 									beverage,
@@ -637,7 +660,8 @@ export default function SuggestedMealCard() {
 									ratingKey,
 									visibleExtraIngredients,
 								},
-								loopIndex
+								_loopIndex,
+								{ isLast }
 							) => {
 								const rating =
 									getEvaluationLabelByKey(ratingKey);
@@ -1309,14 +1333,11 @@ export default function SuggestedMealCard() {
 												</Button>
 											</div>
 										</div>
-										{loopIndex <
-											suggestedMealRows.length - 1 && (
-											<Divider />
-										)}
+										{!isLast && <Divider />}
 									</Fragment>
 								);
-							}
-						)
+							}}
+						/>
 					) : suggestionStatus === 'error' ? (
 						<Placeholder className="py-4">
 							{t(SUGGESTED_MEAL_STATUS_MESSAGE_KEYS.failed)}

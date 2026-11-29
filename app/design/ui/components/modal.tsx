@@ -35,6 +35,7 @@ import {
 interface IProps extends Omit<ModalProps, 'children'> {
 	children: ReactNode | ((onClose: () => void) => ReactNode);
 	classNames?: ModalProps['classNames'] & { content?: string };
+	footer?: ReactNode;
 	scrollMode?: 'mask' | 'shadow';
 	scrollShadow?: boolean;
 	scrollShadowSize?: number;
@@ -46,6 +47,7 @@ interface IModalPresentationProps extends IProps {
 
 interface IModalScrollBodyProps {
 	bodyClassName?: NonNullable<ModalProps['classNames']>['body'];
+	footer?: ReactNode;
 	isHighAppearance: boolean;
 	scrollMode: 'mask' | 'none' | 'shadow';
 	scrollShadowSize: number;
@@ -77,14 +79,18 @@ const MODAL_MOTION_PROPS = {
 function ModalScrollBody({
 	bodyClassName,
 	children,
+	footer,
 	isHighAppearance,
 	scrollMode,
 	scrollShadowSize,
 }: PropsWithChildren<IModalScrollBodyProps>) {
 	const scrollElementRef = useRef<HTMLDivElement>(null);
 	const contentElementRef = useRef<HTMLDivElement>(null);
+	const footerRef = useRef<HTMLDivElement>(null);
+
 	const [scrollState, setScrollState] =
 		useState<IScrollState>(DEFAULT_SCROLL_STATE);
+	const [footerHeight, setFooterHeight] = useState(0);
 
 	const updateScrollState = useCallback(
 		(element = scrollElementRef.current) => {
@@ -159,6 +165,35 @@ function ModalScrollBody({
 		};
 	}, [scrollMode, updateScrollState]);
 
+	useEffect(() => {
+		const footerElement = footerRef.current;
+		if (footerElement === null) {
+			setFooterHeight(0);
+			return;
+		}
+
+		const updateFooterHeight = () => {
+			setFooterHeight(footerElement.getBoundingClientRect().height);
+		};
+
+		updateFooterHeight();
+
+		if (typeof ResizeObserver === 'undefined') {
+			globalThis.addEventListener('resize', updateFooterHeight);
+			return () => {
+				globalThis.removeEventListener('resize', updateFooterHeight);
+			};
+		}
+
+		// eslint-disable-next-line compat/compat -- Progressive enhancement; initial measurement still runs without ResizeObserver.
+		const resizeObserver = new ResizeObserver(updateFooterHeight);
+		resizeObserver.observe(footerElement);
+
+		return () => {
+			resizeObserver.disconnect();
+		};
+	}, [footer]);
+
 	const scrollShadowStyle = {
 		height: scrollShadowSize,
 	} satisfies CSSProperties;
@@ -166,15 +201,24 @@ function ModalScrollBody({
 	const scrollShadowBackgroundClassName = isHighAppearance
 		? 'from-background/95 via-background/60 dark:from-background/90 dark:via-background/50'
 		: 'from-background via-background/70 dark:from-content1 dark:via-content1/70';
+	const contentBottomPadding =
+		footerHeight === 0 ? undefined : `${footerHeight + 24}px`;
 
 	return (
-		<ModalBody className="relative min-h-0 gap-0 overflow-hidden p-0">
+		<ModalBody
+			className={cn(
+				'relative min-h-0 gap-0 p-0',
+				footer === undefined ? 'overflow-hidden' : 'overflow-visible'
+			)}
+		>
 			{scrollMode === 'mask' ? (
 				<ScrollMask
 					className={cn('min-h-0 flex-1 px-6 py-5', bodyClassName)}
 					containerClassName="flex min-h-0 flex-1 flex-col"
 				>
-					{children}
+					<div style={{ paddingBottom: contentBottomPadding }}>
+						{children}
+					</div>
 				</ScrollMask>
 			) : (
 				<div
@@ -190,6 +234,7 @@ function ModalScrollBody({
 							'flex flex-col gap-3 px-6 py-2',
 							bodyClassName
 						)}
+						style={{ paddingBottom: contentBottomPadding }}
 					>
 						{children}
 					</div>
@@ -207,16 +252,26 @@ function ModalScrollBody({
 						)}
 						style={scrollShadowStyle}
 					/>
-					<div
-						aria-hidden
-						className={cn(
-							'pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t to-transparent transition-opacity motion-reduce:transition-none',
-							scrollShadowBackgroundClassName,
-							scrollState.bottom ? 'opacity-100' : 'opacity-0'
-						)}
-						style={scrollShadowStyle}
-					/>
+					{footer === undefined && (
+						<div
+							aria-hidden
+							className={cn(
+								'pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t to-transparent transition-opacity motion-reduce:transition-none',
+								scrollShadowBackgroundClassName,
+								scrollState.bottom ? 'opacity-100' : 'opacity-0'
+							)}
+							style={scrollShadowStyle}
+						/>
+					)}
 				</>
+			)}
+
+			{footer !== undefined && (
+				<div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-6 pb-3">
+					<div ref={footerRef} className="pointer-events-auto">
+						{footer}
+					</div>
+				</div>
 			)}
 		</ModalBody>
 	);
@@ -228,6 +283,7 @@ export const ModalPresentation = memo<IModalPresentationProps>(
 		children,
 		classNames,
 		disableAnimation,
+		footer,
 		isDismissable = true,
 		isKeyboardDismissDisabled,
 		isOpen = false,
@@ -322,6 +378,7 @@ export const ModalPresentation = memo<IModalPresentationProps>(
 					{(onModalClose) => (
 						<ModalScrollBody
 							bodyClassName={bodyClassName}
+							footer={footer}
 							isHighAppearance={isHighAppearance}
 							scrollMode={resolvedScrollMode}
 							scrollShadowSize={scrollShadowSize}

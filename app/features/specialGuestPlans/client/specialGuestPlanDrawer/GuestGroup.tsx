@@ -18,6 +18,7 @@ import Placeholder from '@/design/ui/components/placeholder';
 import { type IPopoverProps } from '@/design/ui/components/popover';
 import { selectionToKnownValues } from '@/design/ui/components/selectionKeys';
 import Tooltip from '@/design/ui/components/tooltip';
+import { useBreakpoint } from '@/design/ui/hooks/useBreakpoint';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
@@ -39,6 +40,8 @@ import {
 	getBeverageTagLabel,
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
+import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
+import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
 import { recommendationPreferencesFacade } from '@/features/preferences/client/recommendationPreferencesFacade';
 import { specialGuestPlansMessages } from '@/features/specialGuestPlans/client/messages';
 import { specialGuestPlansStore } from '@/features/specialGuestPlans/client/state/store';
@@ -55,10 +58,27 @@ import {
 	isGuestGroupToggleGuarded,
 	isSpecialGuestPlanInteractiveTarget,
 } from './dom';
-import { getDrawerMealGridClassName } from './drawerLayout';
+import {
+	DRAWER_MEAL_GRID_BREAKPOINTS,
+	getDrawerMealGridClassName,
+} from './drawerLayout';
 
 const DRAWER_RECOMMENDED_MEAL_RENDER_BATCH_SIZE = 12;
 const RECOMMENDED_FILTER_ALL_KEY = '__all__';
+const RECOMMENDED_GATE_PREVIEW_COUNTS = {
+	four: 12,
+	mobile: 2,
+	single: 3,
+	three: 9,
+	two: 6,
+} as const;
+const RECOMMENDED_GATE_VISIBLE_COUNTS = {
+	four: 4,
+	mobile: 1,
+	single: 1,
+	three: 3,
+	two: 2,
+} as const;
 const COLLAPSE_ANIMATE = {
 	height: 'auto',
 	opacity: 1,
@@ -119,6 +139,16 @@ export default memo(function GuestGroup({
 	const isReducedMotion = useReducedMotion();
 	const isControlsCollapsed =
 		specialGuestPlansStore.shared.drawer.isControlsCollapsed.use();
+	const { breakpoint: recommendedGateLayout } = useBreakpoint(
+		isControlsCollapsed
+			? DRAWER_MEAL_GRID_BREAKPOINTS.collapsed
+			: DRAWER_MEAL_GRID_BREAKPOINTS.expanded,
+		'mobile'
+	);
+	const recommendedGatePreviewCount =
+		RECOMMENDED_GATE_PREVIEW_COUNTS[recommendedGateLayout];
+	const recommendedGateVisibleCount =
+		RECOMMENDED_GATE_VISIBLE_COUNTS[recommendedGateLayout];
 	const hiddenBeverages = specialGuestPlanCatalogPort.hiddenBeverages.use();
 	const hiddenDlcs = specialGuestPlanCatalogPort.hiddenDlcs.use();
 	const hiddenFoods = specialGuestPlanCatalogPort.hiddenFoods.use();
@@ -859,24 +889,53 @@ export default memo(function GuestGroup({
 											isControlsCollapsed,
 										})}
 									>
-										{renderedMeals.map((meal) => (
-											<MealRow
-												key={`${group.specialGuest}:${meal.source}:${meal.dataIndex ?? meal.visibleIndex}`}
-												meal={meal}
-												onOpenBeverage={onOpenBeverage}
-												onOpenCooker={onOpenCooker}
-												onOpenIngredient={
-													onOpenIngredient
-												}
-												onOpenFood={onOpenFood}
-												popoverPortalProps={
-													popoverPortalProps
-												}
-												specialGuest={
-													group.specialGuest
-												}
-											/>
-										))}
+										<LoginGateList
+											countKind="recommendations"
+											items={renderedMeals}
+											maxBlurredItems={
+												recommendedGatePreviewCount
+											}
+											maxHeight="none"
+											overlay={
+												<LoginGatePrompt
+													count={{
+														kind: 'recommendations',
+														value:
+															filteredDisplayMeals.length -
+															recommendedGateVisibleCount,
+													}}
+													moduleKey="recommendation.specialGuestPlans"
+													variant="card"
+												/>
+											}
+											blurClassName="col-span-full"
+											blurContentClassName={getDrawerMealGridClassName(
+												{ isControlsCollapsed }
+											)}
+											visibleCount={
+												recommendedGateVisibleCount
+											}
+											renderItem={(meal) => (
+												<MealRow
+													key={`${group.specialGuest}:${meal.source}:${meal.dataIndex ?? meal.visibleIndex}`}
+													meal={meal}
+													onOpenBeverage={
+														onOpenBeverage
+													}
+													onOpenCooker={onOpenCooker}
+													onOpenIngredient={
+														onOpenIngredient
+													}
+													onOpenFood={onOpenFood}
+													popoverPortalProps={
+														popoverPortalProps
+													}
+													specialGuest={
+														group.specialGuest
+													}
+												/>
+											)}
+										/>
 									</div>
 								</>
 							)}

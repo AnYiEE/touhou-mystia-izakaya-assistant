@@ -4,6 +4,7 @@ import CollectibleCatalog from '@/features/catalog/items/collectibles/client/com
 import { catalogItemsMessages } from '@/features/catalog/items/shared/messages';
 import type { TItemData } from '@/features/catalog/shared/contracts';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -31,7 +32,9 @@ export default function GeneralItemsCatalog({
 							<span className="font-semibold">
 								{t('items.source.effect')}
 							</span>
-							{effects.join('；')}
+							<LoginGateProtectedContent as="span">
+								{effects.join('；')}
+							</LoginGateProtectedContent>
 						</p>
 					)}
 				</>

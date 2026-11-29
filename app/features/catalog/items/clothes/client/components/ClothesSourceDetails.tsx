@@ -22,6 +22,7 @@ import {
 	type TShareableItemId,
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -61,6 +62,7 @@ function renderClothesSource(
 		return (
 			<SpecialGuestBondReference
 				level={level}
+				shouldProtectIcon
 				specialGuest={specialGuest}
 			/>
 		);
@@ -79,31 +81,37 @@ function renderClothesSource(
 				{t('items.source.parenthesisOpen')}
 				<span className="inline-flex items-center">
 					<Price showSymbol={false}>{amount}×</Price>
-					<Tooltip
-						showArrow
-						content={t('items.source.actionCurrency', {
-							label: currencyItemName,
-						})}
-						offset={1}
-						size="sm"
+					<LoginGateProtectedContent
+						as="span"
+						className="inline-flex"
+						variant="icon"
 					>
-						<Sprite
-							target="currency_item"
-							recordId={currencyItem}
-							size={1.25}
-							onPress={() => {
-								openWindow(
-									'currencies',
-									currencyItem,
-									currencyItemName
-								);
-							}}
-							aria-label={t('items.source.actionCurrency', {
+						<Tooltip
+							showArrow
+							content={t('items.source.actionCurrency', {
 								label: currencyItemName,
 							})}
-							role="button"
-						/>
-					</Tooltip>
+							offset={1}
+							size="sm"
+						>
+							<Sprite
+								target="currency_item"
+								recordId={currencyItem}
+								size={1.25}
+								onPress={() => {
+									openWindow(
+										'currencies',
+										currencyItem,
+										currencyItemName
+									);
+								}}
+								aria-label={t('items.source.actionCurrency', {
+									label: currencyItemName,
+								})}
+								role="button"
+							/>
+						</Tooltip>
+					</LoginGateProtectedContent>
 				</span>
 				{t('items.source.parenthesisClose')}
 			</>
@@ -149,27 +157,33 @@ export default function ClothesSourceDetails({ from, id, openWindow }: IProps) {
 		return null;
 	}
 
+	const sourceContent = getSourceEntries<IClothes['from']>(from).map(
+		(item, fromIndex) => (
+			<Fragment key={fromIndex}>
+				{fromIndex > 0 && t('items.source.listSeparator')}
+				{renderClothesSource(item, openWindow, locale, t)}
+				{'buy' in item && (
+					<MerchantMapLink
+						itemId={id}
+						reference={item.buy.merchant}
+					/>
+				)}
+				{'collaboration' in item && (
+					<CollaborationMapLink itemId={id} />
+				)}
+				{'taskReward' in item && (
+					<TaskMapLinks itemId={id} task={item.taskReward.task} />
+				)}
+			</Fragment>
+		)
+	);
+
 	return (
 		<p className="text-cjk-flow">
 			<span className="font-semibold">{t('items.source.from')}</span>
-			{getSourceEntries<IClothes['from']>(from).map((item, fromIndex) => (
-				<Fragment key={fromIndex}>
-					{fromIndex > 0 && t('items.source.listSeparator')}
-					{renderClothesSource(item, openWindow, locale, t)}
-					{'buy' in item && (
-						<MerchantMapLink
-							itemId={id}
-							reference={item.buy.merchant}
-						/>
-					)}
-					{'collaboration' in item && (
-						<CollaborationMapLink itemId={id} />
-					)}
-					{'taskReward' in item && (
-						<TaskMapLinks itemId={id} task={item.taskReward.task} />
-					)}
-				</Fragment>
-			))}
+			<LoginGateProtectedContent as="span">
+				{sourceContent}
+			</LoginGateProtectedContent>
 		</p>
 	);
 }

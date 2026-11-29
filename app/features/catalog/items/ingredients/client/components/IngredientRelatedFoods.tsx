@@ -23,6 +23,7 @@ import {
 	type TShareableItemId,
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
@@ -95,39 +96,50 @@ export default function IngredientRelatedFoods({
 									</p>
 									<div className="grid h-min grid-cols-2 content-start justify-items-start gap-x-4 gap-y-2">
 										{foods.map(({ id, name }) => (
-											<Tooltip
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
 												key={id}
-												showArrow
-												closeDelay={0}
-												content={label}
-												offset={1}
-												size="sm"
 											>
-												<PressElement
-													onPress={() => {
-														openWindow(
-															'foods',
-															id,
-															name
-														);
-													}}
-													aria-label={label}
-													role="button"
-													tabIndex={0}
-													className={cn(
-														'underline-dotted-offset2 inline-flex cursor-pointer items-center text-tiny',
-														CLASSNAME_FOCUS_VISIBLE_OUTLINE
-													)}
+												<Tooltip
+													showArrow
+													closeDelay={0}
+													content={label}
+													offset={1}
+													size="sm"
 												>
-													<Sprite
-														target="food"
-														recordId={id}
-														size={1}
-														className="mr-0.5"
-													/>
-													{name}
-												</PressElement>
-											</Tooltip>
+													<PressElement
+														onPress={() => {
+															openWindow(
+																'foods',
+																id,
+																name
+															);
+														}}
+														aria-label={label}
+														role="button"
+														tabIndex={0}
+														className={cn(
+															'underline-dotted-offset2 inline-flex cursor-pointer items-center text-tiny',
+															CLASSNAME_FOCUS_VISIBLE_OUTLINE
+														)}
+													>
+														<LoginGateProtectedContent
+															as="span"
+															className="inline-flex"
+															variant="icon"
+														>
+															<Sprite
+																target="food"
+																recordId={id}
+																size={1}
+																className="mr-0.5"
+															/>
+														</LoginGateProtectedContent>
+														{name}
+													</PressElement>
+												</Tooltip>
+											</LoginGateProtectedContent>
 										))}
 									</div>
 								</div>

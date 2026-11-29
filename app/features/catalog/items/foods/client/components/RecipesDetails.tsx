@@ -18,6 +18,7 @@ import { catalogItemsMessages } from '@/features/catalog/items/shared/messages';
 import Price from '@/features/catalog/shared/client/components/Price';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -69,12 +70,14 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 								<span className="font-semibold">
 									{t('items.recipes.id')}
 								</span>
-								<span
-									className="inline-block font-mono"
-									style={recipeIdStyle}
-								>
-									<Price showSymbol={false}>{id}</Price>
-								</span>
+								<LoginGateProtectedContent as="span">
+									<span
+										className="inline-block font-mono"
+										style={recipeIdStyle}
+									>
+										<Price showSymbol={false}>{id}</Price>
+									</span>
+								</LoginGateProtectedContent>
 							</p>
 							{cookTime.min !== 0 && (
 								<p>
@@ -117,30 +120,38 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 											{t('items.recipes.cookTimeNote')}
 										</PopoverContent>
 									</Popover>
-									{t('items.recipes.seconds', {
-										seconds: cookTime.max,
-									})}
-									<span className="mx-0.5">➞</span>
-									{t('items.recipes.seconds', {
-										seconds: cookTime.min,
-									})}
+									<LoginGateProtectedContent as="span">
+										{t('items.recipes.seconds', {
+											seconds: cookTime.max,
+										})}
+										<span className="mx-0.5">➞</span>
+										{t('items.recipes.seconds', {
+											seconds: cookTime.min,
+										})}
+									</LoginGateProtectedContent>
 								</p>
 							)}
 						</div>
 						<div className="flex flex-wrap gap-x-2 gap-y-1 rounded border border-default-200/60 bg-default-200/40 px-1.5 py-0.5 dark:border-default-200/40 dark:bg-default-200/20">
-							<Tooltip
-								showArrow
-								content={cooker.name}
-								offset={1}
-								size="sm"
+							<LoginGateProtectedContent
+								as="span"
+								className="inline-flex"
+								variant="icon"
 							>
-								<Sprite
-									target="cooker"
-									recordId={cooker.id}
-									size={1.5}
-									className="mr-2"
-								/>
-							</Tooltip>
+								<Tooltip
+									showArrow
+									content={cooker.name}
+									offset={1}
+									size="sm"
+								>
+									<Sprite
+										target="cooker"
+										recordId={cooker.id}
+										size={1.5}
+										className="mr-2"
+									/>
+								</Tooltip>
+							</LoginGateProtectedContent>
 							{ingredients.map((ingredient, index) => {
 								const ingredientName =
 									ingredientCatalog.getDisplayPropsById(
@@ -152,28 +163,34 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 									{ label: ingredientName }
 								);
 								return (
-									<Tooltip
-										showArrow
+									<LoginGateProtectedContent
+										as="span"
+										className="inline-flex"
 										key={`${ingredient}-${index}`}
-										content={ingredientLabel}
-										offset={1}
-										size="sm"
+										variant="icon"
 									>
-										<Sprite
-											target="ingredient"
-											recordId={ingredient}
-											size={1.5}
-											onPress={() => {
-												openWindow(
-													'ingredients',
-													ingredient,
-													ingredientName
-												);
-											}}
-											aria-label={ingredientLabel}
-											role="button"
-										/>
-									</Tooltip>
+										<Tooltip
+											showArrow
+											content={ingredientLabel}
+											offset={1}
+											size="sm"
+										>
+											<Sprite
+												target="ingredient"
+												recordId={ingredient}
+												size={1.5}
+												onPress={() => {
+													openWindow(
+														'ingredients',
+														ingredient,
+														ingredientName
+													);
+												}}
+												aria-label={ingredientLabel}
+												role="button"
+											/>
+										</Tooltip>
+									</LoginGateProtectedContent>
 								);
 							})}
 						</div>

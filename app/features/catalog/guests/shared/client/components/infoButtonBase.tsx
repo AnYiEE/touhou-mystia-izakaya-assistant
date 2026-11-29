@@ -1,6 +1,7 @@
 import { faChevronRight, faInfo } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Accordion, type AccordionProps } from '@heroui/accordion';
+import { type HTMLMotionProps } from 'framer-motion';
 import {
 	Fragment,
 	memo,
@@ -15,11 +16,14 @@ import Button from '@/design/ui/components/button';
 import SiteInfoBase from '@/design/ui/components/siteInfo';
 import Tooltip from '@/design/ui/components/tooltip';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
+import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
 import { useParams } from '@/features/appShell/client/navigation/useParams';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import { GUEST_INFO_QUERY_PARAM } from '@/features/catalog/guests/shared/navigation';
 import { trackSupportGuestInfo } from '@/features/donations/client/state/supportNudgeStore';
+import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
+import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
 import {
 	CoordinatedModal,
 	requestOverlayClose,
@@ -37,6 +41,47 @@ const INFO_ACCORDION_ITEM_CLASSES = {
 	title: 'text-xl font-bold',
 	trigger: 'p-0',
 } as const;
+const GUEST_INFO_MODAL_CLASS_NAMES = {
+	base: 'h-[calc(var(--safe-h-dvh)-2rem)] sm:h-[calc(var(--safe-h-dvh)-8rem)]',
+} as const;
+const INFO_ACCORDION_MOTION_PROPS = {
+	variants: {
+		enter: {
+			height: 'auto',
+			opacity: 1,
+			overflowY: 'unset',
+			transition: {
+				height: {
+					bounce: 0,
+					type: 'spring',
+					visualDuration: MOTION_DURATION_S.slow,
+				},
+				opacity: {
+					duration: MOTION_DURATION_S.slow,
+					ease: MOTION_EASE.standard,
+					type: 'tween',
+				},
+			},
+		},
+		exit: {
+			height: 0,
+			opacity: 0,
+			overflowY: 'hidden',
+			transition: {
+				height: {
+					bounce: 0,
+					type: 'spring',
+					visualDuration: MOTION_DURATION_S.slow,
+				},
+				opacity: {
+					duration: MOTION_DURATION_S.slow,
+					ease: MOTION_EASE.standard,
+					type: 'tween',
+				},
+			},
+		},
+	},
+} satisfies HTMLMotionProps<'section'>;
 
 export function SiteInfo() {
 	return (
@@ -70,8 +115,12 @@ const GUEST_CARD_INFO_ACTIONS = [
 	{ accordionKey: 'rating', messageKey: 'guests.info.ratingConversations' },
 ] as const;
 
-type TGuestCardInfoSectionKey =
+export type TGuestCardInfoSectionKey =
 	(typeof GUEST_CARD_INFO_ACTIONS)[number]['accordionKey'];
+
+const DEFAULT_CARD_INFO_ACTION_SECTIONS = GUEST_CARD_INFO_ACTIONS.map(
+	({ accordionKey }) => accordionKey
+);
 
 interface IGuestCardInfoSectionButtonProps {
 	label: string;
@@ -101,20 +150,31 @@ const GuestCardInfoSectionButton = memo<IGuestCardInfoSectionButtonProps>(
 );
 
 interface IGuestCardInfoActionProps {
+	availableSectionKeys: ReadonlyArray<TGuestCardInfoSectionKey>;
 	onDefaultPress: () => void;
 	onSectionPress: (sectionKey: TGuestCardInfoSectionKey) => void;
 }
 
 const GuestCardInfoAction = memo<IGuestCardInfoActionProps>(
-	function GuestCardInfoAction({ onDefaultPress, onSectionPress }) {
+	function GuestCardInfoAction({
+		availableSectionKeys,
+		onDefaultPress,
+		onSectionPress,
+	}) {
 		const { t } = useI18n(catalogGuestsMessages);
+		const availableSectionKeySet = new Set(availableSectionKeys);
 
 		return (
 			<div
 				data-customer-info-entry
-				className="grid grid-cols-[repeat(4,minmax(0,1fr))_1.75rem] divide-x divide-default-200/50 border-t border-default-200/50 bg-default/20 shadow-[inset_0_1px_2px_rgba(0,0,0,0.08),inset_0_-1px_0_rgba(255,255,255,0.35)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),inset_0_-1px_0_rgba(255,255,255,0.04)]"
+				className="grid divide-x divide-default-200/50 border-t border-default-200/50 bg-default/20 shadow-[inset_0_1px_2px_rgba(0,0,0,0.08),inset_0_-1px_0_rgba(255,255,255,0.35)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),inset_0_-1px_0_rgba(255,255,255,0.04)]"
+				style={{
+					gridTemplateColumns: `repeat(${availableSectionKeys.length},minmax(0,1fr)) 1.75rem`,
+				}}
 			>
-				{GUEST_CARD_INFO_ACTIONS.map(({ accordionKey, messageKey }) => (
+				{GUEST_CARD_INFO_ACTIONS.filter(({ accordionKey }) =>
+					availableSectionKeySet.has(accordionKey)
+				).map(({ accordionKey, messageKey }) => (
 					<GuestCardInfoSectionButton
 						key={accordionKey}
 						label={t(messageKey)}
@@ -163,6 +223,8 @@ interface IProps extends Pick<
 	'children' | 'defaultExpandedKeys'
 > {
 	cardInfoActionContainer?: HTMLElement | null;
+	cardInfoActionSections?: ReadonlyArray<TGuestCardInfoSectionKey>;
+	hasProtectedContent?: boolean;
 	onButtonPress?: () => void;
 	overlayId: TOverlayId;
 	supportGuest?: { id: number; kind: 'normal' | 'special' };
@@ -170,13 +232,16 @@ interface IProps extends Pick<
 
 export default memo<IProps>(function InfoButtonBase({
 	cardInfoActionContainer,
+	cardInfoActionSections = DEFAULT_CARD_INFO_ACTION_SECTIONS,
 	children,
 	defaultExpandedKeys,
+	hasProtectedContent = true,
 	onButtonPress,
 	overlayId,
 	supportGuest,
 }) {
 	const { t } = useI18n(catalogGuestsMessages);
+	const loginGateDisplayMode = useLoginGateDisplayMode();
 	const isReducedMotion = useReducedMotion();
 	const { params, replaceState } = useParams();
 	const vibrate = useVibrate();
@@ -267,6 +332,7 @@ export default memo<IProps>(function InfoButtonBase({
 			? null
 			: createPortal(
 					<GuestCardInfoAction
+						availableSectionKeys={cardInfoActionSections}
 						onDefaultPress={handleDefaultPress}
 						onSectionPress={handleSectionPress}
 					/>,
@@ -279,7 +345,16 @@ export default memo<IProps>(function InfoButtonBase({
 				? iconButton
 				: cardInfoAction}
 			<CoordinatedModal
+				classNames={GUEST_INFO_MODAL_CLASS_NAMES}
 				coordination={coordination}
+				footer={
+					hasProtectedContent && loginGateDisplayMode !== 'full' ? (
+						<LoginGatePrompt
+							moduleKey="guest.details"
+							variant="bar"
+						/>
+					) : undefined
+				}
 				isOpen={isOpened}
 				onClose={handleClose}
 			>
@@ -287,6 +362,7 @@ export default memo<IProps>(function InfoButtonBase({
 					isCompact
 					defaultExpandedKeys={initialExpandedKeys}
 					disableAnimation={isReducedMotion}
+					motionProps={INFO_ACCORDION_MOTION_PROPS}
 					selectionMode="multiple"
 					itemClasses={INFO_ACCORDION_ITEM_CLASSES}
 				>
