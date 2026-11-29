@@ -19,10 +19,25 @@ export function useItemPopoverState(
 				: key,
 		[defaultOpenedPopover]
 	);
+	const getLoginGateOpenRequest = useCallback(
+		(recordId: number) =>
+			defaultOpenedPopover?.recordId === recordId
+				? {
+						requestId: defaultOpenedPopover.requestId,
+						source: defaultOpenedPopover.source,
+					}
+				: null,
+		[defaultOpenedPopover]
+	);
 	const checkShouldEffect = useCallback<(recordId: number) => boolean>(
 		() => true,
 		[]
 	);
 
-	return { checkDefaultOpen, checkShouldEffect, getPopoverKey };
+	return {
+		checkDefaultOpen,
+		checkShouldEffect,
+		getLoginGateOpenRequest,
+		getPopoverKey,
+	};
 }

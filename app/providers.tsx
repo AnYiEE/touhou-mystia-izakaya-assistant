@@ -27,6 +27,7 @@ import CompatibleBrowser from './features/appShell/client/CompatibleBrowser';
 import { startCatalogLocalizationClient } from './features/catalog/shared/client/localization/catalogLocalizationRuntime';
 import DonationModal from './features/donations/client/DonationModal';
 import DonationNudge from './features/donations/client/components/DonationNudge';
+import { LoginGateSessionBootstrap } from './features/loginGate/client/session/loginGateSessionRuntime';
 import { OverlayCoordinatorHost } from './features/overlays/client';
 import DesignPreferencesConnector from './features/preferences/client/designPreferencesConnector';
 import { startPreferencesClient } from './features/preferences/client/startPreferencesClient';
@@ -94,15 +95,20 @@ function ProviderStack({
 	const locale = useHydratedLocale(initialLocale, routeLocale);
 
 	return (
-		<SiteStatusProvider>
-			<DesignPreferencesConnector>
-				<I18nProvider locale={locale}>
-					<HeroUIProvider locale={locale} navigate={router.push}>
-						<ProgressBarProvider>{children}</ProgressBarProvider>
-					</HeroUIProvider>
-				</I18nProvider>
-			</DesignPreferencesConnector>
-		</SiteStatusProvider>
+		<>
+			<LoginGateSessionBootstrap />
+			<SiteStatusProvider>
+				<DesignPreferencesConnector>
+					<I18nProvider locale={locale}>
+						<HeroUIProvider locale={locale} navigate={router.push}>
+							<ProgressBarProvider>
+								{children}
+							</ProgressBarProvider>
+						</HeroUIProvider>
+					</I18nProvider>
+				</DesignPreferencesConnector>
+			</SiteStatusProvider>
+		</>
 	);
 }
 

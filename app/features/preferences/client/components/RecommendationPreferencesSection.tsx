@@ -1,6 +1,7 @@
 import { Select, SelectItem } from '@heroui/select';
+import { type Selection } from '@heroui/table';
 import { cn } from '@heroui/theme';
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Heading from '@/design/ui/components/heading';
@@ -14,6 +15,10 @@ import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
 import type { TPreferenceTargetKey } from '@/features/preferences/contracts';
+import {
+	markSuggestedMealUserRequest,
+	suggestedMealsUiStore,
+} from '@/features/recommendations/client/state/suggestedMealsUiStore';
 
 import { isChineseLocale } from '@/shared/i18n/locale';
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -56,6 +61,32 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 	const isChinese = isChineseLocale(locale);
 	const isEnglish = locale === 'en';
 	const isJapanese = locale === 'ja';
+
+	const setUserSelection = useCallback(
+		(
+			selection: Selection,
+			currentSelection: ReadonlySet<unknown>,
+			setSelection: (selection: Selection) => void,
+			shouldMark = true
+		) => {
+			if (selection === 'all') {
+				return;
+			}
+			const nextKeys = new Set([...selection].map(String));
+			const isChanged =
+				nextKeys.size !== currentSelection.size ||
+				[...currentSelection].some(
+					(value) => !nextKeys.has(String(value))
+				);
+			if (isChanged) {
+				if (shouldMark) {
+					markSuggestedMealUserRequest();
+				}
+				setSelection(selection);
+			}
+		},
+		[]
+	);
 
 	const popoverProps = useMemo(
 		() => ({ motionProps: selectMotionProps }),
@@ -131,9 +162,14 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 			>
 				<SwitchItem
 					isSelected={isSuggestEnabled}
-					onValueChange={
-						globalStore.persistence.suggestMeals.enabled.set
-					}
+					onValueChange={(enabled) => {
+						if (enabled !== isSuggestEnabled) {
+							markSuggestedMealUserRequest();
+							globalStore.persistence.suggestMeals.enabled.set(
+								enabled
+							);
+						}
+					}}
 					aria-label={t(
 						isSuggestEnabled
 							? 'preferences.recommendation.card.disableAria'
@@ -159,9 +195,15 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						selectionMode="single"
 						size="sm"
 						variant="flat"
-						onSelectionChange={
-							globalStore.suggestMealSortProfile.set
-						}
+						onSelectionChange={(selection) => {
+							setUserSelection(
+								selection,
+								suggestSortProfile,
+								globalStore.suggestMealSortProfile.set,
+								suggestedMealsUiStore.sortProfileOverride.get() ===
+									null
+							);
+						}}
 						aria-label={t(
 							'preferences.recommendation.sortProfile.aria'
 						)}
@@ -192,9 +234,13 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						selectedKeys={suggestMaxResults}
 						size="sm"
 						variant="flat"
-						onSelectionChange={
-							globalStore.maxSuggestMealResults.set
-						}
+						onSelectionChange={(selection) => {
+							setUserSelection(
+								selection,
+								suggestMaxResults,
+								globalStore.maxSuggestMealResults.set
+							);
+						}}
 						aria-label={t(
 							'preferences.recommendation.maxResults.aria'
 						)}
@@ -225,7 +271,13 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						selectedKeys={suggestMaxRating}
 						size="sm"
 						variant="flat"
-						onSelectionChange={globalStore.maxSuggestMealRating.set}
+						onSelectionChange={(selection) => {
+							setUserSelection(
+								selection,
+								suggestMaxRating,
+								globalStore.maxSuggestMealRating.set
+							);
+						}}
 						aria-label={t(
 							'preferences.recommendation.maxRating.aria'
 						)}
@@ -262,9 +314,13 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						selectedKeys={suggestMaxExtraIngredients}
 						size="sm"
 						variant="flat"
-						onSelectionChange={
-							globalStore.maxSuggestMealExtraIngredients.set
-						}
+						onSelectionChange={(selection) => {
+							setUserSelection(
+								selection,
+								suggestMaxExtraIngredients,
+								globalStore.maxSuggestMealExtraIngredients.set
+							);
+						}}
 						aria-label={t(
 							'preferences.recommendation.maxExtraIngredients.aria'
 						)}

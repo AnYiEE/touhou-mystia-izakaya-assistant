@@ -20,6 +20,7 @@ import {
 
 let accountStateRequestGeneration = 0;
 let activeAccountStateRefresh: Promise<TAccountMeResponse | null> | null = null;
+let accountStateInvalidationRefreshPending = false;
 let accountStateRefreshPending = false;
 
 function requestAccountStateTrailingRefresh() {
@@ -353,12 +354,25 @@ export function refreshAccountState() {
 }
 
 export function refreshAccountStateFromInvalidation(): Promise<void> {
+	accountStateInvalidationRefreshPending = true;
 	if (activeAccountStateRefresh !== null) {
 		advanceAccountStateRequestGeneration();
-		return activeAccountStateRefresh.then(() => {});
+		return activeAccountStateRefresh.then((result) => {
+			if (result !== null) {
+				accountStateInvalidationRefreshPending = false;
+			}
+		});
 	}
 
-	return refreshAccountState().then(() => {});
+	return refreshAccountState().then((result) => {
+		if (result !== null) {
+			accountStateInvalidationRefreshPending = false;
+		}
+	});
+}
+
+export function hasPendingAccountStateInvalidationRefresh() {
+	return accountStateInvalidationRefreshPending;
 }
 
 const accountSessionRefreshPort = {

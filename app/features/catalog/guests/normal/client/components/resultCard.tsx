@@ -1,5 +1,5 @@
 import { cn } from '@heroui/theme';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -23,6 +23,11 @@ import {
 } from '@/features/catalog/guests/shared/client/components/resultCardAtoms';
 import SlidingSprite from '@/features/catalog/guests/shared/client/components/slidingSprite';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
+import {
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
+import LoginGateActionPopover from '@/features/loginGate/client/components/LoginGateActionPopover';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -36,6 +41,9 @@ export default function NormalGuestResultCard() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { t } = useI18n(catalogGuestsMessages);
 	const vibrate = useVibrate();
+	const loginGateAccess = useLoginGateAccess('meal.save');
+	const [isSaveGateOpen, setIsSaveGateOpen] = useState(false);
+	const saveRequestIdRef = useRef(0);
 
 	const resultCardClassNames = useMemo(
 		() => ({
@@ -95,14 +103,63 @@ export default function NormalGuestResultCard() {
 		[vibrate]
 	);
 
+	const executeSave = useCallback(() => {
+		vibrate();
+		normalGuestStore.saveMealResult();
+	}, [vibrate]);
+
 	const handleSaveButtonPress = useCallback(() => {
 		if (isSaveButtonDisabled) {
 			showTooltip();
-		} else {
-			vibrate();
-			normalGuestStore.saveMealResult();
+			return;
 		}
-	}, [isSaveButtonDisabled, showTooltip, vibrate]);
+		if (loginGateAccess.isLoginPending) {
+			return;
+		}
+		const valueKey = JSON.stringify({
+			beverage: normalGuestStore.shared.beverage.id.get(),
+			food: normalGuestStore.shared.recipe.data.get(),
+			guest: normalGuestStore.shared.guest.id.get(),
+			rating: normalGuestStore.shared.guest.rating.get(),
+		});
+		const executeCurrentSave = () => {
+			const latestValueKey = JSON.stringify({
+				beverage: normalGuestStore.shared.beverage.id.get(),
+				food: normalGuestStore.shared.recipe.data.get(),
+				guest: normalGuestStore.shared.guest.id.get(),
+				rating: normalGuestStore.shared.guest.rating.get(),
+			});
+			if (latestValueKey === valueKey) {
+				executeSave();
+			}
+		};
+		const result = loginGateAccess.request({
+			continuationKey: `normal:${currentNormalGuest}:${valueKey}:${++saveRequestIdRef.current}`,
+			onAuthenticated: executeCurrentSave,
+			onSuppressed: executeCurrentSave,
+			shouldCount: true,
+		});
+		if (result === null) {
+			return;
+		}
+		if (result.mode === 'full') {
+			executeCurrentSave();
+		} else {
+			setIsSaveGateOpen(true);
+		}
+	}, [
+		currentNormalGuest,
+		executeSave,
+		isSaveButtonDisabled,
+		loginGateAccess,
+		showTooltip,
+	]);
+
+	useEffect(() => {
+		if (loginGateAccess.mode === 'full') {
+			setIsSaveGateOpen(false);
+		}
+	}, [loginGateAccess.mode]);
 
 	let content: IFadeMotionDivProps['children'];
 	let contentClassName: IFadeMotionDivProps['className'];
@@ -254,35 +311,51 @@ export default function NormalGuestResultCard() {
 							}
 						/>
 					</div>
-					<Tooltip
-						showArrow
-						content={t('guests.resultCard.pickOrderedFoodToSave')}
-						isOpen={isShowSaveButtonTooltip}
+					<LoginGateActionPopover
+						isOpen={isSaveGateOpen}
+						moduleKey="meal.save"
+						onOpenChange={setIsSaveGateOpen}
 					>
-						<Button
-							color="primary"
-							disableAnimation={isSaveButtonDisabled}
-							size="sm"
-							variant="flat"
-							onPress={handleSaveButtonPress}
-							aria-label={t('guests.resultCard.saveMealAria', {
-								status:
-									currentRating === null
-										? t('guests.resultCard.unrated')
-										: t('guests.resultCard.ratedAs', {
-												rating: getEvaluationLabelByKey(
-													currentRating
-												),
-											}),
-							})}
-							className={cn(
-								'!transition motion-reduce:!transition-none md:w-auto',
-								{ 'opacity-disabled': isSaveButtonDisabled }
+						<Tooltip
+							showArrow
+							content={t(
+								'guests.resultCard.pickOrderedFoodToSave'
 							)}
+							isOpen={isShowSaveButtonTooltip}
 						>
-							{t('guests.resultCard.saveMeal')}
-						</Button>
-					</Tooltip>
+							<Button
+								color="primary"
+								disableAnimation={isSaveButtonDisabled}
+								size="sm"
+								variant="flat"
+								onPress={() => {
+									handleSaveButtonPress();
+								}}
+								aria-label={t(
+									'guests.resultCard.saveMealAria',
+									{
+										status:
+											currentRating === null
+												? t('guests.resultCard.unrated')
+												: t(
+														'guests.resultCard.ratedAs',
+														{
+															rating: getEvaluationLabelByKey(
+																currentRating
+															),
+														}
+													),
+									}
+								)}
+								className={cn(
+									'!transition motion-reduce:!transition-none md:w-auto',
+									{ 'opacity-disabled': isSaveButtonDisabled }
+								)}
+							>
+								{t('guests.resultCard.saveMeal')}
+							</Button>
+						</Tooltip>
+					</LoginGateActionPopover>
 				</div>
 			</Card>
 		);
@@ -292,12 +365,14 @@ export default function NormalGuestResultCard() {
 	}
 
 	return (
-		<FadeMotionDiv
-			target={contentTarget}
-			variant={contentVariant}
-			className={contentClassName}
-		>
-			{content}
-		</FadeMotionDiv>
+		<LoginGateSurface access={loginGateAccess}>
+			<FadeMotionDiv
+				target={contentTarget}
+				variant={contentVariant}
+				className={contentClassName}
+			>
+				{content}
+			</FadeMotionDiv>
+		</LoginGateSurface>
 	);
 }

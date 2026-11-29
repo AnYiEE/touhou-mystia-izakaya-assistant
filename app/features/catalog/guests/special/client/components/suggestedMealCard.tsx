@@ -4,7 +4,14 @@ import { Divider } from '@heroui/divider';
 import { Select, SelectItem } from '@heroui/select';
 import { cn } from '@heroui/theme';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	Fragment,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
 import Avatar from '@/design/ui/components/avatar';
 import Button from '@/design/ui/components/button';
@@ -18,7 +25,6 @@ import Popover, {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
-import Tooltip from '@/design/ui/components/tooltip';
 import { useBreakpoint } from '@/design/ui/hooks/useBreakpoint';
 import { useMotionProps } from '@/design/ui/hooks/useMotionProps';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
@@ -51,9 +57,22 @@ import {
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import {
+	LoginGateSurface,
+	useLoginGateAccess,
+} from '@/features/loginGate/client/access/useLoginGateAccess';
+import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
+import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
+import {
+	checkElementVisible,
+	useElementVisibility,
+} from '@/features/loginGate/client/hooks/useElementVisibility';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
+import { markSuggestedMealUserRequest } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 
 import { useI18n } from '@/shared/i18n/useI18n';
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 
 import {
@@ -62,6 +81,7 @@ import {
 } from './suggestedMealCopy';
 
 const REFRESHING_NOTICE_DELAY_MS = 160;
+const SUGGESTED_MEAL_LAYOUT_BREAKPOINT = { desktop: 768, mobile: 0 } as const;
 const STATUS_NOTICE_ANIMATE = { height: 'auto', opacity: 1 } as const;
 const STATUS_NOTICE_HIDDEN = { height: 0, opacity: 0 } as const;
 const RATING_AVATAR_CLASS_NAMES = {
@@ -99,6 +119,10 @@ export default function SuggestedMealCard() {
 		{ left: 1280, top: -1 },
 		'top'
 	);
+	const { breakpoint: suggestedMealLayout } = useBreakpoint(
+		SUGGESTED_MEAL_LAYOUT_BREAKPOINT,
+		'mobile'
+	);
 	const {
 		availableFoodCookers,
 		currentBeverage,
@@ -126,8 +150,21 @@ export default function SuggestedMealCard() {
 		sortProfileOptions,
 		suggestMaxRating,
 		suggestedMealRows,
+		suggestionGeneration,
+		suggestionRequestKey,
+		suggestionRequestSource,
 		suggestionStatus,
 	} = useSuggestedMealsViewModel();
+	const loginGateAccess = useLoginGateAccess(
+		'recommendation.suggestedMeals',
+		{ initialMode: 'pending' }
+	);
+	const {
+		bypass: bypassLoginGate,
+		prepare: prepareLoginGate,
+		request: requestLoginGate,
+	} = loginGateAccess;
+	const isDocumentVisible = useDocumentVisibility();
 	const isRefreshingNoticeVisible = useDeferredRefreshingNotice(
 		suggestionStatus === 'refreshing'
 	);
@@ -137,6 +174,70 @@ export default function SuggestedMealCard() {
 	const cardRef = useRef<HTMLDivElement | null>(null);
 	const hasSuggestedMealRows =
 		suggestedMealRows !== null && !checkLengthEmpty(suggestedMealRows);
+	const blurredPreviewCount = suggestedMealLayout === 'mobile' ? 2 : 3;
+	const handledGateRequestRef = useRef<string | null>(null);
+	const preparedGateRequestRef = useRef<string | null>(null);
+	const [setCardRef, isCardVisible] = useElementVisibility(
+		cardRef,
+		hasSuggestedMealRows
+	);
+
+	useLayoutEffect(() => {
+		if (suggestionStatus !== 'success') {
+			if (!hasSuggestedMealRows) {
+				handledGateRequestRef.current = null;
+				preparedGateRequestRef.current = null;
+				bypassLoginGate();
+			}
+			return;
+		}
+		if (!hasSuggestedMealRows) {
+			handledGateRequestRef.current = null;
+			preparedGateRequestRef.current = null;
+			bypassLoginGate();
+			return;
+		}
+		const continuationKey = `${suggestionGeneration}:${suggestionRequestKey}`;
+		if (
+			suggestedMealRows.length > 1 &&
+			!isCardVisible &&
+			handledGateRequestRef.current !== continuationKey &&
+			preparedGateRequestRef.current !== continuationKey
+		) {
+			preparedGateRequestRef.current = continuationKey;
+			prepareLoginGate();
+			return;
+		}
+		if (
+			document.visibilityState !== 'visible' ||
+			!isDocumentVisible ||
+			cardRef.current === null ||
+			!checkElementVisible(cardRef.current)
+		) {
+			return;
+		}
+		if (handledGateRequestRef.current === continuationKey) {
+			return;
+		}
+		handledGateRequestRef.current = continuationKey;
+		preparedGateRequestRef.current = null;
+		requestLoginGate({
+			continuationKey,
+			shouldCount: suggestionRequestSource === 'user',
+		});
+	}, [
+		bypassLoginGate,
+		hasSuggestedMealRows,
+		isCardVisible,
+		isDocumentVisible,
+		prepareLoginGate,
+		requestLoginGate,
+		suggestedMealRows,
+		suggestionGeneration,
+		suggestionRequestSource,
+		suggestionRequestKey,
+		suggestionStatus,
+	]);
 
 	useSupportRecommendationTracking({
 		cardRef,
@@ -573,7 +674,7 @@ export default function SuggestedMealCard() {
 
 		content = (
 			<Card
-				ref={cardRef}
+				ref={setCardRef}
 				fullWidth
 				shadow="sm"
 				classNames={cardClassNames}
@@ -611,8 +712,23 @@ export default function SuggestedMealCard() {
 							{t(SUGGESTED_MEAL_STATUS_MESSAGE_KEYS.loading)}
 						</Placeholder>
 					) : hasSuggestedMealRows ? (
-						suggestedMealRows.map(
-							(
+						<LoginGateList
+							countKind="recommendations"
+							items={suggestedMealRows}
+							maxBlurredItems={blurredPreviewCount}
+							maxHeight="none"
+							overlay={
+								<LoginGatePrompt
+									count={{
+										kind: 'recommendations',
+										value: suggestedMealRows.length - 1,
+									}}
+									moduleKey="recommendation.suggestedMeals"
+									variant="card"
+								/>
+							}
+							blurContentClassName="space-y-3"
+							renderItem={(
 								{
 									alternativesStatus,
 									beverage,
@@ -637,7 +753,8 @@ export default function SuggestedMealCard() {
 									ratingKey,
 									visibleExtraIngredients,
 								},
-								loopIndex
+								_loopIndex,
+								{ isLast }
 							) => {
 								const rating =
 									getEvaluationLabelByKey(ratingKey);
@@ -749,7 +866,7 @@ export default function SuggestedMealCard() {
 													}
 												/>
 												<div className="flex items-center gap-2 xl:gap-1">
-													<Tooltip
+													<LoginGateTooltip
 														showArrow
 														content={cookerLabel}
 														offset={8}
@@ -770,8 +887,8 @@ export default function SuggestedMealCard() {
 															}
 															role="button"
 														/>
-													</Tooltip>
-													<Tooltip
+													</LoginGateTooltip>
+													<LoginGateTooltip
 														showArrow
 														content={foodLabel}
 														offset={4}
@@ -792,7 +909,7 @@ export default function SuggestedMealCard() {
 															}
 															role="button"
 														/>
-													</Tooltip>
+													</LoginGateTooltip>
 													<Plus
 														size={0.75}
 														className="mx-2 md:mx-0 lg:mx-2 xl:mx-0"
@@ -812,7 +929,7 @@ export default function SuggestedMealCard() {
 																}
 															}}
 														>
-															<Tooltip
+															<LoginGateTooltip
 																showArrow
 																content={
 																	beverageAlternativesLabel
@@ -836,7 +953,7 @@ export default function SuggestedMealCard() {
 																		/>
 																	</PopoverTrigger>
 																</span>
-															</Tooltip>
+															</LoginGateTooltip>
 															<PopoverContent>
 																<div className="flex max-w-64 flex-col gap-1 p-1">
 																	<div className="flex items-center justify-between gap-2">
@@ -867,7 +984,7 @@ export default function SuggestedMealCard() {
 																								SUGGESTED_MEAL_ALTERNATIVE_STATUS_LABEL_KEYS.ready
 																							)}
 																		</span>
-																		<Tooltip
+																		<LoginGateTooltip
 																			showArrow
 																			content={
 																				beverageDetailsLabel
@@ -893,7 +1010,7 @@ export default function SuggestedMealCard() {
 																					'guests.suggestedMeal.originalBeverage'
 																				)}
 																			</Button>
-																		</Tooltip>
+																		</LoginGateTooltip>
 																	</div>
 																	{!checkLengthEmpty(
 																		beverageAlternatives
@@ -918,7 +1035,7 @@ export default function SuggestedMealCard() {
 																							}
 																						);
 																					return (
-																						<Tooltip
+																						<LoginGateTooltip
 																							key={
 																								alternativeBeverage
 																							}
@@ -1020,7 +1137,7 @@ export default function SuggestedMealCard() {
 																									)}
 																								</span>
 																							</span>
-																						</Tooltip>
+																						</LoginGateTooltip>
 																					);
 																				}
 																			)}
@@ -1030,7 +1147,7 @@ export default function SuggestedMealCard() {
 															</PopoverContent>
 														</Popover>
 													) : (
-														<Tooltip
+														<LoginGateTooltip
 															showArrow
 															content={
 																beverageDetailsLabel
@@ -1055,7 +1172,7 @@ export default function SuggestedMealCard() {
 																}
 																role="button"
 															/>
-														</Tooltip>
+														</LoginGateTooltip>
 													)}
 												</div>
 												<Plus
@@ -1073,7 +1190,7 @@ export default function SuggestedMealCard() {
 																{ name }
 															);
 															return (
-																<Tooltip
+																<LoginGateTooltip
 																	key={`${id}-${index}`}
 																	showArrow
 																	content={
@@ -1099,7 +1216,7 @@ export default function SuggestedMealCard() {
 																		}
 																		role="button"
 																	/>
-																</Tooltip>
+																</LoginGateTooltip>
 															);
 														}
 													)}
@@ -1144,7 +1261,7 @@ export default function SuggestedMealCard() {
 																				}
 																			}}
 																		>
-																			<Tooltip
+																			<LoginGateTooltip
 																				showArrow
 																				content={
 																					hasAlternativesLoaded &&
@@ -1177,7 +1294,7 @@ export default function SuggestedMealCard() {
 																						/>
 																					</PopoverTrigger>
 																				</span>
-																			</Tooltip>
+																			</LoginGateTooltip>
 																			<PopoverContent>
 																				<div className="flex flex-col gap-1 p-1">
 																					<span className="text-tiny text-default-700">
@@ -1224,7 +1341,7 @@ export default function SuggestedMealCard() {
 																											}
 																										);
 																									return (
-																										<Tooltip
+																										<LoginGateTooltip
 																											key={
 																												alternativeIngredient
 																											}
@@ -1254,7 +1371,7 @@ export default function SuggestedMealCard() {
 																												}
 																												role="button"
 																											/>
-																										</Tooltip>
+																										</LoginGateTooltip>
 																									);
 																								}
 																							)}
@@ -1281,6 +1398,7 @@ export default function SuggestedMealCard() {
 													variant="flat"
 													onPress={() => {
 														vibrate();
+														markSuggestedMealUserRequest();
 														if (
 															currentFood ===
 																null ||
@@ -1309,14 +1427,11 @@ export default function SuggestedMealCard() {
 												</Button>
 											</div>
 										</div>
-										{loopIndex <
-											suggestedMealRows.length - 1 && (
-											<Divider />
-										)}
+										{!isLast && <Divider />}
 									</Fragment>
 								);
-							}
-						)
+							}}
+						/>
 					) : suggestionStatus === 'error' ? (
 						<Placeholder className="py-4">
 							{t(SUGGESTED_MEAL_STATUS_MESSAGE_KEYS.failed)}
@@ -1335,5 +1450,9 @@ export default function SuggestedMealCard() {
 		contentTarget = 'null';
 	}
 
-	return <FadeMotionDiv target={contentTarget}>{content}</FadeMotionDiv>;
+	return (
+		<LoginGateSurface access={loginGateAccess}>
+			<FadeMotionDiv target={contentTarget}>{content}</FadeMotionDiv>
+		</LoginGateSurface>
+	);
 }

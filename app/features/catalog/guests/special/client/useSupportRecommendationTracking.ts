@@ -4,7 +4,6 @@ import { type RefObject, useEffect, useMemo, useState } from 'react';
 
 import type { IGuestOrder } from '@/domain/orders/types';
 
-import { useDocumentVisibility } from '@/features/donations/client/hooks/useDocumentVisibility';
 import {
 	ignoreSupportRecommendationWorkflow,
 	trackSupportRecommendationResult,
@@ -18,6 +17,8 @@ import {
 	useOverlayIdleForTutorial,
 } from '@/features/overlays/client';
 import { type TSuggestedMealsUiStatus } from '@/features/recommendations/client/state/suggestedMealsUiStore';
+
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 
 interface IOptions {
 	cardRef: RefObject<HTMLElement | null>;

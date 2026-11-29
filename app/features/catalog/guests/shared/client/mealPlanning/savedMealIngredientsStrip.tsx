@@ -1,14 +1,13 @@
 import { cn } from '@heroui/theme';
 import { memo } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 import { getRestExtraIngredients } from '@/domain/meals/getRestExtraIngredients';
 
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -45,7 +44,7 @@ export default memo<IProps>(function SavedMealIngredientsStrip({
 				const label = t('guests.savedMeal.viewIngredientTip', { name });
 
 				return (
-					<Tooltip
+					<LoginGateTooltip
 						key={`${ingredient}-${index}`}
 						showArrow
 						content={label}
@@ -61,7 +60,7 @@ export default memo<IProps>(function SavedMealIngredientsStrip({
 							aria-label={label}
 							role="button"
 						/>
-					</Tooltip>
+					</LoginGateTooltip>
 				);
 			})}
 			{visibleExtraIngredients.length > 0 && (
@@ -82,7 +81,7 @@ export default memo<IProps>(function SavedMealIngredientsStrip({
 						);
 
 						return (
-							<Tooltip
+							<LoginGateTooltip
 								key={`${ingredient}-${index}`}
 								showArrow
 								content={label}
@@ -98,7 +97,7 @@ export default memo<IProps>(function SavedMealIngredientsStrip({
 									aria-label={label}
 									role="button"
 								/>
-							</Tooltip>
+							</LoginGateTooltip>
 						);
 					})}
 				</div>

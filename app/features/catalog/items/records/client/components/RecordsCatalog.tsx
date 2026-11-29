@@ -1,7 +1,5 @@
 import { Fragment, memo, useCallback, useMemo } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import { type RecordItemCatalog } from '@/domain/catalog/items/RecordItemCatalog';
 import { getDayMapMerchantMap } from '@/domain/data/maps/dayMapSourceFacts';
@@ -14,6 +12,8 @@ import Price from '@/features/catalog/shared/client/components/Price';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import type { TItemData } from '@/features/catalog/shared/contracts';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import { MerchantMapLink } from '@/features/maps/client/components/MapLinks';
 import { getDayMapLabel } from '@/features/maps/client/model/dayMapLabels';
 
@@ -78,80 +78,95 @@ export default memo<IProps>(function RecordsCatalog({ data }) {
 						<span className="font-semibold">
 							{t('items.source.trackName')}
 						</span>
-						{trackName}
+						<LoginGateProtectedContent as="span">
+							{trackName}
+						</LoginGateProtectedContent>
 					</p>
 					<p>
 						<span className="font-semibold">
 							{t('items.source.originalTrack')}
 						</span>
-						{original}
+						<LoginGateProtectedContent as="span">
+							{original}
+						</LoginGateProtectedContent>
 					</p>
 					<p>
 						<span className="font-semibold">
 							{t('items.source.arranger')}
 						</span>
-						{composer}
+						<LoginGateProtectedContent as="span">
+							{composer}
+						</LoginGateProtectedContent>
 					</p>
 					<p>
 						<span className="font-semibold">
 							{t('items.source.from')}
 						</span>
-						{merchantPresentation?.source ??
-							getMerchantLabel(buy.merchant)}
-						{t('items.source.parenthesisOpen')}
-						{buy.prices.map(({ amount, currencyItem }, index) => (
-							<Fragment key={currencyItem}>
-								{index > 0 && t('items.source.listSeparator')}
-								<span className="inline-flex items-center">
-									<Price showSymbol={false}>{amount}×</Price>
-									<Tooltip
-										showArrow
-										content={t(
-											'items.source.actionCurrency',
-											{
-												label: currencyItemCatalog.getDisplayPropsById(
-													currencyItem,
-													'name'
-												),
-											}
-										)}
-										offset={1}
-										size="sm"
-									>
-										<Sprite
-											target="currency_item"
-											recordId={currencyItem}
-											size={1.25}
-											onPress={() => {
-												openWindow(
-													'currencies',
-													currencyItem,
-													currencyItemCatalog.getDisplayPropsById(
-														currencyItem,
-														'name'
-													)
-												);
-											}}
-											aria-label={t(
-												'items.source.actionCurrency',
-												{
-													label: currencyItemCatalog.getDisplayPropsById(
-														currencyItem,
-														'name'
-													),
-												}
-											)}
-											role="button"
-										/>
-									</Tooltip>
-								</span>
-							</Fragment>
-						))}
-						{t('items.source.parenthesisClose')}
-						<MerchantMapLink
-							itemId={id}
-							reference={merchantReference}
-						/>
+						<LoginGateProtectedContent as="span">
+							{merchantPresentation?.source ??
+								getMerchantLabel(buy.merchant)}
+							{t('items.source.parenthesisOpen')}
+							{buy.prices.map(
+								({ amount, currencyItem }, index) => {
+									const currencyName =
+										currencyItemCatalog.getDisplayPropsById(
+											currencyItem,
+											'name'
+										);
+									const currencyLabel = t(
+										'items.source.actionCurrency',
+										{ label: currencyName }
+									);
+									return (
+										<Fragment key={currencyItem}>
+											{index > 0 &&
+												t('items.source.listSeparator')}
+											<span className="inline-flex items-center">
+												<Price showSymbol={false}>
+													{amount}×
+												</Price>
+												<LoginGateProtectedContent
+													as="span"
+													className="inline-flex"
+													variant="icon"
+												>
+													<LoginGateTooltip
+														showArrow
+														content={currencyLabel}
+														offset={1}
+														size="sm"
+													>
+														<Sprite
+															target="currency_item"
+															recordId={
+																currencyItem
+															}
+															size={1.25}
+															onPress={() => {
+																openWindow(
+																	'currencies',
+																	currencyItem,
+																	currencyName
+																);
+															}}
+															aria-label={
+																currencyLabel
+															}
+															role="button"
+														/>
+													</LoginGateTooltip>
+												</LoginGateProtectedContent>
+											</span>
+										</Fragment>
+									);
+								}
+							)}
+							{t('items.source.parenthesisClose')}
+							<MerchantMapLink
+								itemId={id}
+								reference={merchantReference}
+							/>
+						</LoginGateProtectedContent>
 					</p>
 				</>
 			);

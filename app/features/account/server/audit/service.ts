@@ -34,6 +34,8 @@ export const ACCOUNT_AUDIT_ACTION_MAP = {
 	adminFeatureGroupDeleted: 'admin-feature-group-deleted',
 	adminFeatureGroupUpdated: 'admin-feature-group-updated',
 	adminFeaturePolicyUpdated: 'admin-feature-policy-updated',
+	adminLoginGateReset: 'admin-login-gate-reset',
+	adminLoginGateUpdated: 'admin-login-gate-updated',
 	adminResetPassword: 'admin-reset-user-password',
 	adminRestoreUser: 'admin-restore-user',
 	adminUserFeatureAccessUpdated: 'admin-user-feature-access-updated',

@@ -2,7 +2,7 @@
 
 import { faMapLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Fragment, memo, useMemo } from 'react';
+import { Fragment, type ReactNode, memo, useMemo } from 'react';
 
 import Link from '@/design/ui/components/link';
 
@@ -26,6 +26,7 @@ import { useMapLinksHidden } from './MapLinks';
 interface IProps {
 	className?: string;
 	guest: TSpecialGuestId;
+	renderLink?: (link: ReactNode, index: number) => ReactNode;
 }
 
 /**
@@ -36,6 +37,7 @@ interface IProps {
 export default memo<IProps>(function SpecialGuestMapLinks({
 	className,
 	guest,
+	renderLink,
 }) {
 	const { t } = useI18n(mapsMessages);
 	const { t: tItems } = useI18n(catalogItemsMessages);
@@ -63,9 +65,8 @@ export default memo<IProps>(function SpecialGuestMapLinks({
 	return (
 		<p className={className}>
 			<span className="font-semibold">{t('maps.link.guestPlaces')}</span>
-			{places.map(({ href, map }, index) => (
-				<Fragment key={map}>
-					{index > 0 && tItems('items.source.listSeparator')}
+			{places.map(({ href, map }, index) => {
+				const mapLink = (
 					<Link
 						animationUnderline={false}
 						href={href}
@@ -86,8 +87,15 @@ export default memo<IProps>(function SpecialGuestMapLinks({
 						<FontAwesomeIcon icon={faMapLocationDot} size="xs" />
 						{getDayMapLabel(map)}
 					</Link>
-				</Fragment>
-			))}
+				);
+
+				return (
+					<Fragment key={map}>
+						{index > 0 && tItems('items.source.listSeparator')}
+						{renderLink?.(mapLink, index) ?? mapLink}
+					</Fragment>
+				);
+			})}
 		</p>
 	);
 });

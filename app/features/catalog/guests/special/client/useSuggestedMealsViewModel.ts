@@ -53,6 +53,7 @@ import {
 import { checkSuggestMealsAbortError } from '@/features/recommendations/client/scheduler';
 import {
 	type TSuggestedMealsUiStatus,
+	markSuggestedMealUserRequest,
 	suggestedMealsUiStore,
 } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 import {
@@ -123,10 +124,13 @@ interface IBeverageAlternativesState {
 interface ISuggestionsState {
 	activeRequestKey: string | null;
 	generation: number;
+	requestSource: TSuggestedMealRequestSource;
 	resultContext: ISuggestionResultContext | null;
 	status: TSuggestedMealsUiStatus;
 	suggestions: TSuggestions;
 }
+
+export type TSuggestedMealRequestSource = 'restore' | 'user';
 
 interface ISuggestionResultContext {
 	readonly cooker: TCookerId | null;
@@ -229,6 +233,7 @@ export function useSuggestedMealsViewModel() {
 		globalStore.shared.suggestMeals.selectableMaxRatings.get();
 	const selectableMaxResults =
 		globalStore.shared.suggestMeals.selectableMaxResults.get();
+	const userRequestRevision = suggestedMealsUiStore.userRequestRevision.use();
 
 	const beverageCatalog = specialGuestStore.instances.beverage.get();
 	const cookerCatalog = specialGuestStore.instances.cooker.get();
@@ -237,6 +242,7 @@ export function useSuggestedMealsViewModel() {
 	const specialGuestCatalog = specialGuestStore.instances.guest.get();
 
 	const suggestionGenerationRef = useRef(0);
+	const handledUserRequestRevisionRef = useRef(userRequestRevision);
 	const alternativeControllersRef = useRef(
 		new Map<string, AbortController>()
 	);
@@ -247,6 +253,7 @@ export function useSuggestedMealsViewModel() {
 		() => ({
 			activeRequestKey: null,
 			generation: 0,
+			requestSource: 'restore',
 			resultContext: null,
 			status: 'idle',
 			suggestions: null,
@@ -345,6 +352,7 @@ export function useSuggestedMealsViewModel() {
 				availableFoodCookerByKey
 			);
 			if (values !== null) {
+				markSuggestedMealUserRequest();
 				suggestedMealsUiStore.cooker.set(values[0] ?? null);
 			}
 		},
@@ -358,6 +366,7 @@ export function useSuggestedMealsViewModel() {
 				selectableMaxExtraIngredientByKey
 			);
 			if (values !== null) {
+				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxExtraIngredients.set(
 					values[0] ?? null
 				);
@@ -371,6 +380,7 @@ export function useSuggestedMealsViewModel() {
 			const [value] =
 				selectionToKnownValues(keys, selectableMaxRatingByKey) ?? [];
 			if (value !== undefined) {
+				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxRating.set(value);
 			}
 		},
@@ -382,43 +392,60 @@ export function useSuggestedMealsViewModel() {
 			const [value] =
 				selectionToKnownValues(keys, selectableMaxResultByKey) ?? [];
 			if (value !== undefined) {
+				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxResults.set(value);
 			}
 		},
 		[selectableMaxResultByKey]
 	);
 
-	const handleSortProfileChange = useCallback((keys: Selection) => {
-		const values = selectionToKnownValues(
-			keys,
-			SUGGESTED_MEAL_SORT_PROFILE_OVERRIDE_BY_KEY
-		);
-		if (values !== null) {
-			suggestedMealsUiStore.sortProfileOverride.set(values[0] ?? null);
-		}
-	}, []);
+	const handleSortProfileChange = useCallback(
+		(keys: Selection) => {
+			const values = selectionToKnownValues(
+				keys,
+				SUGGESTED_MEAL_SORT_PROFILE_OVERRIDE_BY_KEY
+			);
+			if (values === null) {
+				return;
+			}
+			const nextSortProfileOverride = values[0] ?? null;
+			const nextSortProfile =
+				nextSortProfileOverride ?? suggestSortProfile;
+			if (nextSortProfile !== effectiveSortProfile) {
+				markSuggestedMealUserRequest();
+			}
+			suggestedMealsUiStore.sortProfileOverride.set(
+				nextSortProfileOverride
+			);
+		},
+		[effectiveSortProfile, suggestSortProfile]
+	);
 
-	useEffect(() => {
+	const currentFoodCooker = useMemo(() => {
 		if (currentFood === null) {
-			suggestedMealsUiStore.cooker.set(null);
-			return;
+			return null;
 		}
-
 		const { cookerType } = foodCatalog.getRecipeOwnerById(
 			currentFood.recipeId
 		).recipe;
-		suggestedMealsUiStore.cooker.set(
-			cookerCatalog.getIdByTypeAndSeries(cookerType, 0)
-		);
+		return cookerCatalog.getIdByTypeAndSeries(cookerType, 0);
 	}, [cookerCatalog, currentFood, foodCatalog]);
+
+	useEffect(() => {
+		suggestedMealsUiStore.cooker.set(currentFoodCooker);
+	}, [currentFoodCooker]);
 
 	const hasSelection = currentBeverage !== null || currentFood !== null;
 	const hasOrderTags =
 		currentGuestOrder.beverageTag !== null &&
 		currentGuestOrder.foodTag !== null;
+	const isCookerSynchronized =
+		currentFood === null ||
+		selectedSuggestMealsCooker === currentFoodCooker;
 	const isActive =
 		isSuggestEnabled &&
 		currentSpecialGuest !== null &&
+		isCookerSynchronized &&
 		(hasOrderTags || (hasMystiaCooker && hasSelection));
 
 	const suggestParams = useMemo<ISuggestParams | null>(
@@ -478,6 +505,7 @@ export function useSuggestedMealsViewModel() {
 			setSuggestionsState({
 				activeRequestKey: suggestionRequestKey,
 				generation,
+				requestSource: 'restore',
 				resultContext: null,
 				status: 'idle',
 				suggestions: null,
@@ -486,6 +514,11 @@ export function useSuggestedMealsViewModel() {
 				controller.abort();
 			};
 		}
+		const hasNewUserRequest =
+			userRequestRevision > handledUserRequestRevisionRef.current;
+		const requestSource: TSuggestedMealRequestSource = hasNewUserRequest
+			? 'user'
+			: 'restore';
 
 		const resultContext: ISuggestionResultContext = {
 			cooker: suggestParams.cooker,
@@ -507,10 +540,12 @@ export function useSuggestedMealsViewModel() {
 			setSuggestionsState({
 				activeRequestKey: suggestionRequestKey,
 				generation,
+				requestSource,
 				resultContext,
 				status: 'success',
 				suggestions: memorySuggestions,
 			});
+			handledUserRequestRevisionRef.current = userRequestRevision;
 			return () => {
 				controller.abort();
 			};
@@ -520,6 +555,7 @@ export function useSuggestedMealsViewModel() {
 			...prev,
 			activeRequestKey: suggestionRequestKey,
 			generation,
+			requestSource,
 			status: prev.suggestions === null ? 'pending' : 'refreshing',
 		}));
 
@@ -541,6 +577,7 @@ export function useSuggestedMealsViewModel() {
 				) {
 					return;
 				}
+				handledUserRequestRevisionRef.current = userRequestRevision;
 				recordRecommendationCacheResolution(
 					'suggestedMealCard',
 					source
@@ -548,6 +585,7 @@ export function useSuggestedMealsViewModel() {
 				setSuggestionsState({
 					activeRequestKey: suggestionRequestKey,
 					generation,
+					requestSource,
 					resultContext,
 					status: 'success',
 					suggestions,
@@ -583,11 +621,12 @@ export function useSuggestedMealsViewModel() {
 		return () => {
 			controller.abort();
 		};
-	}, [isActive, suggestParams, suggestionRequestKey]);
+	}, [isActive, suggestParams, suggestionRequestKey, userRequestRevision]);
 
 	const {
 		activeRequestKey,
 		generation,
+		requestSource,
 		resultContext,
 		status: storedSuggestionStatus,
 		suggestions,
@@ -1074,6 +1113,9 @@ export function useSuggestedMealsViewModel() {
 		selectedSortProfileKeys,
 		sortProfileOptions: SUGGESTED_MEAL_SORT_PROFILE_OPTIONS,
 		suggestedMealRows,
+		suggestionGeneration: generation,
+		suggestionRequestKey,
+		suggestionRequestSource: requestSource,
 		suggestionStatus,
 		suggestMaxRating,
 	};

@@ -249,6 +249,48 @@
 	.announcement-progress-paused {
 		animation-play-state: paused;
 	}
+
+	.login-gate-protected-content {
+		filter: blur(4px) saturate(0.8);
+		user-select: none;
+	}
+
+	.login-gate-protected-content-revealing {
+		filter: blur(0) saturate(1);
+		transition: filter 320ms ease-out;
+	}
+
+	.login-gate-protected-icon {
+		filter: blur(6px) grayscale(0.65) brightness(0.65) contrast(0.65);
+		user-select: none;
+	}
+
+	.login-gate-protected-icon-revealing {
+		filter: blur(0) grayscale(0) brightness(1) contrast(1);
+		transition: filter 320ms ease-out;
+	}
+
+	.login-gate-protected-tachie {
+		filter: blur(12px) grayscale(0.65) brightness(0.65) contrast(0.65);
+		user-select: none;
+	}
+
+	.login-gate-protected-tachie-revealing {
+		filter: blur(0) grayscale(0) brightness(1) contrast(1);
+		transition: filter 320ms ease-out;
+	}
+
+	.login-gate-count-tag {
+		@apply whitespace-nowrap rounded-small border border-default-300/60 bg-content1/90 px-2.5 py-0.5 text-tiny font-medium text-default-600 dark:border-default-200/60;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.login-gate-protected-icon-revealing,
+		.login-gate-protected-content-revealing,
+		.login-gate-protected-tachie-revealing {
+			transition: none;
+		}
+	}
 }
 
 @keyframes announcement-marquee {

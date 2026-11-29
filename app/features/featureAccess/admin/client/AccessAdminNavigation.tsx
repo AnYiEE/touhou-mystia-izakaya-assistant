@@ -3,6 +3,7 @@
 import {
 	faCubes,
 	faDoorOpen,
+	faKey,
 	faLayerGroup,
 	faUserLock,
 	faUserShield,
@@ -30,6 +31,12 @@ const LINKS = [
 		match: 'prefix',
 	},
 	{
+		href: '/admin/access/login-gate',
+		icon: faKey,
+		label: '登录门禁',
+		match: 'prefix',
+	},
+	{
 		href: '/admin/access/groups',
 		icon: faLayerGroup,
 		label: '授权组',
@@ -51,6 +58,7 @@ export function AccessAdminNavigation() {
 		<AdminOperationNav
 			activeHref={pathname}
 			ariaLabel="功能访问导航"
+			desktopColumnCount={7}
 			items={LINKS}
 		/>
 	);

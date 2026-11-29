@@ -70,6 +70,7 @@ import {
 	checkCurrentSyncRun,
 	getLoggedInAccountContext,
 	handlePassiveSyncRefreshError,
+	hasAccountSessionRefreshContext,
 	setCurrentAccountUserStateEpoch,
 	setCurrentAccountUserSyncState,
 } from './sessionBoundary';
@@ -443,6 +444,9 @@ export function startAccountSyncClient() {
 	);
 	let lastAccountStateResumeRefreshAt = 0;
 	const scheduleAccountStateResumeRefresh = () => {
+		if (!hasAccountSessionRefreshContext()) {
+			return;
+		}
 		const now = Date.now();
 		if (
 			now - lastAccountStateResumeRefreshAt <

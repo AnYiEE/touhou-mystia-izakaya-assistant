@@ -1,7 +1,5 @@
 import { Fragment, memo } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { ICurrencyItem } from '@/domain/data/currencyItems/schema';
@@ -20,6 +18,8 @@ import {
 	type TShareableItemId,
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -48,118 +48,121 @@ export default memo<IProps>(function CurrencyItemSourceDetails({
 }) {
 	const { locale, t } = useI18n(catalogItemsMessages);
 
+	const sourceContent = getSourceEntries<ICurrencyItem['from']>(from).map(
+		(source, sourceIndex) => {
+			if ('collaboration' in source) {
+				return (
+					<Fragment key={sourceIndex}>
+						{sourceIndex > 0 && t('items.source.listSeparator')}
+						{t('items.source.collaborationTerminal', {
+							label: getCollaborationLabel(
+								source.collaboration.collaborationLabel
+							),
+						})}
+						<CollaborationMapLink itemId={id} />
+					</Fragment>
+				);
+			}
+			if ('mapSideTask' in source) {
+				return (
+					<Fragment key={sourceIndex}>
+						{sourceIndex > 0 && t('items.source.listSeparator')}
+						{t('items.source.mapSideTask', {
+							map: getMapLabel(source.mapSideTask.map),
+						})}
+					</Fragment>
+				);
+			}
+			if ('mapPrayer' in source) {
+				return (
+					<Fragment key={sourceIndex}>
+						{sourceIndex > 0 && t('items.source.listSeparator')}
+						{t('items.source.mapPrayer', {
+							map: getMapLabel(source.mapPrayer.map),
+							prayer: PRAYER_LABEL_MAP[source.mapPrayer.label],
+						})}
+						<PrayerMapLink
+							itemId={id}
+							reference={source.mapPrayer}
+						/>
+					</Fragment>
+				);
+			}
+			if ('spellCardReward' in source) {
+				return (
+					<Fragment key={sourceIndex}>
+						{sourceIndex > 0 && t('items.source.listSeparator')}
+						{t('items.source.rewardSpellCard', {
+							name: specialGuestCatalog.getDisplayPropsById(
+								source.spellCardReward.specialGuest,
+								'name'
+							),
+						})}
+					</Fragment>
+				);
+			}
+
+			const { amount, currencyItem } = source.buy.price;
+			const currencyItemName = currencyItemCatalog.getDisplayPropsById(
+				currencyItem,
+				'name'
+			);
+			return (
+				<Fragment key={sourceIndex}>
+					{sourceIndex > 0 && t('items.source.listSeparator')}
+					{formatSourceReference(source.buy.merchant, locale)}
+					<MerchantMapLink
+						itemId={id}
+						reference={source.buy.merchant}
+					/>
+					{t('items.source.parenthesisOpen')}
+					<span className="inline-flex items-center">
+						<Price showSymbol={false}>{amount}×</Price>
+						<LoginGateProtectedContent
+							as="span"
+							className="inline-flex"
+							variant="icon"
+						>
+							<LoginGateTooltip
+								showArrow
+								content={t('items.source.actionCurrency', {
+									label: currencyItemName,
+								})}
+								offset={1}
+								size="sm"
+							>
+								<Sprite
+									target="currency_item"
+									recordId={currencyItem}
+									size={1.25}
+									onPress={() => {
+										openWindow(
+											'currencies',
+											currencyItem,
+											currencyItemName
+										);
+									}}
+									aria-label={t(
+										'items.source.actionCurrency',
+										{ label: currencyItemName }
+									)}
+									role="button"
+								/>
+							</LoginGateTooltip>
+						</LoginGateProtectedContent>
+					</span>
+					{t('items.source.parenthesisClose')}
+				</Fragment>
+			);
+		}
+	);
+
 	return (
 		<p>
 			<span className="font-semibold">{t('items.source.from')}</span>
-			{getSourceEntries<ICurrencyItem['from']>(from).map(
-				(source, sourceIndex) => {
-					if ('collaboration' in source) {
-						return (
-							<Fragment key={sourceIndex}>
-								{sourceIndex > 0 &&
-									t('items.source.listSeparator')}
-								{t('items.source.collaborationTerminal', {
-									label: getCollaborationLabel(
-										source.collaboration.collaborationLabel
-									),
-								})}
-								<CollaborationMapLink itemId={id} />
-							</Fragment>
-						);
-					}
-					if ('mapSideTask' in source) {
-						return (
-							<Fragment key={sourceIndex}>
-								{sourceIndex > 0 &&
-									t('items.source.listSeparator')}
-								{t('items.source.mapSideTask', {
-									map: getMapLabel(source.mapSideTask.map),
-								})}
-							</Fragment>
-						);
-					}
-					if ('mapPrayer' in source) {
-						return (
-							<Fragment key={sourceIndex}>
-								{sourceIndex > 0 &&
-									t('items.source.listSeparator')}
-								{t('items.source.mapPrayer', {
-									map: getMapLabel(source.mapPrayer.map),
-									prayer: PRAYER_LABEL_MAP[
-										source.mapPrayer.label
-									],
-								})}
-								<PrayerMapLink
-									itemId={id}
-									reference={source.mapPrayer}
-								/>
-							</Fragment>
-						);
-					}
-					if ('spellCardReward' in source) {
-						return (
-							<Fragment key={sourceIndex}>
-								{sourceIndex > 0 &&
-									t('items.source.listSeparator')}
-								{t('items.source.rewardSpellCard', {
-									name: specialGuestCatalog.getDisplayPropsById(
-										source.spellCardReward.specialGuest,
-										'name'
-									),
-								})}
-							</Fragment>
-						);
-					}
-
-					const { amount, currencyItem } = source.buy.price;
-					const currencyItemName =
-						currencyItemCatalog.getDisplayPropsById(
-							currencyItem,
-							'name'
-						);
-					return (
-						<Fragment key={sourceIndex}>
-							{sourceIndex > 0 && t('items.source.listSeparator')}
-							{formatSourceReference(source.buy.merchant, locale)}
-							<MerchantMapLink
-								itemId={id}
-								reference={source.buy.merchant}
-							/>
-							{t('items.source.parenthesisOpen')}
-							<span className="inline-flex items-center">
-								<Price showSymbol={false}>{amount}×</Price>
-								<Tooltip
-									showArrow
-									content={t('items.source.actionCurrency', {
-										label: currencyItemName,
-									})}
-									offset={1}
-									size="sm"
-								>
-									<Sprite
-										target="currency_item"
-										recordId={currencyItem}
-										size={1.25}
-										onPress={() => {
-											openWindow(
-												'currencies',
-												currencyItem,
-												currencyItemName
-											);
-										}}
-										aria-label={t(
-											'items.source.actionCurrency',
-											{ label: currencyItemName }
-										)}
-										role="button"
-									/>
-								</Tooltip>
-							</span>
-							{t('items.source.parenthesisClose')}
-						</Fragment>
-					);
-				}
-			)}
+			<LoginGateProtectedContent as="span">
+				{sourceContent}
+			</LoginGateProtectedContent>
 		</p>
 	);
 });

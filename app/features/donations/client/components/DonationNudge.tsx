@@ -11,7 +11,6 @@ import {
 	trackEvent,
 	trackEventWithoutInteractionCount,
 } from '@/features/analytics/client/trackEvent';
-import { useDocumentVisibility } from '@/features/donations/client/hooks/useDocumentVisibility';
 import { donationMessages } from '@/features/donations/client/messages';
 import { checkDonationModalRequestValid } from '@/features/donations/client/milestones';
 import { requestDonationModalOpen } from '@/features/donations/client/requestDonationModalOpen';
@@ -43,6 +42,7 @@ import { useVibrate } from '@/features/preferences/client/useVibrate';
 import { pwaInstallStore } from '@/features/pwa/client/installStore';
 
 import { useI18n } from '@/shared/i18n/useI18n';
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { siteMessages } from '@/shared/site/messages';
 
 const COUNTDOWN_INTERVAL_MS = 250;

@@ -30,6 +30,7 @@ import {
 } from '@/features/appShell/client/messages';
 import InfoButtonBase, {
 	InfoSectionTitle,
+	type TGuestCardInfoSectionKey,
 } from '@/features/catalog/guests/shared/client/components/infoButtonBase';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import { isPopularTrendTag } from '@/features/catalog/guests/shared/presentation/buildTagTooltip';
@@ -48,6 +49,8 @@ import {
 	getFoodTagLabel,
 } from '@/features/catalog/shared/client/localization/tagLabels';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import SpecialGuestMapLinks from '@/features/maps/client/components/SpecialGuestMapLinks';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -147,7 +150,9 @@ function OrderTextGroup<TTagId extends number>({
 							tagType="positive"
 							className="me-2 p-1 text-small font-semibold leading-none"
 						/>
-						{text}
+						<LoginGateProtectedContent as="span">
+							{text}
+						</LoginGateProtectedContent>
 					</p>
 				))}
 			</div>
@@ -270,6 +275,14 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 	const hasBeverageOrderTexts =
 		currentSpecialGuestOrderTexts.beverage.length > 0;
 	const hasOrderTexts = hasFoodOrderTexts || hasBeverageOrderTexts;
+	const cardInfoActionSections: ReadonlyArray<TGuestCardInfoSectionKey> = [
+		...(hasBondRewards ? (['bond'] as const) : []),
+		...(hasSpellCards ? (['card'] as const) : []),
+		...(checkLengthEmpty(currentSpecialGuestChat)
+			? []
+			: (['chat'] as const)),
+		'rating',
+	];
 
 	const defaultExpandedKeys = hasBondRewards
 		? hasSpellCards
@@ -289,6 +302,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 	return (
 		<InfoButtonBase
 			cardInfoActionContainer={cardInfoActionContainer}
+			cardInfoActionSections={cardInfoActionSections}
 			defaultExpandedKeys={defaultExpandedKeys}
 			overlayId="special-guest.info"
 			supportGuest={supportGuest}
@@ -341,41 +355,51 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 								</span>
 							</PopoverTrigger>
 							<PopoverContent>
-								<Tachie
-									alt={currentSpecialGuestName}
-									src={getSpecialGuestTachiePath(
-										currentSpecialGuest
-									)}
-									width={240}
-								/>
+								<LoginGateProtectedContent variant="tachie">
+									<Tachie
+										alt={currentSpecialGuestName}
+										src={getSpecialGuestTachiePath(
+											currentSpecialGuest
+										)}
+										width={240}
+									/>
+								</LoginGateProtectedContent>
 							</PopoverContent>
 						</Popover>
 					</p>
-					<SpecialGuestMapLinks guest={currentSpecialGuest} />
+					<SpecialGuestMapLinks
+						guest={currentSpecialGuest}
+						renderLink={(link, index) =>
+							index === 0 ? (
+								link
+							) : (
+								<LoginGateProtectedContent as="span">
+									{link}
+								</LoginGateProtectedContent>
+							)
+						}
+					/>
 				</div>
 				<div className="text-small">
-					<p>
-						<span className="font-semibold">
-							Lv.1{t('guests.info.levelSeparator')}
-						</span>
-						{currentSpecialGuestDescription[0]}
-					</p>
-					{currentSpecialGuestDescription[1] !== null && (
-						<p>
-							<span className="font-semibold">
-								Lv.3{t('guests.info.levelSeparator')}
-							</span>
-							{currentSpecialGuestDescription[1]}
-						</p>
-					)}
-					{currentSpecialGuestDescription[2] !== null && (
-						<p>
-							<span className="font-semibold">
-								Lv.5{t('guests.info.levelSeparator')}
-							</span>
-							{currentSpecialGuestDescription[2]}
-						</p>
-					)}
+					<LoginGateList
+						countKind="levels"
+						items={[1, 3, 5].flatMap((level, index) => {
+							const text = currentSpecialGuestDescription[index];
+							return text === null || text === undefined
+								? []
+								: [{ level, text }];
+						})}
+						maxHeight="none"
+						renderItem={({ level, text }) => (
+							<p key={level}>
+								<span className="font-semibold">
+									Lv.{level}
+									{t('guests.info.levelSeparator')}
+								</span>
+								{text}
+							</p>
+						)}
+					/>
 				</div>
 			</AccordionItem>
 			{hasBondRewards ? (
@@ -391,172 +415,233 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 						{bondFoods.map(({ id, level, name }) => (
 							<p key={id} className="flex items-center">
 								<LevelLabel level={level} />
-								<Tooltip
-									showArrow
-									content={getLabel('料理')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow('foods', id, name);
-										}}
-										aria-label={getLabel('料理')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('料理')}
+										placement="right"
 									>
-										<Sprite
-											target="food"
-											recordId={id}
-											size={1.25}
-											className="mr-0.5"
-										/>
-										{name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow('foods', id, name);
+											}}
+											aria-label={getLabel('料理')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="food"
+													recordId={id}
+													size={1.25}
+													className="mr-0.5"
+												/>
+											</LoginGateProtectedContent>
+											{name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						))}
 						{bondGeneralItems.map(({ id, level, name }) => (
 							<p key={id} className="flex items-center">
 								<LevelLabel level={level} />
-								<Tooltip
-									showArrow
-									content={getLabel('道具')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow('items', id, name);
-										}}
-										aria-label={getLabel('道具')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('道具')}
+										placement="right"
 									>
-										<Sprite
-											target="item"
-											recordId={id}
-											size={1.25}
-											className="mr-0.5"
-										/>
-										{name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow('items', id, name);
+											}}
+											aria-label={getLabel('道具')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="item"
+													recordId={id}
+													size={1.25}
+													className="mr-0.5"
+												/>
+											</LoginGateProtectedContent>
+											{name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						))}
 						{bondCooker !== null && (
 							<p className="flex items-center">
 								<LevelLabel level={5} />
-								<Tooltip
-									showArrow
-									content={getLabel('厨具')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow(
-												'cookers',
-												bondCooker.id,
-												bondCooker.name
-											);
-										}}
-										aria-label={getLabel('厨具')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('厨具')}
+										placement="right"
 									>
-										<Sprite
-											target="cooker"
-											recordId={bondCooker.id}
-											size={1.25}
-											className="mr-0.5"
-										/>
-										{bondCooker.name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow(
+													'cookers',
+													bondCooker.id,
+													bondCooker.name
+												);
+											}}
+											aria-label={getLabel('厨具')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="cooker"
+													recordId={bondCooker.id}
+													size={1.25}
+													className="mr-0.5"
+												/>
+											</LoginGateProtectedContent>
+											{bondCooker.name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						)}
 						{bondClothes !== null && (
 							<p className="flex items-center">
 								<LevelLabel level={5} />
-								<Tooltip
-									showArrow
-									content={getLabel('衣服')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow(
-												'clothes',
-												bondClothes.id,
-												bondClothes.name
-											);
-										}}
-										aria-label={getLabel('衣服')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('衣服')}
+										placement="right"
 									>
-										<Sprite
-											target="clothes"
-											recordId={bondClothes.id}
-											size={1.25}
-											className="mr-0.5"
-										/>
-										{bondClothes.name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow(
+													'clothes',
+													bondClothes.id,
+													bondClothes.name
+												);
+											}}
+											aria-label={getLabel('衣服')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="clothes"
+													recordId={bondClothes.id}
+													size={1.25}
+													className="mr-0.5"
+												/>
+											</LoginGateProtectedContent>
+											{bondClothes.name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						)}
 						{bondDecorations.map(({ id, level, name }) => (
 							<p key={id} className="flex items-center">
 								<LevelLabel level={level} />
-								<Tooltip
-									showArrow
-									content={getLabel('摆件')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow('decorations', id, name);
-										}}
-										aria-label={getLabel('摆件')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('摆件')}
+										placement="right"
 									>
-										<Sprite
-											target="decoration"
-											recordId={id}
-											size={1.25}
-											className="mr-0.5"
-										/>
-										{name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow(
+													'decorations',
+													id,
+													name
+												);
+											}}
+											aria-label={getLabel('摆件')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="decoration"
+													recordId={id}
+													size={1.25}
+													className="mr-0.5"
+												/>
+											</LoginGateProtectedContent>
+											{name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						))}
 						{currentSpecialGuestCollection && (
 							<p className="flex items-center leading-5">
 								<LevelLabel level={5} />
-								{t('guests.info.gatherPlace', {
-									place: currentSpecialGuestMainPlace,
-								})}
+								<LoginGateProtectedContent as="span">
+									{t('guests.info.gatherPlace', {
+										place: currentSpecialGuestMainPlace,
+									})}
+								</LoginGateProtectedContent>
 							</p>
 						)}
 						{bondPartner !== null && (
@@ -564,36 +649,47 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 								<LevelLabel
 									level={tAppShell('appShell.nav.partners')}
 								/>
-								<Tooltip
-									showArrow
-									content={getLabel('伙伴')}
-									placement="right"
+								<LoginGateProtectedContent
+									as="span"
+									className="inline-flex"
 								>
-									<PressElement
-										onPress={() => {
-											openWindow(
-												'partners',
-												bondPartner.id,
-												bondPartner.name
-											);
-										}}
-										aria-label={getLabel('伙伴')}
-										role="button"
-										tabIndex={0}
-										className={cn(
-											'underline-dotted-offset2 inline-flex cursor-pointer items-center',
-											CLASSNAME_FOCUS_VISIBLE_OUTLINE
-										)}
+									<Tooltip
+										showArrow
+										content={getLabel('伙伴')}
+										placement="right"
 									>
-										<Sprite
-											target="partner"
-											recordId={bondPartner.id}
-											size={1.25}
-											className="mr-0.5 rounded-full"
-										/>
-										{bondPartner.name}
-									</PressElement>
-								</Tooltip>
+										<PressElement
+											onPress={() => {
+												openWindow(
+													'partners',
+													bondPartner.id,
+													bondPartner.name
+												);
+											}}
+											aria-label={getLabel('伙伴')}
+											role="button"
+											tabIndex={0}
+											className={cn(
+												'underline-dotted-offset2 inline-flex cursor-pointer items-center',
+												CLASSNAME_FOCUS_VISIBLE_OUTLINE
+											)}
+										>
+											<LoginGateProtectedContent
+												as="span"
+												className="inline-flex"
+												variant="icon"
+											>
+												<Sprite
+													target="partner"
+													recordId={bondPartner.id}
+													size={1.25}
+													className="mr-0.5 rounded-full"
+												/>
+											</LoginGateProtectedContent>
+											{bondPartner.name}
+										</PressElement>
+									</Tooltip>
+								</LoginGateProtectedContent>
 							</p>
 						)}
 					</div>
@@ -623,7 +719,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											<p className="font-medium">
 												{name}
 											</p>
-											<div className="ml-4 text-small">
+											<LoginGateProtectedContent className="ml-4 text-small">
 												{description
 													.split(LABEL_MAP.br)
 													.map((text, line) => (
@@ -633,7 +729,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 															{text}
 														</p>
 													))}
-											</div>
+											</LoginGateProtectedContent>
 										</div>
 									)
 								)}
@@ -659,7 +755,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											<p className="font-medium">
 												{name}
 											</p>
-											<div className="ml-4 text-small">
+											<LoginGateProtectedContent className="ml-4 text-small">
 												{description
 													.split(LABEL_MAP.br)
 													.map((text, line) => (
@@ -669,7 +765,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 															{text}
 														</p>
 													))}
-											</div>
+											</LoginGateProtectedContent>
 										</div>
 									)
 								)}
@@ -712,11 +808,14 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 					title={t('guests.info.chat')}
 					classNames={CHAT_CLASS_NAMES}
 				>
-					<Ol>
-						{currentSpecialGuestChat.map((chat, index) => (
+					<LoginGateList
+						countKind="dialogues"
+						items={currentSpecialGuestChat}
+						renderContainer={(rows) => <Ol>{rows}</Ol>}
+						renderItem={(chat, index) => (
 							<li key={index}>{chat}</li>
-						))}
-					</Ol>
+						)}
+					/>
 				</AccordionItem>
 			)}
 			<AccordionItem
@@ -765,7 +864,11 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											) : null}
 										</p>
 										{specialGuestEvaluation !== null && (
-											<p>{specialGuestEvaluation}</p>
+											<p>
+												<LoginGateProtectedContent as="span">
+													{specialGuestEvaluation}
+												</LoginGateProtectedContent>
+											</p>
 										)}
 									</div>
 								</div>
@@ -777,7 +880,9 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 									{getEvaluationLabelByText(evaluation)}
 									{t('guests.info.evaluationSeparator')}
 								</span>
-								{specialGuestEvaluation}
+								<LoginGateProtectedContent as="span">
+									{specialGuestEvaluation}
+								</LoginGateProtectedContent>
 							</p>
 						);
 					}

@@ -21,18 +21,27 @@ export interface IAdminOperationNavItem {
 interface IAdminOperationNavProps {
 	activeHref: string;
 	ariaLabel: string;
+	desktopColumnCount?: 6 | 7;
 	items: ReadonlyArray<IAdminOperationNavItem>;
 }
 
 export const AdminOperationNav = memo<IAdminOperationNavProps>(
-	function AdminOperationNav({ activeHref, ariaLabel, items }) {
+	function AdminOperationNav({
+		activeHref,
+		ariaLabel,
+		desktopColumnCount = 6,
+		items,
+	}) {
 		const { isHighAppearance } = useDesignPreferences();
 
 		return (
 			<nav
 				aria-label={ariaLabel}
 				className={cn(
-					'grid grid-cols-2 gap-2 rounded-small border border-default-200/80 px-3 py-2 text-small text-foreground-500 sm:grid-cols-3 xl:grid-cols-6',
+					'grid grid-cols-2 gap-2 rounded-small border border-default-200/80 px-3 py-2 text-small text-foreground-500 sm:grid-cols-3',
+					desktopColumnCount === 7
+						? 'xl:grid-cols-7'
+						: 'xl:grid-cols-6',
 					isHighAppearance
 						? 'bg-content1/40 backdrop-blur'
 						: 'bg-default-50/50 dark:bg-default-100/10'

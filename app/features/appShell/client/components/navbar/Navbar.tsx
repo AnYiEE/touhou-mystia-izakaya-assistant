@@ -358,8 +358,9 @@ export default function Navbar() {
 	);
 
 	// The desktop navigation shares one slot between preferences and maps.
+	const isAdminRoute = basePathname.slice(1) === 'admin';
 	const shouldShowPreferencesNavItem =
-		!basePathname.startsWith('/admin') &&
+		!isAdminRoute &&
 		!['/', '/about', '/pages', '/preferences'].includes(basePathname);
 
 	const mobileActionSectionTitle = shouldShowAccountAction

@@ -5,6 +5,7 @@ import type { TDatabase } from '@/infrastructure/database/schema';
 import { migrateAccountTables } from './account';
 import { migrateAnnouncementTables } from './announcements';
 import { migrateFeatureAccessTables } from './featureAccess';
+import { migrateLoginGateTables } from './loginGate';
 import { migrateSiteRuntimeStateTable } from './siteStatus';
 import { migrateSsoTables } from './sso';
 
@@ -14,4 +15,5 @@ export async function migrateApplicationDatabase(database: Kysely<TDatabase>) {
 	await migrateAnnouncementTables(database);
 	await migrateSsoTables(database);
 	await migrateSiteRuntimeStateTable(database);
+	await migrateLoginGateTables(database);
 }

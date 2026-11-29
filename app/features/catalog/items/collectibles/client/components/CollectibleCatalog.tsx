@@ -60,8 +60,12 @@ function CollectibleCatalog<
 	const popoverCardRef = useRef<HTMLDivElement | null>(null);
 	const { defaultOpenedPopover, getPopoverOpenChangeProps } =
 		useOpenedItemPopover(popoverCardRef, data);
-	const { checkDefaultOpen, checkShouldEffect, getPopoverKey } =
-		useItemPopoverState(defaultOpenedPopover);
+	const {
+		checkDefaultOpen,
+		checkShouldEffect,
+		getLoginGateOpenRequest,
+		getPopoverKey,
+	} = useItemPopoverState(defaultOpenedPopover);
 
 	return renderContentDlcSections(
 		data,
@@ -73,6 +77,8 @@ function CollectibleCatalog<
 					key={getPopoverKey(dataIndex, id)}
 					showArrow
 					defaultOpen={checkDefaultOpen(id)}
+					loginGateOpenRequest={getLoginGateOpenRequest(id)}
+					loginGateRecordId={id}
 					{...getPopoverOpenChangeProps(id)}
 				>
 					<ItemPopoverTrigger supportRecordId={id}>

@@ -5,7 +5,10 @@ import Popover, {
 	type IPopoverProps,
 	PopoverContent,
 } from '@/design/ui/components/popover';
-import Tooltip, { type ITooltipProps } from '@/design/ui/components/tooltip';
+import { type ITooltipProps } from '@/design/ui/components/tooltip';
+
+import { useIsLoginGateProtectedContent } from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 
 interface IProps {
 	color?: IPopoverProps['color'];
@@ -34,11 +37,13 @@ export default memo<IProps>(function RatingAvatarShell({
 	tooltipOffset,
 	trigger,
 }) {
+	const isProtected = useIsLoginGateProtectedContent();
 	const resolvedPopoverProps = {
 		...(placement === undefined ? {} : { placement }),
 		...(popoverOffset === undefined ? {} : { offset: popoverOffset }),
 		...(shouldFlip === undefined ? {} : { shouldFlip }),
 		...popoverProps,
+		...(isProtected ? { isOpen: false } : {}),
 		onOpenChange: (isOpen: boolean) => {
 			popoverProps?.onOpenChange?.(isOpen);
 			if (isOpen) {
@@ -60,12 +65,13 @@ export default memo<IProps>(function RatingAvatarShell({
 
 	return (
 		<Popover
+			key={isProtected ? 'protected' : 'visible'}
 			showArrow
 			color={color}
 			{...surfaceProps}
 			{...resolvedPopoverProps}
 		>
-			<Tooltip
+			<LoginGateTooltip
 				showArrow
 				color={color}
 				content={content}
@@ -73,7 +79,7 @@ export default memo<IProps>(function RatingAvatarShell({
 				{...tooltipProps}
 			>
 				{trigger}
-			</Tooltip>
+			</LoginGateTooltip>
 			<PopoverContent>{content}</PopoverContent>
 		</Popover>
 	);

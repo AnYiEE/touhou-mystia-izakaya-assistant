@@ -1,7 +1,5 @@
 import { Fragment, memo, useMemo } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { IGeneralItem } from '@/domain/data/generalItems/schema';
@@ -24,6 +22,8 @@ import {
 	type TShareableItemId,
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	TaskMapLinks,
@@ -59,12 +59,18 @@ function renderSpecialGuest(
 	return (
 		<span className="mr-1 inline-flex items-center">
 			{tag.open}
-			<Sprite
-				target="special_guest"
-				recordId={specialGuest}
-				size={1.25}
-				className="mx-0.5 rounded-full"
-			/>
+			<LoginGateProtectedContent
+				as="span"
+				className="inline-flex"
+				variant="icon"
+			>
+				<Sprite
+					target="special_guest"
+					recordId={specialGuest}
+					size={1.25}
+					className="mx-0.5 rounded-full"
+				/>
+			</LoginGateProtectedContent>
 			{specialGuestName}
 			{tag.close}
 		</span>
@@ -107,27 +113,33 @@ const GeneralItemSource = memo<{
 				{t('items.source.holdingPrefix')}
 				<span className="inline-flex items-center">
 					<Price showSymbol={false}>{amount}×</Price>
-					<Tooltip
-						showArrow
-						content={actionLabel}
-						offset={1}
-						size="sm"
+					<LoginGateProtectedContent
+						as="span"
+						className="inline-flex"
+						variant="icon"
 					>
-						<Sprite
-							target="currency_item"
-							recordId={currencyItem}
-							size={1.25}
-							onPress={() => {
-								openWindow(
-									'currencies',
-									currencyItem,
-									currencyItemName
-								);
-							}}
-							aria-label={actionLabel}
-							role="button"
-						/>
-					</Tooltip>
+						<LoginGateTooltip
+							showArrow
+							content={actionLabel}
+							offset={1}
+							size="sm"
+						>
+							<Sprite
+								target="currency_item"
+								recordId={currencyItem}
+								size={1.25}
+								onPress={() => {
+									openWindow(
+										'currencies',
+										currencyItem,
+										currencyItemName
+									);
+								}}
+								aria-label={actionLabel}
+								role="button"
+							/>
+						</LoginGateTooltip>
+					</LoginGateProtectedContent>
 				</span>
 				{t('items.source.holdingSuffix')}
 			</>
@@ -141,6 +153,7 @@ const GeneralItemSource = memo<{
 			return (
 				<SpecialGuestBondReference
 					level={level}
+					shouldProtectIcon
 					specialGuest={specialGuest}
 				/>
 			);
@@ -180,36 +193,34 @@ export default function GeneralItemSourceDetails({
 		[tShared]
 	);
 
+	const sourceContent = getSourceEntries<IGeneralItem['from']>(from).map(
+		(source, index) => (
+			<Fragment key={index}>
+				{index > 0 && t('items.source.listSeparator')}
+				<GeneralItemSource
+					source={source}
+					openWindow={openWindow}
+					tag={sourceTag}
+				/>
+				{'collaboration' in source && (
+					<CollaborationMapLink itemId={id} />
+				)}
+				{'schedulerLabel' in source && (
+					<TaskMapLinks itemId={id} task={source.schedulerLabel} />
+				)}
+				{'taskReward' in source && (
+					<TaskMapLinks itemId={id} task={source.taskReward} />
+				)}
+			</Fragment>
+		)
+	);
+
 	return (
 		<p>
 			<span className="font-semibold">{t('items.source.from')}</span>
-			{getSourceEntries<IGeneralItem['from']>(from).map(
-				(source, index) => (
-					<Fragment key={index}>
-						{index > 0 && t('items.source.listSeparator')}
-						<GeneralItemSource
-							source={source}
-							openWindow={openWindow}
-							tag={sourceTag}
-						/>
-						{'collaboration' in source && (
-							<CollaborationMapLink itemId={id} />
-						)}
-						{'schedulerLabel' in source && (
-							<TaskMapLinks
-								itemId={id}
-								task={source.schedulerLabel}
-							/>
-						)}
-						{'taskReward' in source && (
-							<TaskMapLinks
-								itemId={id}
-								task={source.taskReward}
-							/>
-						)}
-					</Fragment>
-				)
-			)}
+			<LoginGateProtectedContent as="span">
+				{sourceContent}
+			</LoginGateProtectedContent>
 		</p>
 	);
 }

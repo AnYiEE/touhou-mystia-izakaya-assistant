@@ -18,7 +18,6 @@ import type { TIngredientId } from '@/domain/data/ingredients/types';
 
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { specialGuestPlanCatalogPort } from '@/features/catalog/guests/special/client/state/specialGuestPlanCatalogPort';
-import { useDocumentVisibility } from '@/features/donations/client/hooks/useDocumentVisibility';
 import { trackSupportPlanDetail } from '@/features/donations/client/state/supportNudgeStore';
 import { SUPPORT_PLAN_DETAIL_DWELL_MS } from '@/features/donations/client/supportNudgePolicy';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
@@ -29,6 +28,7 @@ import { getDisplayedSpecialGuestPlan } from '@/features/specialGuestPlans/clien
 import { specialGuestPlansStore } from '@/features/specialGuestPlans/client/state/store';
 
 import { useI18n } from '@/shared/i18n/useI18n';
+import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 
 import GuestGroup from './GuestGroup';
