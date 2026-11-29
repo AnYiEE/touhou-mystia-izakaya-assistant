@@ -1,5 +1,6 @@
 export interface IAccountGateSnapshot {
 	readonly isAuthenticated: boolean;
+	readonly isBootstrapError: boolean;
 	readonly isBootstrapComplete: boolean;
 	readonly isDisabled: boolean;
 }

@@ -24,6 +24,7 @@ function getSnapshot(): IAccountGateSnapshot {
 			checkWorkspaceAccount(owner, user.id) &&
 			!accountStore.shared.passwordMustChange.get(),
 		isBootstrapComplete,
+		isBootstrapError: bootstrapStatus === 'error',
 		isDisabled: bootstrapStatus === 'disabled',
 	};
 }

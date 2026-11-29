@@ -1,7 +1,8 @@
 import { type NextRequest } from 'next/server';
 
-import { checkAccountRuntimeEnabled } from '@/features/account/server/featureStatus';
+import { getAccountFeatureStatus } from '@/features/account/server/featureStatus';
 import { checkAccountRateLimitRouteResponse } from '@/features/account/server/http/routeGuards';
+import { readLoginGatePublicPolicy } from '@/features/loginGate/server/service';
 import { readContentLocale } from '@/features/preferences/server/requestLocale';
 import type { ISiteStatusData } from '@/features/siteStatus/contracts';
 import { SITE_STATUS_RATE_LIMIT_OPTIONS } from '@/features/siteStatus/server/httpPolicy';
@@ -24,19 +25,33 @@ export async function GET(request: NextRequest) {
 		return rateLimitResponse;
 	}
 
-	const [visitorResult, maintenanceResult] = await Promise.allSettled([
-		readVisitorCount(),
-		checkAccountRuntimeEnabled()
-			? readDeploymentMaintenance(readContentLocale(request))
-			: Promise.resolve(null),
-	]);
+	const accountRuntime = await getAccountFeatureStatus();
+	const [visitorResult, maintenanceResult, loginGateResult] =
+		await Promise.allSettled([
+			readVisitorCount(),
+			accountRuntime.enabled
+				? readDeploymentMaintenance(readContentLocale(request))
+				: Promise.resolve(null),
+			accountRuntime.enabled
+				? readLoginGatePublicPolicy()
+				: Promise.resolve(null),
+		]);
 	if (maintenanceResult.status === 'rejected') {
 		console.warn('Deployment maintenance state read failed.', {
 			errorCode: getLogSafeErrorCode(maintenanceResult.reason),
 		});
 	}
+	if (loginGateResult.status === 'rejected') {
+		console.warn('Login gate policy read failed.', {
+			errorCode: getLogSafeErrorCode(loginGateResult.reason),
+		});
+	}
 
 	return createNoStoreJsonResponse<ISiteStatusData>({
+		login_gate:
+			loginGateResult.status === 'fulfilled'
+				? loginGateResult.value
+				: null,
 		maintenance:
 			maintenanceResult.status === 'fulfilled'
 				? maintenanceResult.value

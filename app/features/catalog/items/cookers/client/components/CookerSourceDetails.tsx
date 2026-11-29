@@ -1,7 +1,5 @@
 import { Fragment } from 'react';
 
-import Tooltip from '@/design/ui/components/tooltip';
-
 import { CookerCatalog } from '@/domain/catalog/items/CookerCatalog';
 import { CurrencyItemCatalog } from '@/domain/catalog/items/CurrencyItemCatalog';
 import type { ICooker } from '@/domain/data/cookers/schema';
@@ -23,6 +21,8 @@ import {
 	type TShareableItemId,
 	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	MerchantMapLink,
@@ -74,31 +74,37 @@ function renderCurrencyItemPrice(
 	return (
 		<span className="inline-flex items-center">
 			<Price showSymbol={false}>{amount}×</Price>
-			<Tooltip
-				showArrow
-				content={t('items.source.actionCurrency', {
-					label: currencyItemName,
-				})}
-				offset={1}
-				size="sm"
+			<LoginGateProtectedContent
+				as="span"
+				className="inline-flex"
+				variant="icon"
 			>
-				<Sprite
-					target="currency_item"
-					recordId={currencyItem}
-					size={1.25}
-					onPress={() => {
-						openWindow(
-							'currencies',
-							currencyItem,
-							currencyItemName
-						);
-					}}
-					aria-label={t('items.source.actionCurrency', {
+				<LoginGateTooltip
+					showArrow
+					content={t('items.source.actionCurrency', {
 						label: currencyItemName,
 					})}
-					role="button"
-				/>
-			</Tooltip>
+					offset={1}
+					size="sm"
+				>
+					<Sprite
+						target="currency_item"
+						recordId={currencyItem}
+						size={1.25}
+						onPress={() => {
+							openWindow(
+								'currencies',
+								currencyItem,
+								currencyItemName
+							);
+						}}
+						aria-label={t('items.source.actionCurrency', {
+							label: currencyItemName,
+						})}
+						role="button"
+					/>
+				</LoginGateTooltip>
+			</LoginGateProtectedContent>
 		</span>
 	);
 }
@@ -117,25 +123,33 @@ function renderCookerItemPrice(
 	return (
 		<span className="inline-flex items-center">
 			<Price showSymbol={false}>{amount}×</Price>
-			<Tooltip
-				showArrow
-				content={t('items.source.actionCooker', { label: cookerName })}
-				offset={1}
-				size="sm"
+			<LoginGateProtectedContent
+				as="span"
+				className="inline-flex"
+				variant="icon"
 			>
-				<Sprite
-					target="cooker"
-					recordId={cookerId}
-					size={1.25}
-					onPress={() => {
-						openWindow('cookers', cookerId, cookerName);
-					}}
-					aria-label={t('items.source.actionCooker', {
+				<LoginGateTooltip
+					showArrow
+					content={t('items.source.actionCooker', {
 						label: cookerName,
 					})}
-					role="button"
-				/>
-			</Tooltip>
+					offset={1}
+					size="sm"
+				>
+					<Sprite
+						target="cooker"
+						recordId={cookerId}
+						size={1.25}
+						onPress={() => {
+							openWindow('cookers', cookerId, cookerName);
+						}}
+						aria-label={t('items.source.actionCooker', {
+							label: cookerName,
+						})}
+						role="button"
+					/>
+				</LoginGateTooltip>
+			</LoginGateProtectedContent>
 		</span>
 	);
 }
@@ -156,6 +170,7 @@ function renderCookerSource(
 		return (
 			<SpecialGuestBondReference
 				level={level}
+				shouldProtectIcon
 				specialGuest={specialGuest}
 			/>
 		);
@@ -216,24 +231,30 @@ export default function CookerSourceDetails({ from, id, openWindow }: IProps) {
 		return null;
 	}
 
+	const sourceContent = getSourceEntries<ICooker['from']>(from).map(
+		(item, fromIndex) => (
+			<Fragment key={fromIndex}>
+				{fromIndex > 0 && t('items.source.listSeparator')}
+				{renderCookerSource(item, fromIndex, openWindow, locale, t)}
+				{'buy' in item && (
+					<MerchantMapLink
+						itemId={id}
+						reference={item.buy.merchant}
+					/>
+				)}
+				{'collaboration' in item && (
+					<CollaborationMapLink itemId={id} />
+				)}
+			</Fragment>
+		)
+	);
+
 	return (
 		<p className="text-cjk-flow">
 			<span className="font-semibold">{t('items.source.from')}</span>
-			{getSourceEntries<ICooker['from']>(from).map((item, fromIndex) => (
-				<Fragment key={fromIndex}>
-					{fromIndex > 0 && t('items.source.listSeparator')}
-					{renderCookerSource(item, fromIndex, openWindow, locale, t)}
-					{'buy' in item && (
-						<MerchantMapLink
-							itemId={id}
-							reference={item.buy.merchant}
-						/>
-					)}
-					{'collaboration' in item && (
-						<CollaborationMapLink itemId={id} />
-					)}
-				</Fragment>
-			))}
+			<LoginGateProtectedContent as="span">
+				{sourceContent}
+			</LoginGateProtectedContent>
 		</p>
 	);
 }

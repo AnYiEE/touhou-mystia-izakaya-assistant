@@ -14,11 +14,12 @@ import InfoButtonBase, {
 } from '@/features/catalog/guests/shared/client/components/infoButtonBase';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import Price from '@/features/catalog/shared/client/components/Price';
+import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 
-const DEFAULT_EXPANDED_KEYS = ['description', 'rating'] as const;
+const DEFAULT_EXPANDED_KEYS = ['description', 'rating', 'help'] as const;
 const DEFAULT_EXPANDED_KEYS_WITH_CHAT = [
 	...DEFAULT_EXPANDED_KEYS,
 	'chat',
@@ -75,10 +76,12 @@ export default function InfoButton() {
 	const defaultExpandedKeys = checkLengthEmpty(currentGuestChat)
 		? DEFAULT_EXPANDED_KEYS
 		: DEFAULT_EXPANDED_KEYS_WITH_CHAT;
+	const hasProtectedContent = currentGuestChat.length > 1;
 
 	return (
 		<InfoButtonBase
 			defaultExpandedKeys={defaultExpandedKeys}
+			hasProtectedContent={hasProtectedContent}
 			supportGuest={supportGuest}
 			overlayId="normal-guest.info"
 			onButtonPress={handleButtonPress}
@@ -115,11 +118,15 @@ export default function InfoButton() {
 					title={t('guests.info.chat')}
 					classNames={CHAT_CLASS_NAMES}
 				>
-					<Ol>
-						{currentGuestChat.map((chat, index) => (
+					<LoginGateList
+						countKind="dialogues"
+						items={currentGuestChat}
+						maxHeight="none"
+						renderContainer={(rows) => <Ol>{rows}</Ol>}
+						renderItem={(chat, index) => (
 							<li key={index}>{chat}</li>
-						))}
-					</Ol>
+						)}
+					/>
 				</AccordionItem>
 			)}
 			<AccordionItem

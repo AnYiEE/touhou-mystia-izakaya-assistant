@@ -1,5 +1,10 @@
 import { cn } from '@heroui/theme';
 
+export const DRAWER_MEAL_GRID_BREAKPOINTS = {
+	collapsed: { four: 2284, mobile: 0, single: 768, three: 1738, two: 1202 },
+	expanded: { four: 2556, mobile: 0, single: 768, three: 2010, two: 1474 },
+} as const;
+
 export function getDrawerLayoutClassName() {
 	return 'flex min-h-0 flex-1 flex-col md:flex-row';
 }

@@ -1,12 +1,13 @@
 'use client';
 
-import { cn } from '@heroui/theme';
 import { AnimatePresence, type PanInfo, motion } from 'framer-motion';
 import { type PropsWithChildren, useCallback, useRef } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
+
+import { getBottomNudgeSurfaceClassName } from './bottomNudgeStyles';
 
 const NUDGE_HIDDEN = { opacity: 0, y: 48 } as const;
 const NUDGE_REDUCED_HIDDEN = { opacity: 0 } as const;
@@ -89,11 +90,8 @@ export default function BottomNudge({
 								: NUDGE_VISIBLE
 						}
 						aria-live="polite"
-						className={cn(
-							'pointer-events-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-large border border-default/60 px-4 py-3 shadow-large dark:border-default/30',
+						className={getBottomNudgeSurfaceClassName(
 							isHighAppearance
-								? 'backdrop-saturate-125 bg-content1/55 backdrop-blur-lg dark:bg-content1/60'
-								: 'bg-content1'
 						)}
 						drag={onSwipeDismiss !== undefined}
 						dragConstraints={SWIPE_DRAG_CONSTRAINTS}

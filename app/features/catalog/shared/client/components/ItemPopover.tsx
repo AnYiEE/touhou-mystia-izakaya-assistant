@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@heroui/theme';
-import { memo, useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Popover, {
@@ -10,20 +10,100 @@ import Popover, {
 	type PopoverTriggerProps,
 } from '@/design/ui/components/popover';
 
-import { useItemPopoverSupportContext } from '@/features/catalog/shared/client/components/ItemPopoverSupport';
+import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	useItemPopoverLoginGateActions,
+	useItemPopoverSupportContext,
+} from '@/features/catalog/shared/client/components/ItemPopoverSupport';
+import { type IDefaultOpenedPopover } from '@/features/catalog/shared/client/hooks/useOpenedItemPopover';
 import { trackSupportCatalogDetail } from '@/features/donations/client/state/supportNudgeStore';
 
-export const ItemPopover = memo<IPopoverProps>(function ItemPopover({
-	classNames,
-	...props
-}) {
-	const mergedClassNames = useMemo(
-		() => ({ ...classNames, content: cn('relative', classNames?.content) }),
-		[classNames]
-	);
+const KEYBOARD_ACTIVATION_KEYS: ReadonlySet<string> = new Set([
+	' ',
+	'Enter',
+	'Spacebar',
+]);
 
-	return <Popover classNames={mergedClassNames} {...props} />;
-});
+interface ILoginGateItemPopoverProps {
+	loginGateOpenRequest?: Pick<
+		IDefaultOpenedPopover,
+		'requestId' | 'source'
+	> | null;
+	loginGateRecordId?: number;
+}
+
+export const ItemPopover = memo<IPopoverProps & ILoginGateItemPopoverProps>(
+	function ItemPopover({
+		children,
+		classNames,
+		loginGateOpenRequest = null,
+		loginGateRecordId,
+		portalContainer,
+		shouldCloseOnInteractOutside,
+		...props
+	}) {
+		const mergedClassNames = useMemo(
+			() => ({
+				...classNames,
+				content: cn('relative', classNames?.content),
+			}),
+			[classNames]
+		);
+		const supportContext = useItemPopoverSupportContext();
+		const loginGateActions = useItemPopoverLoginGateActions();
+		const isAccountModalOpen =
+			accountStore.shared.accountModal.isOpen.use();
+		const resolvedPortalContainer =
+			portalContainer ??
+			(isAccountModalOpen
+				? (supportContext?.portalContainer ?? undefined)
+				: undefined);
+		const loginGateOpenRequestId = loginGateOpenRequest?.requestId ?? null;
+		const loginGateOpenSource = loginGateOpenRequest?.source ?? null;
+
+		useLayoutEffect(() => {
+			if (
+				supportContext?.isEnabled !== true ||
+				loginGateRecordId === undefined ||
+				loginGateActions === null ||
+				loginGateOpenRequestId === null ||
+				loginGateOpenSource === null
+			) {
+				return;
+			}
+			loginGateActions.resolveDefaultOpen(
+				supportContext.section,
+				loginGateRecordId,
+				{
+					requestId: loginGateOpenRequestId,
+					source: loginGateOpenSource,
+				}
+			);
+		}, [
+			loginGateActions,
+			loginGateOpenRequestId,
+			loginGateOpenSource,
+			loginGateRecordId,
+			supportContext,
+		]);
+
+		return (
+			<Popover
+				classNames={mergedClassNames}
+				{...(resolvedPortalContainer === undefined
+					? {}
+					: { portalContainer: resolvedPortalContainer })}
+				{...(isAccountModalOpen
+					? { shouldCloseOnInteractOutside: () => false }
+					: shouldCloseOnInteractOutside === undefined
+						? {}
+						: { shouldCloseOnInteractOutside })}
+				{...props}
+				{...(children === undefined ? {} : { children })}
+			/>
+		);
+	}
+);
 
 interface IItemPopoverTriggerProps
 	extends
@@ -44,25 +124,71 @@ export const ItemPopoverTrigger = memo<IItemPopoverTriggerProps>(
 	}) {
 		const { isHighAppearance } = useDesignPreferences();
 		const supportContext = useItemPopoverSupportContext();
+		const loginGateActions = useItemPopoverLoginGateActions();
+		const wasExpandedBeforePressRef = useRef(false);
+		const shouldSkipNextClickRef = useRef(false);
 
 		const handleOriginalPress = onPress as
 			((event: unknown) => void) | undefined;
 		const handleOriginalClickCapture = onClickCapture as
 			((event: unknown) => void) | undefined;
-
+		const captureExpandedState = (event: unknown) => {
+			const trigger = (event as { target?: EventTarget | null }).target;
+			const triggerElement =
+				trigger instanceof Element
+					? trigger.closest<HTMLElement>('[aria-expanded]')
+					: null;
+			wasExpandedBeforePressRef.current =
+				triggerElement?.getAttribute('aria-expanded') === 'true';
+		};
+		const handleCountedOpen = () => {
+			if (supportRecordId === undefined || !supportContext?.isEnabled) {
+				return;
+			}
+			loginGateActions?.requestCountedOpen(
+				supportContext.section,
+				supportRecordId
+			);
+			trackSupportCatalogDetail(supportContext.section, supportRecordId);
+		};
+		const handleKeyUpCapture = (event: unknown) => {
+			const keyboardEvent = event as Partial<KeyboardEvent>;
+			if (
+				keyboardEvent.key === undefined ||
+				!KEYBOARD_ACTIVATION_KEYS.has(keyboardEvent.key)
+			) {
+				return;
+			}
+			if (!wasExpandedBeforePressRef.current) {
+				handleCountedOpen();
+			}
+			wasExpandedBeforePressRef.current = false;
+		};
 		return (
 			<span
 				onClickCapture={(event: unknown) => {
 					if (
-						supportRecordId !== undefined &&
-						supportContext?.isEnabled
+						!shouldSkipNextClickRef.current &&
+						!wasExpandedBeforePressRef.current
 					) {
-						trackSupportCatalogDetail(
-							supportContext.section,
-							supportRecordId
-						);
+						handleCountedOpen();
 					}
+					shouldSkipNextClickRef.current = false;
+					wasExpandedBeforePressRef.current = false;
 					handleOriginalClickCapture?.(event);
+				}}
+				onKeyDownCapture={(event: unknown) => {
+					const keyboardEvent = event as Partial<KeyboardEvent>;
+					// Keyboard activation may synthesize a click before or after keyup.
+					shouldSkipNextClickRef.current =
+						keyboardEvent.key !== undefined &&
+						KEYBOARD_ACTIVATION_KEYS.has(keyboardEvent.key);
+					captureExpandedState(event);
+				}}
+				onKeyUpCapture={handleKeyUpCapture}
+				onPointerDownCapture={(event: unknown) => {
+					shouldSkipNextClickRef.current = false;
+					captureExpandedState(event);
 				}}
 				className="contents"
 			>

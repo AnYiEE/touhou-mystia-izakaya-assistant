@@ -12,6 +12,8 @@ import {
 } from 'react';
 
 import { ping } from '@/features/analytics/client/ping';
+import { setLoginGatePolicy } from '@/features/loginGate/client/state/loginGatePolicyStore';
+import { normalizeLoginGatePublicPolicy } from '@/features/loginGate/publicPolicy';
 import { useLocalePreference } from '@/features/preferences/client/state/localeRuntime';
 import type {
 	IDeploymentMaintenancePublicState,
@@ -74,6 +76,7 @@ export default function SiteStatusProvider({ children }: PropsWithChildren) {
 			);
 			// eslint-disable-next-line require-atomic-updates -- This ref is the single request scheduler state and overlapping requests are rejected above.
 			retryAtRef.current = 0;
+			setLoginGatePolicy(normalizeLoginGatePublicPolicy(data.login_gate));
 			setVisitors(data.visitors);
 			setHasLoadedVisitors(true);
 			if (data.maintenance_available) {
@@ -99,10 +102,12 @@ export default function SiteStatusProvider({ children }: PropsWithChildren) {
 				error.retryAfter !== null &&
 				error.retryAfter > 0
 			) {
+				setLoginGatePolicy(null);
 				// eslint-disable-next-line require-atomic-updates -- This ref is the single request scheduler state and overlapping requests are rejected above.
 				retryAtRef.current = Date.now() + error.retryAfter * 1000;
 				return;
 			}
+			setLoginGatePolicy(null);
 			setVisitors(null);
 			setHasLoadedVisitors(true);
 		} finally {

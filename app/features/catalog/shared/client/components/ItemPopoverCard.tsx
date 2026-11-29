@@ -18,6 +18,8 @@ import type { TItemName } from '@/domain/data/types';
 
 import { type ITagStyle } from '@/features/catalog/presentation/tagStyles';
 import { catalogSharedMessages } from '@/features/catalog/shared/client/messages';
+import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { checkLengthEmpty } from '@/shared/utilities/collections/check';
@@ -218,11 +220,21 @@ function ItemPopoverCard<T extends TSpriteTarget>({
 					{descriptionLabel ?? t('catalog.itemPopover.description')}
 					{t('catalog.itemPopover.labelSuffix')}
 				</span>
-				{description.description}
+				<LoginGateProtectedContent as="span">
+					{description.description}
+				</LoginGateProtectedContent>
 			</p>
 			{children !== undefined && (
 				<div className="!mt-1 space-y-1">{children}</div>
 			)}
+			<LoginGatePrompt
+				moduleKey="catalog.itemDetails"
+				className={
+					target === 'beverage' || target === 'ingredient'
+						? '!mt-1'
+						: '!mt-2'
+				}
+			/>
 		</div>
 	);
 }

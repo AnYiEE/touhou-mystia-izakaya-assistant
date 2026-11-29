@@ -11,5 +11,10 @@ export const suggestedMealsUiStore = store({
 	resultCount: 0,
 	sortProfileOverride: null as TRecommendationSortProfile | null,
 	status: 'idle' as TSuggestedMealsUiStatus,
+	userRequestRevision: 0,
 	visibility: false,
 });
+
+export function markSuggestedMealUserRequest() {
+	suggestedMealsUiStore.userRequestRevision.set((previous) => previous + 1);
+}

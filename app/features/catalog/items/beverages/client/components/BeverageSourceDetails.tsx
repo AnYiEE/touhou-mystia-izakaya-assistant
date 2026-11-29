@@ -31,6 +31,9 @@ import {
 	formatSourceReference,
 	getCollectionPointRefreshTimeHours,
 } from '@/features/catalog/items/shared/sourceReferenceFormatting';
+import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
+import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
 import {
 	CollaborationMapLink,
 	CollectionPointMapLink,
@@ -49,6 +52,8 @@ interface IProps {
 
 export default function BeverageSourceDetails({ from, id }: IProps) {
 	const { locale, t } = useI18n(catalogItemsMessages);
+	const displayMode = useLoginGateDisplayMode();
+	const sourcePopoverKey = displayMode === 'preview' ? 'preview' : 'full';
 
 	if (checkObjectOrStringEmpty(from)) {
 		return null;
@@ -78,23 +83,25 @@ export default function BeverageSourceDetails({ from, id }: IProps) {
 										'items.source.way.collaborationTerminal'
 									)}
 								</p>
-								<Ol className="ml-3">
-									{sources.map(
-										(
-											{ collaborationLabel },
-											labelIndex
-										) => (
-											<Ol.Li key={labelIndex}>
-												{getCollaborationLabel(
-													collaborationLabel
-												)}
-												<CollaborationMapLink
-													itemId={id}
-												/>
-											</Ol.Li>
-										)
-									)}
-								</Ol>
+								<LoginGateProtectedContent>
+									<Ol className="ml-3">
+										{sources.map(
+											(
+												{ collaborationLabel },
+												labelIndex
+											) => (
+												<Ol.Li key={labelIndex}>
+													{getCollaborationLabel(
+														collaborationLabel
+													)}
+													<CollaborationMapLink
+														itemId={id}
+													/>
+												</Ol.Li>
+											)
+										)}
+									</Ol>
+								</LoginGateProtectedContent>
 							</Fragment>
 						);
 					}
@@ -156,239 +163,252 @@ export default function BeverageSourceDetails({ from, id }: IProps) {
 									way
 								)}
 							</p>
-							<Ol className="ml-3">
-								{Array.isArray(target) ? (
-									target.map((item, targetIndex) => (
-										<Ol.Li key={targetIndex}>
-											{isBuy ||
-											isCollect ||
-											isPrayer ||
-											Array.isArray(item)
-												? (() => {
-														const isArray =
-															Array.isArray(item);
-														const reference = (
-															isArray
-																? item[0]
-																: item
-														) as TSourceReference;
-														const merchantStockSale =
-															isBuy
-																? formatMerchantStockSale(
-																		reference as TMerchantReference,
-																		2,
-																		id,
-																		locale
-																	)
-																: null;
-														const itemProbability =
-															merchantStockSale ??
-															(isArray
-																? isCollect
-																	? null
-																	: typeof item[1] ===
-																		  'number'
-																		? t(
-																				'items.source.itemProbability',
-																				{
-																					label: probability,
-																					probability:
-																						item[1],
-																				}
-																			)
-																		: item[1]
-																			? probability
-																			: null
-																: null);
-														const collectableTimeRange =
-															isCollect &&
-															isArray &&
-															item.length === 4
-																? ([
-																		item[2],
-																		item[3],
-																	] as [
-																		number,
-																		number,
-																	])
-																: null;
-														const collectableTimeRangeContent =
-															collectableTimeRange ===
-															null
-																? null
-																: t(
-																		'items.source.spotTime',
-																		{
-																			end: collectableTimeRange[1],
-																			start: collectableTimeRange[0],
-																		}
-																	);
-														const refreshTime =
-															isCollect
-																? getCollectionPointRefreshTimeHours(
-																		reference
-																	)
-																: null;
-														const refreshTimeContent =
-															refreshTime === null
-																? null
-																: t(
-																		'items.source.spotRefresh',
-																		{
-																			hours: refreshTime,
-																		}
-																	);
-														const timingContent =
-															collectableTimeRangeContent !==
-																null &&
-															refreshTimeContent !==
-																null
-																? `${collectableTimeRangeContent}${t('items.source.timingSeparator')}${refreshTimeContent}`
-																: (collectableTimeRangeContent ??
-																	refreshTimeContent);
-														const yieldContent =
-															isCollect
-																? formatCollectionPointYield(
-																		reference as TCollectionPointReference,
-																		2,
-																		id,
-																		locale
-																	)
-																: isPrayer
-																	? formatPrayerYield(
-																			reference as IPrayerReference,
+							<LoginGateProtectedContent>
+								<Ol className="ml-3">
+									{Array.isArray(target) ? (
+										target.map((item, targetIndex) => (
+											<Ol.Li key={targetIndex}>
+												{isBuy ||
+												isCollect ||
+												isPrayer ||
+												Array.isArray(item)
+													? (() => {
+															const isArray =
+																Array.isArray(
+																	item
+																);
+															const reference = (
+																isArray
+																	? item[0]
+																	: item
+															) as TSourceReference;
+															const merchantStockSale =
+																isBuy
+																	? formatMerchantStockSale(
+																			reference as TMerchantReference,
 																			2,
 																			id,
 																			locale
 																		)
 																	: null;
-														const itemContent =
-															formatSourceReference(
-																reference,
-																locale
-															);
-														const tooltipText = [
-															itemProbability,
-															timingContent,
-															yieldContent,
-														]
-															.filter(
-																(
-																	content
-																): content is string =>
-																	content !==
+															const itemProbability =
+																merchantStockSale ??
+																(isArray
+																	? isCollect
+																		? null
+																		: typeof item[1] ===
+																			  'number'
+																			? t(
+																					'items.source.itemProbability',
+																					{
+																						label: probability,
+																						probability:
+																							item[1],
+																					}
+																				)
+																			: item[1]
+																				? probability
+																				: null
+																	: null);
+															const collectableTimeRange =
+																isCollect &&
+																isArray &&
+																item.length ===
+																	4
+																	? ([
+																			item[2],
+																			item[3],
+																		] as [
+																			number,
+																			number,
+																		])
+																	: null;
+															const collectableTimeRangeContent =
+																collectableTimeRange ===
+																null
+																	? null
+																	: t(
+																			'items.source.spotTime',
+																			{
+																				end: collectableTimeRange[1],
+																				start: collectableTimeRange[0],
+																			}
+																		);
+															const refreshTime =
+																isCollect
+																	? getCollectionPointRefreshTimeHours(
+																			reference
+																		)
+																	: null;
+															const refreshTimeContent =
+																refreshTime ===
+																null
+																	? null
+																	: t(
+																			'items.source.spotRefresh',
+																			{
+																				hours: refreshTime,
+																			}
+																		);
+															const timingContent =
+																collectableTimeRangeContent !==
+																	null &&
+																refreshTimeContent !==
 																	null
-															)
-															.join(
-																t(
-																	'items.source.tooltipSeparator'
-																)
-															);
-														const tooltipContent =
-															tooltipText ===
-															'' ? null : (
-																<p>
-																	{
-																		tooltipText
+																	? `${collectableTimeRangeContent}${t('items.source.timingSeparator')}${refreshTimeContent}`
+																	: (collectableTimeRangeContent ??
+																		refreshTimeContent);
+															const yieldContent =
+																isCollect
+																	? formatCollectionPointYield(
+																			reference as TCollectionPointReference,
+																			2,
+																			id,
+																			locale
+																		)
+																	: isPrayer
+																		? formatPrayerYield(
+																				reference as IPrayerReference,
+																				2,
+																				id,
+																				locale
+																			)
+																		: null;
+															const itemContent =
+																formatSourceReference(
+																	reference,
+																	locale
+																);
+															const tooltipText =
+																[
+																	itemProbability,
+																	timingContent,
+																	yieldContent,
+																]
+																	.filter(
+																		(
+																			content
+																		): content is string =>
+																			content !==
+																			null
+																	)
+																	.join(
+																		t(
+																			'items.source.tooltipSeparator'
+																		)
+																	);
+															const tooltipContent =
+																tooltipText ===
+																'' ? null : (
+																	<p>
+																		{
+																			tooltipText
+																		}
+																	</p>
+																);
+															return tooltipContent ===
+																null ? (
+																itemContent
+															) : (
+																<Popover
+																	key={
+																		sourcePopoverKey
 																	}
-																</p>
-															);
-														return tooltipContent ===
-															null ? (
-															itemContent
-														) : (
-															<Popover
-																offset={2}
-																size="sm"
-															>
-																<Tooltip
-																	content={
-																		tooltipContent
-																	}
-																	closeDelay={
-																		0
-																	}
-																	offset={0}
+																	offset={2}
 																	size="sm"
 																>
-																	<span className="underline-dotted-offset2 cursor-pointer">
-																		<PopoverTrigger>
-																			<span
-																				tabIndex={
-																					0
-																				}
-																				className={
-																					CLASSNAME_FOCUS_VISIBLE_OUTLINE
-																				}
-																			>
-																				{
-																					itemContent
-																				}
-																			</span>
-																		</PopoverTrigger>
-																	</span>
-																</Tooltip>
-																<PopoverContent>
-																	{
-																		tooltipContent
-																	}
-																</PopoverContent>
-															</Popover>
-														);
-													})()
-												: renderSourceReference(
-														item as TSourceReference,
-														locale
-													)}
-											{isCollect && (
-												<CollectionPointMapLink
-													itemId={id}
-													reference={
-														(Array.isArray(item)
-															? item[0]
-															: item) as TCollectionPointReference
-													}
-												/>
-											)}
-											{isTask && (
-												<TaskMapLinks
-													itemId={id}
-													task={
-														(Array.isArray(item)
-															? (item[0] as unknown as ITaskReference)
-															: (item as unknown as ITaskReference)
-														).task
-													}
-												/>
-											)}
-											{isBuy && (
-												<MerchantMapLink
-													itemId={id}
-													reference={
-														(Array.isArray(item)
-															? item[0]
-															: item) as TMerchantReference
-													}
-												/>
-											)}
-											{isFishingAdvanced && (
-												<FishingMapLink
-													itemId={id}
-													map={item as TMapLabel}
-												/>
-											)}
+																	<LoginGateTooltip
+																		content={
+																			tooltipContent
+																		}
+																		closeDelay={
+																			0
+																		}
+																		offset={
+																			0
+																		}
+																		size="sm"
+																	>
+																		<span className="underline-dotted-offset2 cursor-pointer">
+																			<PopoverTrigger>
+																				<span
+																					tabIndex={
+																						0
+																					}
+																					className={
+																						CLASSNAME_FOCUS_VISIBLE_OUTLINE
+																					}
+																				>
+																					{
+																						itemContent
+																					}
+																				</span>
+																			</PopoverTrigger>
+																		</span>
+																	</LoginGateTooltip>
+																	<PopoverContent>
+																		{
+																			tooltipContent
+																		}
+																	</PopoverContent>
+																</Popover>
+															);
+														})()
+													: renderSourceReference(
+															item as TSourceReference,
+															locale
+														)}
+												{isCollect && (
+													<CollectionPointMapLink
+														itemId={id}
+														reference={
+															(Array.isArray(item)
+																? item[0]
+																: item) as TCollectionPointReference
+														}
+													/>
+												)}
+												{isTask && (
+													<TaskMapLinks
+														itemId={id}
+														task={
+															(Array.isArray(item)
+																? (item[0] as unknown as ITaskReference)
+																: (item as unknown as ITaskReference)
+															).task
+														}
+													/>
+												)}
+												{isBuy && (
+													<MerchantMapLink
+														itemId={id}
+														reference={
+															(Array.isArray(item)
+																? item[0]
+																: item) as TMerchantReference
+														}
+													/>
+												)}
+												{isFishingAdvanced && (
+													<FishingMapLink
+														itemId={id}
+														map={item as TMapLabel}
+													/>
+												)}
+											</Ol.Li>
+										))
+									) : (
+										<Ol.Li>
+											{t('items.source.initialOwned')}
 										</Ol.Li>
-									))
-								) : (
-									<Ol.Li>
-										{t('items.source.initialOwned')}
-									</Ol.Li>
-								)}
-							</Ol>
+									)}
+								</Ol>
+							</LoginGateProtectedContent>
 						</Fragment>
 					);
 				}
 			)}
+			{displayMode !== 'full' && <div aria-hidden className="h-1" />}
 		</ScrollShadow>
 	);
 }

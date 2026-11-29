@@ -29,6 +29,7 @@ import type { TItemData } from '@/features/catalog/shared/contracts';
 import { ItemPopoverCloseButton } from '@/features/itemSharing/client/components/ItemPopoverCloseButton';
 import { ItemShareButton } from '@/features/itemSharing/client/components/ItemShareButton';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -42,8 +43,12 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 	const popoverCardRef = useRef<HTMLDivElement | null>(null);
 	const { defaultOpenedPopover, getPopoverOpenChangeProps } =
 		useOpenedItemPopover(popoverCardRef, data);
-	const { checkDefaultOpen, checkShouldEffect, getPopoverKey } =
-		useItemPopoverState(defaultOpenedPopover);
+	const {
+		checkDefaultOpen,
+		checkShouldEffect,
+		getLoginGateOpenRequest,
+		getPopoverKey,
+	} = useItemPopoverState(defaultOpenedPopover);
 	const { t } = useI18n(catalogItemsMessages);
 	const openWindow = useViewInNewWindow();
 	const { breakpoint: placement } = useBreakpoint(
@@ -72,6 +77,8 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 				/** @todo Add it back after {@link https://github.com/heroui-inc/heroui/issues/3736} is fixed. */
 				// backdrop={isHighAppearance ? 'blur' : 'opaque'}
 				defaultOpen={checkDefaultOpen(id)}
+				loginGateOpenRequest={getLoginGateOpenRequest(id)}
+				loginGateRecordId={id}
 				{...getPopoverOpenChangeProps(id)}
 			>
 				<ItemPopoverTrigger supportRecordId={id}>
@@ -123,9 +130,13 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 							<span className="font-semibold">
 								{t('items.source.changeDecoration')}
 							</span>
-							{t(
-								izakaya ? 'items.source.yes' : 'items.source.no'
-							)}
+							<LoginGateProtectedContent as="span">
+								{t(
+									izakaya
+										? 'items.source.yes'
+										: 'items.source.no'
+								)}
+							</LoginGateProtectedContent>
 						</p>
 						<p>
 							<span className="font-semibold">
@@ -148,11 +159,13 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 									</span>
 								</PopoverTrigger>
 								<PopoverContent>
-									<Tachie
-										alt={name}
-										src={getClothesTachiePath(id)}
-										width={240}
-									/>
+									<LoginGateProtectedContent variant="tachie">
+										<Tachie
+											alt={name}
+											src={getClothesTachiePath(id)}
+											width={240}
+										/>
+									</LoginGateProtectedContent>
 								</PopoverContent>
 							</Popover>
 						</p>

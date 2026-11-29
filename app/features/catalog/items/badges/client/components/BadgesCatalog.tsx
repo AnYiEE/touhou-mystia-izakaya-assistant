@@ -13,6 +13,7 @@ import CollectibleCatalog from '@/features/catalog/items/collectibles/client/com
 import { catalogItemsMessages } from '@/features/catalog/items/shared/messages';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import type { TItemData } from '@/features/catalog/shared/contracts';
+import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -56,12 +57,14 @@ export default function BadgesCatalog({
 							</span>
 						</PopoverTrigger>
 						<PopoverContent>
-							<Sprite
-								target="badge"
-								recordId={id}
-								size={8.25}
-								title={name}
-							/>
+							<LoginGateProtectedContent variant="tachie">
+								<Sprite
+									target="badge"
+									recordId={id}
+									size={8.25}
+									title={name}
+								/>
+							</LoginGateProtectedContent>
 						</PopoverContent>
 					</Popover>
 				</p>
