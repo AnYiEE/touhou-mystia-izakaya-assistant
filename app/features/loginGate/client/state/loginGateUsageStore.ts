@@ -16,7 +16,9 @@ import {
 } from '@/features/loginGate/client/session/loginGateSessionRuntime';
 import { getLoginGatePolicySnapshot } from '@/features/loginGate/client/state/loginGatePolicyStore';
 import {
+	type ILoginGateUsageEvent,
 	type TLoginGateAccessMode,
+	compareLoginGateUsageEvents,
 	evaluateLoginGateWindow,
 } from '@/features/loginGate/client/state/loginGateWindow';
 import { getOverlayCoordinatorSnapshot } from '@/features/overlays/client/store';
@@ -30,10 +32,11 @@ import { isObjectTagRecord } from '@/shared/utilities/objects/isObjectTagRecord'
 
 const LOGIN_GATE_USAGE_STORAGE_KEY = 'login-gate-usage';
 const LOGIN_GATE_USAGE_STORAGE_VERSION = 1;
+const MAX_LOGIN_GATE_EVENT_ID_LENGTH = 128;
 const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
 export interface ILoginGateModuleUsage {
-	eventTimestamps: number[];
+	events: ILoginGateUsageEvent[];
 	revision: number;
 }
 
@@ -65,22 +68,29 @@ function createEmptyPersistedState(): ILoginGatePersistedState {
 	return { modules: {} };
 }
 
-function normalizeTimestamps(value: unknown): number[] | null {
+function normalizeEvents(value: unknown): ILoginGateUsageEvent[] | null {
 	if (!Array.isArray(value) || value.length > LOGIN_GATE_LIMIT_MAX) {
 		return null;
 	}
-	const timestamps: number[] = [];
-	for (const timestamp of value) {
+	const events: ILoginGateUsageEvent[] = [];
+	const eventIds = new Set<string>();
+	for (const event of value) {
 		if (
-			typeof timestamp !== 'number' ||
-			!Number.isSafeInteger(timestamp) ||
-			timestamp < 0
+			!isObjectTagRecord(event) ||
+			typeof event['id'] !== 'string' ||
+			event['id'].length === 0 ||
+			event['id'].length > MAX_LOGIN_GATE_EVENT_ID_LENGTH ||
+			eventIds.has(event['id']) ||
+			typeof event['timestamp'] !== 'number' ||
+			!Number.isSafeInteger(event['timestamp']) ||
+			event['timestamp'] < 0
 		) {
 			return null;
 		}
-		timestamps.push(timestamp);
+		eventIds.add(event['id']);
+		events.push({ id: event['id'], timestamp: event['timestamp'] });
 	}
-	return timestamps.sort((left, right) => left - right);
+	return events.sort(compareLoginGateUsageEvents);
 }
 
 function normalizePersistedState(
@@ -105,18 +115,18 @@ function normalizePersistedState(
 			invalidModules.add(key);
 			continue;
 		}
-		const { eventTimestamps: eventTimestampsValue, revision } = moduleValue;
-		const eventTimestamps = normalizeTimestamps(eventTimestampsValue);
+		const { events: eventsValue, revision } = moduleValue;
+		const events = normalizeEvents(eventsValue);
 		if (
 			typeof revision !== 'number' ||
 			!Number.isSafeInteger(revision) ||
 			revision < 0 ||
-			eventTimestamps === null
+			events === null
 		) {
 			invalidModules.add(key);
 			continue;
 		}
-		modules[key] = { eventTimestamps, revision };
+		modules[key] = { events, revision };
 	}
 
 	return { invalidModules, state: { modules } };
@@ -140,16 +150,21 @@ function normalizeLoginGateUsagePersistence(value: unknown) {
 	return result.state;
 }
 
-function mergeEventTimestamps(
-	left: ReadonlyArray<number>,
-	right: ReadonlyArray<number>
+function mergeEvents(
+	left: ReadonlyArray<ILoginGateUsageEvent>,
+	right: ReadonlyArray<ILoginGateUsageEvent>
 ) {
-	const timestamps = [...new Set([...left, ...right])].sort(
-		(leftTimestamp, rightTimestamp) => leftTimestamp - rightTimestamp
-	);
-	return timestamps.length <= LOGIN_GATE_LIMIT_MAX
-		? timestamps
-		: timestamps.slice(-LOGIN_GATE_LIMIT_MAX);
+	const eventsById = new Map<string, ILoginGateUsageEvent>();
+	for (const event of [...left, ...right]) {
+		const current = eventsById.get(event.id);
+		if (current === undefined || event.timestamp < current.timestamp) {
+			eventsById.set(event.id, event);
+		}
+	}
+	const events = [...eventsById.values()].sort(compareLoginGateUsageEvents);
+	return events.length <= LOGIN_GATE_LIMIT_MAX
+		? events
+		: events.slice(-LOGIN_GATE_LIMIT_MAX);
 }
 
 function checkUsageEqual(
@@ -161,10 +176,14 @@ function checkUsageEqual(
 	}
 	return (
 		left.revision === right.revision &&
-		left.eventTimestamps.length === right.eventTimestamps.length &&
-		left.eventTimestamps.every(
-			(timestamp, index) => timestamp === right.eventTimestamps[index]
-		)
+		left.events.length === right.events.length &&
+		left.events.every((event, index) => {
+			const rightEvent = right.events[index];
+			return (
+				rightEvent?.id === event.id &&
+				event.timestamp === rightEvent.timestamp
+			);
+		})
 	);
 }
 
@@ -191,9 +210,9 @@ export function mergeLoginGateUsageModules(
 			incomingUsage.revision > currentUsage.revision
 				? incomingUsage
 				: {
-						eventTimestamps: mergeEventTimestamps(
-							currentUsage.eventTimestamps,
-							incomingUsage.eventTimestamps
+						events: mergeEvents(
+							currentUsage.events,
+							incomingUsage.events
 						),
 						revision: currentUsage.revision,
 					};
@@ -365,13 +384,13 @@ function evaluatePersistedAccess({
 		return createFullResult(true, true, true);
 	}
 	const isRevisionCurrent = usage?.revision === nextRevision;
-	const eventTimestamps = isRevisionCurrent ? [...usage.eventTimestamps] : [];
+	const events = isRevisionCurrent ? [...usage.events] : [];
 
 	if (!currentPolicy.policy.enabled || !currentPolicy.module.enabled) {
 		if (!isRevisionCurrent) {
 			setUsageModules({
 				...persisted,
-				[moduleKey]: { eventTimestamps, revision: nextRevision },
+				[moduleKey]: { events, revision: nextRevision },
 			});
 			if (getSafeStorageMode() !== 'local') {
 				return createFullResult(false);
@@ -381,7 +400,7 @@ function evaluatePersistedAccess({
 	}
 
 	const evaluation = evaluateLoginGateWindow({
-		eventTimestamps,
+		events,
 		limitCount: currentPolicy.module.limit_count,
 		now,
 		shouldCount,
@@ -389,10 +408,7 @@ function evaluatePersistedAccess({
 	});
 	setUsageModules({
 		...persisted,
-		[moduleKey]: {
-			eventTimestamps: evaluation.eventTimestamps,
-			revision: nextRevision,
-		},
+		[moduleKey]: { events: evaluation.events, revision: nextRevision },
 	});
 	if (getSafeStorageMode() !== 'local') {
 		return createFullResult(false);

@@ -52,6 +52,7 @@ interface IProps {
 export default function BeverageSourceDetails({ from, id }: IProps) {
 	const { locale, t } = useI18n(catalogItemsMessages);
 	const displayMode = useLoginGateDisplayMode();
+	const sourcePopoverKey = displayMode === 'preview' ? 'preview' : 'full';
 
 	if (checkObjectOrStringEmpty(from)) {
 		return null;
@@ -310,7 +311,7 @@ export default function BeverageSourceDetails({ from, id }: IProps) {
 															) : (
 																<Popover
 																	key={
-																		displayMode
+																		sourcePopoverKey
 																	}
 																	offset={2}
 																	size="sm"
