@@ -38,6 +38,7 @@ export const ItemPopover = memo<IPopoverProps & ILoginGateItemPopoverProps>(
 		classNames,
 		loginGateOpenRequest = null,
 		loginGateRecordId,
+		portalContainer,
 		shouldCloseOnInteractOutside,
 		...props
 	}) {
@@ -52,6 +53,11 @@ export const ItemPopover = memo<IPopoverProps & ILoginGateItemPopoverProps>(
 		const loginGateActions = useItemPopoverLoginGateActions();
 		const isAccountModalOpen =
 			accountStore.shared.accountModal.isOpen.use();
+		const resolvedPortalContainer =
+			portalContainer ??
+			(isAccountModalOpen
+				? (supportContext?.portalContainer ?? undefined)
+				: undefined);
 		const loginGateOpenRequestId = loginGateOpenRequest?.requestId ?? null;
 		const loginGateOpenSource = loginGateOpenRequest?.source ?? null;
 
@@ -84,6 +90,9 @@ export const ItemPopover = memo<IPopoverProps & ILoginGateItemPopoverProps>(
 		return (
 			<Popover
 				classNames={mergedClassNames}
+				{...(resolvedPortalContainer === undefined
+					? {}
+					: { portalContainer: resolvedPortalContainer })}
 				{...(isAccountModalOpen
 					? { shouldCloseOnInteractOutside: () => false }
 					: shouldCloseOnInteractOutside === undefined

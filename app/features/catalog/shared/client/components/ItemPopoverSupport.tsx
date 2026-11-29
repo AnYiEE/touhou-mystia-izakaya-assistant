@@ -9,6 +9,7 @@ import {
 	useLayoutEffect,
 	useMemo,
 	useRef,
+	useState,
 } from 'react';
 
 import { useParams } from '@/features/appShell/client/navigation/useParams';
@@ -22,6 +23,7 @@ import {
 
 interface IItemPopoverSupportContext {
 	isEnabled: boolean;
+	portalContainer: HTMLElement | null;
 	section: string;
 }
 
@@ -51,14 +53,16 @@ export const ItemPopoverSupportProvider = memo<IProps>(
 			initialMode: 'pending',
 		});
 		const { bypass, request } = access;
+		const [portalContainer, setPortalContainer] =
+			useState<HTMLDivElement | null>(null);
 		const requestIdRef = useRef(0);
 		const countedSpotlightOpenKeysRef = useRef(new Set<string>());
 
 		const isEnabled = !params.has(ITEM_PREVIEW_PARAM_NAME);
 
 		const value = useMemo(
-			() => ({ isEnabled, section: pathname }),
-			[isEnabled, pathname]
+			() => ({ isEnabled, portalContainer, section: pathname }),
+			[isEnabled, pathname, portalContainer]
 		);
 		const requestCountedOpen = useCallback(
 			(section: string, recordId: number) => {
@@ -105,15 +109,21 @@ export const ItemPopoverSupportProvider = memo<IProps>(
 		}, [bypass, isEnabled]);
 
 		return (
-			<LoginGateSurface access={access}>
-				<ItemPopoverSupportContext.Provider value={value}>
-					<ItemPopoverLoginGateActionsContext.Provider
-						value={loginGateActions}
-					>
-						{children}
-					</ItemPopoverLoginGateActionsContext.Provider>
-				</ItemPopoverSupportContext.Provider>
-			</LoginGateSurface>
+			<>
+				<div
+					ref={setPortalContainer}
+					className="pointer-events-none fixed inset-0 z-40"
+				/>
+				<LoginGateSurface access={access}>
+					<ItemPopoverSupportContext.Provider value={value}>
+						<ItemPopoverLoginGateActionsContext.Provider
+							value={loginGateActions}
+						>
+							{children}
+						</ItemPopoverLoginGateActionsContext.Provider>
+					</ItemPopoverSupportContext.Provider>
+				</LoginGateSurface>
+			</>
 		);
 	}
 );

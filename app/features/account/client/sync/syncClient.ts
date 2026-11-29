@@ -443,6 +443,9 @@ export function startAccountSyncClient() {
 	);
 	let lastAccountStateResumeRefreshAt = 0;
 	const scheduleAccountStateResumeRefresh = () => {
+		if (getLoggedInAccountContext() === null) {
+			return;
+		}
 		const now = Date.now();
 		if (
 			now - lastAccountStateResumeRefreshAt <
