@@ -399,16 +399,27 @@ export function useSuggestedMealsViewModel() {
 		[selectableMaxResultByKey]
 	);
 
-	const handleSortProfileChange = useCallback((keys: Selection) => {
-		const values = selectionToKnownValues(
-			keys,
-			SUGGESTED_MEAL_SORT_PROFILE_OVERRIDE_BY_KEY
-		);
-		if (values !== null) {
-			markSuggestedMealUserRequest();
-			suggestedMealsUiStore.sortProfileOverride.set(values[0] ?? null);
-		}
-	}, []);
+	const handleSortProfileChange = useCallback(
+		(keys: Selection) => {
+			const values = selectionToKnownValues(
+				keys,
+				SUGGESTED_MEAL_SORT_PROFILE_OVERRIDE_BY_KEY
+			);
+			if (values === null) {
+				return;
+			}
+			const nextSortProfileOverride = values[0] ?? null;
+			const nextSortProfile =
+				nextSortProfileOverride ?? suggestSortProfile;
+			if (nextSortProfile !== effectiveSortProfile) {
+				markSuggestedMealUserRequest();
+			}
+			suggestedMealsUiStore.sortProfileOverride.set(
+				nextSortProfileOverride
+			);
+		},
+		[effectiveSortProfile, suggestSortProfile]
+	);
 
 	const currentFoodCooker = useMemo(() => {
 		if (currentFood === null) {

@@ -61,6 +61,13 @@ export function getAccountSessionContext() {
 	return { csrfToken, user };
 }
 
+export function hasAccountSessionRefreshContext() {
+	return (
+		getActiveGuestAdoptionContext() !== null ||
+		getAccountSessionContext() !== null
+	);
+}
+
 export function getLoggedInAccountContext() {
 	const guestAdoption = getActiveGuestAdoptionContext();
 	if (guestAdoption !== null) {

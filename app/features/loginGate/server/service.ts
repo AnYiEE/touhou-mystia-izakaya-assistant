@@ -38,6 +38,67 @@ export type TLoginGateAdminResult<TData> =
 	| { data: TData; status: 'ok' }
 	| { error: TLoginGateAdminError; status: 'error' };
 
+function createLoginGateModuleAuditSummary(
+	moduleRecord: IAdminLoginGateData['modules'][number] | undefined
+) {
+	if (moduleRecord === undefined) {
+		return 'missing';
+	}
+	return [
+		`enabled=${Number(moduleRecord.enabled)}`,
+		`force_login=${Number(moduleRecord.force_login)}`,
+		`limit_count=${moduleRecord.limit_count}`,
+		`window_seconds=${moduleRecord.window_seconds}`,
+		`revision=${moduleRecord.revision}`,
+	].join(';');
+}
+
+function createLoginGateUpdateAuditMetadata(
+	previous: IAdminLoginGateData,
+	next: IAdminLoginGateData
+) {
+	const previousModules = new Map(
+		previous.modules.map((moduleRecord) => [
+			moduleRecord.gate_key,
+			moduleRecord,
+		])
+	);
+	const metadata: Record<string, boolean | string> = {
+		next_enabled: next.enabled,
+		next_force_login: next.force_login,
+		previous_enabled: previous.enabled,
+		previous_force_login: previous.force_login,
+	};
+	for (const moduleRecord of next.modules) {
+		const { gate_key: gateKey } = moduleRecord;
+		metadata[`next_module_${gateKey}`] =
+			createLoginGateModuleAuditSummary(moduleRecord);
+		metadata[`previous_module_${gateKey}`] =
+			createLoginGateModuleAuditSummary(previousModules.get(gateKey));
+	}
+	return metadata;
+}
+
+function createLoginGateResetAuditMetadata(
+	gateKeys: ReadonlyArray<TLoginGateModuleKey>,
+	data: IAdminLoginGateData
+) {
+	const modules = new Map(
+		data.modules.map((moduleRecord) => [
+			moduleRecord.gate_key,
+			moduleRecord,
+		])
+	);
+	const metadata: Record<string, number | string> = {
+		gate_keys: gateKeys.join(','),
+	};
+	for (const gateKey of gateKeys) {
+		metadata[`next_revision_${gateKey}`] =
+			modules.get(gateKey)?.revision ?? 0;
+	}
+	return metadata;
+}
+
 export async function readLoginGatePublicPolicy() {
 	const database = await getApplicationDatabase();
 	return database
@@ -142,10 +203,10 @@ export async function updateAdminLoginGateInDatabase({
 			createAccountAdminAuditLogInput({
 				action: ACCOUNT_AUDIT_ACTION_MAP.adminLoginGateUpdated,
 				adminId,
-				metadata: {
-					next: getLoginGateAdminDataFromSnapshot(after),
-					previous: getLoginGateAdminDataFromSnapshot(before),
-				},
+				metadata: createLoginGateUpdateAuditMetadata(
+					getLoginGateAdminDataFromSnapshot(before),
+					getLoginGateAdminDataFromSnapshot(after)
+				),
 				request,
 				targetId: 'default',
 				targetType: 'login_gate',
@@ -212,15 +273,10 @@ export async function resetAdminLoginGateInDatabase({
 			createAccountAdminAuditLogInput({
 				action: ACCOUNT_AUDIT_ACTION_MAP.adminLoginGateReset,
 				adminId,
-				metadata: {
-					gate_keys: gateKeys,
-					next_revisions: Object.fromEntries(
-						[...after.modules].map(([key, module]) => [
-							key,
-							module.revision,
-						])
-					),
-				},
+				metadata: createLoginGateResetAuditMetadata(
+					gateKeys,
+					getLoginGateAdminDataFromSnapshot(after)
+				),
 				request,
 				targetId: 'default',
 				targetType: 'login_gate',

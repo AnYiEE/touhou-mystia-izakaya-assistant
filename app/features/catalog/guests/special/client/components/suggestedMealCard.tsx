@@ -64,7 +64,10 @@ import {
 } from '@/features/loginGate/client/access/useLoginGateAccess';
 import LoginGateList from '@/features/loginGate/client/components/LoginGateList';
 import LoginGatePrompt from '@/features/loginGate/client/components/LoginGatePrompt';
-import { useElementVisibility } from '@/features/loginGate/client/hooks/useElementVisibility';
+import {
+	checkElementVisible,
+	useElementVisibility,
+} from '@/features/loginGate/client/hooks/useElementVisibility';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 import { markSuggestedMealUserRequest } from '@/features/recommendations/client/state/suggestedMealsUiStore';
 
@@ -208,7 +211,8 @@ export default function SuggestedMealCard() {
 		if (
 			document.visibilityState !== 'visible' ||
 			!isDocumentVisible ||
-			!isCardVisible
+			cardRef.current === null ||
+			!checkElementVisible(cardRef.current)
 		) {
 			return;
 		}

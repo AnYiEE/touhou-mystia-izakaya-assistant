@@ -68,9 +68,9 @@ import { clearAccountSyncResetRecoveries } from './resetRecoveryState';
 import { LEASE_BUSY_RETRY_DELAY } from './retryPolicy';
 import {
 	checkCurrentSyncRun,
-	getAccountSessionContext,
 	getLoggedInAccountContext,
 	handlePassiveSyncRefreshError,
+	hasAccountSessionRefreshContext,
 	setCurrentAccountUserStateEpoch,
 	setCurrentAccountUserSyncState,
 } from './sessionBoundary';
@@ -444,7 +444,7 @@ export function startAccountSyncClient() {
 	);
 	let lastAccountStateResumeRefreshAt = 0;
 	const scheduleAccountStateResumeRefresh = () => {
-		if (getAccountSessionContext() === null) {
+		if (!hasAccountSessionRefreshContext()) {
 			return;
 		}
 		const now = Date.now();

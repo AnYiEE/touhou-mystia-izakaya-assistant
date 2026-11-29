@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@heroui/theme';
-import { type PropsWithChildren, memo, useLayoutEffect, useRef } from 'react';
+import { type PropsWithChildren, memo, useEffect, useRef } from 'react';
 
 import {
 	useLoginGate,
@@ -36,7 +36,8 @@ export default memo<IProps & PropsWithChildren>(
 		const isProtectedRef = useRef(isProtected);
 		isProtectedRef.current = isProtected;
 
-		useLayoutEffect(() => {
+		// Passive effects run after sibling refs, including the login action.
+		useEffect(() => {
 			if (!isProtected) {
 				hadFocusRef.current = false;
 				return;

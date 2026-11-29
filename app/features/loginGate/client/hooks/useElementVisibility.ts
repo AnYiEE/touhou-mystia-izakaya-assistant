@@ -56,6 +56,16 @@ function getVisibleHeight(element: HTMLElement) {
 	};
 }
 
+export function checkElementVisible(element: HTMLElement) {
+	const rect = element.getBoundingClientRect();
+	const { availableHeight, visibleHeight } = getVisibleHeight(element);
+	return checkElementVisibleByThreshold({
+		availableHeight,
+		elementHeight: rect.height,
+		visibleHeight,
+	});
+}
+
 export function useElementVisibility(
 	elementRef: RefObject<HTMLElement | null>,
 	isEnabled: boolean
@@ -79,16 +89,7 @@ export function useElementVisibility(
 		}
 
 		const checkVisibility = () => {
-			const rect = element.getBoundingClientRect();
-			const { availableHeight, visibleHeight } =
-				getVisibleHeight(element);
-			setIsVisible(
-				checkElementVisibleByThreshold({
-					availableHeight,
-					elementHeight: rect.height,
-					visibleHeight,
-				})
-			);
+			setIsVisible(checkElementVisible(element));
 		};
 
 		checkVisibility();

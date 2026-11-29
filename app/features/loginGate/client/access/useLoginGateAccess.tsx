@@ -273,6 +273,9 @@ export function useLoginGateAccess(
 			if (requestTokenRef.current !== descriptor.token) {
 				return;
 			}
+			pendingAuthRef.current = null;
+			isLoginPendingRef.current = false;
+			setIsLoginPending(false);
 			applyResult(descriptor.token, {
 				canSuppress: true,
 				didCountEvent: false,

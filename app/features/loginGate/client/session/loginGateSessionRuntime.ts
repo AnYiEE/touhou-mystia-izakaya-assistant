@@ -78,12 +78,16 @@ function broadcastSuppression() {
 	if (sessionChannel === null) {
 		return;
 	}
-	void sessionChannel
+	const channel = sessionChannel;
+	void channel
 		.postMessage({ isLoginPromptSuppressed: true })
 		.catch((error: unknown) => {
 			console.warn('Login gate session broadcast failed.', {
 				errorCode: getLogSafeErrorCode(error),
 			});
+			if (sessionChannel !== channel) {
+				return;
+			}
 			setSessionState(false, false);
 		});
 }
@@ -135,15 +139,6 @@ export function startLoginGateSessionRuntime() {
 	}
 	isStarted = true;
 
-	const isCookieAvailable = checkSessionCookieAvailable();
-	const isSuppressed = isCookieAvailable ? readSessionCookie() : null;
-	if (!isCookieAvailable || isSuppressed === null) {
-		setSessionState(false, false);
-		return () => {
-			isStarted = false;
-		};
-	}
-
 	try {
 		sessionChannel = new BroadcastChannel<ILoginGateSessionMessage>(
 			LOGIN_GATE_SESSION_CHANNEL,
@@ -156,6 +151,17 @@ export function startLoginGateSessionRuntime() {
 		console.warn('Login gate session channel unavailable.', {
 			errorCode: getLogSafeErrorCode(error),
 		});
+		sessionChannel = null;
+		setSessionState(false, false);
+		return () => {
+			isStarted = false;
+		};
+	}
+
+	const isCookieAvailable = checkSessionCookieAvailable();
+	const isSuppressed = isCookieAvailable ? readSessionCookie() : null;
+	if (!isCookieAvailable || isSuppressed === null) {
+		void sessionChannel.close();
 		sessionChannel = null;
 		setSessionState(false, false);
 		return () => {

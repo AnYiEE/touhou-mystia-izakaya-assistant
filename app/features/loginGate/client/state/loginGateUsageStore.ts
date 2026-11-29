@@ -14,13 +14,6 @@ import {
 	getLoginGateSessionSnapshot,
 	writeLoginGatePromptSuppression,
 } from '@/features/loginGate/client/session/loginGateSessionRuntime';
-import { getLoginGatePolicySnapshot } from '@/features/loginGate/client/state/loginGatePolicyStore';
-import {
-	type ILoginGateUsageEvent,
-	type TLoginGateAccessMode,
-	compareLoginGateUsageEvents,
-	evaluateLoginGateWindow,
-} from '@/features/loginGate/client/state/loginGateWindow';
 import { getOverlayCoordinatorSnapshot } from '@/features/overlays/client/store';
 
 import { createStoreSyncMiddleware } from '@/infrastructure/browser/crossTab/createStoreSyncMiddleware';
@@ -29,6 +22,14 @@ import { getSafeStorageMode } from '@/infrastructure/browser/storage/safeStorage
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
 
 import { isObjectTagRecord } from '@/shared/utilities/objects/isObjectTagRecord';
+
+import { getLoginGatePolicySnapshot } from './loginGatePolicyStore';
+import {
+	type ILoginGateUsageEvent,
+	type TLoginGateAccessMode,
+	compareLoginGateUsageEvents,
+	evaluateLoginGateWindow,
+} from './loginGateWindow';
 
 const LOGIN_GATE_USAGE_STORAGE_KEY = 'login-gate-usage';
 const LOGIN_GATE_USAGE_STORAGE_VERSION = 1;
@@ -53,7 +54,7 @@ interface ILoginGatePersistedReadResult {
 	state: ILoginGatePersistedState;
 }
 
-export type { TLoginGateAccessMode } from '@/features/loginGate/client/state/loginGateWindow';
+export type { TLoginGateAccessMode } from './loginGateWindow';
 
 export interface ILoginGateAccessResult {
 	canSuppress: boolean;
