@@ -419,13 +419,11 @@ export default memo(function GuestGroup({
 		? filteredDisplayMeals.slice(0, renderedRecommendedMealCount)
 		: filteredDisplayMeals;
 	const hasVisibleResults = isExpanded && !checkLengthEmpty(renderedMeals);
-	const shouldGateRecommendations =
-		isRecommendedSource &&
-		isExpanded &&
-		renderedMeals.length > recommendedGateVisibleCount;
+	const shouldMeterRecommendations =
+		isRecommendedSource && isExpanded && !checkLengthEmpty(renderedMeals);
 	const isCardVisible = useElementVisibility(
 		cardRef,
-		shouldGateRecommendations
+		shouldMeterRecommendations
 	);
 	const isRecommendedMealsPending =
 		isRecommendedSource &&
@@ -441,16 +439,16 @@ export default memo(function GuestGroup({
 	}, [group.specialGuest, hasVisibleResults, onVisibleResultsChange]);
 
 	useLayoutEffect(() => {
-		if (shouldGateRecommendations) {
+		if (shouldMeterRecommendations) {
 			return;
 		}
 		handledGateRequestRef.current = null;
 		bypassLoginGate();
-	}, [bypassLoginGate, shouldGateRecommendations]);
+	}, [bypassLoginGate, shouldMeterRecommendations]);
 
 	useLayoutEffect(() => {
 		if (
-			!shouldGateRecommendations ||
+			!shouldMeterRecommendations ||
 			document.visibilityState !== 'visible' ||
 			!isDocumentVisible ||
 			!isCardVisible
@@ -477,7 +475,7 @@ export default memo(function GuestGroup({
 		isDocumentVisible,
 		recommendationSessionKey,
 		requestLoginGate,
-		shouldGateRecommendations,
+		shouldMeterRecommendations,
 	]);
 
 	const recommendedStatusNotice = isRecommendedMealsLoading

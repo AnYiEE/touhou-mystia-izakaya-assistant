@@ -182,7 +182,7 @@ export default function SuggestedMealCard() {
 			}
 			return;
 		}
-		if (!hasSuggestedMealRows || suggestedMealRows.length <= 1) {
+		if (!hasSuggestedMealRows) {
 			shouldSkipInitialRequestRef.current = false;
 			initialSuggestionRequestKeyRef.current = null;
 			bypassLoginGate();

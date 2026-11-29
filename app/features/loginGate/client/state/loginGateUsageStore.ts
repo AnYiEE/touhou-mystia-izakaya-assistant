@@ -243,7 +243,7 @@ function resolveGlobalBypass() {
 		return { isBypass: true, isReevaluable: false };
 	}
 	const account = accountGate.getSnapshot();
-	if (!account.isBootstrapComplete) {
+	if (!account.isBootstrapComplete || account.isBootstrapError) {
 		return { isBypass: true, isReevaluable: true };
 	}
 	if (
