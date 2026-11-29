@@ -22,20 +22,14 @@ import {
 import { getOverlayCoordinatorSnapshot } from '@/features/overlays/client/store';
 
 import { createStoreSyncMiddleware } from '@/infrastructure/browser/crossTab/createStoreSyncMiddleware';
-import { withCrossTabLock } from '@/infrastructure/browser/crossTab/withCrossTabLock';
-import {
-	getSafeStorageMode,
-	safeStorage,
-} from '@/infrastructure/browser/storage/safeStorage';
+import { createPersistMiddleware } from '@/infrastructure/browser/storage/createPersistMiddleware';
+import { getSafeStorageMode } from '@/infrastructure/browser/storage/safeStorage';
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
-import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 import { isObjectTagRecord } from '@/shared/utilities/objects/isObjectTagRecord';
 
-const LOGIN_GATE_USAGE_STORAGE_KEY = 'login-gate-usage-v1';
+const LOGIN_GATE_USAGE_STORAGE_KEY = 'login-gate-usage';
 const LOGIN_GATE_USAGE_STORAGE_VERSION = 1;
-const LOGIN_GATE_LOCK_NAME = 'login-gate-usage';
-const LOGIN_GATE_LOCK_TTL_MS = 3000;
 const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
 export interface ILoginGateModuleUsage {
@@ -45,7 +39,10 @@ export interface ILoginGateModuleUsage {
 
 interface ILoginGatePersistedState {
 	modules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>;
-	version: typeof LOGIN_GATE_USAGE_STORAGE_VERSION;
+}
+
+interface ILoginGateUsageStoreState {
+	persistence: ILoginGatePersistedState;
 }
 
 interface ILoginGatePersistedReadResult {
@@ -63,7 +60,7 @@ export interface ILoginGateAccessResult {
 }
 
 function createEmptyPersistedState(): ILoginGatePersistedState {
-	return { modules: {}, version: LOGIN_GATE_USAGE_STORAGE_VERSION };
+	return { modules: {} };
 }
 
 function normalizeTimestamps(value: unknown): number[] | null {
@@ -88,9 +85,6 @@ function normalizePersistedState(
 	value: unknown
 ): ILoginGatePersistedReadResult | null {
 	if (!isObjectTagRecord(value)) {
-		return null;
-	}
-	if (value['version'] !== LOGIN_GATE_USAGE_STORAGE_VERSION) {
 		return null;
 	}
 	const modulesValue = value['modules'];
@@ -123,10 +117,25 @@ function normalizePersistedState(
 		modules[key] = { eventTimestamps, revision };
 	}
 
-	return {
-		invalidModules,
-		state: { modules, version: LOGIN_GATE_USAGE_STORAGE_VERSION },
-	};
+	return { invalidModules, state: { modules } };
+}
+
+let invalidLoginGateUsageModules = new Set<TLoginGateModuleKey>();
+let isLoginGateUsageStorageValid = true;
+let isLoginGateUsageStoreHydrated = false;
+
+function normalizeLoginGateUsagePersistence(value: unknown) {
+	if (!isObjectTagRecord(value)) {
+		isLoginGateUsageStorageValid = false;
+		return createEmptyPersistedState();
+	}
+	const result = normalizePersistedState(value);
+	if (result === null) {
+		isLoginGateUsageStorageValid = false;
+		return createEmptyPersistedState();
+	}
+	invalidLoginGateUsageModules = new Set(result.invalidModules);
+	return result.state;
 }
 
 function normalizeUsageStoreRemoteState(value: unknown) {
@@ -139,9 +148,8 @@ function normalizeUsageStoreRemoteState(value: unknown) {
 	}
 	const result = normalizePersistedState({
 		modules: value['persistence']['modules'],
-		version: LOGIN_GATE_USAGE_STORAGE_VERSION,
 	});
-	return result === null
+	return result === null || result.invalidModules.size > 0
 		? null
 		: { persistence: { modules: result.state.modules } };
 }
@@ -151,12 +159,9 @@ const loginGateRemoteStateApplicationGuard = {
 		return false;
 	},
 };
-const EMPTY_LOGIN_GATE_USAGE_MODULES: Partial<
-	Record<TLoginGateModuleKey, ILoginGateModuleUsage>
-> = {};
 
-export const loginGateUsageStore = store(
-	{ persistence: { modules: EMPTY_LOGIN_GATE_USAGE_MODULES } },
+export const loginGateUsageStore = store<ILoginGateUsageStoreState>(
+	{ persistence: createEmptyPersistedState() },
 	{
 		middlewares: PUBLIC_RUNTIME_CONFIG.isAccountFeatureClientEnabled
 			? [
@@ -177,43 +182,24 @@ export const loginGateUsageStore = store(
 						storeVersion: LOGIN_GATE_USAGE_STORAGE_VERSION,
 						watch: ['persistence.modules'],
 					}),
+					createPersistMiddleware<ILoginGateUsageStoreState>({
+						name: LOGIN_GATE_USAGE_STORAGE_KEY,
+						normalize: normalizeLoginGateUsagePersistence,
+						onRehydrateStorage: () => (_state, error) => {
+							if (error !== undefined) {
+								isLoginGateUsageStorageValid = false;
+							}
+							isLoginGateUsageStoreHydrated = true;
+						},
+						partialize: (currentStore) => ({
+							persistence: currentStore.persistence,
+						}),
+						version: LOGIN_GATE_USAGE_STORAGE_VERSION,
+					}),
 				]
 			: [],
 	}
 );
-
-function readPersistedState(): ILoginGatePersistedReadResult | null {
-	if (getSafeStorageMode() !== 'local') {
-		return null;
-	}
-	const raw = safeStorage.getItem(LOGIN_GATE_USAGE_STORAGE_KEY);
-	if (raw === null) {
-		return {
-			invalidModules: new Set(),
-			state: createEmptyPersistedState(),
-		};
-	}
-	try {
-		return normalizePersistedState(JSON.parse(raw));
-	} catch {
-		return null;
-	}
-}
-
-function writePersistedState(state: ILoginGatePersistedState) {
-	if (getSafeStorageMode() !== 'local') {
-		return false;
-	}
-	try {
-		safeStorage.setItem(
-			LOGIN_GATE_USAGE_STORAGE_KEY,
-			JSON.stringify(state)
-		);
-		return getSafeStorageMode() === 'local';
-	} catch {
-		return false;
-	}
-}
 
 function setUsageModules(
 	modules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>
@@ -281,7 +267,10 @@ function readCurrentPolicy(moduleKey: TLoginGateModuleKey) {
 	return { module: policy.modules[moduleKey], policy };
 }
 
-function evaluateInTransaction({
+// This is a visual gate, not an authorization boundary. Concurrent tabs can
+// briefly over-allow when one remaining use is consumed at the same time.
+// Cross-tab broadcasts converge the already-open UI from the latest record.
+function evaluatePersistedAccess({
 	moduleKey,
 	now,
 	shouldCount,
@@ -294,30 +283,29 @@ function evaluateInTransaction({
 	if (currentPolicy === null) {
 		return createFullResult(true);
 	}
-	const persistedResult = readPersistedState();
 	if (
-		persistedResult === null ||
-		persistedResult.invalidModules.has(moduleKey)
+		!isLoginGateUsageStoreHydrated ||
+		!isLoginGateUsageStorageValid ||
+		invalidLoginGateUsageModules.has(moduleKey)
 	) {
 		return createFullResult(false);
 	}
-	const { state: persisted } = persistedResult;
+	const persisted = loginGateUsageStore.persistence.modules.get();
 
-	const usage = persisted.modules[moduleKey];
+	const usage = persisted[moduleKey];
 	const nextRevision = currentPolicy.module.revision;
 	const isRevisionCurrent = usage?.revision === nextRevision;
 	const eventTimestamps = isRevisionCurrent ? [...usage.eventTimestamps] : [];
 
 	if (!currentPolicy.policy.enabled || !currentPolicy.module.enabled) {
 		if (!isRevisionCurrent) {
-			persisted.modules[moduleKey] = {
-				eventTimestamps,
-				revision: nextRevision,
-			};
-			if (!writePersistedState(persisted)) {
+			setUsageModules({
+				...persisted,
+				[moduleKey]: { eventTimestamps, revision: nextRevision },
+			});
+			if (getSafeStorageMode() !== 'local') {
 				return createFullResult(false);
 			}
-			setUsageModules(persisted.modules);
 		}
 		return createFullResult(true);
 	}
@@ -329,14 +317,16 @@ function evaluateInTransaction({
 		shouldCount,
 		windowSeconds: currentPolicy.module.window_seconds,
 	});
-	persisted.modules[moduleKey] = {
-		eventTimestamps: evaluation.eventTimestamps,
-		revision: nextRevision,
-	};
-	if (!writePersistedState(persisted)) {
+	setUsageModules({
+		...persisted,
+		[moduleKey]: {
+			eventTimestamps: evaluation.eventTimestamps,
+			revision: nextRevision,
+		},
+	});
+	if (getSafeStorageMode() !== 'local') {
 		return createFullResult(false);
 	}
-	setUsageModules(persisted.modules);
 
 	return {
 		canSuppress: !currentPolicy.module.force_login,
@@ -346,13 +336,13 @@ function evaluateInTransaction({
 	};
 }
 
-export async function evaluateLoginGateAccess({
+export function evaluateLoginGateAccess({
 	moduleKey,
 	shouldCount,
 }: {
 	moduleKey: TLoginGateModuleKey;
 	shouldCount: boolean;
-}): Promise<ILoginGateAccessResult> {
+}): ILoginGateAccessResult {
 	const initialBypass = resolveGlobalBypass();
 	if (initialBypass.isBypass) {
 		return createFullResult(initialBypass.isReevaluable);
@@ -376,67 +366,14 @@ export async function evaluateLoginGateAccess({
 		return createFullResult(false);
 	}
 
-	let result: ILoginGateAccessResult | null;
-	try {
-		result = await withCrossTabLock(
-			LOGIN_GATE_LOCK_NAME,
-			() => {
-				const latestBypass = resolveGlobalBypass();
-				if (latestBypass.isBypass) {
-					return createFullResult(latestBypass.isReevaluable);
-				}
-				const currentPolicy = readCurrentPolicy(moduleKey);
-				if (currentPolicy === null) {
-					return createFullResult(true);
-				}
-				const latestSession = getLoginGateSessionSnapshot();
-				const shouldIgnoreLatestSessionSuppression =
-					currentPolicy.policy.enabled &&
-					currentPolicy.module.enabled &&
-					currentPolicy.module.force_login;
-				if (
-					!shouldIgnoreLatestSessionSuppression &&
-					(!latestSession.isAvailable ||
-						latestSession.isLoginPromptSuppressed)
-				) {
-					return createFullResult(false);
-				}
-				return evaluateInTransaction({
-					moduleKey,
-					now: Date.now(),
-					shouldCount,
-				});
-			},
-			{ fallbackTtl: LOGIN_GATE_LOCK_TTL_MS }
-		);
-	} catch (error) {
-		console.warn('Login gate transaction failed.', {
-			errorCode: getLogSafeErrorCode(error),
-		});
-		return createFullResult(false);
-	}
-
-	return result ?? createFullResult(false);
+	return evaluatePersistedAccess({ moduleKey, now: Date.now(), shouldCount });
 }
 
-export async function suppressLoginGatePrompt() {
+export function suppressLoginGatePrompt(): boolean {
 	if (!getLoginGateSessionSnapshot().isAvailable) {
 		return false;
 	}
-	let result: boolean | null;
-	try {
-		result = await withCrossTabLock(
-			LOGIN_GATE_LOCK_NAME,
-			() => writeLoginGatePromptSuppression(),
-			{ fallbackTtl: LOGIN_GATE_LOCK_TTL_MS }
-		);
-	} catch (error) {
-		console.warn('Login gate suppression transaction failed.', {
-			errorCode: getLogSafeErrorCode(error),
-		});
-		return false;
-	}
-	return result === true;
+	return writeLoginGatePromptSuppression();
 }
 
 export function getLoginGateRecoveryTimerDelay(

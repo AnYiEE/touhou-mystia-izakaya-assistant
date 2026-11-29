@@ -285,7 +285,7 @@ const InfoButtonBaseContent = memo<IProps & { access: ILoginGateAccess }>(
 				const continuationKey = `${supportGuest?.kind ?? 'guest'}:${supportGuest?.id ?? overlayId}:${++requestIdRef.current}`;
 				interactionOpenRef.current = true;
 				if (hasProtectedContent) {
-					void access.request({ continuationKey, shouldCount: true });
+					access.request({ continuationKey, shouldCount: true });
 				} else {
 					access.bypass();
 				}
@@ -331,7 +331,7 @@ const InfoButtonBaseContent = memo<IProps & { access: ILoginGateAccess }>(
 			if (isParamOpen && !wasParamOpenRef.current) {
 				if (!interactionOpenRef.current) {
 					if (hasProtectedContent) {
-						void access.request({
+						access.request({
 							continuationKey: `${supportGuest?.kind ?? 'guest'}:${supportGuest?.id ?? overlayId}:${++requestIdRef.current}`,
 							shouldCount: false,
 						});

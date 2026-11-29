@@ -63,7 +63,7 @@ export const ItemPopoverSupportProvider = memo<IProps>(
 		const requestCountedOpen = useCallback(
 			(section: string, recordId: number) => {
 				requestIdRef.current += 1;
-				void request({
+				request({
 					continuationKey: `${section}:${recordId}:interaction:${requestIdRef.current}`,
 					shouldCount: true,
 				});
@@ -86,14 +86,14 @@ export const ItemPopoverSupportProvider = memo<IProps>(
 				const continuationKey = `${section}:${recordId}:spotlight:${openRequest.requestId}`;
 				const countedKeys = countedSpotlightOpenKeysRef.current;
 				if (countedKeys.has(continuationKey)) {
-					void request({ continuationKey, shouldCount: false });
+					request({ continuationKey, shouldCount: false });
 					return;
 				}
 				if (countedKeys.size >= 512) {
 					countedKeys.clear();
 				}
 				countedKeys.add(continuationKey);
-				void request({ continuationKey, shouldCount: true });
+				request({ continuationKey, shouldCount: true });
 			},
 			[bypass, request]
 		);

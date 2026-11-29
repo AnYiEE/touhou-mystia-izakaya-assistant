@@ -463,14 +463,14 @@ export default memo(function GuestGroup({
 		}
 		handledGateRequestRef.current = continuationKey;
 		if (countedPlanGroupKeys.has(continuationKey)) {
-			void requestLoginGate({ continuationKey, shouldCount: false });
+			requestLoginGate({ continuationKey, shouldCount: false });
 			return;
 		}
 		if (countedPlanGroupKeys.size >= 512) {
 			countedPlanGroupKeys.clear();
 		}
 		countedPlanGroupKeys.add(continuationKey);
-		void requestLoginGate({ continuationKey, shouldCount: true });
+		requestLoginGate({ continuationKey, shouldCount: true });
 	}, [
 		group.specialGuest,
 		isCardVisible,

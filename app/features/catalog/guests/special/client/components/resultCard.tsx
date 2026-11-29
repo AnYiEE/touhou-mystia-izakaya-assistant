@@ -122,7 +122,7 @@ export default function ResultCard() {
 		specialGuestStore.saveMealResult();
 	}, [vibrate]);
 
-	const handleSaveButtonPress = useCallback(async () => {
+	const handleSaveButtonPress = useCallback(() => {
 		if (isSaveButtonDisabled) {
 			showTooltip();
 			return;
@@ -150,7 +150,7 @@ export default function ResultCard() {
 				executeSave();
 			}
 		};
-		const result = await loginGateAccess.request({
+		const result = loginGateAccess.request({
 			continuationKey: `special:${currentSpecialGuest}:${valueKey}:${++saveRequestIdRef.current}`,
 			onAuthenticated: executeCurrentSave,
 			onSuppressed: executeCurrentSave,
@@ -395,7 +395,7 @@ export default function ResultCard() {
 								size="sm"
 								variant="flat"
 								onPress={() => {
-									void handleSaveButtonPress();
+									handleSaveButtonPress();
 								}}
 								aria-label={t(
 									'guests.resultCard.saveMealAria',

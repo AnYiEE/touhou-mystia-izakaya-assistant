@@ -61,9 +61,7 @@ export interface ILoginGateRequestOptions {
 export interface ILoginGateAccess {
 	bypass: () => void;
 	canSuppress: boolean;
-	request: (
-		options: ILoginGateRequestOptions
-	) => Promise<TLoginGateAccessMode | null>;
+	request: (options: ILoginGateRequestOptions) => TLoginGateAccessMode | null;
 	login: () => void;
 	mode: TLoginGateSurfaceMode;
 	isLoginPending: boolean;
@@ -138,7 +136,7 @@ export function useLoginGateAccess(
 	);
 
 	const request = useCallback(
-		async ({
+		({
 			continuationKey,
 			onAuthenticated,
 			onSuppressed,
@@ -154,10 +152,7 @@ export function useLoginGateAccess(
 				token,
 			};
 			setState((current) => ({ ...current, mode: 'pending' }));
-			const result = await evaluateLoginGateAccess({
-				moduleKey,
-				shouldCount,
-			});
+			const result = evaluateLoginGateAccess({ moduleKey, shouldCount });
 			return applyResult(token, result);
 		},
 		[applyResult, moduleKey]
@@ -179,12 +174,12 @@ export function useLoginGateAccess(
 		);
 	}, []);
 
-	const reevaluate = useCallback(async () => {
+	const reevaluate = useCallback(() => {
 		const descriptor = descriptorRef.current;
 		if (descriptor === null) {
 			return;
 		}
-		const result = await evaluateLoginGateAccess({
+		const result = evaluateLoginGateAccess({
 			moduleKey,
 			shouldCount: false,
 		});
@@ -199,11 +194,11 @@ export function useLoginGateAccess(
 		if (descriptor === null) {
 			return;
 		}
-		void evaluateLoginGateAccess({ moduleKey, shouldCount: false }).then(
-			(result) => {
-				applyResult(descriptor.token, result);
-			}
-		);
+		const result = evaluateLoginGateAccess({
+			moduleKey,
+			shouldCount: false,
+		});
+		applyResult(descriptor.token, result);
 	}, [
 		accountIsLoggedIn,
 		accountSnapshot,
@@ -223,7 +218,7 @@ export function useLoginGateAccess(
 			return;
 		}
 		const timeoutId = setTimeout(() => {
-			void reevaluate();
+			reevaluate();
 		}, delay);
 		return () => {
 			clearTimeout(timeoutId);
@@ -235,7 +230,7 @@ export function useLoginGateAccess(
 			return;
 		}
 		return loginGateUsageStore.persistence.modules.onChange(() => {
-			void reevaluate();
+			reevaluate();
 		});
 	}, [reevaluate, state.mode]);
 
@@ -278,12 +273,12 @@ export function useLoginGateAccess(
 			});
 			descriptor.onSuppressed?.();
 		};
-		void suppressLoginGatePrompt()
-			.then(finishSuppression)
-			.catch(finishSuppression)
-			.finally(() => {
-				isSuppressionPendingRef.current = false;
-			});
+		try {
+			suppressLoginGatePrompt();
+			finishSuppression();
+		} finally {
+			isSuppressionPendingRef.current = false;
+		}
 	}, [applyResult]);
 
 	useEffect(() => {

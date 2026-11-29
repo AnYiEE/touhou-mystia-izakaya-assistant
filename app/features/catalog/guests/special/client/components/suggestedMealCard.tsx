@@ -205,10 +205,7 @@ export default function SuggestedMealCard() {
 			return;
 		}
 		handledGateRequestRef.current = continuationKey;
-		void requestLoginGate({
-			continuationKey,
-			shouldCount: !isInitialRequest,
-		});
+		requestLoginGate({ continuationKey, shouldCount: !isInitialRequest });
 	}, [
 		bypassLoginGate,
 		hasSuggestedMealRows,
