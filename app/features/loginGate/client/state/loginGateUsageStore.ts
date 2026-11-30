@@ -300,6 +300,10 @@ export const loginGateUsageStore = store<ILoginGateUsageStoreState>(
 	}
 );
 
+// @davstack/store creates its backing store lazily. Touch a state path so
+// persistence hydration starts before the first access gate is evaluated.
+loginGateUsageStore.persistence.modules.get();
+
 function setUsageModules(
 	modules: Partial<Record<TLoginGateModuleKey, ILoginGateModuleUsage>>
 ) {
