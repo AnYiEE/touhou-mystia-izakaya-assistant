@@ -529,7 +529,7 @@ export default memo<IProps>(function MapViewport({
 
 	useLayoutEffect(() => {
 		applyContentTransform(viewRef.current);
-	}, [applyContentTransform, fittedKey, resetKey]);
+	}, [applyContentTransform, fittedKey, resetKey, view.height, view.width]);
 
 	useLayoutEffect(() => {
 		const { current } = viewRef;
