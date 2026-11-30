@@ -94,6 +94,7 @@ export default function GlobalSpotlightSearch() {
 		nameSuggestionItemMap,
 		parsedSection,
 		prefixSuggestions: prefixSuggestionValues,
+		query: resultQuery,
 		shouldShowQueryMeta,
 	} = model;
 
@@ -382,7 +383,7 @@ export default function GlobalSpotlightSearch() {
 								onOpenNewWindow={handleOpenNewWindow}
 								onSelect={setSelectedIndex}
 								onShareItem={handleShareItem}
-								query={query}
+								query={resultQuery}
 							/>
 						)
 					) : null}

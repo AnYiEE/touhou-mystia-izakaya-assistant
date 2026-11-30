@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { openAccountModal } from '@/features/account/client/overlayCommands';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
@@ -185,10 +185,13 @@ export function useGlobalSearchNavigationActions() {
 		[]
 	);
 
-	return {
-		applyFilter,
-		openItem,
-		openSearchItemInNewTab,
-		shareSearchItem,
-	} as const;
+	return useMemo(
+		() => ({
+			applyFilter,
+			openItem,
+			openSearchItemInNewTab,
+			shareSearchItem,
+		}),
+		[applyFilter, openItem, openSearchItemInNewTab, shareSearchItem]
+	);
 }

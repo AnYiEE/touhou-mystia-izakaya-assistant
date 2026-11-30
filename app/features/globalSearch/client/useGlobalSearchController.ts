@@ -83,6 +83,11 @@ export function useGlobalSearchController() {
 	const [recentState, setRecentState] = useState<IGlobalSearchRecentState>(
 		EMPTY_GLOBAL_SEARCH_RECENT_STATE
 	);
+	const queryRef = useRef(query);
+
+	useEffect(() => {
+		queryRef.current = query;
+	}, [query]);
 
 	const isOpen = globalSearchStore.isOpen.use();
 	const isSearchActive = useIsOverlayTaskActive('global.search');
@@ -183,12 +188,12 @@ export function useGlobalSearchController() {
 			updateRecentState(
 				addGlobalSearchRecentEntry({
 					itemId: item.id,
-					query,
+					query: queryRef.current,
 					state: recentState,
 				})
 			);
 		},
-		[query, recentState, updateRecentState]
+		[recentState, updateRecentState]
 	);
 
 	const handleOpenItem = useCallback(
