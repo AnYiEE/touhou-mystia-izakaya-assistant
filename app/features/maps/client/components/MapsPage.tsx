@@ -855,8 +855,7 @@ export default function MapsPage() {
 				) : (
 					<div
 						ref={dayMapContentRef}
-						className="absolute left-0 top-0 will-change-transform"
-						style={{ transformOrigin: '0 0' }}
+						className="absolute left-0 top-0 origin-top-left"
 					>
 						<DayMapTiles
 							art={layout.art}
