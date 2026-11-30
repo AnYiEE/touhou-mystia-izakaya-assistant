@@ -28,11 +28,6 @@ const TAB_TRANSITION = {
 	duration: MOTION_DURATION_S.slow,
 	ease: MOTION_EASE.standard,
 } as const;
-const TAB_HEIGHT_TRANSITION = {
-	duration: MOTION_DURATION_S.slow,
-	ease: MOTION_EASE.standard,
-} as const;
-const EMPTY_ANIMATION = {} as const;
 const TAB_SLIDER_STYLE = { width: `${tabOrder.length * 100}%` } as const;
 const TAB_PANEL_STYLE = { flex: `0 0 ${100 / tabOrder.length}%` } as const;
 
@@ -56,28 +51,16 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 		selectedIndex,
 		selectedIndex,
 	]);
-	const [selectedPanelHeight, setSelectedPanelHeight] = useState<
-		number | null
-	>(null);
+	const [panelHeights, setPanelHeights] = useState<
+		ReadonlyArray<number | undefined>
+	>([]);
 	const [isTabTransitioning, setIsTabTransitioning] = useState(false);
 
 	const items = Children.toArray(children);
 	const tabTransition = isReducedMotion
 		? REDUCED_MOTION_TRANSITION
 		: TAB_TRANSITION;
-	const tabHeightTransition = isReducedMotion
-		? REDUCED_MOTION_TRANSITION
-		: TAB_HEIGHT_TRANSITION;
-	const heightTransition = isTabTransitioning
-		? tabHeightTransition
-		: REDUCED_MOTION_TRANSITION;
-	const heightAnimation = useMemo(
-		() =>
-			selectedPanelHeight === null
-				? EMPTY_ANIMATION
-				: { height: selectedPanelHeight },
-		[selectedPanelHeight]
-	);
+	const selectedPanelHeight = panelHeights[selectedIndex] ?? null;
 	const tabAnimation = useMemo(
 		() => ({ x: `${selectedIndex * -(100 / tabOrder.length)}%` }),
 		[selectedIndex]
@@ -113,13 +96,15 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 	}, [selectedIndex]);
 
 	useLayoutEffect(() => {
-		if (!isLargeSlidingPanelAnimationSupported) {
+		if (
+			!isLargeSlidingPanelAnimationSupported ||
+			typeof ResizeObserver !== 'undefined'
+		) {
 			return;
 		}
 
 		const selectedPanel = panelRefs.current[selectedIndex];
 		if (isNil(selectedPanel)) {
-			setSelectedPanelHeight(null);
 			return;
 		}
 		const selectedPanelContent = selectedPanel.firstElementChild;
@@ -127,40 +112,78 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 			selectedPanelContent instanceof HTMLElement
 				? selectedPanelContent
 				: selectedPanel;
-
 		const updateSelectedPanelHeight = () => {
 			const nextHeight = measuredElement.getBoundingClientRect().height;
-			setSelectedPanelHeight((currentHeight) =>
-				currentHeight !== null &&
-				Math.abs(currentHeight - nextHeight) < 0.5
-					? currentHeight
-					: nextHeight
-			);
+			setPanelHeights((currentHeights) => {
+				if (
+					currentHeights[selectedIndex] !== undefined &&
+					Math.abs(currentHeights[selectedIndex] - nextHeight) < 0.5
+				) {
+					return currentHeights;
+				}
+				const nextHeights = [...currentHeights];
+				nextHeights[selectedIndex] = nextHeight;
+				return nextHeights;
+			});
 		};
-
 		updateSelectedPanelHeight();
+		globalThis.addEventListener('resize', updateSelectedPanelHeight);
+		return () => {
+			globalThis.removeEventListener('resize', updateSelectedPanelHeight);
+		};
+	}, [heightKey, isLargeSlidingPanelAnimationSupported, selectedIndex]);
 
-		const resizeObserver =
+	useLayoutEffect(() => {
+		if (
+			!isLargeSlidingPanelAnimationSupported ||
 			typeof ResizeObserver === 'undefined'
-				? null
-				: // eslint-disable-next-line compat/compat -- Progressive enhancement; resize still works without ResizeObserver.
-					new ResizeObserver(updateSelectedPanelHeight);
-		resizeObserver?.observe(measuredElement);
+		) {
+			return;
+		}
 
-		if (resizeObserver === null) {
-			globalThis.addEventListener('resize', updateSelectedPanelHeight);
+		const indexByContentElement = new Map<Element, number>();
+		// eslint-disable-next-line compat/compat -- Progressive enhancement; the selected panel still uses resize events without ResizeObserver.
+		const resizeObserver = new ResizeObserver((entries) => {
+			setPanelHeights((currentHeights) => {
+				let nextHeights: Array<number | undefined> | null = null;
+				for (const entry of entries) {
+					const index = indexByContentElement.get(entry.target);
+					if (index === undefined) {
+						continue;
+					}
+					const [borderBoxSize] = entry.borderBoxSize;
+					const nextHeight =
+						borderBoxSize === undefined
+							? entry.contentRect.height
+							: borderBoxSize.blockSize;
+					if (
+						currentHeights[index] !== undefined &&
+						Math.abs(currentHeights[index] - nextHeight) < 0.5
+					) {
+						continue;
+					}
+					nextHeights ??= [...currentHeights];
+					nextHeights[index] = nextHeight;
+				}
+				return nextHeights ?? currentHeights;
+			});
+		});
+
+		for (const [index, panel] of panelRefs.current.entries()) {
+			if (panel === null) {
+				continue;
+			}
+			const panelContent = panel.firstElementChild;
+			const measuredElement =
+				panelContent instanceof HTMLElement ? panelContent : panel;
+			indexByContentElement.set(measuredElement, index);
+			resizeObserver.observe(measuredElement);
 		}
 
 		return () => {
-			resizeObserver?.disconnect();
-			if (resizeObserver === null) {
-				globalThis.removeEventListener(
-					'resize',
-					updateSelectedPanelHeight
-				);
-			}
+			resizeObserver.disconnect();
 		};
-	}, [heightKey, isLargeSlidingPanelAnimationSupported, selectedIndex]);
+	}, [heightKey, isLargeSlidingPanelAnimationSupported]);
 
 	if (!isLargeSlidingPanelAnimationSupported) {
 		return (
@@ -188,11 +211,16 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 	}
 
 	return (
-		<motion.div
-			animate={heightAnimation}
-			initial={false}
-			transition={heightTransition}
+		<div
 			className="overflow-hidden"
+			style={{
+				height: selectedPanelHeight ?? undefined,
+				transition:
+					isTabTransitioning ||
+					previousSelectedIndexRef.current !== selectedIndex
+						? `height ${MOTION_DURATION_S.slow}s ${MOTION_EASE.standard}`
+						: undefined,
+			}}
 		>
 			<motion.div
 				animate={tabAnimation}
@@ -210,6 +238,8 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 						: isSelected ||
 							(index >= visibleRange[0] &&
 								index <= visibleRange[1]);
+					const isAdjacent = Math.abs(index - selectedIndex) <= 1;
+					const shouldRenderContent = isVisible || isAdjacent;
 					return (
 						<div
 							key={tabKey}
@@ -228,7 +258,10 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 								? cloneElement(child, {
 										className: cn(
 											child.props.className,
-											!isVisible && 'hidden'
+											!shouldRenderContent && 'hidden',
+											shouldRenderContent &&
+												!isVisible &&
+												'invisible'
 										),
 									})
 								: child}
@@ -236,6 +269,6 @@ export default memo<PropsWithChildren<IProps>>(function GuestTabSlider({
 					);
 				})}
 			</motion.div>
-		</motion.div>
+		</div>
 	);
 });

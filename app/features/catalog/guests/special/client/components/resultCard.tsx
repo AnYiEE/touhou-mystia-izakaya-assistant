@@ -1,5 +1,5 @@
 import { cn } from '@heroui/theme';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -38,7 +38,7 @@ import { useI18n } from '@/shared/i18n/useI18n';
 
 const EMPTY_INGREDIENT_IDS = [] as const satisfies ReadonlyArray<TIngredientId>;
 
-export default function ResultCard() {
+function ResultCard() {
 	const { breakpoint: placement } = useBreakpoint(
 		{ left: 426, top: -1 },
 		'top'
@@ -448,3 +448,5 @@ export default function ResultCard() {
 		</LoginGateSurface>
 	);
 }
+
+export default memo(ResultCard);

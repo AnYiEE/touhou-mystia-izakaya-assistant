@@ -8,7 +8,7 @@ import { Autocomplete, AutocompleteItem } from '@heroui/autocomplete';
 import { Select, SelectItem } from '@heroui/select';
 import { type SortDescriptor } from '@heroui/table';
 import { cn } from '@heroui/theme';
-import { useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -75,7 +75,7 @@ const TABLE_DROPDOWN_ITEM_CLASSES = {
 	base: 'transition-background motion-reduce:transition-none',
 } as const;
 
-export default function FoodTabContent() {
+function FoodTabContent() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { locale, t } = useI18n(catalogGuestsMessages);
 	const isReducedMotion = useReducedMotion();
@@ -847,3 +847,5 @@ export default function FoodTabContent() {
 		/>
 	);
 }
+
+export default memo(FoodTabContent);

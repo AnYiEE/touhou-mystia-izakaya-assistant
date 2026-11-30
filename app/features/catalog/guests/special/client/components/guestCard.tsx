@@ -1,7 +1,7 @@
 import { faArrowsRotate, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Divider } from '@heroui/divider';
 import { cn } from '@heroui/theme';
-import { useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import { ratingStyles } from '@/design/theme/styles/rating/ratingStyles';
@@ -54,7 +54,7 @@ import { numberSort } from '@/shared/utilities/sort/numberSort';
 
 import InfoButton from './infoButton';
 
-export default function GuestCard() {
+function GuestCard() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { locale, t } = useI18n(catalogGuestsMessages);
 	const { pushState } = usePathname();
@@ -742,3 +742,5 @@ export default function GuestCard() {
 		</Card>
 	);
 }
+
+export default memo(GuestCard);
