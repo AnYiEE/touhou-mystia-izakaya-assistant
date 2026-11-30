@@ -1,0 +1,36 @@
+diff --git a/dist/chunk-REV5W46G.mjs b/dist/chunk-REV5W46G.mjs
+index 94880e50855b6ad9637b4a2627211300eae66978..70131fc013b89bba9afdb7cb494339213522687d 100644
+--- a/dist/chunk-REV5W46G.mjs
++++ b/dist/chunk-REV5W46G.mjs
+@@ -62,6 +62,7 @@ var PopoverContent = (props) => {
+   const contents = /* @__PURE__ */ jsx(Fragment, { children: disableAnimation ? content : /* @__PURE__ */ jsx(LazyMotion, { features: domAnimation, children: /* @__PURE__ */ jsx(
+     m.div,
+     {
++      key: placement ?? "unpositioned",
+       animate: "enter",
+       exit: "exit",
+       initial: "initial",
+diff --git a/dist/index.js b/dist/index.js
+index b1f56b13d0d37f80e12bd97886307e950a9cd713..0cf1437e5b976d07784cc57908880a79fffe94d2 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -458,6 +458,7 @@ var PopoverContent = (props) => {
+   const contents = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: disableAnimation ? content : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_framer_motion2.LazyMotion, { features: domAnimation, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+     import_framer_motion2.m.div,
+     {
++      key: placement != null ? placement : "unpositioned",
+       animate: "enter",
+       exit: "exit",
+       initial: "initial",
+diff --git a/dist/popover-content.js b/dist/popover-content.js
+index b1070fb81a610a54a043fbc6bafe8317c7910a0b..acbce94ea5221d18e6ba6c023ddc268847009534 100644
+--- a/dist/popover-content.js
++++ b/dist/popover-content.js
+@@ -97,6 +97,7 @@ var PopoverContent = (props) => {
+   const contents = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: disableAnimation ? content : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_framer_motion.LazyMotion, { features: domAnimation, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+     import_framer_motion.m.div,
+     {
++      key: placement != null ? placement : "unpositioned",
+       animate: "enter",
+       exit: "exit",
+       initial: "initial",

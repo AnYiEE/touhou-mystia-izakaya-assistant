@@ -240,6 +240,7 @@
 			"@heroui/avatar": "patches/@heroui__avatar.patch",
 			"@heroui/button": "patches/@heroui__button.patch",
 			"@heroui/link": "patches/@heroui__link.patch",
+			"@heroui/popover": "patches/@heroui__popover.patch",
 			"@heroui/ripple": "patches/@heroui__ripple.patch",
 			"@heroui/select": "patches/@heroui__select.patch",
 			"@heroui/shared-utils": "patches/@heroui__shared-utils.patch",
