@@ -43,14 +43,14 @@ const POPULAR_TREND_SWITCH_CLASS_NAMES = {
 
 interface IProps {
 	highlightedPreferenceKey: null | TPreferenceTargetKey;
-	isPreferencesModalOpen: boolean;
+	isInModal: boolean;
 	isReducedMotion: boolean;
 	onModalClose?: (() => void) | undefined;
 }
 
 export default memo<IProps>(function GlobalPreferencesSection({
 	highlightedPreferenceKey,
-	isPreferencesModalOpen,
+	isInModal,
 	isReducedMotion,
 	onModalClose,
 }) {
@@ -141,7 +141,7 @@ export default memo<IProps>(function GlobalPreferencesSection({
 					'grid h-min w-full grid-cols-2 content-start gap-2 md:grid-cols-3 md:gap-x-12',
 					{
 						'justify-items-start': isChinese,
-						'lg:w-1/2': !isPreferencesModalOpen,
+						'lg:w-1/2': !isInModal,
 					},
 					getPreferenceTargetClassName(
 						'global-hidden-dlcs',

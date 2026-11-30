@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import Heading from '@/design/ui/components/heading';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
@@ -45,12 +45,15 @@ export default memo<IProps>(function Content({ onModalClose }) {
 	const accountBootstrapStatus = accountStore.shared.bootstrapStatus.use();
 	const accountUser = accountStore.shared.user.use();
 
-	const isPreferencesModalOpen =
-		globalStore.shared.preferencesModal.isOpen.use();
 	const preferencesModalOpenSource =
 		globalStore.shared.preferencesModal.openSource.use();
 	const preferencesTargetKey =
 		globalStore.shared.preferencesModal.targetKey.use();
+	const isInModal = onModalClose !== undefined;
+	const modalOpenSourceRef = useRef(preferencesModalOpenSource);
+	if (preferencesModalOpenSource !== null) {
+		modalOpenSourceRef.current = preferencesModalOpenSource;
+	}
 
 	const [highlightedPreferenceKey, setHighlightedPreferenceKey] =
 		useState<null | TPreferenceTargetKey>(null);
@@ -64,8 +67,8 @@ export default memo<IProps>(function Content({ onModalClose }) {
 			: tAccount(accountSyncPauseLabelKey);
 
 	const shouldShowMobileAccountEntry =
-		isPreferencesModalOpen &&
-		preferencesModalOpenSource === 'sideButton' &&
+		isInModal &&
+		modalOpenSourceRef.current === 'sideButton' &&
 		isAccountFeatureClientEnabled &&
 		accountBootstrapStatus !== 'disabled';
 	const accountActionLabel = getAccountActionLabel(
@@ -143,7 +146,7 @@ export default memo<IProps>(function Content({ onModalClose }) {
 			)}
 			<GlobalPreferencesSection
 				highlightedPreferenceKey={highlightedPreferenceKey}
-				isPreferencesModalOpen={isPreferencesModalOpen}
+				isInModal={isInModal}
 				isReducedMotion={isReducedMotion}
 				onModalClose={onModalClose}
 			/>
