@@ -70,49 +70,61 @@ const NormalGuestAvatar = memo<INormalGuestAvatarProps>(
 	}
 );
 
-export default memo<IProps>(function GuestTabContent({
-	guestTabStyle,
-	isVisible,
-	sortedData,
-}) {
-	const { pushState } = usePathname();
-	const vibrate = useVibrate();
+export default memo<IProps>(
+	function GuestTabContent({ guestTabStyle, isVisible, sortedData }) {
+		const { pushState } = usePathname();
+		const vibrate = useVibrate();
 
-	const currentNormalGuest = normalGuestStore.shared.guest.id.use();
+		const currentNormalGuest = normalGuestStore.shared.guest.id.use();
 
-	const handleButtonPress = useCallback(() => {
-		vibrate();
-		normalGuestStore.toggleGuestTabVisibilityState();
-	}, [vibrate]);
-
-	const handleGuestSelect = useCallback(
-		(id: TNormalGuestId) => {
+		const handleButtonPress = useCallback(() => {
 			vibrate();
-			normalGuestStore.onGuestSelectedChange(id);
-			pushState('/normal-guests', id.toString());
-		},
-		[pushState, vibrate]
-	);
-	const renderAvatar = useCallback(
-		(id: TNormalGuestId, name: TNormalGuestName) => (
-			<NormalGuestAvatar
-				id={id}
-				isSelected={id === currentNormalGuest}
-				name={name}
-			/>
-		),
-		[currentNormalGuest]
-	);
+			normalGuestStore.toggleGuestTabVisibilityState();
+		}, [vibrate]);
 
-	return (
-		<GuestTabShell
-			currentGuest={currentNormalGuest}
-			guestTabStyle={guestTabStyle}
-			isVisible={isVisible}
-			onSelect={handleGuestSelect}
-			onToggleVisibility={handleButtonPress}
-			renderAvatar={renderAvatar}
-			sortedData={sortedData}
-		/>
-	);
-});
+		const handleGuestSelect = useCallback(
+			(id: TNormalGuestId) => {
+				vibrate();
+				normalGuestStore.onGuestSelectedChange(id);
+				pushState('/normal-guests', id.toString());
+			},
+			[pushState, vibrate]
+		);
+		const renderAvatar = useCallback(
+			(id: TNormalGuestId, name: TNormalGuestName) => (
+				<NormalGuestAvatar
+					id={id}
+					isSelected={id === currentNormalGuest}
+					name={name}
+				/>
+			),
+			[currentNormalGuest]
+		);
+
+		return (
+			<GuestTabShell
+				currentGuest={currentNormalGuest}
+				guestTabStyle={guestTabStyle}
+				isVisible={isVisible}
+				onSelect={handleGuestSelect}
+				onToggleVisibility={handleButtonPress}
+				renderAvatar={renderAvatar}
+				sortedData={sortedData}
+			/>
+		);
+	},
+	(previous, next) => {
+		if (typeof ResizeObserver === 'undefined') {
+			return (
+				previous.guestTabStyle === next.guestTabStyle &&
+				previous.isVisible === next.isVisible &&
+				previous.sortedData === next.sortedData
+			);
+		}
+
+		return (
+			previous.guestTabStyle === next.guestTabStyle &&
+			previous.sortedData === next.sortedData
+		);
+	}
+);

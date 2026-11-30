@@ -12,6 +12,8 @@ import Placeholder from '@/design/ui/components/placeholder';
 import { useBreakpoint } from '@/design/ui/hooks/useBreakpoint';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 
+import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
+import { type NormalGuestCatalog } from '@/domain/catalog/guests/NormalGuestCatalog';
 import { compareMapCanonicalOrder } from '@/domain/places/mapOrdering';
 
 import { appShellMessages } from '@/features/appShell/client/messages';
@@ -20,7 +22,11 @@ import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/
 import GuestTabSlider from '@/features/catalog/guests/shared/client/components/guestTabSlider';
 import { useGuestRouteData } from '@/features/catalog/guests/shared/client/hooks/useGuestRouteData';
 import { useIngredientRouteData } from '@/features/catalog/guests/shared/client/hooks/useIngredientRouteData';
-import type { TTab } from '@/features/catalog/guests/shared/contracts';
+import type {
+	IGuestTabStyle,
+	IIngredientsTabStyle,
+	TTab,
+} from '@/features/catalog/guests/shared/contracts';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import {
 	guestTabStyleMap,
@@ -36,6 +42,7 @@ import SideFilterIconButton, {
 import SidePinyinSortIconButton from '@/features/catalog/shared/client/components/SidePinyinSortIconButton';
 import Tachie from '@/features/catalog/shared/client/components/Tachie';
 import { useCatalogLocalizationReady } from '@/features/catalog/shared/client/localization/useCatalogLocalizationReady';
+import type { TItemData } from '@/features/catalog/shared/contracts';
 import { type IPinyinSortConfig } from '@/features/catalog/shared/state/pinyinSort';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
@@ -136,6 +143,119 @@ const NormalGuestTabs = memo<INormalGuestTabsProps>(function NormalGuestTabs({
 	);
 });
 
+interface INormalGuestTabContentProps {
+	currentMealSelected: boolean;
+	currentNormalGuestSelected: boolean;
+	guestSortedData: TItemData<NormalGuestCatalog>;
+	guestTabStyle: IGuestTabStyle;
+	heightKey: string;
+	ingredientSortedData: TItemData<IngredientCatalog>;
+	ingredientTabStyle: IIngredientsTabStyle;
+	isHighAppearance: boolean;
+	isReducedMotion: boolean;
+}
+
+const NormalGuestTabContent = memo<INormalGuestTabContentProps>(
+	function NormalGuestTabContent({
+		currentMealSelected,
+		currentNormalGuestSelected,
+		guestSortedData,
+		guestTabStyle,
+		heightKey,
+		ingredientSortedData,
+		ingredientTabStyle,
+		isHighAppearance,
+		isReducedMotion,
+	}) {
+		const vibrate = useVibrate();
+		const selectedTabKey = normalGuestStore.shared.tab.use();
+		const handleTabSelectionChange = useCallback(
+			(key: Key) => {
+				const nextTabKey = GUEST_TAB_BY_KEY.get(key);
+				if (nextTabKey === undefined) {
+					return;
+				}
+				vibrate(nextTabKey !== selectedTabKey);
+				normalGuestStore.onTabSelectionChange(nextTabKey);
+			},
+			[selectedTabKey, vibrate]
+		);
+
+		return (
+			<>
+				<NormalGuestTabs
+					isGuestSelected={currentNormalGuestSelected}
+					isHighAppearance={isHighAppearance}
+					isMealSelected={currentMealSelected}
+					isReducedMotion={isReducedMotion}
+					onSelectionChange={handleTabSelectionChange}
+					selectedKey={selectedTabKey}
+				/>
+				<GuestTabSlider
+					heightKey={heightKey}
+					selectedTabKey={selectedTabKey}
+				>
+					<div className="relative flex flex-col px-1 py-3">
+						<GuestTabContent
+							guestTabStyle={guestTabStyle}
+							isVisible={selectedTabKey === 'guest'}
+							sortedData={guestSortedData}
+						/>
+					</div>
+					<div className="px-1 py-3">
+						<FoodTabContent />
+					</div>
+					<div className="px-1 py-3">
+						<BeverageTabContent />
+					</div>
+					<div className="px-0 py-3">
+						<IngredientTabContent
+							ingredientTabStyle={ingredientTabStyle}
+							sortedData={ingredientSortedData}
+						/>
+					</div>
+				</GuestTabSlider>
+			</>
+		);
+	}
+);
+
+interface INormalGuestIngredientSideButtonGroupProps {
+	className: string;
+	isEmpty: boolean;
+	isVisible: boolean;
+	pinyinSortConfig: IPinyinSortConfig;
+	selectConfig: TSelectConfig;
+}
+
+const NormalGuestIngredientSideButtonGroup =
+	memo<INormalGuestIngredientSideButtonGroupProps>(
+		function NormalGuestIngredientSideButtonGroup({
+			className,
+			isEmpty,
+			isVisible,
+			pinyinSortConfig,
+			selectConfig,
+		}) {
+			const isIngredientTabSelected =
+				normalGuestStore.shared.tab.use() === 'ingredient';
+
+			return (
+				<SideButtonGroup
+					className={cn('xl:left-6', className, {
+						'!block': isIngredientTabSelected && isEmpty,
+						'!hidden': !isVisible,
+					})}
+				>
+					<SidePinyinSortIconButton
+						pinyinSortConfig={pinyinSortConfig}
+					/>
+					<SideFilterIconButton selectConfig={selectConfig} />
+				</SideButtonGroup>
+			);
+		}
+	);
+
 export default function Content() {
 	const isLocalizationReady = useCatalogLocalizationReady();
 	const isMounted = useHydrated();
@@ -175,7 +295,6 @@ export default function Content() {
 	const { breakpoint } = useBreakpoint(tachieBreakPointMap, 'noTachie');
 	const { isHighAppearance } = useDesignPreferences();
 	const isReducedMotion = useReducedMotion();
-	const vibrate = useVibrate();
 
 	const isShowTachie = globalStore.persistence.tachie.use();
 
@@ -398,20 +517,6 @@ export default function Content() {
 	const isIngredientTabFilterVisible =
 		normalGuestStore.shared.ingredient.filterVisibility.use();
 
-	const selectedTabKey = normalGuestStore.shared.tab.use();
-
-	const onTabSelectionChange = useCallback(
-		(key: Key) => {
-			const nextTabKey = GUEST_TAB_BY_KEY.get(key);
-			if (nextTabKey === undefined) {
-				return;
-			}
-			vibrate(nextTabKey !== selectedTabKey);
-			normalGuestStore.onTabSelectionChange(nextTabKey);
-		},
-		[selectedTabKey, vibrate]
-	);
-
 	if (!isMounted || !isLocalizationReady) {
 		return <Loading />;
 	}
@@ -427,40 +532,19 @@ export default function Content() {
 			)}
 		>
 			<div className="px-2 xl:w-full xl:px-0 xl:pt-2">
-				<NormalGuestTabs
-					isGuestSelected={currentNormalGuest !== null}
-					isHighAppearance={isHighAppearance}
-					isMealSelected={
+				<NormalGuestTabContent
+					currentMealSelected={
 						currentNormalGuest !== null && currentMealFood !== null
 					}
-					isReducedMotion={isReducedMotion}
-					onSelectionChange={onTabSelectionChange}
-					selectedKey={selectedTabKey}
-				/>
-				<GuestTabSlider
+					currentNormalGuestSelected={currentNormalGuest !== null}
+					guestSortedData={guestSortedData}
+					guestTabStyle={guestTabStyle}
 					heightKey={`${guestTabVisibilityState}:${ingredientTabVisibilityState}`}
-					selectedTabKey={selectedTabKey}
-				>
-					<div className="relative flex flex-col px-1 py-3">
-						<GuestTabContent
-							guestTabStyle={guestTabStyle}
-							isVisible={selectedTabKey === 'guest'}
-							sortedData={guestSortedData}
-						/>
-					</div>
-					<div className="px-1 py-3">
-						<FoodTabContent />
-					</div>
-					<div className="px-1 py-3">
-						<BeverageTabContent />
-					</div>
-					<div className="px-0 py-3">
-						<IngredientTabContent
-							ingredientTabStyle={ingredientTabStyle}
-							sortedData={ingredientSortedData}
-						/>
-					</div>
-				</GuestTabSlider>
+					ingredientSortedData={ingredientSortedData}
+					ingredientTabStyle={ingredientTabStyle}
+					isHighAppearance={isHighAppearance}
+					isReducedMotion={isReducedMotion}
+				/>
 			</div>
 
 			<FadeMotionDiv
@@ -503,23 +587,13 @@ export default function Content() {
 				<SideFilterIconButton selectConfig={guestSelectConfig} />
 			</SideButtonGroup>
 
-			<SideButtonGroup
-				className={cn(
-					'xl:left-6',
-					ingredientTabStyle.classNames.sideButtonGroup,
-					{
-						'!block':
-							selectedTabKey === 'ingredient' &&
-							checkLengthEmpty(ingredientFilteredData),
-						'!hidden': !isIngredientTabFilterVisible,
-					}
-				)}
-			>
-				<SidePinyinSortIconButton
-					pinyinSortConfig={ingredientPinyinSortConfig}
-				/>
-				<SideFilterIconButton selectConfig={ingredientSelectConfig} />
-			</SideButtonGroup>
+			<NormalGuestIngredientSideButtonGroup
+				className={ingredientTabStyle.classNames.sideButtonGroup}
+				isEmpty={checkLengthEmpty(ingredientFilteredData)}
+				isVisible={isIngredientTabFilterVisible}
+				pinyinSortConfig={ingredientPinyinSortConfig}
+				selectConfig={ingredientSelectConfig}
+			/>
 
 			{isShowTachie &&
 				breakpoint === 'tachie' &&

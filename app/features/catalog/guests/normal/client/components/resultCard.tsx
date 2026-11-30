@@ -1,5 +1,5 @@
 import { cn } from '@heroui/theme';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
@@ -37,7 +37,7 @@ export { Plus } from '@/features/catalog/guests/shared/client/components/resultC
 const cookerCatalog = CookerCatalog.getInstance();
 const EMPTY_INGREDIENT_IDS = [] as const satisfies ReadonlyArray<TIngredientId>;
 
-export default function NormalGuestResultCard() {
+function NormalGuestResultCard() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { t } = useI18n(catalogGuestsMessages);
 	const vibrate = useVibrate();
@@ -376,3 +376,5 @@ export default function NormalGuestResultCard() {
 		</LoginGateSurface>
 	);
 }
+
+export default memo(NormalGuestResultCard);

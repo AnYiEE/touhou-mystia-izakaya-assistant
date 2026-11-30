@@ -6,6 +6,7 @@ import { cn } from '@heroui/theme';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
 	Fragment,
+	memo,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -110,7 +111,7 @@ function useDeferredRefreshingNotice(isRefreshing: boolean) {
 	return isVisible;
 }
 
-export default function SuggestedMealCard() {
+function SuggestedMealCard() {
 	const catalogLocalizationRevision = useCatalogLocalizationRevision();
 	const { t } = useI18n(catalogGuestsMessages);
 	const selectMotionProps = useMotionProps('select');
@@ -1456,3 +1457,5 @@ export default function SuggestedMealCard() {
 		</LoginGateSurface>
 	);
 }
+
+export default memo(SuggestedMealCard);

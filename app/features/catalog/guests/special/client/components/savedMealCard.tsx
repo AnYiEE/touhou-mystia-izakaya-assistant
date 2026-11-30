@@ -1,6 +1,6 @@
 import { Divider } from '@heroui/divider';
 import { cn } from '@heroui/theme';
-import { Fragment, useMemo, useRef } from 'react';
+import { Fragment, memo, useMemo, useRef } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Avatar from '@/design/ui/components/avatar';
@@ -67,7 +67,7 @@ const RATING_AVATAR_CLASS_NAMES = {
 	fallback: 'static w-full translate-x-0 translate-y-0',
 } as const;
 
-export default function SavedMealCard() {
+function SavedMealCard() {
 	const { isHighAppearance } = useDesignPreferences();
 	const { t } = useI18n(catalogGuestsMessages);
 	const { breakpoint: placement } = useBreakpoint(
@@ -697,3 +697,5 @@ export default function SavedMealCard() {
 		<FadeMotionDiv target={contentTarget}>{content}</FadeMotionDiv>
 	);
 }
+
+export default memo(SavedMealCard);

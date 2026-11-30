@@ -19,9 +19,13 @@ import { groupItemsByContentDlc } from '@/domain/availability/contentDlc';
 import type { TDlc } from '@/domain/data/shared/types';
 
 import type { IGuestTabStyle } from '@/features/catalog/guests/shared/contracts';
-import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
+import {
+	type TCatalogGuestsTranslate,
+	catalogGuestsMessages,
+} from '@/features/catalog/guests/shared/messages';
 import ContentDlcDivider from '@/features/catalog/shared/client/components/ContentDlcDivider';
 
+import { type TLocale } from '@/shared/i18n/locale';
 import { useI18n } from '@/shared/i18n/useI18n';
 
 interface IGuestTabItem<TItemId extends Key, TItemName extends string> {
@@ -39,6 +43,55 @@ interface IProps<TItemId extends Key, TItemName extends string> {
 	renderAvatar: (id: TItemId, name: TItemName) => ReactNode;
 	sortedData: ReadonlyArray<IGuestTabItem<TItemId, TItemName>>;
 }
+
+interface IGuestTabEntryProps<TItemId extends Key, TItemName extends string> {
+	currentGuest: TItemId | null;
+	item: IGuestTabItem<TItemId, TItemName>;
+	locale: TLocale;
+	onSelect: (id: TItemId, name: TItemName) => void;
+	renderAvatar: (id: TItemId, name: TItemName) => ReactNode;
+	t: TCatalogGuestsTranslate;
+}
+
+const GuestTabEntry = memo(function GuestTabEntry<
+	TItemId extends Key,
+	TItemName extends string,
+>({
+	currentGuest,
+	item: { id, name },
+	locale,
+	onSelect,
+	renderAvatar,
+	t,
+}: IGuestTabEntryProps<TItemId, TItemName>) {
+	return (
+		<PressElement
+			as="div"
+			data-tutorial-guest={id}
+			onPress={() => {
+				onSelect(id, name);
+			}}
+			title={t('guests.guestTab.selectTip', { name })}
+			className="group flex cursor-pointer flex-col items-center gap-1"
+		>
+			{renderAvatar(id, name)}
+			<span
+				className={cn(
+					'w-full text-center text-tiny leading-tight text-default-800 transition-colors group-hover:text-default-900 group-data-[pressed=true]:text-default-900 motion-reduce:transition-none',
+					{
+						'break-keep [overflow-wrap:break-word]':
+							locale === 'ko',
+						'text-default-900': id === currentGuest,
+					}
+				)}
+			>
+				{name}
+			</span>
+		</PressElement>
+	);
+}) as <TItemId extends Key, TItemName extends string>(
+	props: IGuestTabEntryProps<TItemId, TItemName>
+) => ReactNode;
 
 export default memo(function GuestTabShell<
 	TItemId extends Key,
@@ -76,6 +129,9 @@ export default memo(function GuestTabShell<
 
 		const { maxHeight, minHeight } = getComputedStyle(constraintElement);
 		const contentHeight = contentElement.getBoundingClientRect().height;
+		if (contentHeight === 0) {
+			return;
+		}
 		const maxHeightValue = Number.parseFloat(maxHeight);
 		const minHeightValue = Number.parseFloat(minHeight);
 		const constrainedHeight = Math.min(
@@ -114,7 +170,7 @@ export default memo(function GuestTabShell<
 	}, [cancelViewportHeightUpdate, updateViewportHeight]);
 
 	useLayoutEffect(() => {
-		if (!isVisible) {
+		if (typeof ResizeObserver !== 'undefined' || !isVisible) {
 			previousIsVisibleRef.current = false;
 			return;
 		}
@@ -128,26 +184,10 @@ export default memo(function GuestTabShell<
 			scheduleViewportHeightUpdate();
 		}
 
-		const contentElement = contentRef.current;
 		globalThis.addEventListener('resize', scheduleViewportHeightUpdate);
-
-		if (contentElement === null || typeof ResizeObserver === 'undefined') {
-			return () => {
-				cancelViewportHeightUpdate();
-				globalThis.removeEventListener(
-					'resize',
-					scheduleViewportHeightUpdate
-				);
-			};
-		}
-
-		// eslint-disable-next-line compat/compat -- Progressive enhancement; resize still works without ResizeObserver.
-		const resizeObserver = new ResizeObserver(scheduleViewportHeightUpdate);
-		resizeObserver.observe(contentElement);
 
 		return () => {
 			cancelViewportHeightUpdate();
-			resizeObserver.disconnect();
 			globalThis.removeEventListener(
 				'resize',
 				scheduleViewportHeightUpdate
@@ -161,32 +201,51 @@ export default memo(function GuestTabShell<
 		updateViewportHeight,
 	]);
 
+	useLayoutEffect(() => {
+		if (typeof ResizeObserver === 'undefined') {
+			return;
+		}
+
+		const contentElement = contentRef.current;
+		const constraintElement = constraintRef.current;
+		if (contentElement === null || constraintElement === null) {
+			return;
+		}
+
+		// eslint-disable-next-line compat/compat -- This branch only runs when ResizeObserver exists.
+		const resizeObserver = new ResizeObserver(() => {
+			scheduleViewportHeightUpdate();
+		});
+		resizeObserver.observe(contentElement);
+		resizeObserver.observe(constraintElement);
+		globalThis.addEventListener('resize', scheduleViewportHeightUpdate);
+		scheduleViewportHeightUpdate();
+
+		return () => {
+			cancelViewportHeightUpdate();
+			resizeObserver.disconnect();
+			globalThis.removeEventListener(
+				'resize',
+				scheduleViewportHeightUpdate
+			);
+		};
+	}, [
+		cancelViewportHeightUpdate,
+		guestTabStyle.classNames.content,
+		scheduleViewportHeightUpdate,
+	]);
+
 	const renderGuestItem = useCallback(
-		({ id, name }: IGuestTabItem<TItemId, TItemName>) => (
-			<PressElement
-				key={id}
-				as="div"
-				data-tutorial-guest={id}
-				onPress={() => {
-					onSelect(id, name);
-				}}
-				title={t('guests.guestTab.selectTip', { name })}
-				className="group flex cursor-pointer flex-col items-center gap-1"
-			>
-				{renderAvatar(id, name)}
-				<span
-					className={cn(
-						'w-full text-center text-tiny leading-tight text-default-800 transition-colors group-hover:text-default-900 group-data-[pressed=true]:text-default-900 motion-reduce:transition-none',
-						{
-							'break-keep [overflow-wrap:break-word]':
-								locale === 'ko',
-							'text-default-900': id === currentGuest,
-						}
-					)}
-				>
-					{name}
-				</span>
-			</PressElement>
+		(item: IGuestTabItem<TItemId, TItemName>) => (
+			<GuestTabEntry
+				key={item.id}
+				currentGuest={currentGuest}
+				item={item}
+				locale={locale}
+				onSelect={onSelect}
+				renderAvatar={renderAvatar}
+				t={t}
+			/>
 		),
 		[currentGuest, locale, onSelect, renderAvatar, t]
 	);
@@ -195,6 +254,9 @@ export default memo(function GuestTabShell<
 		<>
 			<div className="relative">
 				<ScrollShadow
+					isEnabled={
+						typeof ResizeObserver !== 'undefined' || isVisible
+					}
 					style={
 						viewportHeight === null
 							? undefined
