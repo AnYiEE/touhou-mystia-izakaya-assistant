@@ -8,7 +8,6 @@ import type {
 } from '@/features/globalSearch/contracts';
 
 import { DEFAULT_LOCALE, type TLocale } from '@/shared/i18n/locale';
-import { createBoundedRuntimeCache } from '@/shared/utilities/cache/createBoundedRuntimeCache';
 import { getPinyin } from '@/shared/utilities/pinyin/getPinyin';
 import { processPinyin } from '@/shared/utilities/pinyin/processPinyin';
 import {
@@ -36,10 +35,17 @@ const MATCH_SCORE = {
 const CONTEXT_SECTION_SCORE = 120;
 const PINYIN_KEYWORD_PATTERN = /^[a-z]+$/u;
 const CHOSEONG_KEYWORD_PATTERN = /^[\u3131-\u314E]+$/u;
-const textPinyinCache = createBoundedRuntimeCache<
-	string,
-	{ firstLetters: string; full: string }
->(4096);
+
+interface IPreparedSearchField {
+	hangulInitials?: string;
+	normalizedText: string;
+	pinyin?: { firstLetters: string; full: string };
+}
+
+const preparedSearchFieldCache = new WeakMap<
+	IGlobalSearchIndexField,
+	Map<TLocale, IPreparedSearchField>
+>();
 
 function isSubsequence(needle: string, haystack: string) {
 	let needleIndex = 0;
@@ -56,41 +62,86 @@ function isSubsequence(needle: string, haystack: string) {
 	return false;
 }
 
-function getTextPinyin(value: string) {
-	const cachedPinyin = textPinyinCache.get(value);
-	if (cachedPinyin !== undefined) {
-		return cachedPinyin;
+function getPreparedSearchField(
+	field: IGlobalSearchIndexField,
+	locale: TLocale
+) {
+	let localeCache = preparedSearchFieldCache.get(field);
+	if (localeCache === undefined) {
+		localeCache = new Map();
+		preparedSearchFieldCache.set(field, localeCache);
+	}
+
+	const cachedField = localeCache.get(locale);
+	if (cachedField !== undefined) {
+		return cachedField;
+	}
+
+	const preparedField: IPreparedSearchField = {
+		normalizedText: normalizeSearchMatchText(field.text, locale),
+	};
+	localeCache.set(locale, preparedField);
+
+	return preparedField;
+}
+
+function getPreparedFieldPinyin(
+	fieldText: string,
+	preparedField: IPreparedSearchField
+) {
+	if (preparedField.pinyin !== undefined) {
+		return preparedField.pinyin;
 	}
 
 	const { pinyinFirstLetters, pinyinWithoutTone } = processPinyin(
-		getPinyin(value)
+		getPinyin(fieldText)
 	);
 
 	const pinyin = {
 		firstLetters: pinyinFirstLetters,
 		full: pinyinWithoutTone.join(''),
 	};
-
-	textPinyinCache.set(value, pinyin);
+	preparedField.pinyin = pinyin;
 
 	return pinyin;
 }
 
-function getBaseMatchScore(keyword: string, text: string, locale: TLocale) {
-	const normalizedKeyword = normalizeSearchMatchText(keyword, locale);
-	const normalizedText = normalizeSearchMatchText(text, locale);
+function getPreparedFieldHangulInitials(
+	fieldText: string,
+	preparedField: IPreparedSearchField
+) {
+	preparedField.hangulInitials ??= getHangulInitials(fieldText);
 
-	if (normalizedKeyword.length === 0 || normalizedText.length === 0) {
+	return preparedField.hangulInitials;
+}
+
+function getBaseMatchScore({
+	field,
+	locale,
+	normalizedKeyword,
+	preparedField,
+	trimmedKeyword,
+}: {
+	field: IGlobalSearchIndexField;
+	locale: TLocale;
+	normalizedKeyword: string;
+	preparedField: IPreparedSearchField;
+	trimmedKeyword: string;
+}) {
+	if (
+		normalizedKeyword.length === 0 ||
+		preparedField.normalizedText.length === 0
+	) {
 		return 0;
 	}
 
-	if (normalizedText === normalizedKeyword) {
+	if (preparedField.normalizedText === normalizedKeyword) {
 		return MATCH_SCORE.exact;
 	}
-	if (normalizedText.startsWith(normalizedKeyword)) {
+	if (preparedField.normalizedText.startsWith(normalizedKeyword)) {
 		return MATCH_SCORE.prefix;
 	}
-	if (normalizedText.includes(normalizedKeyword)) {
+	if (preparedField.normalizedText.includes(normalizedKeyword)) {
 		return MATCH_SCORE.contains;
 	}
 
@@ -98,7 +149,7 @@ function getBaseMatchScore(keyword: string, text: string, locale: TLocale) {
 		locale.startsWith('zh') &&
 		PINYIN_KEYWORD_PATTERN.test(normalizedKeyword)
 	) {
-		const pinyin = getTextPinyin(text);
+		const pinyin = getPreparedFieldPinyin(field.text, preparedField);
 		if (pinyin.full.includes(normalizedKeyword)) {
 			return MATCH_SCORE.pinyin;
 		}
@@ -108,12 +159,14 @@ function getBaseMatchScore(keyword: string, text: string, locale: TLocale) {
 	}
 	if (
 		locale === 'ko' &&
-		CHOSEONG_KEYWORD_PATTERN.test(keyword.trim()) &&
-		getHangulInitials(text).includes(keyword.trim())
+		CHOSEONG_KEYWORD_PATTERN.test(trimmedKeyword) &&
+		getPreparedFieldHangulInitials(field.text, preparedField).includes(
+			trimmedKeyword
+		)
 	) {
 		return MATCH_SCORE.pinyinInitial;
 	}
-	if (isSubsequence(normalizedKeyword, normalizedText)) {
+	if (isSubsequence(normalizedKeyword, preparedField.normalizedText)) {
 		return MATCH_SCORE.fuzzy;
 	}
 
@@ -142,9 +195,18 @@ function matchFields(
 	keyword: string,
 	locale: TLocale
 ): IGlobalSearchMatchedField[] {
+	const normalizedKeyword = normalizeSearchMatchText(keyword, locale);
+	const trimmedKeyword = keyword.trim();
+
 	return fields
 		.flatMap<IGlobalSearchMatchedField>((field) => {
-			const baseScore = getBaseMatchScore(keyword, field.text, locale);
+			const baseScore = getBaseMatchScore({
+				field,
+				locale,
+				normalizedKeyword,
+				preparedField: getPreparedSearchField(field, locale),
+				trimmedKeyword,
+			});
 			if (baseScore === 0) {
 				return [];
 			}

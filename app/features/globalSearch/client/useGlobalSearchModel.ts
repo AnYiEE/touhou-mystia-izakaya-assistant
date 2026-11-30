@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { startTransition, useEffect, useMemo, useState } from 'react';
 
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { getCatalogSearchFilterAction } from '@/features/catalog/globalSearch/client/filterActions';
@@ -80,6 +80,24 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 	const catalogContributor = useCatalogSearchContributor();
 	const locale = useLocale();
 	const { pathname } = usePathname();
+	const [deferredQuery, setDeferredQuery] = useState(query);
+
+	// Keep the controlled input responsive before building the heavier result model.
+	useEffect(() => {
+		if (deferredQuery === query) {
+			return;
+		}
+
+		const timer = setTimeout(() => {
+			startTransition(() => {
+				setDeferredQuery(query);
+			});
+		}, 0);
+
+		return () => {
+			clearTimeout(timer);
+		};
+	}, [deferredQuery, query]);
 
 	const preferenceIndex = useMemo(
 		() =>
@@ -99,8 +117,8 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 	);
 
 	const ast = useMemo(
-		() => parseGlobalSearchQuery(query, locale),
-		[locale, query]
+		() => parseGlobalSearchQuery(deferredQuery, locale),
+		[deferredQuery, locale]
 	);
 
 	const currentSection = getGlobalSearchSectionFromPathname(pathname);
@@ -162,8 +180,8 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 	);
 
 	const prefixSuggestions = useMemo(
-		() => getGlobalSearchPrefixSuggestions(query, locale),
-		[locale, query]
+		() => getGlobalSearchPrefixSuggestions(deferredQuery, locale),
+		[deferredQuery, locale]
 	);
 
 	const filterAction = useMemo(() => {
@@ -212,7 +230,7 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 		[activeFieldCondition, fieldValueCache, locale]
 	);
 
-	const isQueryEmpty = query.trim().length === 0;
+	const isQueryEmpty = deferredQuery.trim().length === 0;
 	const resolvedSelectedIndex = Math.min(
 		selectedIndex,
 		Math.max(results.length - 1, 0)
@@ -228,7 +246,7 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 		filterAction !== null ||
 		ast.diagnostics.length > 0;
 	const shouldShowRelaxedQuery =
-		relaxedQuery.length > 0 && relaxedQuery !== query.trim();
+		relaxedQuery.length > 0 && relaxedQuery !== deferredQuery.trim();
 	const isPrefixSuggestionOnly =
 		fieldValueSuggestions.length === 0 &&
 		prefixSuggestions.length > 0 &&
@@ -282,6 +300,7 @@ export function useGlobalSearchModel(query: string, selectedIndex: number) {
 		nameSuggestionItemMap,
 		parsedSection,
 		prefixSuggestions,
+		query: deferredQuery,
 		relaxedQuery,
 		resolvedSelectedIndex,
 		results,

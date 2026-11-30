@@ -1,7 +1,7 @@
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { AnimatePresence } from 'framer-motion';
-import { Fragment } from 'react';
+import { Fragment, memo } from 'react';
 
 import Button from '@/design/ui/components/button';
 import Tooltip from '@/design/ui/components/tooltip';
@@ -101,7 +101,7 @@ function HistoryHeader({
 	);
 }
 
-export function SearchHome({
+export const SearchHome = memo(function SearchHome({
 	examplePreviewItemMap,
 	examples,
 	locale,
@@ -285,4 +285,4 @@ export function SearchHome({
 			</AnimatePresence>
 		</div>
 	);
-}
+});

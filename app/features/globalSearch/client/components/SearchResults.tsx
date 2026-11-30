@@ -150,6 +150,61 @@ const ResultRow = memo<{
 	);
 });
 
+const ResultItem = memo<{
+	baseId: string;
+	index: number;
+	isHighAppearance: boolean;
+	isReducedMotion: boolean;
+	isSelected: boolean;
+	locale: TLocale;
+	onOpenItem: (
+		item: IGlobalSearchIndexItem,
+		match?: IGlobalSearchMatchedField
+	) => void;
+	onSelect: (index: number) => void;
+	result: IGlobalSearchResult;
+}>(function ResultItem({
+	baseId,
+	index,
+	isHighAppearance,
+	isReducedMotion,
+	isSelected,
+	locale,
+	onOpenItem,
+	onSelect,
+	result,
+}) {
+	const row = (
+		<ResultRow
+			baseId={baseId}
+			index={index}
+			isHighAppearance={isHighAppearance}
+			isSelected={isSelected}
+			locale={locale}
+			onOpenItem={onOpenItem}
+			onSelect={onSelect}
+			result={result}
+		/>
+	);
+
+	if (isReducedMotion) {
+		return <div>{row}</div>;
+	}
+
+	return (
+		<motion.div
+			layout="position"
+			animate="animate"
+			exit="exit"
+			initial="initial"
+			transition={getResultTransition(index)}
+			variants={SPOTLIGHT_RESULT_VARIANTS}
+		>
+			{row}
+		</motion.div>
+	);
+});
+
 export function SearchResults({
 	baseId,
 	isHighAppearance,
@@ -261,55 +316,23 @@ export function SearchResults({
 								layout="position"
 								className="space-y-1.5"
 							>
-								{model.results.map((result, index) =>
-									isReducedMotion ? (
-										<div key={result.item.id}>
-											<ResultRow
-												baseId={baseId}
-												index={index}
-												isHighAppearance={
-													isHighAppearance
-												}
-												isSelected={
-													model.resolvedSelectedIndex ===
-													index
-												}
-												locale={model.locale}
-												onOpenItem={onOpenItem}
-												onSelect={onSelect}
-												result={result}
-											/>
-										</div>
-									) : (
-										<motion.div
-											layout="position"
-											key={result.item.id}
-											animate="animate"
-											exit="exit"
-											initial="initial"
-											transition={getResultTransition(
-												index
-											)}
-											variants={SPOTLIGHT_RESULT_VARIANTS}
-										>
-											<ResultRow
-												baseId={baseId}
-												index={index}
-												isHighAppearance={
-													isHighAppearance
-												}
-												isSelected={
-													model.resolvedSelectedIndex ===
-													index
-												}
-												locale={model.locale}
-												onOpenItem={onOpenItem}
-												onSelect={onSelect}
-												result={result}
-											/>
-										</motion.div>
-									)
-								)}
+								{model.results.map((result, index) => (
+									<ResultItem
+										key={result.item.id}
+										baseId={baseId}
+										index={index}
+										isHighAppearance={isHighAppearance}
+										isReducedMotion={isReducedMotion}
+										isSelected={
+											model.resolvedSelectedIndex ===
+											index
+										}
+										locale={model.locale}
+										onOpenItem={onOpenItem}
+										onSelect={onSelect}
+										result={result}
+									/>
+								))}
 							</motion.div>
 						</AnimatePresence>
 					)}
