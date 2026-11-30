@@ -99,7 +99,7 @@ import { useHydrated } from '@/shared/react/useHydrated';
 import { siteMessages } from '@/shared/site/messages';
 import { SITE_METADATA } from '@/shared/site/metadata';
 
-import DayMapMarkers from './DayMapMarkers';
+import DayMapMarkers, { getDayMapMarkerVisibility } from './DayMapMarkers';
 import DayMapTiles from './DayMapTiles';
 import { useMapAccess } from './MapAccessContext';
 import MapDetailCard from './MapDetailCard';
@@ -855,12 +855,8 @@ export default function MapsPage() {
 				) : (
 					<div
 						ref={dayMapContentRef}
-						className="absolute left-0 top-0"
-						style={{
-							transform:
-								'translate3d(var(--map-x, 0px), var(--map-y, 0px), 0) scale(var(--map-zoom, 1))',
-							transformOrigin: '0 0',
-						}}
+						className="absolute left-0 top-0 will-change-transform"
+						style={{ transformOrigin: '0 0' }}
 					>
 						<DayMapTiles
 							art={layout.art}
@@ -869,6 +865,10 @@ export default function MapsPage() {
 							view={view}
 						/>
 						<DayMapMarkers
+							{...getDayMapMarkerVisibility(
+								layout.art,
+								view.zoom
+							)}
 							arrival={arrival}
 							art={layout.art}
 							entities={entities}
@@ -880,7 +880,6 @@ export default function MapsPage() {
 							}
 							onSelect={handleSelect}
 							selectedId={selectedId}
-							zoom={view.zoom}
 						/>
 					</div>
 				)}

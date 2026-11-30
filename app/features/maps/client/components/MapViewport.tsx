@@ -121,6 +121,8 @@ export default memo<IProps>(function MapViewport({
 		zoom: 1,
 	});
 	const viewRef = useRef(view);
+	const transformedElementRef = useRef<HTMLDivElement | null>(null);
+	const transformedZoomRef = useRef<number | null>(null);
 	/** @description `resetKey` the current view was fitted for; children wait until it matches. */
 	const [fittedKey, setFittedKey] = useState<string | null>(null);
 	const animationFrameRef = useRef<number | null>(null);
@@ -149,15 +151,23 @@ export default memo<IProps>(function MapViewport({
 		(next: IMapView) => {
 			const element = contentRef?.current;
 			if (element === null || element === undefined) {
+				transformedElementRef.current = null;
+				transformedZoomRef.current = null;
 				return false;
 			}
-			element.style.setProperty('--map-zoom', String(next.zoom));
-			element.style.setProperty(
-				'--map-inverse-zoom',
-				String(1 / next.zoom)
-			);
-			element.style.setProperty('--map-x', `${next.x}px`);
-			element.style.setProperty('--map-y', `${next.y}px`);
+			element.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.zoom})`;
+			if (
+				transformedElementRef.current !== element ||
+				transformedZoomRef.current !== next.zoom
+			) {
+				element.style.setProperty('--map-zoom', String(next.zoom));
+				element.style.setProperty(
+					'--map-inverse-zoom',
+					String(1 / next.zoom)
+				);
+				transformedElementRef.current = element;
+				transformedZoomRef.current = next.zoom;
+			}
 			return true;
 		},
 		[contentRef]

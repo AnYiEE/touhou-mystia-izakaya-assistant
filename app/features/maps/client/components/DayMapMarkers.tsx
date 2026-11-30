@@ -91,12 +91,13 @@ interface IProps {
 	art: IDayMapArt;
 	entities: ReadonlyArray<TDayMapEntity>;
 	hiddenLayers: ReadonlySet<TDayMapLayer>;
+	isAreaVisible: boolean;
+	isLabelVisible: boolean;
 	map: TDayMapLabel;
 	onQuickTravel: (entity: TDayMapEntity) => void;
 	onRequestTransitionAccess: (entity: TDayMapEntity) => void;
 	onSelect: (id: string) => void;
 	selectedId: string | null;
-	zoom: number;
 }
 
 /** @description Screen pixels per world unit from which marker labels appear. */
@@ -107,6 +108,14 @@ const CHARACTER_MIN_HEIGHT_PX = 30;
 const CHARACTER_MAX_HEIGHT_PX = 84;
 const OVERLAY_LABEL_HEIGHT_PX = 24;
 const OVERLAY_LABEL_GAP_PX = 4;
+
+export function getDayMapMarkerVisibility(art: IDayMapArt, zoom: number) {
+	const pxPerUnit = art.pixelsPerUnit * zoom;
+	return {
+		isAreaVisible: pxPerUnit >= AREA_VISIBLE_PX_PER_UNIT,
+		isLabelVisible: pxPerUnit >= LABEL_VISIBLE_PX_PER_UNIT,
+	};
+}
 
 interface IOverlayMarkerInteraction {
 	isHovered: boolean;
@@ -163,23 +172,22 @@ function useOverlayMarkerInteraction() {
 	return useContext(OverlayMarkerInteractionContext);
 }
 
-function getOverlayLabelOffset(
-	art: IDayMapArt,
-	sprite: IDayMapOverlaySprite,
-	zoom: number
-): TDayMapPoint {
-	const pxPerUnit = art.pixelsPerUnit * zoom;
-	const scale = pxPerUnit / sprite.pixelsPerUnit;
-	return [
+function getOverlayLabelOffset(art: IDayMapArt, sprite: IDayMapOverlaySprite) {
+	const xScalePx =
 		(sprite.offsetX + sprite.width / (2 * sprite.pixelsPerUnit)) *
-			pxPerUnit +
-			(sprite.offsetXPx ?? 0),
-		-sprite.offsetY * pxPerUnit +
-			sprite.height * scale +
-			OVERLAY_LABEL_HEIGHT_PX / 2 +
-			OVERLAY_LABEL_GAP_PX +
-			(sprite.offsetYPx ?? 0),
-	];
+		art.pixelsPerUnit;
+	const yScalePx =
+		(-sprite.offsetY + sprite.height / sprite.pixelsPerUnit) *
+		art.pixelsPerUnit;
+	const yOffsetPx =
+		OVERLAY_LABEL_HEIGHT_PX / 2 +
+		OVERLAY_LABEL_GAP_PX +
+		(sprite.offsetYPx ?? 0);
+
+	return {
+		left: `calc(var(--map-zoom, 1) * ${xScalePx}px + ${sprite.offsetXPx ?? 0}px)`,
+		top: `calc(var(--map-zoom, 1) * ${yScalePx}px + ${yOffsetPx}px)`,
+	};
 }
 
 function getTaskIcon(key: string) {
@@ -192,6 +200,10 @@ function getTaskIcon(key: string) {
 	return faMagnifyingGlass;
 }
 
+function formatCssNumber(value: number) {
+	return Number(value.toFixed(4)).toString();
+}
+
 const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 	art,
 	isSelected,
@@ -200,7 +212,6 @@ const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 	onDoubleClick,
 	sprite,
 	url,
-	zoom,
 }: {
 	art: IDayMapArt;
 	isSelected: boolean;
@@ -209,7 +220,6 @@ const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 	onDoubleClick?: () => void;
 	sprite: IDayMapOverlaySprite;
 	url: string;
-	zoom: number;
 }) {
 	const { t } = useI18n(mapsMessages);
 	const pxPerUnit = art.pixelsPerUnit;
@@ -233,7 +243,7 @@ const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 				left: 0,
 				position: 'absolute',
 				top: 0,
-				transform: `translate(${sprite.offsetXPx ?? 0}px, ${sprite.offsetYPx ?? 0}px) scale(var(--map-zoom, ${zoom}))`,
+				transform: `translate(${sprite.offsetXPx ?? 0}px, ${sprite.offsetYPx ?? 0}px) scale(var(--map-zoom, 1))`,
 				transformOrigin: '0 0',
 				width: 0,
 				willChange: 'transform',
@@ -296,7 +306,6 @@ const InteractionVisual = memo(function InteractionVisual({
 	map,
 	name,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	entity: IDayMapInteractionEntity;
@@ -304,7 +313,6 @@ const InteractionVisual = memo(function InteractionVisual({
 	name: string;
 	map: TDayMapLabel;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const { kind } = entity.interaction;
 	const sprite = getDayMapInteractionSprite(map, kind);
@@ -320,7 +328,6 @@ const InteractionVisual = memo(function InteractionVisual({
 			onClick={handleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -333,7 +340,6 @@ const PrayerVisual = memo(function PrayerVisual({
 	map,
 	name,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	id: string;
@@ -342,7 +348,6 @@ const PrayerVisual = memo(function PrayerVisual({
 	map: TDayMapLabel;
 	name: string;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const sprite = getDayMapPrayerSprite(map, label);
 	const url = getDayMapPrayerSpriteUrl(map, label);
@@ -357,7 +362,6 @@ const PrayerVisual = memo(function PrayerVisual({
 			onClick={handleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -369,7 +373,6 @@ const TaskInteractionVisual = memo(function TaskInteractionVisual({
 	map,
 	name,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	entity: IDayMapTaskEntity;
@@ -377,7 +380,6 @@ const TaskInteractionVisual = memo(function TaskInteractionVisual({
 	name: string;
 	map: TDayMapLabel;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const sprite = getDayMapTaskSprite(map, entity.task.key);
 	const url = getDayMapTaskSpriteUrl(map, entity.task.key);
@@ -392,7 +394,6 @@ const TaskInteractionVisual = memo(function TaskInteractionVisual({
 			onClick={handleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -405,7 +406,6 @@ const FishingVisual = memo(function FishingVisual({
 	map,
 	name,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	id: string;
@@ -414,7 +414,6 @@ const FishingVisual = memo(function FishingVisual({
 	name: string;
 	map: TDayMapLabel;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const sprite = getDayMapFishingSprite(map, index);
 	const url = getDayMapFishingSpriteUrl(map, index);
@@ -429,7 +428,6 @@ const FishingVisual = memo(function FishingVisual({
 			onClick={handleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -442,7 +440,6 @@ const FacilityVisual = memo(function FacilityVisual({
 	map,
 	name,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	facilityKey: string;
@@ -451,7 +448,6 @@ const FacilityVisual = memo(function FacilityVisual({
 	name: string;
 	map: TDayMapLabel;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const sprite = getDayMapFacilitySprite(map, facilityKey);
 	const url = getDayMapFacilitySpriteUrl(map, facilityKey);
@@ -466,7 +462,6 @@ const FacilityVisual = memo(function FacilityVisual({
 			onClick={handleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -480,7 +475,6 @@ const TeleportVisual = memo(function TeleportVisual({
 	name,
 	onQuickTravel,
 	onSelect,
-	zoom,
 }: {
 	art: IDayMapArt;
 	entity: TDayMapEntity;
@@ -490,7 +484,6 @@ const TeleportVisual = memo(function TeleportVisual({
 	map: TDayMapLabel;
 	onQuickTravel: (entity: TDayMapEntity) => void;
 	onSelect: (id: string) => void;
-	zoom: number;
 }) {
 	const sprite = getDayMapTeleportSprite(map, index);
 	const url = getDayMapTeleportSpriteUrl(map, index);
@@ -509,7 +502,6 @@ const TeleportVisual = memo(function TeleportVisual({
 			onDoubleClick={handleDoubleClick}
 			sprite={sprite}
 			url={url}
-			zoom={zoom}
 		/>
 	);
 });
@@ -531,17 +523,16 @@ interface IAnchorProps {
 	children: ReactNodeWithoutBoolean;
 	point: readonly [number, number];
 	zIndex: number;
-	zoom: number;
 }
 
-function Anchor({ children, point, zIndex, zoom }: IAnchorProps) {
+function Anchor({ children, point, zIndex }: IAnchorProps) {
 	return (
 		<div
 			className="absolute h-0 w-0"
 			style={{
 				left: point[0],
 				top: point[1],
-				transform: `scale(var(--map-inverse-zoom, ${1 / zoom}))`,
+				transform: 'scale(var(--map-inverse-zoom, 1))',
 				transformOrigin: '0 0',
 				zIndex,
 			}}
@@ -552,22 +543,22 @@ function Anchor({ children, point, zIndex, zoom }: IAnchorProps) {
 }
 
 interface ICharacterMarkerProps {
+	art: IDayMapArt;
 	entity: IDayMapCharacterEntity;
 	isLabelVisible: boolean;
 	isSelected: boolean;
 	name: string;
 	onSelect: (id: string) => void;
-	pxPerUnit: number;
 	spotIndex: number;
 }
 
 const CharacterMarker = memo<ICharacterMarkerProps>(function CharacterMarker({
+	art,
 	entity,
 	isLabelVisible,
 	isSelected,
 	name,
 	onSelect,
-	pxPerUnit,
 	spotIndex,
 }) {
 	const { character, id, spots } = entity;
@@ -588,21 +579,23 @@ const CharacterMarker = memo<ICharacterMarkerProps>(function CharacterMarker({
 		onSelect(id);
 	}, [characterAsset, id, isAssetError, onSelect]);
 
+	const heightScalePx =
+		sprite === null
+			? null
+			: (sprite.height / sprite.pixelsPerUnit) * art.pixelsPerUnit;
+	const aspectRatio = sprite === null ? 1 : sprite.width / sprite.height;
 	const height =
-		sprite === null
-			? CHARACTER_MIN_HEIGHT_PX
-			: Math.min(
-					CHARACTER_MAX_HEIGHT_PX,
-					Math.max(
-						CHARACTER_MIN_HEIGHT_PX,
-						(sprite.height / sprite.pixelsPerUnit) * pxPerUnit
-					)
-				);
-	const scale = sprite === null ? 1 : height / sprite.height;
-	const [feetX, feetY] =
-		sprite === null
-			? [height / 2, height]
-			: [sprite.pivot[0] * scale, sprite.pivot[1] * scale];
+		heightScalePx === null
+			? `${CHARACTER_MIN_HEIGHT_PX}px`
+			: `clamp(${CHARACTER_MIN_HEIGHT_PX}px, calc(var(--map-zoom, 1) * ${formatCssNumber(heightScalePx)}px), ${CHARACTER_MAX_HEIGHT_PX}px)`;
+	const width =
+		heightScalePx === null
+			? `${CHARACTER_MIN_HEIGHT_PX}px`
+			: `clamp(${formatCssNumber(CHARACTER_MIN_HEIGHT_PX * aspectRatio)}px, calc(var(--map-zoom, 1) * ${formatCssNumber(heightScalePx * aspectRatio)}px), ${formatCssNumber(CHARACTER_MAX_HEIGHT_PX * aspectRatio)}px)`;
+	const pivotXPercent =
+		sprite === null ? 50 : (sprite.pivot[0] / sprite.width) * 100;
+	const pivotYPercent =
+		sprite === null ? 100 : (sprite.pivot[1] / sprite.height) * 100;
 
 	return (
 		<button
@@ -614,21 +607,21 @@ const CharacterMarker = memo<ICharacterMarkerProps>(function CharacterMarker({
 			className={cn('group absolute', CLASSNAME_FOCUS_VISIBLE_OUTLINE, {
 				'opacity-80': isRandomSpot && !isSelected,
 			})}
-			style={
-				sprite === null
-					? { height, left: -feetX, top: -feetY, width: height }
-					: {
-							height: sprite.height * scale,
-							left: -feetX,
-							top: -feetY,
-							width: sprite.width * scale,
-						}
-			}
+			style={{
+				height,
+				left: 0,
+				top: 0,
+				transform: `translate(${formatCssNumber(-pivotXPercent)}%, ${formatCssNumber(-pivotYPercent)}%)`,
+				width,
+			}}
 		>
 			<span
 				aria-hidden
 				className="absolute h-1.5 w-3/5 -translate-x-1/2 rounded-[50%] bg-black/35 blur-[1px]"
-				style={{ left: feetX, top: feetY - 3 }}
+				style={{
+					left: `${formatCssNumber(pivotXPercent)}%`,
+					top: `calc(${formatCssNumber(pivotYPercent)}% - 3px)`,
+				}}
 			/>
 			{sprite === null ? (
 				<span className="flex h-full w-full items-center justify-center rounded-full bg-default-300">
@@ -663,7 +656,10 @@ const CharacterMarker = memo<ICharacterMarkerProps>(function CharacterMarker({
 							? MAP_PILL_ACTIVE_CLASS_NAME
 							: MAP_PILL_HOVER_CLASS_NAME
 					)}
-					style={{ left: feetX, top: feetY + 4 }}
+					style={{
+						left: `${formatCssNumber(pivotXPercent)}%`,
+						top: `calc(${formatCssNumber(pivotYPercent)}% + 4px)`,
+					}}
 				>
 					<span className="flex h-4 w-4 shrink-0 items-center justify-center">
 						<span
@@ -781,7 +777,7 @@ interface IChipMarkerProps {
 	id: string;
 	isLabelVisible: boolean;
 	isSelected: boolean;
-	labelOffset?: TDayMapPoint | undefined;
+	labelOffset?: { left: string; top: string } | undefined;
 	name: string;
 	onDoubleClick?: (() => void) | undefined;
 	onSelect: (id: string) => void;
@@ -835,7 +831,10 @@ const ChipMarker = memo<IChipMarkerProps>(function ChipMarker({
 			)}
 			style={
 				(isLabelVisible || isSelected) && labelOffset !== undefined
-					? { marginLeft: labelOffset[0], marginTop: labelOffset[1] }
+					? {
+							marginLeft: labelOffset.left,
+							marginTop: labelOffset.top,
+						}
 					: undefined
 			}
 		>
@@ -855,12 +854,13 @@ export default memo<IProps>(function DayMapMarkers({
 	art,
 	entities,
 	hiddenLayers,
+	isAreaVisible,
+	isLabelVisible,
 	map,
 	onQuickTravel,
 	onRequestTransitionAccess,
 	onSelect,
 	selectedId,
-	zoom,
 }) {
 	const { t } = useI18n(mapsMessages);
 	const isReducedMotion = useReducedMotion();
@@ -884,9 +884,6 @@ export default memo<IProps>(function DayMapMarkers({
 	);
 
 	const transition = getMapTransition(isReducedMotion);
-	const pxPerUnit = art.pixelsPerUnit * zoom;
-	const isLabelVisible = pxPerUnit >= LABEL_VISIBLE_PX_PER_UNIT;
-	const isAreaVisible = pxPerUnit >= AREA_VISIBLE_PX_PER_UNIT;
 
 	// Grouped per layer so a layer fades in and out as a whole when toggled.
 	const layerNodes = new Map<TDayMapLayer, ReactNode[]>();
@@ -914,7 +911,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<OverlayMarkerInteractionProvider key={entity.id}>
@@ -922,7 +919,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<FacilityVisual
 								art={art}
@@ -932,7 +928,6 @@ export default memo<IProps>(function DayMapMarkers({
 								map={map}
 								name={name}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -940,7 +935,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 9500}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={faDisplay}
@@ -966,7 +960,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<div
@@ -979,8 +973,10 @@ export default memo<IProps>(function DayMapMarkers({
 								: 'border-sky-400/70'
 						)}
 						style={{
-							borderRadius: 8 / zoom,
-							borderWidth: 2 / zoom,
+							borderRadius:
+								'calc(var(--map-inverse-zoom, 1) * 8px)',
+							borderWidth:
+								'calc(var(--map-inverse-zoom, 1) * 2px)',
 							height: rect.height,
 							left: rect.left,
 							top: rect.top,
@@ -995,7 +991,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<FishingVisual
 								art={art}
@@ -1005,7 +1000,6 @@ export default memo<IProps>(function DayMapMarkers({
 								map={map}
 								name={name}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -1013,7 +1007,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 3000}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={faFish}
@@ -1038,7 +1031,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<OverlayMarkerInteractionProvider key={entity.id}>
@@ -1046,7 +1039,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<PrayerVisual
 								art={art}
@@ -1056,7 +1048,6 @@ export default memo<IProps>(function DayMapMarkers({
 								map={map}
 								name={name}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -1064,7 +1055,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 8500}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={faToriiGate}
@@ -1092,7 +1082,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<OverlayMarkerInteractionProvider key={entity.id}>
@@ -1100,7 +1090,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<InteractionVisual
 								art={art}
@@ -1109,7 +1098,6 @@ export default memo<IProps>(function DayMapMarkers({
 								map={map}
 								name={name}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -1117,7 +1105,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 8500}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={getDayMapInteractionIcon(
@@ -1144,7 +1131,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<OverlayMarkerInteractionProvider key={entity.id}>
@@ -1152,7 +1139,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<TaskInteractionVisual
 								art={art}
@@ -1161,7 +1147,6 @@ export default memo<IProps>(function DayMapMarkers({
 								map={map}
 								name={name}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -1169,7 +1154,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 7000}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={getTaskIcon(entity.task.key)}
@@ -1194,7 +1178,7 @@ export default memo<IProps>(function DayMapMarkers({
 				const labelOffset =
 					sprite === undefined
 						? undefined
-						: getOverlayLabelOffset(art, sprite, zoom);
+						: getOverlayLabelOffset(art, sprite);
 				pushNode(
 					entity.layer,
 					<OverlayMarkerInteractionProvider key={entity.id}>
@@ -1202,7 +1186,6 @@ export default memo<IProps>(function DayMapMarkers({
 							key={`${entity.id}:visual`}
 							point={point}
 							zIndex={1}
-							zoom={zoom}
 						>
 							<TeleportVisual
 								art={art}
@@ -1213,7 +1196,6 @@ export default memo<IProps>(function DayMapMarkers({
 								name={name}
 								onQuickTravel={onQuickTravel}
 								onSelect={onSelect}
-								zoom={zoom}
 							/>
 						</Anchor>
 						{(isLabelVisible || isSelected) && (
@@ -1221,7 +1203,6 @@ export default memo<IProps>(function DayMapMarkers({
 								key={entity.id}
 								point={point}
 								zIndex={isSelected ? 10_000 : 8000}
-								zoom={zoom}
 							>
 								<ChipMarker
 									icon={faWandMagicSparkles}
@@ -1260,8 +1241,10 @@ export default memo<IProps>(function DayMapMarkers({
 									: 'border-indigo-300/70'
 							)}
 							style={{
-								borderRadius: 6 / zoom,
-								borderWidth: 2 / zoom,
+								borderRadius:
+									'calc(var(--map-inverse-zoom, 1) * 6px)',
+								borderWidth:
+									'calc(var(--map-inverse-zoom, 1) * 2px)',
 								height: rect.height,
 								left: rect.left,
 								top: rect.top,
@@ -1276,7 +1259,6 @@ export default memo<IProps>(function DayMapMarkers({
 						key={entity.id}
 						point={point}
 						zIndex={isSelected ? 10_000 : 9000}
-						zoom={zoom}
 					>
 						<ChipMarker
 							icon={faDoorOpen}
@@ -1307,7 +1289,6 @@ export default memo<IProps>(function DayMapMarkers({
 						zIndex={
 							isSelected ? 10_000 : 4000 + Math.round(point[1])
 						}
-						zoom={zoom}
 					>
 						<CollectableMarker
 							entity={entity}
@@ -1332,9 +1313,9 @@ export default memo<IProps>(function DayMapMarkers({
 									? 10_000
 									: 1000 + Math.round(point[1])
 							}
-							zoom={zoom}
 						>
 							<CharacterMarker
+								art={art}
 								entity={entity}
 								isLabelVisible={
 									isLabelVisible &&
@@ -1343,7 +1324,6 @@ export default memo<IProps>(function DayMapMarkers({
 								isSelected={isSelected}
 								name={name}
 								onSelect={onSelect}
-								pxPerUnit={pxPerUnit}
 								spotIndex={spotIndex}
 							/>
 						</Anchor>
@@ -1372,11 +1352,7 @@ export default memo<IProps>(function DayMapMarkers({
 				)}
 			</AnimatePresence>
 			{arrival !== null && (
-				<Anchor
-					point={toContentPoint(art, arrival)}
-					zIndex={9500}
-					zoom={zoom}
-				>
+				<Anchor point={toContentPoint(art, arrival)} zIndex={9500}>
 					<span
 						aria-hidden
 						className="pointer-events-none absolute -left-5 -top-5 h-10 w-10 animate-ping rounded-full border-4 border-[#ffa800] motion-reduce:animate-none"
