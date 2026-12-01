@@ -295,7 +295,7 @@ const EntityGroup = memo<IEntityGroupProps>(function EntityGroup({
 						)}
 					/>
 					{t(`maps.kind.${layer}`)}
-					<span className="font-normal">
+					<span className="whitespace-nowrap font-normal tabular-nums">
 						{t('maps.list.count', { count: items.length })}
 					</span>
 					<FontAwesomeIcon

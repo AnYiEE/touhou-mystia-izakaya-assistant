@@ -552,7 +552,7 @@ const CollectableDetail = memo(function CollectableDetail({
 							<span className="text-foreground">
 								{getProductName(product)}
 							</span>
-							<span>
+							<span className="whitespace-nowrap tabular-nums">
 								×
 								{product.kind === 'primary'
 									? product.amount * count
@@ -560,7 +560,7 @@ const CollectableDetail = memo(function CollectableDetail({
 							</span>
 							{product.kind === 'secondary' &&
 								product.probability !== undefined && (
-									<span>
+									<span className="whitespace-nowrap tabular-nums">
 										{count === 1
 											? t('maps.detail.probability', {
 													probability:
@@ -1042,9 +1042,11 @@ const EntityFields = memo(function EntityFields({
 					{kind}
 					<ShowTime showTime={showTime} />
 					<Field label={t('maps.detail.refresh')}>
-						{t('maps.detail.refreshValue', {
-							hours: regenerateHours,
-						})}
+						<span className="whitespace-nowrap">
+							{t('maps.detail.refreshValue', {
+								hours: regenerateHours,
+							})}
+						</span>
 					</Field>
 					{isOffByDefault && (
 						<Field label={t('maps.detail.condition')}>

@@ -29,7 +29,7 @@ export default memo<PropsWithChildren<IProps>>(function LabeledDivider({
 				{children}
 			</span>
 			{count !== undefined && (
-				<span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-default-200/70 px-1.5 text-tiny">
+				<span className="inline-flex h-5 min-w-5 items-center justify-center whitespace-nowrap rounded-full bg-default-200/70 px-1.5 text-tiny tabular-nums">
 					{count}
 				</span>
 			)}

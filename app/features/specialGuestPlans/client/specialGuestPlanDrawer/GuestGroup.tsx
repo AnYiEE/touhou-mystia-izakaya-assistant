@@ -734,7 +734,7 @@ export default memo(function GuestGroup({
 						</div>
 					</div>
 					<div className="flex shrink-0 flex-nowrap items-center gap-2">
-						<span className="whitespace-nowrap rounded-small bg-default-100/70 px-2 py-1 text-small text-foreground-600 dark:bg-default-50/10">
+						<span className="whitespace-nowrap rounded-small bg-default-100/70 px-2 py-1 text-small tabular-nums text-foreground-600 dark:bg-default-50/10">
 							{mealCountLabel}
 						</span>
 						<Tooltip showArrow content={t('plans.guest.viewGuest')}>

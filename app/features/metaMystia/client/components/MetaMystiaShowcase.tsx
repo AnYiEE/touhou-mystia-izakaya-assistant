@@ -113,7 +113,7 @@ function ShowcasePanel({
 			<Card shadow="sm" classNames={cardClassNames}>
 				<div className="flex items-baseline justify-between gap-2">
 					<h3 className="font-semibold">{label}</h3>
-					<span className="text-small text-foreground-500">
+					<span className="whitespace-nowrap text-small tabular-nums text-foreground-500">
 						{t('metaMystia.showcase.total', { count, unit })}
 					</span>
 				</div>
@@ -308,7 +308,7 @@ export default function MetaMystiaShowcase() {
 								className="flex min-w-16 flex-col items-center gap-1"
 							>
 								<CountUpNumber
-									className="text-3xl font-semibold tabular-nums text-primary"
+									className="whitespace-nowrap text-3xl font-semibold tabular-nums text-primary"
 									value={value}
 								/>
 								<span className="text-small text-foreground-500">

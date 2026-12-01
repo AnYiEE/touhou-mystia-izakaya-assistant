@@ -433,7 +433,7 @@ function FoodTabContent() {
 					);
 				case 'time':
 					return (
-						<div className="flex whitespace-nowrap">
+						<div className="flex whitespace-nowrap tabular-nums">
 							{cookTime.min}
 							<span className="mx-0.5">-</span>
 							{t('guests.foodTable.seconds', {
@@ -737,7 +737,7 @@ function FoodTabContent() {
 					</div>
 				</div>
 				<div className="flex items-center justify-between text-small text-default-700">
-					<span>
+					<span className="whitespace-nowrap tabular-nums">
 						{t('guests.foodTable.totalRecipes', {
 							count: tableSortedRows.length,
 						})}

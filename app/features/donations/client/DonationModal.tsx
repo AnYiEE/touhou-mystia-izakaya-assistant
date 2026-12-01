@@ -293,6 +293,7 @@ export default function DonationModal() {
 							color="warning"
 							variant="light"
 							onPress={handleRemindLater}
+							className="whitespace-nowrap tabular-nums"
 						>
 							{t('donation.remindLater', {
 								days: DONATION_REMIND_LATER_DAYS,

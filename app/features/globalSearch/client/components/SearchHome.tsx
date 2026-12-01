@@ -82,7 +82,7 @@ function HistoryHeader({
 			<h3 className="text-tiny font-semibold text-foreground-600">
 				{title}
 			</h3>
-			<span className="rounded-small bg-default/40 px-1.5 py-0.5 text-[0.65rem] leading-none text-foreground-500">
+			<span className="whitespace-nowrap rounded-small bg-default/40 px-1.5 py-0.5 text-[0.65rem] tabular-nums leading-none text-foreground-500">
 				{count}
 			</span>
 			<Tooltip showArrow content={clearLabel} placement="right">

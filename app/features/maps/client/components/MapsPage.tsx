@@ -1077,7 +1077,7 @@ export default function MapsPage() {
 								</p>
 								<span
 									aria-hidden
-									className="shrink-0 text-tiny tabular-nums text-default-600"
+									className="shrink-0 whitespace-nowrap text-tiny tabular-nums text-default-600"
 								>
 									{t('maps.preview.closeIn', {
 										seconds: previewHintSecondsRemaining,

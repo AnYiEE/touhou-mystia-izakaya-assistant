@@ -482,7 +482,7 @@ function BeverageTabContent() {
 					</div>
 				</div>
 				<div className="flex items-center justify-between text-small text-default-700">
-					<span>
+					<span className="whitespace-nowrap tabular-nums">
 						{t('guests.beverageTable.totalBeverages', {
 							count: tableSortedRows.length,
 						})}

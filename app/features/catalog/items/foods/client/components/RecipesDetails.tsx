@@ -81,7 +81,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 								</LoginGateProtectedContent>
 							</p>
 							{cookTime.min !== 0 && (
-								<p>
+								<p className="whitespace-nowrap tabular-nums">
 									<Popover showArrow offset={3} size="sm">
 										<Tooltip
 											showArrow
