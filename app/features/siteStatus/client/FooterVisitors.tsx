@@ -27,5 +27,9 @@ export default function FooterVisitors() {
 		return <span>{t(SITE_VISITOR_STATUS_MESSAGE_KEYS.failed)}</span>;
 	}
 
-	return <span>{createSiteVisitorCountMessage(visitors, t)}</span>;
+	return (
+		<span className="whitespace-nowrap tabular-nums">
+			{createSiteVisitorCountMessage(visitors, t)}
+		</span>
+	);
 }

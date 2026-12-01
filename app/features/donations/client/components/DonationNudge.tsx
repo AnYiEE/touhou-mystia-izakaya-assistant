@@ -322,7 +322,12 @@ export default function DonationNudge() {
 				<p className="text-tiny text-foreground-500">{body}</p>
 			</div>
 			<div className="flex shrink-0 items-center gap-2">
-				<Button size="sm" variant="light" onPress={handleDismiss}>
+				<Button
+					size="sm"
+					variant="light"
+					onPress={handleDismiss}
+					className="whitespace-nowrap tabular-nums"
+				>
 					{dismissLabel}
 				</Button>
 				<Button

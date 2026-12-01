@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@heroui/theme';
 import { memo, useEffect, useState } from 'react';
 
 import { type TUiMessageKey, uiMessages } from '@/design/ui/messages';
@@ -37,6 +38,7 @@ interface IProps extends HTMLSpanElementAttributes, RefProps<HTMLSpanElement> {
 }
 
 export default memo<IProps>(function TimeAgo({
+	className,
 	initialNowTimestamp,
 	timestamp,
 	...props
@@ -63,5 +65,12 @@ export default memo<IProps>(function TimeAgo({
 		};
 	}, [t, timestamp]);
 
-	return <span {...props}>{timeAgo}</span>;
+	return (
+		<span
+			className={cn('whitespace-nowrap tabular-nums', className)}
+			{...props}
+		>
+			{timeAgo}
+		</span>
+	);
 });

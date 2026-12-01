@@ -353,7 +353,7 @@ export default memo<IProps>(function AnnouncementCarousel({
 											levelMeta.counterClassName
 										)}
 									>
-										<span className="text-center text-tiny tabular-nums">
+										<span className="whitespace-nowrap text-center text-tiny tabular-nums">
 											{visualIndex + 1}/{itemCount}
 										</span>
 										<span

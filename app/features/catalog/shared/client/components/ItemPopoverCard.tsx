@@ -159,7 +159,7 @@ function ItemPopoverCard<T extends TSpriteTarget>({
 			</div>
 			<div className="flex flex-wrap gap-x-4 gap-y-1">
 				{description.price !== undefined && (
-					<p>
+					<p className="whitespace-nowrap">
 						<span className="font-semibold">
 							{t('catalog.itemPopover.price')}
 						</span>
@@ -167,7 +167,7 @@ function ItemPopoverCard<T extends TSpriteTarget>({
 					</p>
 				)}
 				{description.level !== undefined && (
-					<p>
+					<p className="whitespace-nowrap">
 						<span className="font-semibold">
 							{t('catalog.itemPopover.level')}
 						</span>
@@ -175,7 +175,7 @@ function ItemPopoverCard<T extends TSpriteTarget>({
 					</p>
 				)}
 				{description.type !== undefined && (
-					<p>
+					<p className="whitespace-nowrap">
 						<span className="font-semibold">
 							{t('catalog.itemPopover.category')}
 						</span>
@@ -184,7 +184,7 @@ function ItemPopoverCard<T extends TSpriteTarget>({
 							.join(t('catalog.itemPopover.typeSeparator'))}
 					</p>
 				)}
-				<p>
+				<p className="whitespace-nowrap">
 					<span className="font-semibold">
 						{t(
 							target === 'food'

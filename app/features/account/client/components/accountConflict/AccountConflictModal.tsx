@@ -676,7 +676,7 @@ export default memo<IProps>(function AccountConflictModal() {
 							{t('account.conflict.title.sync')}
 						</Heading>
 					</div>
-					<span className="shrink-0 rounded-full bg-warning/15 px-2.5 py-1 text-tiny font-medium text-warning-700 dark:text-warning-600">
+					<span className="shrink-0 whitespace-nowrap rounded-full bg-warning/15 px-2.5 py-1 text-tiny font-medium tabular-nums text-warning-700 dark:text-warning-600">
 						{t('account.conflict.unresolvedCount', {
 							count: unresolvedConflictCount,
 						})}

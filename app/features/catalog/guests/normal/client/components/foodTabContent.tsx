@@ -339,7 +339,7 @@ function FoodTabContent() {
 											</span>
 										)}
 										{tableVisibleColumns.has('time') && (
-											<span className="shrink-0 text-tiny text-default-500">
+											<span className="shrink-0 whitespace-nowrap text-tiny tabular-nums text-default-500">
 												{cookTime.min}-
 												{t('guests.foodTable.seconds', {
 													seconds: cookTime.max,
@@ -433,7 +433,7 @@ function FoodTabContent() {
 					);
 				case 'time':
 					return (
-						<div className="flex whitespace-nowrap">
+						<div className="flex whitespace-nowrap tabular-nums">
 							{cookTime.min}
 							<span className="mx-0.5">-</span>
 							{t('guests.foodTable.seconds', {
@@ -737,7 +737,7 @@ function FoodTabContent() {
 					</div>
 				</div>
 				<div className="flex items-center justify-between text-small text-default-700">
-					<span>
+					<span className="whitespace-nowrap tabular-nums">
 						{t('guests.foodTable.totalRecipes', {
 							count: tableSortedRows.length,
 						})}
