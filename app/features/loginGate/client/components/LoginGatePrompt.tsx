@@ -73,7 +73,6 @@ export default memo<IProps>(function LoginGatePrompt({
 	const {
 		canSuppress,
 		isLoginPending,
-		isPending,
 		onLogin,
 		onSuppress,
 		primaryActionRef,
@@ -83,7 +82,7 @@ export default memo<IProps>(function LoginGatePrompt({
 	const generatedHeadingId = useId();
 	const headingId = providedHeadingId ?? generatedHeadingId;
 
-	if ((displayMode === 'full' && !shouldIgnoreMode) || isPending) {
+	if (displayMode === 'full' && !shouldIgnoreMode) {
 		return null;
 	}
 

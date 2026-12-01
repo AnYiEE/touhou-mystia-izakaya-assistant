@@ -29,7 +29,7 @@ import type { TLoginGateModuleKey } from '@/features/loginGate/contracts';
 import { useIsTutorialActive } from '@/features/overlays/client';
 import type { TOverlayId } from '@/features/overlays/contracts';
 
-export type TLoginGateSurfaceMode = TLoginGateAccessMode | 'pending';
+type TLoginGateInitialMode = TLoginGateAccessMode | 'pending';
 
 interface ILoginGatePendingAuth {
 	continuationKey: string;
@@ -48,7 +48,8 @@ interface ILoginGateRequestDescriptor {
 
 interface ILoginGateAccessState {
 	canSuppress: boolean;
-	mode: TLoginGateSurfaceMode;
+	isPending: boolean;
+	mode: TLoginGateAccessMode;
 	nextRecoveryAt: null | number;
 }
 
@@ -62,18 +63,19 @@ export interface ILoginGateRequestOptions {
 export interface ILoginGateAccess {
 	bypass: () => void;
 	canSuppress: boolean;
+	isPending: boolean;
 	prepare: () => void;
 	request: (
 		options: ILoginGateRequestOptions
 	) => { didCountEvent: boolean; mode: TLoginGateAccessMode } | null;
 	login: () => void;
-	mode: TLoginGateSurfaceMode;
+	mode: TLoginGateAccessMode;
 	isLoginPending: boolean;
 	suppress: () => void;
 }
 
 interface IUseLoginGateAccessOptions {
-	initialMode?: TLoginGateSurfaceMode;
+	initialMode?: TLoginGateInitialMode;
 	parentId?: TOverlayId;
 }
 
@@ -93,9 +95,12 @@ export function useLoginGateAccess(
 	moduleKey: TLoginGateModuleKey,
 	{ initialMode = 'full', parentId }: IUseLoginGateAccessOptions = {}
 ): ILoginGateAccess {
+	// Unknown access stays fail-open. Pending is tracked separately so it can
+	// never turn into a veil without a matching prompt.
 	const [state, setState] = useState<ILoginGateAccessState>({
 		canSuppress: true,
-		mode: initialMode,
+		isPending: initialMode === 'pending',
+		mode: initialMode === 'pending' ? 'full' : initialMode,
 		nextRecoveryAt: null,
 	});
 	const [isLoginPending, setIsLoginPending] = useState(false);
@@ -129,6 +134,7 @@ export function useLoginGateAccess(
 			canSuppressRef.current = result.canSuppress;
 			setState({
 				canSuppress: result.canSuppress,
+				isPending: false,
 				mode: result.mode,
 				nextRecoveryAt: result.nextRecoveryAt,
 			});
@@ -162,7 +168,7 @@ export function useLoginGateAccess(
 				shouldReevaluateWhileFull: false,
 				token,
 			};
-			setState((current) => ({ ...current, mode: 'pending' }));
+			setState((current) => ({ ...current, isPending: true }));
 			const result = evaluateLoginGateAccess({ moduleKey, shouldCount });
 			const appliedResult = applyResult(token, result);
 			return appliedResult === null
@@ -183,11 +189,17 @@ export function useLoginGateAccess(
 		isLoginPendingRef.current = false;
 		setIsLoginPending(false);
 		setState((current) =>
+			!current.isPending &&
 			current.mode === 'full' &&
 			current.nextRecoveryAt === null &&
 			current.canSuppress
 				? current
-				: { canSuppress: true, mode: 'full', nextRecoveryAt: null }
+				: {
+						canSuppress: true,
+						isPending: false,
+						mode: 'full',
+						nextRecoveryAt: null,
+					}
 		);
 	}, []);
 
@@ -196,9 +208,14 @@ export function useLoginGateAccess(
 		descriptorRef.current = null;
 		canSuppressRef.current = true;
 		setState((current) =>
-			current.mode === 'pending' && current.nextRecoveryAt === null
+			current.isPending && current.nextRecoveryAt === null
 				? current
-				: { canSuppress: true, mode: 'pending', nextRecoveryAt: null }
+				: {
+						...current,
+						canSuppress: true,
+						isPending: true,
+						nextRecoveryAt: null,
+					}
 		);
 	}, []);
 
@@ -347,7 +364,12 @@ export function useLoginGateAccess(
 		isLoginPendingRef.current = false;
 		canSuppressRef.current = true;
 		descriptorRef.current = null;
-		setState({ canSuppress: true, mode: 'full', nextRecoveryAt: null });
+		setState({
+			canSuppress: true,
+			isPending: false,
+			mode: 'full',
+			nextRecoveryAt: null,
+		});
 		setIsLoginPending(false);
 		pending.onAuthenticated?.();
 	}, [accountSnapshot.isAuthenticated, currentUser?.id]);
@@ -400,6 +422,7 @@ export function useLoginGateAccess(
 			bypass,
 			canSuppress: state.canSuppress,
 			isLoginPending,
+			isPending: state.isPending,
 			login,
 			mode: state.mode,
 			prepare,
@@ -413,6 +436,7 @@ export function useLoginGateAccess(
 			prepare,
 			request,
 			state.canSuppress,
+			state.isPending,
 			state.mode,
 			suppress,
 		]
@@ -427,8 +451,8 @@ export function LoginGateSurface({
 		() => ({
 			canSuppress: access.canSuppress,
 			isLoginPending: access.isLoginPending,
-			isPending: access.mode === 'pending',
-			mode: access.mode === 'full' ? 'full' : 'preview',
+			isPending: access.isPending,
+			mode: access.mode,
 			onLogin: access.login,
 			onSuppress: access.suppress,
 		}),

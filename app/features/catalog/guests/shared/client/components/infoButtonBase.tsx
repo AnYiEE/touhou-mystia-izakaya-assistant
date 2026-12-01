@@ -23,10 +23,7 @@ import { useParams } from '@/features/appShell/client/navigation/useParams';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import { GUEST_INFO_QUERY_PARAM } from '@/features/catalog/guests/shared/navigation';
 import { trackSupportGuestInfo } from '@/features/donations/client/state/supportNudgeStore';
-import {
-	useLoginGate,
-	useLoginGateDisplayMode,
-} from '@/features/loginGate/client/LoginGateContext';
+import { useLoginGateDisplayMode } from '@/features/loginGate/client/LoginGateContext';
 import {
 	type ILoginGateAccess,
 	LoginGateSurface,
@@ -252,7 +249,6 @@ const InfoButtonBaseContent = memo<IProps & { access: ILoginGateAccess }>(
 		supportGuest,
 	}) {
 		const { t } = useI18n(catalogGuestsMessages);
-		const { isPending: isLoginGatePending } = useLoginGate();
 		const loginGateDisplayMode = useLoginGateDisplayMode();
 		const isReducedMotion = useReducedMotion();
 		const { params, replaceState } = useParams();
@@ -399,7 +395,6 @@ const InfoButtonBaseContent = memo<IProps & { access: ILoginGateAccess }>(
 					coordination={coordination}
 					footer={
 						hasProtectedContent &&
-						!isLoginGatePending &&
 						loginGateDisplayMode !== 'full' ? (
 							<LoginGatePrompt
 								moduleKey="guest.details"
