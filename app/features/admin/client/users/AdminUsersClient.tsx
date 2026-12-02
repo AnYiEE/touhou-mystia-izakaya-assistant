@@ -4,6 +4,7 @@ import {
 	faArrowRightFromBracket,
 	faBullhorn,
 	faClipboardList,
+	faEnvelope,
 	faServer,
 	faShieldHalved,
 	faUser,
@@ -39,6 +40,8 @@ import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { AdminLoginPanel } from './AdminLoginPanel';
 import {
 	AdminUserFilterPanel,
+	getEmailVerificationStatusFilterKey,
+	getEmailVerificationStatusFilterLabel,
 	getFilterStatusLabel,
 	getStatusFilterKey,
 } from './AdminUserFilters';
@@ -55,6 +58,8 @@ export default function AdminUsersClient({
 		admin,
 		adminAuthStatus,
 		checkAdminAuth,
+		emailVerificationStatus,
+		handleEmailVerificationStatusAction,
 		handleLeaveUserList,
 		handleLogin,
 		handleLogout,
@@ -84,8 +89,8 @@ export default function AdminUsersClient({
 	} = useAdminUsersController(initialData);
 
 	const listLocationState = useMemo(
-		() => ({ page, query, status }),
-		[page, query, status]
+		() => ({ emailVerificationStatus, page, query, status }),
+		[emailVerificationStatus, page, query, status]
 	);
 
 	if (admin === null) {
@@ -155,6 +160,10 @@ export default function AdminUsersClient({
 	const totalPages = users?.total_pages ?? null;
 	const statusFilterKey = getStatusFilterKey(status);
 	const statusFilterLabel = getFilterStatusLabel(status);
+	const emailVerificationStatusFilterKey =
+		getEmailVerificationStatusFilterKey(emailVerificationStatus);
+	const emailVerificationStatusFilterLabel =
+		getEmailVerificationStatusFilterLabel(emailVerificationStatus);
 
 	return (
 		<AdminShell>
@@ -174,6 +183,13 @@ export default function AdminUsersClient({
 							onPress={handleLeaveUserList}
 						>
 							站点通知
+						</AdminHeaderActionLink>
+						<AdminHeaderActionLink
+							href="/admin/email-verification"
+							icon={faEnvelope}
+							onPress={handleLeaveUserList}
+						>
+							邮箱验证
 						</AdminHeaderActionLink>
 						<AdminHeaderActionLink
 							href="/admin/sso"
@@ -230,10 +246,19 @@ export default function AdminUsersClient({
 			/>
 
 			<AdminUserFilterPanel
+				emailVerificationStatusFilterKey={
+					emailVerificationStatusFilterKey
+				}
+				emailVerificationStatusFilterLabel={
+					emailVerificationStatusFilterLabel
+				}
 				isUsersLoading={isUsersLoading}
 				queryInput={queryInput}
 				statusFilterKey={statusFilterKey}
 				statusFilterLabel={statusFilterLabel}
+				onEmailVerificationStatusAction={
+					handleEmailVerificationStatusAction
+				}
 				onQueryInputChange={handleQueryInputChange}
 				onRefresh={handleRefreshPress}
 				onStatusAction={handleStatusAction}

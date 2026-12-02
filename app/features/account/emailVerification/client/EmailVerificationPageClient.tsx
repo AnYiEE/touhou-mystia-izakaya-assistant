@@ -1,0 +1,257 @@
+'use client';
+
+import {
+	faCircleCheck,
+	faEnvelope,
+	faTriangleExclamation,
+} from '@fortawesome/free-solid-svg-icons';
+import { useRouter } from 'next/navigation';
+import { memo, useCallback, useRef, useState } from 'react';
+
+import Button from '@/design/ui/components/button';
+
+import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
+import { confirmEmailVerification } from '@/features/account/client/api';
+import { accountMessages } from '@/features/account/client/messages';
+import { refreshAccountStateFromInvalidation } from '@/features/account/client/session';
+import type { TEmailVerificationLinkState } from '@/features/account/contracts';
+import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
+import {
+	SsoAuthorizeDetailList,
+	SsoAuthorizeDetailRow,
+	SsoAuthorizeNotice,
+	SsoAuthorizePanel,
+	authorizePanelIcons,
+} from '@/features/account/sso/authorize/client';
+
+import { useI18n } from '@/shared/i18n/useI18n';
+import { siteMessages } from '@/shared/site/messages';
+
+interface IProps {
+	initialState: TEmailVerificationLinkState;
+	token: string;
+}
+
+type TViewState =
+	| TEmailVerificationLinkState
+	| { kind: 'submitting' }
+	| { kind: 'success'; username: string };
+
+export default memo<IProps>(function EmailVerificationPageClient({
+	initialState,
+	token,
+}) {
+	const router = useRouter();
+	const { t } = useI18n(emailVerificationMessages);
+	const { t: tAccount } = useI18n(accountMessages);
+	const { t: tSite } = useI18n(siteMessages);
+	const shortName = tSite('site.shortName');
+	const [viewState, setViewState] = useState<TViewState>(initialState);
+	const isSubmittingRef = useRef(false);
+
+	const handleConfirm = useCallback(() => {
+		if (isSubmittingRef.current) {
+			return;
+		}
+		isSubmittingRef.current = true;
+		setViewState({ kind: 'submitting' });
+		void confirmEmailVerification(token)
+			.then((result) => {
+				if (result.status === 'ok') {
+					setViewState({
+						kind: 'success',
+						username: result.data.username,
+					});
+					void publishAccountRuntimeInvalidation({
+						reason: 'email-verification-changed',
+						stateEpoch: result.data.state_epoch,
+						userId: result.data.user_id,
+					}).catch(() => {});
+					void refreshAccountStateFromInvalidation().catch(() => {});
+					return;
+				}
+				if (result.message === 'email-verification-token-used') {
+					setViewState({ kind: 'used', username: '' });
+					return;
+				}
+				if (result.message === 'account-disabled') {
+					setViewState({ kind: 'account-disabled' });
+					return;
+				}
+				if (result.message === 'email-verification-email-conflict') {
+					setViewState({ kind: 'email-conflict' });
+					return;
+				}
+				if (result.message === 'email-verification-invalid-token') {
+					setViewState({ kind: 'invalid' });
+					return;
+				}
+				setViewState({ kind: 'temporary' });
+			})
+			.catch(() => {
+				setViewState({ kind: 'temporary' });
+			});
+	}, [token]);
+
+	if (viewState.kind === 'success') {
+		return (
+			<div className="min-h-main-content text-foreground">
+				<SsoAuthorizePanel
+					icon={faCircleCheck}
+					subtitle={t('emailVerification.confirm.successBody')}
+					title={t('emailVerification.confirm.successTitle')}
+				>
+					<SsoAuthorizeDetailList>
+						<SsoAuthorizeDetailRow
+							label={t('emailVerification.confirm.username')}
+							value={viewState.username}
+						/>
+					</SsoAuthorizeDetailList>
+					<div className="flex flex-col-reverse gap-2 border-t border-default-200/80 pt-4 sm:flex-row sm:justify-end">
+						<Button
+							className="sm:min-w-40"
+							color="primary"
+							type="button"
+							variant="flat"
+							onPress={() => {
+								router.push('/');
+							}}
+						>
+							{t('emailVerification.success.action', {
+								shortName,
+							})}
+						</Button>
+					</div>
+				</SsoAuthorizePanel>
+			</div>
+		);
+	}
+
+	if (viewState.kind === 'confirm' || viewState.kind === 'submitting') {
+		const isSubmitting = viewState.kind === 'submitting';
+		const confirmState =
+			initialState.kind === 'confirm' ? initialState : null;
+
+		return (
+			<div className="min-h-main-content text-foreground">
+				<SsoAuthorizePanel
+					icon={faEnvelope}
+					subtitle={t('emailVerification.confirm.subtitle')}
+					title={t('emailVerification.confirm.title')}
+				>
+					<SsoAuthorizeDetailList>
+						<SsoAuthorizeDetailRow
+							label={t('emailVerification.confirm.username')}
+							value={confirmState?.username ?? ''}
+						/>
+						<SsoAuthorizeDetailRow
+							label={t('emailVerification.confirm.email')}
+							value={confirmState?.email ?? ''}
+						/>
+					</SsoAuthorizeDetailList>
+					<SsoAuthorizeNotice>
+						{t('emailVerification.confirm.safe')}
+					</SsoAuthorizeNotice>
+					<div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+						<Button
+							isDisabled={isSubmitting}
+							type="button"
+							variant="light"
+							onPress={() => {
+								router.push('/');
+							}}
+						>
+							{tAccount('account.manager.confirm.cancel')}
+						</Button>
+						<Button
+							color="primary"
+							isDisabled={isSubmitting}
+							isLoading={isSubmitting}
+							variant="flat"
+							onPress={handleConfirm}
+						>
+							{t('emailVerification.confirm.action')}
+						</Button>
+					</div>
+				</SsoAuthorizePanel>
+			</div>
+		);
+	}
+
+	const errorCopy =
+		viewState.kind === 'used'
+			? {
+					body: t('emailVerification.confirm.usedBody'),
+					title: t('emailVerification.confirm.usedTitle'),
+				}
+			: viewState.kind === 'account-disabled'
+				? {
+						body: t(
+							'emailVerification.confirm.accountDisabledBody'
+						),
+						title: t(
+							'emailVerification.confirm.accountDisabledTitle'
+						),
+					}
+				: viewState.kind === 'email-conflict'
+					? {
+							body: t('emailVerification.confirm.conflictBody'),
+							title: t('emailVerification.confirm.conflictTitle'),
+						}
+					: viewState.kind === 'feature-unavailable'
+						? {
+								body: t(
+									'emailVerification.confirm.featureUnavailableBody'
+								),
+								title: t(
+									'emailVerification.confirm.featureUnavailableTitle'
+								),
+							}
+						: viewState.kind === 'temporary'
+							? {
+									body: t(
+										'emailVerification.confirm.temporaryBody'
+									),
+									title: t(
+										'emailVerification.confirm.temporaryTitle'
+									),
+								}
+							: {
+									body: t(
+										'emailVerification.confirm.invalidBody'
+									),
+									title: t(
+										'emailVerification.confirm.invalidTitle'
+									),
+								};
+
+	return (
+		<div className="min-h-main-content text-foreground">
+			<SsoAuthorizePanel
+				icon={faTriangleExclamation}
+				subtitle={t('emailVerification.confirm.errorSubtitle')}
+				tone="warning"
+				title={errorCopy.title}
+			>
+				<SsoAuthorizeNotice
+					icon={authorizePanelIcons.error}
+					tone="warning"
+				>
+					{errorCopy.body}
+				</SsoAuthorizeNotice>
+				{viewState.kind === 'temporary' ? (
+					<Button
+						color="primary"
+						type="button"
+						variant="flat"
+						onPress={() => {
+							globalThis.location.reload();
+						}}
+					>
+						{t('emailVerification.confirm.retry')}
+					</Button>
+				) : null}
+			</SsoAuthorizePanel>
+		</div>
+	);
+});

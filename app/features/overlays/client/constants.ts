@@ -17,6 +17,11 @@ export const OVERLAY_DEFINITION_MAP = {
 		exitDelayMs: MODAL_DEFAULT_EXIT_DELAY_MS,
 		priority: 'task',
 	},
+	'account.email-verification-required': {
+		blockingRank: 150,
+		exitDelayMs: MODAL_DEFAULT_EXIT_DELAY_MS,
+		priority: 'blocking',
+	},
 	'account.legal': {
 		exitDelayMs: MODAL_DEFAULT_EXIT_DELAY_MS,
 		priority: 'task',

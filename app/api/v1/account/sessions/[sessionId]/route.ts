@@ -52,7 +52,9 @@ export async function DELETE(
 		import('@/features/account/server/auth/requestAuthentication'),
 		import('@/features/account/server/auth/accountCsrf'),
 	]);
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}

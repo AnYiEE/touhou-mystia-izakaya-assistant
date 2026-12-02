@@ -1,6 +1,9 @@
 import {
 	type TAccountSsoCallbackEvent,
 	type TAccountSyncStatus,
+	type TEmailVerificationSendPurpose,
+	type TEmailVerificationSendSource,
+	type TEmailVerificationSendStatus,
 	type TSsoActorType,
 	type TSsoCallbackDeliveryStatus,
 	type TSsoGrantEvent,
@@ -30,6 +33,7 @@ export interface IAuthLoginBody {
 
 export interface IAuthLoginSuccessResponse {
 	csrf_token: string;
+	email_verification_enabled: boolean;
 	feature_access: IFeatureAccessResponse;
 	has_password: boolean;
 	password_must_change: boolean;
@@ -38,6 +42,7 @@ export interface IAuthLoginSuccessResponse {
 
 export interface IAccountMeSuccessResponse {
 	csrf_token: string;
+	email_verification_enabled: boolean;
 	feature_access: IFeatureAccessResponse;
 	featureEnabled: true;
 	has_password: boolean;
@@ -50,6 +55,7 @@ export interface IAccountMeSuccessResponse {
 
 export interface IAccountMeAnonymousResponse {
 	csrf_token: null;
+	email_verification_enabled: false;
 	feature_access: IFeatureAccessResponse;
 	featureEnabled: true;
 	has_password: false;
@@ -87,13 +93,90 @@ export interface IAccountProfileUpdateBody {
 	username?: string;
 }
 
+export type TEmailVerificationStatus = 'unverified' | 'verified';
+
+export type TEmailVerificationSource = 'admin' | 'both' | 'email' | null;
+
+export interface IAccountEmailVerificationRecentSend {
+	completed_at: number | null;
+	email: string;
+	error_category: TEmailVerificationSendErrorCategory | null;
+	requested_at: number;
+	source: TEmailVerificationSendSource;
+	status: TEmailVerificationSendStatus;
+}
+
+export interface IAccountEmailVerificationProfile {
+	admin_bypass_at: number | null;
+	has_active_link: boolean;
+	pending_email: string | null;
+	recent_send: IAccountEmailVerificationRecentSend | null;
+	revision: number;
+	source: TEmailVerificationSource;
+	status: TEmailVerificationStatus;
+	verified_at: number | null;
+	verified_email: string | null;
+}
+
+export interface IAccountEmailVerificationState extends IAccountEmailVerificationProfile {
+	cooldown_seconds_remaining: number;
+	enabled: boolean;
+	target_cooldown_seconds_remaining: number;
+}
+
+export type TEmailVerificationSendErrorCategory =
+	'config' | 'policy' | 'recipient' | 'request' | 'temporary' | 'unknown';
+
+export type TEmailVerificationLinkState =
+	| { kind: 'confirm'; email: string; username: string }
+	| { kind: 'account-disabled' }
+	| { kind: 'email-conflict' }
+	| { kind: 'feature-unavailable' }
+	| { kind: 'invalid' }
+	| { kind: 'temporary' }
+	| { kind: 'used'; username: string };
+
+export interface IEmailVerificationSendBody {
+	current_password?: string;
+	email: string;
+}
+
+export interface IEmailVerificationConfirmBody {
+	token: string;
+}
+
+export interface IEmailVerificationRemoveBody {
+	current_password?: string;
+}
+
+export interface IEmailVerificationReauthenticationVerifyBody {
+	response: unknown;
+}
+
+export interface IEmailVerificationMutationData {
+	email_verification: IAccountEmailVerificationState;
+	message: string;
+}
+
 export interface IAccountSessionRecord {
 	created_at: number;
 	id: string;
-	ip_summary: string;
+	ip_summary: TAccountSessionIpSummary;
 	is_current: boolean;
 	last_seen_at: number;
-	user_agent_summary: string;
+	user_agent_summary: IAccountSessionUserAgentSummary;
+}
+
+export type TAccountSessionIpSummary =
+	| { kind: 'direct' }
+	| { kind: 'masked'; value: string }
+	| { kind: 'recorded' }
+	| { kind: 'unknown' };
+
+export interface IAccountSessionUserAgentSummary {
+	browser: string | null;
+	isDeviceUnknown: boolean;
+	platform: string | null;
 }
 
 export interface IAccountSessionListData {
@@ -238,7 +321,7 @@ export interface IAdminSsoClientSecretMutationData {
 export interface IAdminSsoClientUserGrant {
 	created_at: number;
 	updated_at: number;
-	user: IAccountUserProfile;
+	user: IAccountUserSummary;
 }
 
 export interface IAdminSsoClientUsersData {
@@ -277,7 +360,7 @@ export interface IAdminSsoGrantRecord {
 	};
 	created_at: number;
 	updated_at: number;
-	user: IAccountUserProfile;
+	user: IAccountUserSummary;
 }
 
 export interface IAdminSsoGrantListData {
@@ -312,7 +395,7 @@ export interface IAdminSsoGrantEventRecord {
 	event: TAdminSsoGrantEvent;
 	id: number;
 	reason: string | null;
-	user: IAccountUserProfile | null;
+	user: IAccountUserSummary | null;
 }
 
 export interface IAdminSsoGrantEventListData {
@@ -340,7 +423,7 @@ export interface IAdminSsoTicketRecord {
 	status: TAdminSsoTicketStatus;
 	ticket_hash_prefix: string;
 	used_at: number | null;
-	user: IAccountUserProfile;
+	user: IAccountUserSummary;
 }
 
 export interface IAdminSsoTicketListData {
@@ -445,7 +528,7 @@ export interface IAdminSsoCallbackDeliveryCleanupData {
 	message: string;
 }
 
-export interface IAccountUserProfile {
+export interface IAccountUserSummary {
 	created_at: number;
 	id: string;
 	last_login_at: number | null;
@@ -455,6 +538,10 @@ export interface IAccountUserProfile {
 	sync_generation: number;
 	sync_status: TAccountSyncStatus;
 	username: string;
+}
+
+export interface IAccountUserProfile extends IAccountUserSummary {
+	email_verification: IAccountEmailVerificationProfile;
 }
 
 export interface IAdminMeData {
@@ -472,6 +559,10 @@ export interface IAdminUserListData {
 }
 
 export interface IAdminUserDetailData {
+	email_verification: {
+		sends: IAdminEmailVerificationSendRecord[];
+		state: IAccountEmailVerificationState;
+	};
 	has_password: boolean;
 	namespaces: Array<{
 		namespace: string;
@@ -482,6 +573,49 @@ export interface IAdminUserDetailData {
 	passkeys: IWebauthnCredentialSummary[];
 	session_count: number;
 	user: IAccountUserProfile;
+}
+
+export type TAdminEmailVerificationStatus =
+	'admin' | 'pending' | 'unverified' | 'verified';
+
+export interface IAdminEmailVerificationSendRecord {
+	completed_at: number | null;
+	email: string;
+	error_code: string | null;
+	id: number;
+	locale: TLocale;
+	provider: string;
+	provider_event_id: string | null;
+	purpose: TEmailVerificationSendPurpose;
+	requested_at: number;
+	request_id: string | null;
+	source: TEmailVerificationSendSource;
+	status: TEmailVerificationSendStatus;
+}
+
+export interface IAdminEmailVerificationRecord {
+	email_verification: IAccountEmailVerificationState;
+	latest_send: IAdminEmailVerificationSendRecord | null;
+	user: IAccountUserProfile;
+}
+
+export interface IAdminEmailVerificationMetrics {
+	admin_bypass_count: number;
+	failed_send_count: number;
+	pending_count: number;
+	unverified_count: number;
+	verified_count: number;
+}
+
+export interface IAdminEmailVerificationListData {
+	metrics: IAdminEmailVerificationMetrics;
+	page: number;
+	page_size: number;
+	enabled: boolean;
+	mail_configuration_ready: boolean;
+	records: IAdminEmailVerificationRecord[];
+	total_count: number;
+	total_pages: number;
 }
 
 export interface IAccountSsoGrantClient {

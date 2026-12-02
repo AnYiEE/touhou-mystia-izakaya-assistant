@@ -2,10 +2,12 @@ import { type TUserStatus } from '@/domain/account/contracts';
 
 import type {
 	IAdminAuditLogListData,
+	IAdminEmailVerificationListData,
 	IAdminMeData,
 	IAdminSsoUserGrantsData,
 	IAdminUserDetailData,
 	IAdminUserListData,
+	TAdminEmailVerificationStatus,
 } from '@/features/account/contracts';
 
 export type TAdminApiResult<TData = Record<string, unknown>> =
@@ -38,12 +40,24 @@ export interface IAdminPageInitialData {
 	admin: IAdminMeData | null;
 	authStatus: TAdminAuthStatus;
 	credentialLoginEnabled: boolean;
+	emailVerificationStatus: TAdminEmailVerificationStatus | '';
 	message: string | null;
 	page: number;
 	query: string;
 	renderedAt: number;
 	status: TUserStatus | '';
 	users: IAdminUserListData | null;
+}
+
+export interface IAdminEmailVerificationPageInitialData extends Pick<
+	IAdminPageInitialData,
+	'admin' | 'authStatus' | 'credentialLoginEnabled' | 'message' | 'page'
+> {
+	emailVerificationList: IAdminEmailVerificationListData | null;
+	emailVerificationStatus: TAdminEmailVerificationStatus | '';
+	query: string;
+	renderedAt: number;
+	sendStatus: '' | 'failed' | 'succeeded';
 }
 
 export interface IAdminAuditInitialData {
@@ -76,7 +90,10 @@ export interface IAdminUserDetailInitialData {
 }
 
 export interface IAdminListLocationState {
+	emailVerificationStatus?: TAdminEmailVerificationStatus | '';
 	page: number;
 	query: string;
+	returnTo?: 'email-verification';
+	sendStatus?: '' | 'failed' | 'succeeded';
 	status: TUserStatus | '';
 }

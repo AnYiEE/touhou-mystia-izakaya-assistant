@@ -57,9 +57,14 @@ export async function createAccountLoginSuccessResponse({
 		user.id,
 		readContentLocale(request)
 	);
+	const emailVerificationPolicyModule =
+		await import('@/features/account/emailVerification/server/policy');
+	const emailVerificationEnabled =
+		await emailVerificationPolicyModule.isEmailVerificationEnabled();
 
 	const response = createNoStoreJsonResponse({
 		csrf_token: session.csrfToken,
+		email_verification_enabled: emailVerificationEnabled,
 		feature_access: featureAccess,
 		has_password: hasPassword,
 		password_must_change: passwordMustChange,

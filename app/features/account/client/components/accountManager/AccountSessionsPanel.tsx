@@ -123,6 +123,40 @@ export default memo<IAccountSessionsPanelProps>(
 							const isCurrentSession = session.is_current;
 							const shouldStackSessionMeta =
 								locale === 'en' || locale === 'ja';
+							const ipSummary = session.ip_summary;
+							let ipSummaryLabel: string;
+							switch (ipSummary.kind) {
+								case 'direct':
+									ipSummaryLabel = t(
+										'account.sessions.summary.direct'
+									);
+									break;
+								case 'masked':
+									ipSummaryLabel = ipSummary.value;
+									break;
+								case 'recorded':
+									ipSummaryLabel = t(
+										'account.sessions.summary.recorded'
+									);
+									break;
+								case 'unknown':
+									ipSummaryLabel = t(
+										'account.sessions.summary.unknownSource'
+									);
+									break;
+							}
+							const userAgent = session.user_agent_summary;
+							const browserLabel =
+								userAgent.browser ??
+								t(
+									userAgent.isDeviceUnknown
+										? 'account.sessions.summary.unknownDevice'
+										: 'account.sessions.summary.browser'
+								);
+							const userAgentLabel =
+								userAgent.platform === null
+									? browserLabel
+									: `${browserLabel} ⦁ ${userAgent.platform}`;
 
 							return (
 								<AccountAnimatedListItem key={session.id}>
@@ -221,7 +255,7 @@ export default memo<IAccountSessionsPanelProps>(
 											</div>
 											<div className="min-w-0 space-y-1">
 												<p className="break-words text-tiny text-foreground-500">
-													{session.user_agent_summary}
+													{userAgentLabel}
 												</p>
 												<p
 													className="break-words text-tiny text-foreground-500"
@@ -246,7 +280,7 @@ export default memo<IAccountSessionsPanelProps>(
 															{t(
 																'account.manager.sessions.source'
 															)}
-															{session.ip_summary}
+															{ipSummaryLabel}
 														</>
 													)}
 												</p>
@@ -255,7 +289,7 @@ export default memo<IAccountSessionsPanelProps>(
 														{t(
 															'account.manager.sessions.source'
 														)}
-														{session.ip_summary}
+														{ipSummaryLabel}
 													</p>
 												)}
 												<p className="break-words text-tiny text-foreground-500">

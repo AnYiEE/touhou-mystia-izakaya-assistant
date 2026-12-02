@@ -30,6 +30,7 @@ import {
 } from './sessionLifecycle';
 
 export type TAccountAuthErrorMessage =
+	| 'email-verification-required'
 	| 'password-must-change'
 	| 'server-misconfigured'
 	| 'unauthorized'
@@ -41,6 +42,12 @@ export interface IAuthenticatedAccount {
 	session: TSession;
 	sessionTokenHash: string;
 	user: TUser;
+}
+
+export interface IAccountAuthenticationOptions {
+	allowEmailVerificationRequired?: boolean;
+	allowPasswordMustChange?: boolean;
+	updateSessionLastSeen?: boolean;
 }
 
 export type TAccountAuthResult =
@@ -149,7 +156,11 @@ async function updateSessionLastSeenBestEffort(
 
 export async function authenticateAccountFromRequest(
 	request: NextRequest,
-	allowPasswordMustChange = false
+	{
+		allowEmailVerificationRequired = false,
+		allowPasswordMustChange = false,
+		updateSessionLastSeen = true,
+	}: IAccountAuthenticationOptions = {}
 ): Promise<TAccountAuthResult> {
 	const token = request.cookies.get(ACCOUNT_SESSION_COOKIE_NAME)?.value;
 	if (!token || !isValidSessionTokenFormat(token)) {
@@ -172,8 +183,28 @@ export async function authenticateAccountFromRequest(
 	if (auth.status === 'error') {
 		return auth;
 	}
-	if (snapshot.status === 'ok' && snapshot.shouldUpdateLastSeen) {
+	if (
+		updateSessionLastSeen &&
+		snapshot.status === 'ok' &&
+		snapshot.shouldUpdateLastSeen
+	) {
 		await updateSessionLastSeenBestEffort(auth.data, now);
+	}
+
+	if (!allowEmailVerificationRequired) {
+		const emailVerificationPolicyModule =
+			await import('@/features/account/emailVerification/server/policy');
+		if (
+			await emailVerificationPolicyModule.isEmailVerificationRequiredForUser(
+				auth.data.user
+			)
+		) {
+			return {
+				httpStatus: 403,
+				message: 'email-verification-required',
+				status: 'error',
+			};
+		}
 	}
 
 	return auth;
@@ -185,7 +216,11 @@ export async function authenticateAccountFromRequestWithTransaction<TResult>(
 		trx: Transaction<TDatabase>,
 		account: IAuthenticatedAccount
 	) => Promise<TResult>,
-	allowPasswordMustChange = false
+	{
+		allowEmailVerificationRequired = false,
+		allowPasswordMustChange = false,
+		updateSessionLastSeen = true,
+	}: IAccountAuthenticationOptions = {}
 ): Promise<TAccountAuthTransactionResult<TResult>> {
 	const token = request.cookies.get(ACCOUNT_SESSION_COOKIE_NAME)?.value;
 	if (!token || !isValidSessionTokenFormat(token)) {
@@ -205,6 +240,7 @@ export async function authenticateAccountFromRequestWithTransaction<TResult>(
 				result: Awaited<TResult>;
 				snapshot: Extract<TSessionSnapshot, { status: 'ok' }>;
 		  }
+		| { emailVerificationRequired: true }
 		| { snapshot: Exclude<TSessionSnapshot, { status: 'ok' }> };
 
 	const lastSeenAccounts: IAuthenticatedAccount[] = [];
@@ -225,6 +261,18 @@ export async function authenticateAccountFromRequestWithTransaction<TResult>(
 				if (transactionSnapshot.status !== 'ok') {
 					return { snapshot: transactionSnapshot };
 				}
+				if (!allowEmailVerificationRequired) {
+					const emailVerificationPolicyModule =
+						await import('@/features/account/emailVerification/server/policy');
+					if (
+						await emailVerificationPolicyModule.isEmailVerificationRequiredInTransaction(
+							transactionSnapshot.user,
+							trx
+						)
+					) {
+						return { emailVerificationRequired: true };
+					}
+				}
 
 				const account = {
 					credential: transactionSnapshot.credential,
@@ -232,7 +280,10 @@ export async function authenticateAccountFromRequestWithTransaction<TResult>(
 					sessionTokenHash,
 					user: transactionSnapshot.user,
 				} satisfies IAuthenticatedAccount;
-				if (transactionSnapshot.shouldUpdateLastSeen) {
+				if (
+					updateSessionLastSeen &&
+					transactionSnapshot.shouldUpdateLastSeen
+				) {
 					lastSeenAccounts.push(account);
 				}
 
@@ -248,6 +299,13 @@ export async function authenticateAccountFromRequestWithTransaction<TResult>(
 			}
 		}
 	})();
+	if ('emailVerificationRequired' in transactionResult) {
+		return {
+			httpStatus: 403,
+			message: 'email-verification-required',
+			status: 'error',
+		};
+	}
 	if (!('result' in transactionResult)) {
 		return createAccountAuthResult(
 			transactionResult.snapshot,

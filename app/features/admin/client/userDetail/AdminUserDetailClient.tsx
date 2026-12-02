@@ -31,6 +31,7 @@ import {
 } from '@/features/admin/copy';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
+import { EmailVerificationPanel } from './EmailVerificationPanel';
 import { PasskeysPanel } from './PasskeysPanel';
 import { SsoGrantCallbackNotice, SsoGrantsPanel } from './SsoGrantsPanel';
 import { SyncNamespacesPanel } from './SyncNamespacesPanel';
@@ -50,9 +51,14 @@ export default function AdminUserDetailClient({
 		adminListHref,
 		confirmAction,
 		detail,
+		emailVerificationLocale,
 		handleClearUserData,
 		handleDeleteUserSessions,
 		handleDisableUser,
+		handleEmailVerificationBypassChange,
+		handleEmailVerificationResend,
+		handleEmailVerificationRevoke,
+		handleEmailVerificationValidate,
 		handleEnableUser,
 		handleNextSsoGrantPage,
 		handlePreviousSsoGrantPage,
@@ -73,6 +79,7 @@ export default function AdminUserDetailClient({
 		password,
 		revokingSsoClientId,
 		setConfirmAction,
+		setEmailVerificationLocale,
 		setPassword,
 		ssoGrantPage,
 		ssoGrantPageInput,
@@ -82,6 +89,7 @@ export default function AdminUserDetailClient({
 		ssoGrantTotalPages,
 		ssoGrants,
 	} = useAdminUserDetailController(initialData);
+	const emailVerification = detail?.email_verification;
 
 	if (isAuthLoading) {
 		return (
@@ -280,6 +288,21 @@ export default function AdminUserDetailClient({
 				lastLoginAt={lastLoginAt}
 				userId={userId}
 			/>
+
+			{emailVerification !== undefined && (
+				<EmailVerificationPanel
+					confirmAction={confirmAction}
+					data={emailVerification}
+					isLoading={isLoading}
+					locale={emailVerificationLocale}
+					onBypassChange={handleEmailVerificationBypassChange}
+					onConfirmActionChange={setConfirmAction}
+					onLocaleChange={setEmailVerificationLocale}
+					onResend={handleEmailVerificationResend}
+					onRevokeVerification={handleEmailVerificationRevoke}
+					onValidatePending={handleEmailVerificationValidate}
+				/>
+			)}
 
 			<SyncNamespacesPanel
 				initialNowTimestamp={initialNowTimestamp}

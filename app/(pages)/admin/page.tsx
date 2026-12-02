@@ -7,7 +7,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: '用户管理' };
 
 interface IAdminPageProps {
-	searchParams: Promise<{ page?: string; query?: string; status?: string }>;
+	searchParams: Promise<{
+		page?: string;
+		query?: string;
+		status?: string;
+		verification_status?: string;
+	}>;
 }
 
 export default function AdminPage({ searchParams }: IAdminPageProps) {

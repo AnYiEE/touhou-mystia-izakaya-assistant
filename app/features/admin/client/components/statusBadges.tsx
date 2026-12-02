@@ -5,6 +5,10 @@ import { type PropsWithChildren, memo } from 'react';
 
 import { type TUserStatus } from '@/domain/account/contracts';
 
+import type {
+	IAccountEmailVerificationProfile,
+	TAdminEmailVerificationStatus,
+} from '@/features/account/contracts';
 import { ADMIN_USER_STATUS_LABEL_MAP } from '@/features/admin/copy';
 
 const STATUS_META_MAP = {
@@ -13,6 +17,35 @@ const STATUS_META_MAP = {
 	disabled: { label: ADMIN_USER_STATUS_LABEL_MAP.disabled, tone: 'warning' },
 } as const satisfies Record<
 	TUserStatus,
+	{ label: string; tone: TAdminBadgeTone }
+>;
+
+export const ADMIN_EMAIL_VERIFICATION_STATUS_LABEL_MAP = {
+	admin: '已验证（管理员）',
+	pending: '邮件待确认',
+	unverified: '未验证',
+	verified: '已验证',
+} as const satisfies Record<TAdminEmailVerificationStatus, string>;
+
+const EMAIL_VERIFICATION_STATUS_META_MAP = {
+	admin: {
+		label: ADMIN_EMAIL_VERIFICATION_STATUS_LABEL_MAP.admin,
+		tone: 'primary',
+	},
+	pending: {
+		label: ADMIN_EMAIL_VERIFICATION_STATUS_LABEL_MAP.pending,
+		tone: 'warning',
+	},
+	unverified: {
+		label: ADMIN_EMAIL_VERIFICATION_STATUS_LABEL_MAP.unverified,
+		tone: 'danger',
+	},
+	verified: {
+		label: ADMIN_EMAIL_VERIFICATION_STATUS_LABEL_MAP.verified,
+		tone: 'success',
+	},
+} as const satisfies Record<
+	TAdminEmailVerificationStatus,
 	{ label: string; tone: TAdminBadgeTone }
 >;
 
@@ -62,6 +95,39 @@ export const AdminStatusBadge = memo<IAdminStatusBadgeProps>(
 		return <AdminBadge tone={meta.tone}>{meta.label}</AdminBadge>;
 	}
 );
+
+interface IAdminEmailVerificationStatusBadgeProps {
+	status: TAdminEmailVerificationStatus;
+}
+
+export const AdminEmailVerificationStatusBadge =
+	memo<IAdminEmailVerificationStatusBadgeProps>(
+		function AdminEmailVerificationStatusBadge({ status }) {
+			const meta = EMAIL_VERIFICATION_STATUS_META_MAP[status];
+
+			return <AdminBadge tone={meta.tone}>{meta.label}</AdminBadge>;
+		}
+	);
+
+export function getAdminEmailVerificationStatus(
+	emailVerification: Pick<
+		IAccountEmailVerificationProfile,
+		'admin_bypass_at' | 'pending_email' | 'verified_at'
+	>
+): TAdminEmailVerificationStatus {
+	if (emailVerification.admin_bypass_at !== null) {
+		return 'admin';
+	}
+	if (emailVerification.verified_at !== null) {
+		return 'verified';
+	}
+	if (emailVerification.pending_email !== null) {
+		return 'pending';
+	}
+
+	return 'unverified';
+}
+
 export function getAdminStatusLabel(status: TUserStatus) {
 	return STATUS_META_MAP[status].label;
 }

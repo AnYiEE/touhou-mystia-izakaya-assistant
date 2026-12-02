@@ -9,6 +9,7 @@ import { type TAccountSyncStatus } from '@/domain/account/contracts';
 
 import { type ACCOUNT_API_RESPONSE_CODE_MAP } from '@/features/account/apiResponseCodes';
 import type {
+	IAccountEmailVerificationState,
 	IAccountProfileUpdateBody,
 	IAccountSessionListData,
 	IAccountSsoGrantListData,
@@ -17,6 +18,8 @@ import type {
 	IAuthLoginBody,
 	IAuthLoginSuccessResponse,
 	IAuthRegisterBody,
+	IEmailVerificationMutationData,
+	IEmailVerificationSendBody,
 	IWebauthnCredentialListData,
 	TAccountMeResponse,
 } from '@/features/account/contracts';
@@ -72,6 +75,19 @@ export type TAuthLoginSuccessData = IAuthLoginSuccessResponse & {
 	redirect_to?: string;
 };
 
+type TEmailVerificationStatusResult = TAccountApiResult<{
+	email_verification: IAccountEmailVerificationState;
+}>;
+
+let activeEmailVerificationStatusRequest: {
+	promise: Promise<TEmailVerificationStatusResult>;
+	userId: string;
+} | null = null;
+
+export function invalidateEmailVerificationStatusRequest() {
+	activeEmailVerificationStatusRequest = null;
+}
+
 export class AccountApiError extends Error {
 	readonly data: Record<string, unknown> | undefined;
 	readonly retryAfter: number | null;
@@ -112,6 +128,13 @@ async function fetchAccountApiResult<TData>(
 		return { data: await fetchServiceApi<TData>(path, init), status: 'ok' };
 	} catch (error) {
 		if (error instanceof ServiceApiError) {
+			if (error.message === 'email-verification-required') {
+				void import('@/features/account/client/session')
+					.then((module) =>
+						module.refreshAccountStateFromInvalidation()
+					)
+					.catch(() => {});
+			}
 			const data = readServiceApiErrorData(error);
 			if (data === undefined) {
 				return {
@@ -153,6 +176,130 @@ export function registerAccount(body: IAuthRegisterBody) {
 
 export function fetchAccountMe() {
 	return fetchAccountApiResult<TAccountMeResponse>('/api/v1/account/me');
+}
+
+export function fetchEmailVerificationStatus(userId: string) {
+	if (activeEmailVerificationStatusRequest?.userId === userId) {
+		return activeEmailVerificationStatusRequest.promise;
+	}
+
+	const promise = fetchAccountApiResult<{
+		email_verification: IAccountEmailVerificationState;
+	}>('/api/v1/account/email-verification/status');
+	const activeRequest = { promise, userId };
+	activeEmailVerificationStatusRequest = activeRequest;
+	void promise.then(
+		() => {
+			if (activeEmailVerificationStatusRequest === activeRequest) {
+				activeEmailVerificationStatusRequest = null;
+			}
+		},
+		() => {
+			if (activeEmailVerificationStatusRequest === activeRequest) {
+				activeEmailVerificationStatusRequest = null;
+			}
+		}
+	);
+
+	return promise;
+}
+
+export function sendEmailVerification(
+	body: IEmailVerificationSendBody,
+	csrfToken: string
+) {
+	invalidateEmailVerificationStatusRequest();
+	return fetchAccountApiResult<IEmailVerificationMutationData>(
+		'/api/v1/account/email-verification/send',
+		createJsonRequestInit('POST', body, csrfToken)
+	);
+}
+
+export function cancelEmailVerification(csrfToken: string) {
+	invalidateEmailVerificationStatusRequest();
+	return fetchAccountApiResult<IEmailVerificationMutationData>(
+		'/api/v1/account/email-verification/cancel',
+		createCsrfRequestInit('POST', csrfToken)
+	);
+}
+
+export function removeEmailVerification(
+	csrfToken: string,
+	currentPassword?: string
+) {
+	invalidateEmailVerificationStatusRequest();
+	return fetchAccountApiResult<IEmailVerificationMutationData>(
+		'/api/v1/account/email-verification',
+		createJsonRequestInit(
+			'DELETE',
+			currentPassword === undefined
+				? {}
+				: { current_password: currentPassword },
+			csrfToken
+		)
+	);
+}
+
+export function confirmEmailVerification(token: string) {
+	invalidateEmailVerificationStatusRequest();
+	return fetchAccountApiResult<{
+		message: string;
+		state_epoch: number;
+		user_id: string;
+		username: string;
+	}>(
+		'/api/v1/account/email-verification/confirm',
+		createJsonRequestInit('POST', { token })
+	);
+}
+
+function createWebAuthnCanceledResult(
+	error: unknown
+): Extract<TAccountApiResult, { status: 'error' }> {
+	const errorName = Error.isError(error) ? error.name : null;
+	const message =
+		errorName === 'AbortError' || errorName === 'NotAllowedError'
+			? 'webauthn-canceled'
+			: 'webauthn-failed';
+
+	return { httpStatus: 0, message, status: 'error' };
+}
+
+export async function startEmailVerificationReauthentication(
+	csrfToken: string
+): Promise<
+	TAccountApiResult<{ message: string; reauthenticated_until: number }>
+> {
+	const optionsResult = await fetchAccountApiResult<{
+		options: PublicKeyCredentialRequestOptionsJSON;
+	}>(
+		'/api/v1/account/email-verification/reauthentication/options',
+		createCsrfRequestInit('POST', csrfToken)
+	);
+	if (optionsResult.status === 'error') {
+		return optionsResult;
+	}
+
+	let assertionResponse;
+	try {
+		assertionResponse = await startAuthentication({
+			optionsJSON: optionsResult.data.options,
+		});
+	} catch (error) {
+		return createWebAuthnCanceledResult(error);
+	}
+
+	return fetchAccountApiResult<{
+		message: string;
+		reauthenticated_until: number;
+	}>(
+		'/api/v1/account/email-verification/reauthentication/verify',
+		createJsonRequestInit(
+			'POST',
+			{ response: assertionResponse },
+			csrfToken
+		)
+	);
 }
 
 export function changeAccountPassword(
@@ -237,18 +384,6 @@ export async function revokeAccountSession(
 		data: { message: result.data.message, session_id: sessionId },
 		status: 'ok' as const,
 	};
-}
-
-function createWebAuthnCanceledResult(
-	error: unknown
-): Extract<TAccountApiResult, { status: 'error' }> {
-	const errorName = Error.isError(error) ? error.name : null;
-	const message =
-		errorName === 'AbortError' || errorName === 'NotAllowedError'
-			? 'webauthn-canceled'
-			: 'webauthn-failed';
-
-	return { httpStatus: 0, message, status: 'error' };
 }
 
 export async function startWebAuthnRegistration(

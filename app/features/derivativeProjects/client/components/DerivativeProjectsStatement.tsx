@@ -99,6 +99,7 @@ export default function DerivativeProjectsStatement() {
 						<Link
 							isExternal
 							showAnchorIcon
+							animationUnderline={false}
 							href={links.originalPost.href}
 							title={links.originalPost.label}
 							onPress={() => {
@@ -108,7 +109,7 @@ export default function DerivativeProjectsStatement() {
 									'derivativeProjects:OriginalPost'
 								);
 							}}
-							className="rounded-small text-small"
+							className="inline-link-underline rounded-small text-small"
 						>
 							{t('derivativeProjects.originalPost.label')}
 						</Link>

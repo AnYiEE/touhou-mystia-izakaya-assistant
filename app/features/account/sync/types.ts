@@ -55,10 +55,13 @@ export interface IDirtyQueueEntry {
 export interface IAccountSyncBroadcastMessage {
 	accountRuntime?: {
 		createdAt: number;
+		emailVerificationRevision: number | null;
 		reason:
 			| 'account-deleted'
 			| 'account-disabled'
 			| 'credential-changed'
+			| 'email-verification-acknowledged'
+			| 'email-verification-changed'
 			| 'login'
 			| 'logout'
 			| 'logout-all'

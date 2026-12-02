@@ -5,8 +5,12 @@ import type {
 
 import { normalizeServiceRetryAfterSeconds } from '@/infrastructure/http/client/fetchServiceApi';
 
-import { AccountApiError, fetchAccountMe } from './api';
-import { accountStore } from './state/accountStore';
+import {
+	AccountApiError,
+	fetchAccountMe,
+	invalidateEmailVerificationStatusRequest,
+} from './api';
+import { accountStore, syncEmailVerificationGate } from './state/accountStore';
 import { readAccountSyncResetGeneration } from './sync/resetGeneration';
 import { registerAccountSessionRefreshPort } from './sync/sessionRefreshPort';
 import { readAccountSyncMeta } from './sync/snapshot';
@@ -93,12 +97,14 @@ function checkRestoredAccountSyncCanBootstrap(user: {
 }
 
 export function resetAccountState() {
+	invalidateEmailVerificationStatusRequest();
 	resetPostLoginBootstrapState();
 	advanceAccountStateRequestGeneration();
 	getAccountSyncLifecyclePort().invalidateRuns();
 	resetAccountSyncRuntime();
 	accountStore.shared.bootstrapStatus.set('anonymous');
 	accountStore.shared.csrfToken.set(null);
+	accountStore.setEmailVerificationEnabled(false);
 	accountStore.shared.featureAccess.set(null);
 	accountStore.shared.hasPassword.set(false);
 	accountStore.shared.isLoggedIn.set(false);
@@ -106,6 +112,7 @@ export function resetAccountState() {
 	clearAccountSessionInitialData();
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
+	syncEmailVerificationGate();
 }
 
 export function checkCurrentAccountAuthContext({
@@ -141,6 +148,7 @@ export function applyAccountAuthSuccessResponse(
 		expectedUserId?: string | null;
 	} = {}
 ) {
+	invalidateEmailVerificationStatusRequest();
 	const currentUser = accountStore.shared.user.get();
 	const currentCsrfToken = accountStore.shared.csrfToken.get();
 	if (
@@ -178,6 +186,7 @@ export function applyAccountAuthSuccessResponse(
 
 	accountStore.shared.bootstrapStatus.set('loggedIn');
 	accountStore.shared.csrfToken.set(data.csrf_token);
+	accountStore.setEmailVerificationEnabled(data.email_verification_enabled);
 	accountStore.shared.featureAccess.set(data.feature_access);
 	accountStore.shared.hasPassword.set(data.has_password);
 	accountStore.shared.isBootstrapped.set(true);
@@ -186,6 +195,7 @@ export function applyAccountAuthSuccessResponse(
 	accountStore.shared.sync.meta.set(readAccountSyncMeta(data.user.id));
 	accountStore.shared.user.set(data.user);
 	accountStore.setPasswordMustChange(data.password_must_change);
+	syncEmailVerificationGate();
 	syncLifecyclePort.restoreRuntimeState(data.user.id);
 	if (!canUseAccountSync) {
 		accountStore.shared.sync.lastError.set(
@@ -354,6 +364,7 @@ export function refreshAccountState() {
 }
 
 export function refreshAccountStateFromInvalidation(): Promise<void> {
+	invalidateEmailVerificationStatusRequest();
 	accountStateInvalidationRefreshPending = true;
 	if (activeAccountStateRefresh !== null) {
 		advanceAccountStateRequestGeneration();

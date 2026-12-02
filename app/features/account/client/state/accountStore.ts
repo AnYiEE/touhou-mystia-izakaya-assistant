@@ -22,6 +22,8 @@ import type { TOverlayId } from '@/features/overlays/contracts';
 
 import { createPersistMiddleware } from '@/infrastructure/browser/storage/createPersistMiddleware';
 
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
+
 export type TAccountBootstrapStatus =
 	'anonymous' | 'disabled' | 'error' | 'loggedIn' | 'unknown';
 
@@ -34,6 +36,11 @@ export type TAccountSyncConflictResolutionReadiness =
 	| 'stale'
 	| 'storage-unavailable'
 	| 'unsupported';
+
+export interface IAccountEmailVerificationGateAcknowledgement {
+	revision: number;
+	userId: string;
+}
 
 const ACCOUNT_STORE_VERSION = { initial: 0 } as const;
 
@@ -48,6 +55,10 @@ const state = {
 		adminCsrfToken: null as string | null,
 		bootstrapStatus: 'unknown' as TAccountBootstrapStatus,
 		csrfToken: null as string | null,
+		emailVerificationEnabled: false,
+		emailVerificationGateAcknowledgement:
+			null as IAccountEmailVerificationGateAcknowledgement | null,
+		emailVerificationGateOpen: false,
 		featureAccess: null as IFeatureAccessResponse | null,
 		hasPassword: false,
 		isBootstrapped: false,
@@ -80,6 +91,84 @@ const state = {
 
 type TAccountPersistedState = Pick<typeof state, 'persistence'>;
 
+export function checkAccountEmailVerificationRequired(
+	user: IAccountUserProfile | null,
+	emailVerificationEnabled: boolean,
+	emailVerificationGateOpen = false
+) {
+	return (
+		emailVerificationGateOpen ||
+		(user?.email_verification.status === 'unverified' &&
+			emailVerificationEnabled)
+	);
+}
+
+export function checkAccountEmailVerificationGateAcknowledged(
+	user: IAccountUserProfile | null,
+	acknowledgement: IAccountEmailVerificationGateAcknowledgement | null
+) {
+	if (user === null) {
+		return false;
+	}
+	if (acknowledgement?.userId !== user.id) {
+		return false;
+	}
+
+	const { revision, status } = user.email_verification;
+	return (
+		revision < acknowledgement.revision ||
+		(revision === acknowledgement.revision && status === 'verified')
+	);
+}
+
+export function shouldBypassAccountEmailVerificationGateForPath(
+	pathname: string
+) {
+	const pathnameWithoutLocalePrefix =
+		getPathnameWithoutLocalePrefix(pathname);
+	const [firstPathSegment = ''] = pathnameWithoutLocalePrefix
+		.split('/')
+		.slice(1);
+	return (
+		firstPathSegment === 'admin' ||
+		pathnameWithoutLocalePrefix === '/account/email-verification' ||
+		pathnameWithoutLocalePrefix.startsWith('/account/email-verification/')
+	);
+}
+
+function syncEmailVerificationGateState(
+	user: IAccountUserProfile | null,
+	emailVerificationEnabled: boolean,
+	currentGateOpen: boolean,
+	acknowledgement: IAccountEmailVerificationGateAcknowledgement | null
+) {
+	const { pathname } = globalThis.location;
+	const shouldBypassGate =
+		shouldBypassAccountEmailVerificationGateForPath(pathname);
+	const isAcknowledged = checkAccountEmailVerificationGateAcknowledged(
+		user,
+		acknowledgement
+	);
+	const shouldKeepOpenForConfirmation =
+		!shouldBypassGate &&
+		emailVerificationEnabled &&
+		user?.email_verification.status === 'verified' &&
+		currentGateOpen &&
+		!isAcknowledged;
+	const nextGateOpen =
+		!shouldBypassGate &&
+		emailVerificationEnabled &&
+		!isAcknowledged &&
+		(user?.email_verification.status === 'unverified' ||
+			shouldKeepOpenForConfirmation);
+
+	setExternallyOwnedOverlayRequested(
+		'account.email-verification-required',
+		nextGateOpen
+	);
+	return nextGateOpen;
+}
+
 export const accountStore = store(state, {
 	middlewares: [
 		createPersistMiddleware<typeof state, TAccountPersistedState>({
@@ -91,6 +180,30 @@ export const accountStore = store(state, {
 		}),
 	],
 }).actions((currentStore) => ({
+	acknowledgeEmailVerificationGate(
+		acknowledgement?: IAccountEmailVerificationGateAcknowledgement | null
+	) {
+		const user = currentStore.shared.user.get();
+		const nextAcknowledgement =
+			acknowledgement ??
+			(user === null
+				? null
+				: {
+						revision: user.email_verification.revision,
+						userId: user.id,
+					});
+		currentStore.shared.emailVerificationGateAcknowledgement.set(
+			nextAcknowledgement
+		);
+		currentStore.shared.emailVerificationGateOpen.set(
+			syncEmailVerificationGateState(
+				user,
+				currentStore.shared.emailVerificationEnabled.get(),
+				false,
+				nextAcknowledgement
+			)
+		);
+	},
 	closeAccountModal() {
 		currentStore.shared.accountModal.isOpen.set(false);
 		currentStore.shared.accountModal.closeAfterAuthentication.set(false);
@@ -137,8 +250,30 @@ export const accountStore = store(state, {
 					parentId,
 				});
 	},
+	setEmailVerificationEnabled(value: boolean) {
+		currentStore.shared.emailVerificationEnabled.set(value);
+		currentStore.shared.emailVerificationGateOpen.set(
+			syncEmailVerificationGateState(
+				currentStore.shared.user.get(),
+				value,
+				currentStore.shared.emailVerificationGateOpen.get(),
+				currentStore.shared.emailVerificationGateAcknowledgement.get()
+			)
+		);
+	},
 	setPasswordMustChange(value: boolean) {
 		currentStore.shared.passwordMustChange.set(value);
 		setExternallyOwnedOverlayRequested('account.password-required', value);
 	},
 }));
+
+export function syncEmailVerificationGate() {
+	accountStore.shared.emailVerificationGateOpen.set(
+		syncEmailVerificationGateState(
+			accountStore.shared.user.get(),
+			accountStore.shared.emailVerificationEnabled.get(),
+			accountStore.shared.emailVerificationGateOpen.get(),
+			accountStore.shared.emailVerificationGateAcknowledgement.get()
+		)
+	);
+}

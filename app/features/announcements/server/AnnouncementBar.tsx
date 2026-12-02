@@ -24,7 +24,9 @@ async function readAnnouncementViewerFallback(): Promise<TAccountFeatureViewer> 
 		import('@/infrastructure/http/server/currentRequest'),
 	]);
 	const request = await currentRequestModule.createCurrentRequest('/');
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowPasswordMustChange: true,
+	});
 
 	return auth.status === 'ok'
 		? {

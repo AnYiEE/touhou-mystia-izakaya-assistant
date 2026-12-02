@@ -72,6 +72,7 @@ export async function GET(
 		sessionsModule,
 		userStateModule,
 		webauthnCredentialsModule,
+		emailVerificationModule,
 		presentationModule,
 		userModule,
 	] = await Promise.all([
@@ -80,6 +81,7 @@ export async function GET(
 		import('@/features/account/server/persistence/repositories/sessions'),
 		import('@/features/account/sync/server'),
 		import('@/features/account/webauthn/server/persistence/credentials'),
+		import('@/features/account/emailVerification/server/adminService'),
 		import('@/features/account/webauthn/server/presentation'),
 		import('@/features/account/server/presentation/user'),
 	]);
@@ -91,14 +93,17 @@ export async function GET(
 		);
 	}
 
-	const [credential, sessions, namespaces, passkeys] = await Promise.all([
-		credentialsModule.getCredentialByUserId(user.id),
-		sessionsModule.listSessionsByUserId(user.id),
-		userStateModule.listUserNamespaces(user.id),
-		webauthnCredentialsModule.listCredentialsByUserId(user.id),
-	]);
+	const [credential, sessions, namespaces, passkeys, emailVerification] =
+		await Promise.all([
+			credentialsModule.getCredentialByUserId(user.id),
+			sessionsModule.listSessionsByUserId(user.id),
+			userStateModule.listUserNamespaces(user.id),
+			webauthnCredentialsModule.listCredentialsByUserId(user.id),
+			emailVerificationModule.getAdminUserEmailVerificationDetail(user),
+		]);
 
 	return createNoStoreJsonResponse({
+		email_verification: emailVerification,
 		has_password: credential?.password_set === 1,
 		namespaces,
 		passkeys: passkeys.map((passkey) =>

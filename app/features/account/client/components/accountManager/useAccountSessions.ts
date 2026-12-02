@@ -15,7 +15,10 @@ import {
 	revokeAccountSession,
 } from '@/features/account/client/api';
 import { checkCurrentAccountAuthContext } from '@/features/account/client/session';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	checkAccountEmailVerificationRequired,
+} from '@/features/account/client/state/accountStore';
 import type {
 	IAccountSessionInitialData,
 	IAccountSessionRecord,
@@ -33,10 +36,10 @@ import {
 import { ACCOUNT_MANAGER_MESSAGE_KEYS } from './copy';
 
 interface IUseAccountSessionsOptions {
+	accountAccessBlocked: boolean;
 	bootstrapStatus: ReturnType<typeof accountStore.shared.bootstrapStatus.get>;
 	controller: IAccountActionController;
 	csrfToken: string | null;
-	passwordMustChange: boolean;
 	sessionInitialData: IAccountSessionInitialData | null;
 	user: IAccountUserProfile | null;
 	vibrate: () => void;
@@ -61,10 +64,10 @@ export function useAccountSessions(
 	options: IUseAccountSessionsOptions
 ): IUseAccountSessionsResult {
 	const {
+		accountAccessBlocked,
 		bootstrapStatus,
 		controller: { isSubmitting, setIsSubmitting, setMessage },
 		csrfToken,
-		passwordMustChange,
 		sessionInitialData,
 		user,
 		vibrate,
@@ -95,7 +98,7 @@ export function useAccountSessions(
 
 	const refreshAccountSessionsForCurrentUser = useCallback(
 		({ silent = false }: { silent?: boolean } = {}) => {
-			if (user === null || csrfToken === null || passwordMustChange) {
+			if (user === null || csrfToken === null || accountAccessBlocked) {
 				sessionListRequestIdRef.current += 1;
 				setIsSessionListLoading(false);
 				setAccountSessions([]);
@@ -114,6 +117,10 @@ export function useAccountSessions(
 			const isCurrentUserRequest = () =>
 				isLatestRequest() &&
 				accountStore.shared.user.get()?.id === userId &&
+				!checkAccountEmailVerificationRequired(
+					accountStore.shared.user.get(),
+					accountStore.shared.emailVerificationEnabled.get()
+				) &&
 				!accountStore.shared.passwordMustChange.get();
 
 			return refreshAccountSessions()
@@ -175,18 +182,18 @@ export function useAccountSessions(
 					}
 				});
 		},
-		[csrfToken, passwordMustChange, setMessage, user]
+		[accountAccessBlocked, csrfToken, setMessage, user]
 	);
 
 	useEffect(() => {
-		if (user === null || csrfToken === null || passwordMustChange) {
+		if (user === null || csrfToken === null || accountAccessBlocked) {
 			sessionsFetchRequestedUserIdRef.current = null;
 			sessionListRequestIdRef.current += 1;
 			setIsSessionListLoading(false);
 			if (
 				bootstrapStatus === 'anonymous' ||
 				bootstrapStatus === 'loggedIn' ||
-				passwordMustChange
+				accountAccessBlocked
 			) {
 				setAccountSessions([]);
 				sessionListUpdatedAtRef.current = Date.now();
@@ -229,7 +236,7 @@ export function useAccountSessions(
 		accountSessionsUserId,
 		bootstrapStatus,
 		csrfToken,
-		passwordMustChange,
+		accountAccessBlocked,
 		refreshAccountSessionsForCurrentUser,
 		sessionInitialData,
 		user,

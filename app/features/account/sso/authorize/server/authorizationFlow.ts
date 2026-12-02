@@ -82,7 +82,10 @@ export async function prepareSsoAuthorization(
 
 	const authModule =
 		await import('@/features/account/server/auth/requestAuthentication');
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowEmailVerificationRequired: true,
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error' && auth.message !== 'unauthorized') {
 		return { auth, status: 'account-auth-error' };
 	}
@@ -122,7 +125,9 @@ async function submitSsoAuthorizationAgree(
 			import('@/features/account/server/audit/service'),
 		]);
 		const [auth, client] = await Promise.all([
-			authModule.authenticateAccountFromRequest(request, true),
+			authModule.authenticateAccountFromRequest(request, {
+				allowPasswordMustChange: true,
+			}),
 			ssoClientModule.getSsoClientById(context.client_id),
 		]);
 		if (auth.status === 'error') {

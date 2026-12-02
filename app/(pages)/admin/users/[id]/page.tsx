@@ -7,7 +7,14 @@ export const dynamic = 'force-dynamic';
 
 interface IAdminUserDetailPageProps {
 	params: Promise<{ id: string }>;
-	searchParams: Promise<{ page?: string; query?: string; status?: string }>;
+	searchParams: Promise<{
+		page?: string;
+		query?: string;
+		return_to?: string;
+		send_status?: string;
+		status?: string;
+		verification_status?: string;
+	}>;
 }
 
 export async function generateMetadata({

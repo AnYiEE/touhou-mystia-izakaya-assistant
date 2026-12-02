@@ -93,7 +93,7 @@ export const AdminHeader = memo<IAdminHeaderProps>(function AdminHeader({
 					icon={icon}
 					className={cn(hasSubtitle && 'mt-0.5')}
 				/>
-				<div className="min-w-0 space-y-1">
+				<div className="min-w-0">
 					<h1 className="break-words text-xl font-semibold leading-7 text-foreground-900">
 						{title}
 					</h1>

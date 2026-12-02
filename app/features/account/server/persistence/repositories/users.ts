@@ -1,7 +1,11 @@
-import { type Transaction, sql } from 'kysely';
+import { type ExpressionBuilder, type Transaction, sql } from 'kysely';
 
-import { type TUserStatus } from '@/domain/account/contracts';
+import {
+	EMAIL_VERIFICATION_FAILED_SEND_STATUSES,
+	type TUserStatus,
+} from '@/domain/account/contracts';
 
+import type { TAdminEmailVerificationStatus } from '@/features/account/contracts';
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
 import { enqueueSsoCallbacksForUserEventInTransaction } from '@/features/account/sso/server/persistence/callbackQueue';
 import { deleteSsoUserClientGrantsForAccountDeletionInTransaction } from '@/features/account/sso/server/persistence/grants';
@@ -71,10 +75,13 @@ function assertStatusCanBeSetDirectly(status: TUserStatus) {
 }
 
 export interface IListUsersOptions {
+	excludeDeleted?: boolean;
 	limit: number;
 	offset: number;
 	query?: string;
+	sendStatus?: 'failed' | 'succeeded';
 	status?: TUserStatus;
+	verificationStatus?: TAdminEmailVerificationStatus;
 }
 
 export interface IListUsersResult {
@@ -108,6 +115,20 @@ export async function findUserByUsernameNormalized(
 	);
 }
 
+export async function findUserByVerifiedEmailNormalized(
+	emailNormalized: string
+) {
+	const db = await getAccountDatabase();
+
+	return (
+		(await db
+			.selectFrom(TABLE_NAME)
+			.selectAll()
+			.where('email_normalized', '=', emailNormalized)
+			.executeTakeFirst()) ?? null
+	);
+}
+
 export async function listUsersByIds(ids: Array<TUser['id']>) {
 	const uniqueIds = [...new Set(ids)];
 	if (uniqueIds.length === 0) {
@@ -131,10 +152,13 @@ export async function listUsersByIds(ids: Array<TUser['id']>) {
 }
 
 export async function listUsers({
+	excludeDeleted = false,
 	limit,
 	offset,
 	query: searchQuery,
+	sendStatus,
 	status,
+	verificationStatus,
 }: IListUsersOptions): Promise<IListUsersResult> {
 	const db = await getAccountDatabase();
 	const trimmedSearchQuery = searchQuery?.trim();
@@ -143,6 +167,10 @@ export async function listUsers({
 		.selectFrom(TABLE_NAME)
 		.select((eb) => eb.fn.countAll<number>().as('total_count'));
 
+	if (excludeDeleted) {
+		usersQuery = usersQuery.where('status', '!=', 'deleted');
+		totalCountQuery = totalCountQuery.where('status', '!=', 'deleted');
+	}
 	if (trimmedSearchQuery !== undefined && trimmedSearchQuery !== '') {
 		const normalizedLikePattern = `%${escapeSqliteLikePattern(
 			trimmedSearchQuery.toLowerCase()
@@ -151,6 +179,8 @@ export async function listUsers({
 			eb.or([
 				sql<boolean>`${sql.ref('username_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('nickname_normalized')} like ${normalizedLikePattern} escape '\\'`,
+				sql<boolean>`${sql.ref('email_normalized')} like ${normalizedLikePattern} escape '\\'`,
+				sql<boolean>`${sql.ref('email_pending_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('id')} like ${normalizedLikePattern} escape '\\'`,
 			])
 		);
@@ -158,6 +188,8 @@ export async function listUsers({
 			eb.or([
 				sql<boolean>`${sql.ref('username_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('nickname_normalized')} like ${normalizedLikePattern} escape '\\'`,
+				sql<boolean>`${sql.ref('email_normalized')} like ${normalizedLikePattern} escape '\\'`,
+				sql<boolean>`${sql.ref('email_pending_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('id')} like ${normalizedLikePattern} escape '\\'`,
 			])
 		);
@@ -165,6 +197,74 @@ export async function listUsers({
 	if (status !== undefined) {
 		usersQuery = usersQuery.where('status', '=', status);
 		totalCountQuery = totalCountQuery.where('status', '=', status);
+	}
+	if (verificationStatus !== undefined) {
+		switch (verificationStatus) {
+			case 'admin':
+				usersQuery = usersQuery.where(
+					'email_admin_bypass_at',
+					'is not',
+					null
+				);
+				totalCountQuery = totalCountQuery.where(
+					'email_admin_bypass_at',
+					'is not',
+					null
+				);
+				break;
+			case 'pending':
+				usersQuery = usersQuery
+					.where('email_pending_normalized', 'is not', null)
+					.where('email_verified_at', 'is', null)
+					.where('email_admin_bypass_at', 'is', null);
+				totalCountQuery = totalCountQuery
+					.where('email_pending_normalized', 'is not', null)
+					.where('email_verified_at', 'is', null)
+					.where('email_admin_bypass_at', 'is', null);
+				break;
+			case 'unverified':
+				usersQuery = usersQuery
+					.where('email_pending_normalized', 'is', null)
+					.where('email_verified_at', 'is', null)
+					.where('email_admin_bypass_at', 'is', null);
+				totalCountQuery = totalCountQuery
+					.where('email_pending_normalized', 'is', null)
+					.where('email_verified_at', 'is', null)
+					.where('email_admin_bypass_at', 'is', null);
+				break;
+			case 'verified':
+				usersQuery = usersQuery
+					.where('email_verified_at', 'is not', null)
+					.where('email_admin_bypass_at', 'is', null);
+				totalCountQuery = totalCountQuery
+					.where('email_verified_at', 'is not', null)
+					.where('email_admin_bypass_at', 'is', null);
+				break;
+		}
+	}
+	if (sendStatus !== undefined) {
+		const sendCondition =
+			sendStatus === 'succeeded'
+				? (eb: ExpressionBuilder<TDatabase, 'users'>) =>
+						eb.exists(
+							eb
+								.selectFrom('email_verification_sends as send')
+								.select('send.id')
+								.whereRef('send.user_id', '=', 'users.id')
+								.where('send.status', '=', 'succeeded')
+						)
+				: (eb: ExpressionBuilder<TDatabase, 'users'>) =>
+						eb.exists(
+							eb
+								.selectFrom('email_verification_sends as send')
+								.select('send.id')
+								.whereRef('send.user_id', '=', 'users.id')
+								.where('send.status', 'in', [
+									...EMAIL_VERIFICATION_FAILED_SEND_STATUSES,
+								])
+						);
+		usersQuery = usersQuery.where(sendCondition);
+		totalCountQuery = totalCountQuery.where(sendCondition);
 	}
 
 	const [users, totalCountRecord] = await Promise.all([
@@ -642,6 +742,20 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 			.updateTable(TABLE_NAME)
 			.set({
 				deleted_at: now,
+				email: null,
+				email_admin_bypass_at: null,
+				email_admin_bypass_by: null,
+				email_normalized: null,
+				email_pending: null,
+				email_pending_normalized: null,
+				email_token_hash: null,
+				email_token_invalidated_reason: null,
+				email_token_state: null,
+				email_token_updated_at: null,
+				email_verification_revision: sql<
+					TUser['email_verification_revision']
+				>`email_verification_revision + 1`,
+				email_verified_at: null,
 				state_epoch: sql<TUser['state_epoch']>`state_epoch + 1`,
 				status: 'deleted',
 				updated_at: now,
@@ -690,9 +804,34 @@ export async function disableUserWithSsoCallbacks(id: TUser['id']) {
 	const now = Date.now();
 	const userUpdate = {
 		deleted_at: null,
-		status: 'disabled',
+		email_pending: null,
+		email_pending_normalized: null,
+		email_token_invalidated_reason: sql<
+			TUser['email_token_invalidated_reason']
+		>`
+			case
+				when email_token_state = 'pending' then 'account-disabled'
+				else email_token_invalidated_reason
+			end
+		`,
+		email_token_state: sql<TUser['email_token_state']>`
+			case
+				when email_token_state = 'pending' then 'invalidated'
+				else email_token_state
+			end
+		`,
+		email_token_updated_at: sql<TUser['email_token_updated_at']>`
+			case
+				when email_token_state = 'pending' then ${now}
+				else email_token_updated_at
+			end
+		`,
+		email_verification_revision: sql<
+			TUser['email_verification_revision']
+		>`email_verification_revision + 1`,
+		status: 'disabled' as const,
 		updated_at: now,
-	} satisfies TUserUpdate;
+	};
 
 	return db.transaction().execute(async (trx) => {
 		const result = await trx
@@ -724,9 +863,34 @@ export async function disableUserWithSsoCallbacksAndAudit(
 	const now = Date.now();
 	const userUpdate = {
 		deleted_at: null,
-		status: 'disabled',
+		email_pending: null,
+		email_pending_normalized: null,
+		email_token_invalidated_reason: sql<
+			TUser['email_token_invalidated_reason']
+		>`
+			case
+				when email_token_state = 'pending' then 'account-disabled'
+				else email_token_invalidated_reason
+			end
+		`,
+		email_token_state: sql<TUser['email_token_state']>`
+			case
+				when email_token_state = 'pending' then 'invalidated'
+				else email_token_state
+			end
+		`,
+		email_token_updated_at: sql<TUser['email_token_updated_at']>`
+			case
+				when email_token_state = 'pending' then ${now}
+				else email_token_updated_at
+			end
+		`,
+		email_verification_revision: sql<
+			TUser['email_verification_revision']
+		>`email_verification_revision + 1`,
+		status: 'disabled' as const,
 		updated_at: now,
-	} satisfies TUserUpdate;
+	};
 
 	return db.transaction().execute(async (trx) => {
 		const result = await trx

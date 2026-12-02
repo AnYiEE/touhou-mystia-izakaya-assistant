@@ -34,6 +34,7 @@ interface IAccountProfileSummaryProps {
 	isAccountSyncWarning: boolean;
 	isMessageSuccess: boolean;
 	passwordMustChange: boolean;
+	showAccountSyncStatus?: boolean;
 	user: IAccountUserProfile;
 }
 
@@ -44,27 +45,34 @@ export const AccountProfileSummary = memo<IAccountProfileSummaryProps>(
 		isAccountSyncWarning,
 		isMessageSuccess,
 		passwordMustChange,
+		showAccountSyncStatus = true,
 		user,
 	}) {
 		const { t } = useI18n(accountMessages);
 
 		return (
-			<AccountPanel className="space-y-4">
-				<AccountPanelTitle icon={faUser}>
+			<AccountPanel className="min-w-0 space-y-4">
+				<AccountPanelTitle className="mb-0" icon={faUser}>
 					{t('account.manager.passwordChange.currentAccount')}
 				</AccountPanelTitle>
-				<div className="flex items-center gap-3">
+				<div className="flex min-w-0 items-center gap-3">
 					<div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary-600">
 						<FontAwesomeIcon icon={faUser} className="w-4" />
 					</div>
 					<div className="min-w-0 flex-1">
-						<p className="truncate text-base font-medium leading-none">
+						<p
+							className="truncate text-base font-medium leading-5"
+							title={user.nickname ?? user.username}
+						>
 							{user.nickname ?? user.username}
 						</p>
 						<AccountCollapseMotion motionKey="account-username-subtitle">
 							{user.nickname === null ? null : (
 								<div className="pt-1">
-									<p className="truncate text-tiny text-foreground-500">
+									<p
+										className="truncate text-tiny text-foreground-500"
+										title={user.username}
+									>
 										{t(
 											'account.manager.profile.usernameDisplay'
 										)}
@@ -98,7 +106,7 @@ export const AccountProfileSummary = memo<IAccountProfileSummaryProps>(
 						{accountStatusDescription}
 					</span>
 				</div>
-				{!passwordMustChange && (
+				{showAccountSyncStatus && !passwordMustChange && (
 					<div className="border-t border-default-200/80 pt-4">
 						<AccountSyncStatus />
 					</div>
@@ -175,7 +183,7 @@ export default memo<IAccountProfilePanelProps>(function AccountProfilePanel({
 
 	return (
 		<AccountPanel className="space-y-4">
-			<AccountPanelTitle icon={faKey}>
+			<AccountPanelTitle className="mb-0" icon={faKey}>
 				{passwordMustChange
 					? t('account.manager.profile.titleUpdatePassword')
 					: isInitialPasswordSetup
@@ -338,6 +346,7 @@ export default memo<IAccountProfilePanelProps>(function AccountProfilePanel({
 							placeholder={t(
 								'account.manager.profile.currentPasswordPlaceholder'
 							)}
+							startContent={<AccountInputIcon icon={faKey} />}
 							type="password"
 							value={currentPassword}
 							onValueChange={handleCurrentPasswordChange}

@@ -231,6 +231,7 @@ export default function OverlayCoordinatorHost() {
 								'account.password-required',
 								'account.session-required',
 								'account.legal-required',
+								'account.email-verification-required',
 						  ].includes(blockerId)
 						? t('overlays.preparing.accountSecurity')
 						: t('overlays.preparing.syncConflict')}

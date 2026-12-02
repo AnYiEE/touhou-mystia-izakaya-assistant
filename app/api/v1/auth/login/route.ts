@@ -13,6 +13,8 @@ import {
 import { HTTP_API_RESPONSE_CODE_MAP } from '@/infrastructure/http/apiResponseCodes';
 import { createNoStoreErrorResponse } from '@/infrastructure/http/server/responses';
 
+import { hasAsciiControlCharacter } from '@/shared/utilities/strings/check';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -72,11 +74,12 @@ export async function POST(request: NextRequest) {
 	]);
 
 	const username = body.username.trim();
-	if (!userModule.checkUsernamePolicy(username)) {
-		return createNoStoreErrorResponse(
-			ACCOUNT_API_RESPONSE_CODE_MAP.invalidUsername,
-			400
-		);
+	if (
+		username.length === 0 ||
+		username.length > 254 ||
+		hasAsciiControlCharacter(username)
+	) {
+		return createNoStoreErrorResponse(INVALID_LOGIN_MESSAGE, 401);
 	}
 
 	const usernameNormalized = userModule.normalizeUsername(username);

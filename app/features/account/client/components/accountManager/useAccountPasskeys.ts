@@ -23,7 +23,10 @@ import {
 } from '@/features/account/client/api';
 import { createAccountClientId } from '@/features/account/client/clientId';
 import { checkCurrentAccountAuthContext } from '@/features/account/client/session';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	checkAccountEmailVerificationRequired,
+} from '@/features/account/client/state/accountStore';
 import {
 	postAccountWebauthnBroadcastMessage,
 	subscribeAccountWebauthnBroadcastMessage,
@@ -50,9 +53,9 @@ import { ACCOUNT_MANAGER_MESSAGE_KEYS } from './copy';
 type TWebAuthnSupportStatus = 'supported' | 'unsupported';
 
 interface IUseAccountPasskeysOptions {
+	accountAccessBlocked: boolean;
 	controller: IAccountActionController;
 	csrfToken: string | null;
-	passwordMustChange: boolean;
 	user: IAccountUserProfile | null;
 	vibrate: () => void;
 	webauthnInitialData: IAccountWebauthnInitialData | null;
@@ -91,9 +94,9 @@ export interface IUseAccountPasskeysResult {
 }
 
 export function useAccountPasskeys({
+	accountAccessBlocked,
 	controller: { setMessage },
 	csrfToken,
-	passwordMustChange,
 	user,
 	vibrate,
 	webauthnInitialData,
@@ -243,7 +246,7 @@ export function useAccountPasskeys({
 				!isWebauthnSupported ||
 				user === null ||
 				csrfToken === null ||
-				passwordMustChange
+				accountAccessBlocked
 			) {
 				passkeyListRequestIdRef.current += 1;
 				setIsPasskeyListLoading(false);
@@ -264,6 +267,10 @@ export function useAccountPasskeys({
 			const isCurrentUserRequest = () =>
 				isLatestRequest() &&
 				accountStore.shared.user.get()?.id === userId &&
+				!checkAccountEmailVerificationRequired(
+					accountStore.shared.user.get(),
+					accountStore.shared.emailVerificationEnabled.get()
+				) &&
 				!accountStore.shared.passwordMustChange.get();
 
 			return listWebAuthnCredentials()
@@ -322,7 +329,7 @@ export function useAccountPasskeys({
 					}
 				});
 		},
-		[csrfToken, isWebauthnSupported, passwordMustChange, setMessage, user]
+		[accountAccessBlocked, csrfToken, isWebauthnSupported, setMessage, user]
 	);
 
 	useEffect(() => {
@@ -330,7 +337,7 @@ export function useAccountPasskeys({
 			!isWebauthnSupported ||
 			user === null ||
 			csrfToken === null ||
-			passwordMustChange
+			accountAccessBlocked
 		) {
 			passkeysFetchRequestedUserIdRef.current = null;
 			setPasskeys([]);
@@ -379,7 +386,7 @@ export function useAccountPasskeys({
 		csrfToken,
 		isWebauthnSupported,
 		passkeysUserId,
-		passwordMustChange,
+		accountAccessBlocked,
 		refreshPasskeysForCurrentUser,
 		user,
 		webauthnInitialData,

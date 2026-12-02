@@ -16,7 +16,10 @@ import {
 	revokeAccountSsoGrant,
 } from '@/features/account/client/api';
 import { checkCurrentAccountAuthContext } from '@/features/account/client/session';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	checkAccountEmailVerificationRequired,
+} from '@/features/account/client/state/accountStore';
 import type {
 	IAccountSessionRecord,
 	IAccountSsoGrant,
@@ -59,10 +62,10 @@ function refreshAccountSsoGrantsOnce(userId: string, csrfToken: string) {
 }
 
 interface IUseAccountSsoGrantsOptions {
+	accountAccessBlocked: boolean;
 	bootstrapStatus: ReturnType<typeof accountStore.shared.bootstrapStatus.get>;
 	controller: IAccountActionController;
 	csrfToken: string | null;
-	passwordMustChange: boolean;
 	sessionListUpdatedAtRef: RefObject<number>;
 	setAccountSessions: Dispatch<SetStateAction<IAccountSessionRecord[]>>;
 	setAccountSessionsUserId: Dispatch<SetStateAction<string | null>>;
@@ -87,10 +90,10 @@ export function useAccountSsoGrants(
 	options: IUseAccountSsoGrantsOptions
 ): IUseAccountSsoGrantsResult {
 	const {
+		accountAccessBlocked,
 		bootstrapStatus,
 		controller: { isSubmitting, setIsSubmitting, setMessage },
 		csrfToken,
-		passwordMustChange,
 		sessionListUpdatedAtRef,
 		setAccountSessions,
 		setAccountSessionsUserId,
@@ -120,7 +123,7 @@ export function useAccountSsoGrants(
 
 	const refreshAccountSsoGrantsForCurrentUser = useCallback(
 		({ silent = false }: { silent?: boolean } = {}) => {
-			if (user === null || csrfToken === null || passwordMustChange) {
+			if (user === null || csrfToken === null || accountAccessBlocked) {
 				ssoGrantListRequestIdRef.current += 1;
 				setIsSsoGrantListLoading(false);
 				setSsoGrants([]);
@@ -138,6 +141,10 @@ export function useAccountSsoGrants(
 			const isCurrentUserRequest = () =>
 				isLatestRequest() &&
 				accountStore.shared.user.get()?.id === userId &&
+				!checkAccountEmailVerificationRequired(
+					accountStore.shared.user.get(),
+					accountStore.shared.emailVerificationEnabled.get()
+				) &&
 				!accountStore.shared.passwordMustChange.get();
 
 			return refreshAccountSsoGrantsOnce(userId, csrfToken)
@@ -198,18 +205,18 @@ export function useAccountSsoGrants(
 					}
 				});
 		},
-		[csrfToken, passwordMustChange, setMessage, user]
+		[accountAccessBlocked, csrfToken, setMessage, user]
 	);
 
 	useEffect(() => {
-		if (user === null || csrfToken === null || passwordMustChange) {
+		if (user === null || csrfToken === null || accountAccessBlocked) {
 			ssoGrantsFetchRequestedUserIdRef.current = null;
 			ssoGrantListRequestIdRef.current += 1;
 			setIsSsoGrantListLoading(false);
 			if (
 				bootstrapStatus === 'anonymous' ||
 				bootstrapStatus === 'loggedIn' ||
-				passwordMustChange
+				accountAccessBlocked
 			) {
 				setAccountSessions([]);
 				sessionListUpdatedAtRef.current = Date.now();
@@ -257,7 +264,7 @@ export function useAccountSsoGrants(
 	}, [
 		bootstrapStatus,
 		csrfToken,
-		passwordMustChange,
+		accountAccessBlocked,
 		refreshAccountSsoGrantsForCurrentUser,
 		sessionListUpdatedAtRef,
 		setAccountSessions,

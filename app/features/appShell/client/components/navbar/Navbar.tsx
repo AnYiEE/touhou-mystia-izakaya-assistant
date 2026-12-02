@@ -43,6 +43,7 @@ import { useVibrate } from '@/features/preferences/client/useVibrate';
 import { checkIsApplePlatform } from '@/infrastructure/browser/capabilities/platform';
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
 
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { useHydrated } from '@/shared/react/useHydrated';
 
@@ -68,7 +69,9 @@ export default function Navbar() {
 	const { pathname } = usePathname();
 	const startProgress = useProgress();
 	const router = useRouter();
-	const basePathname = `/${pathname.split('/', 2)[1]}`;
+	const pathnameWithoutLocalePrefix =
+		getPathnameWithoutLocalePrefix(pathname);
+	const basePathname = `/${pathnameWithoutLocalePrefix.split('/', 2)[1]}`;
 
 	const { isHighAppearance } = useDesignPreferences();
 	const isHydrated = useHydrated();
@@ -361,7 +364,9 @@ export default function Navbar() {
 	const isAdminRoute = basePathname.slice(1) === 'admin';
 	const shouldShowPreferencesNavItem =
 		!isAdminRoute &&
-		!['/', '/about', '/pages', '/preferences'].includes(basePathname);
+		!['/', '/about', '/account', '/pages', '/preferences'].includes(
+			basePathname
+		);
 
 	const mobileActionSectionTitle = shouldShowAccountAction
 		? t('appShell.accountTheme.aria')

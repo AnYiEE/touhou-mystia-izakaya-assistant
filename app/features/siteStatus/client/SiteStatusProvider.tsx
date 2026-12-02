@@ -11,6 +11,8 @@ import {
 	useState,
 } from 'react';
 
+import { refreshAccountStateFromInvalidation } from '@/features/account/client/session';
+import { accountStore } from '@/features/account/client/state/accountStore';
 import { ping } from '@/features/analytics/client/ping';
 import { setLoginGatePolicy } from '@/features/loginGate/client/state/loginGatePolicyStore';
 import { normalizeLoginGatePublicPolicy } from '@/features/loginGate/publicPolicy';
@@ -76,6 +78,23 @@ export default function SiteStatusProvider({ children }: PropsWithChildren) {
 			);
 			// eslint-disable-next-line require-atomic-updates -- This ref is the single request scheduler state and overlapping requests are rejected above.
 			retryAtRef.current = 0;
+			const user = accountStore.shared.user.get();
+			const accountEmailVerification = data.account_email_verification;
+			const shouldRefreshAccountState =
+				(user !== null && data.account_session_valid === false) ||
+				(accountEmailVerification !== null &&
+					accountEmailVerification.user_id !== user?.id) ||
+				(user !== null &&
+					accountEmailVerification?.user_id === user.id &&
+					accountEmailVerification.revision !==
+						user.email_verification.revision);
+			if (shouldRefreshAccountState) {
+				void refreshAccountStateFromInvalidation().catch(() => {});
+			} else if (data.email_verification_enabled !== null) {
+				accountStore.setEmailVerificationEnabled(
+					data.email_verification_enabled
+				);
+			}
 			setLoginGatePolicy(normalizeLoginGatePublicPolicy(data.login_gate));
 			setVisitors(data.visitors);
 			setHasLoadedVisitors(true);

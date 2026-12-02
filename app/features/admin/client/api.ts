@@ -4,11 +4,13 @@ import { type ACCOUNT_API_RESPONSE_CODE_MAP } from '@/features/account/apiRespon
 import type {
 	IAccountUserProfile,
 	IAdminAuditLogListData,
+	IAdminEmailVerificationListData,
 	IAdminLoginBody,
 	IAdminMeData,
 	IAdminResetPasswordBody,
 	IAdminUserDetailData,
 	IAdminUserListData,
+	TAdminEmailVerificationStatus,
 } from '@/features/account/contracts';
 import { type ADMIN_API_RESPONSE_CODE_MAP } from '@/features/admin/apiResponseCodes';
 import type {
@@ -27,6 +29,8 @@ import {
 	ServiceApiError,
 	readServiceApiErrorData,
 } from '@/infrastructure/http/client/serviceApiError';
+
+import { type TLocale } from '@/shared/i18n/locale';
 
 import {
 	appendAdminNumberSearchParam,
@@ -120,7 +124,13 @@ export function listAdminUsers({
 	page,
 	query = '',
 	status = '',
-}: { page?: unknown; query?: unknown; status?: unknown } = {}) {
+	verificationStatus = '',
+}: {
+	page?: unknown;
+	query?: unknown;
+	status?: unknown;
+	verificationStatus?: unknown;
+} = {}) {
 	const searchParams = new URLSearchParams();
 	if (typeof page === 'number') {
 		searchParams.set('page', String(page));
@@ -130,6 +140,9 @@ export function listAdminUsers({
 	}
 	if (typeof status === 'string' && status !== '') {
 		searchParams.set('status', status);
+	}
+	if (typeof verificationStatus === 'string' && verificationStatus !== '') {
+		searchParams.set('verification_status', verificationStatus);
 	}
 
 	const queryString = searchParams.toString();
@@ -290,5 +303,88 @@ export function listAdminAuditLogs(
 
 	return fetchAdminApiResult<IAdminAuditLogListData>(
 		`/api/v1/admin/audit-logs${createAdminSearchSuffix(searchParams)}`
+	);
+}
+
+export function listAdminEmailVerifications({
+	page,
+	pageSize,
+	query,
+	sendStatus,
+	verificationStatus,
+}: {
+	page?: number;
+	pageSize?: number;
+	query?: string;
+	sendStatus?: '' | 'failed' | 'succeeded';
+	verificationStatus?: TAdminEmailVerificationStatus | '';
+} = {}) {
+	const searchParams = new URLSearchParams();
+	appendAdminNumberSearchParam(searchParams, 'page', page);
+	appendAdminNumberSearchParam(searchParams, 'page_size', pageSize);
+	appendAdminStringSearchParam(searchParams, 'query', query);
+	appendAdminStringSearchParam(
+		searchParams,
+		'verification_status',
+		verificationStatus
+	);
+	appendAdminStringSearchParam(searchParams, 'send_status', sendStatus);
+
+	return fetchAdminApiResult<IAdminEmailVerificationListData>(
+		`/api/v1/admin/email-verification${createAdminSearchSuffix(searchParams)}`
+	);
+}
+
+export function updateAdminEmailVerificationEnabled(
+	enabled: boolean,
+	csrfToken: string
+) {
+	return fetchAdminApiResult<{
+		enabled: boolean;
+		message: string;
+		revision: number;
+	}>(
+		'/api/v1/admin/email-verification/enabled',
+		createJsonRequestInit('PATCH', { enabled }, csrfToken)
+	);
+}
+
+export function resendAdminUserEmailVerification(
+	id: string,
+	locale: TLocale,
+	csrfToken: string
+) {
+	return mutateAdminUserDetail<{ message: string }>(
+		id,
+		`/api/v1/admin/users/${encodeURIComponent(id)}/email-verification/resend`,
+		createJsonRequestInit('POST', { locale }, csrfToken)
+	);
+}
+
+export function validateAdminPendingEmail(id: string, csrfToken: string) {
+	return mutateAdminUserDetail<{ message: string }>(
+		id,
+		`/api/v1/admin/users/${encodeURIComponent(id)}/email-verification/validate`,
+		createAdminCsrfRequestInit('POST', csrfToken)
+	);
+}
+
+export function revokeAdminEmailVerification(id: string, csrfToken: string) {
+	return mutateAdminUserDetail<{ message: string }>(
+		id,
+		`/api/v1/admin/users/${encodeURIComponent(id)}/email-verification/revoke`,
+		createAdminCsrfRequestInit('POST', csrfToken)
+	);
+}
+
+export function updateAdminEmailVerificationBypass(
+	id: string,
+	enabled: boolean,
+	csrfToken: string
+) {
+	return mutateAdminUserDetail<{ message: string }>(
+		id,
+		`/api/v1/admin/users/${encodeURIComponent(id)}/email-verification/bypass`,
+		createJsonRequestInit('PATCH', { enabled }, csrfToken)
 	);
 }

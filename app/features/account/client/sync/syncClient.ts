@@ -4,6 +4,7 @@ import {
 	consumeAccountRuntimeInvalidationOperation,
 	parseAccountRuntimeSignal,
 } from '@/features/account/client/accountRuntimeInvalidation';
+import { applyAccountRuntimeInvalidationSignal } from '@/features/account/client/accountRuntimeInvalidationHandler';
 import { createAccountClientId } from '@/features/account/client/clientId';
 import { accountStore } from '@/features/account/client/state/accountStore';
 import {
@@ -639,15 +640,15 @@ export function startAccountSyncClient() {
 				return;
 			}
 			const expectedUserId = context?.user.id ?? signal.userId;
-			void getAccountSessionRefreshPort()
-				.refreshFromInvalidation()
-				.catch((error: unknown) => {
+			void applyAccountRuntimeInvalidationSignal(signal).catch(
+				(error: unknown) => {
 					handlePassiveSyncRefreshError(
 						error,
 						expectedUserId,
 						getSyncClientGeneration()
 					);
-				});
+				}
+			);
 			return;
 		}
 		if (context !== null) {

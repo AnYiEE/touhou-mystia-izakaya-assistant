@@ -104,6 +104,22 @@ export async function GET(request: NextRequest) {
 	}
 
 	const query = (request.nextUrl.searchParams.get('query') ?? '').trim();
+	const verificationStatusValue = getTrimmedSearchParam(
+		request.nextUrl.searchParams,
+		'verification_status'
+	);
+	if (
+		verificationStatusValue !== undefined &&
+		verificationStatusValue !== 'admin' &&
+		verificationStatusValue !== 'pending' &&
+		verificationStatusValue !== 'unverified' &&
+		verificationStatusValue !== 'verified'
+	) {
+		return createNoStoreErrorResponse(
+			'invalid-email-verification-status',
+			400
+		);
+	}
 	const listUsersOptions: IListUsersOptions = {
 		limit: pageSize,
 		offset: (page - 1) * pageSize,
@@ -112,6 +128,9 @@ export async function GET(request: NextRequest) {
 
 	if (status !== undefined) {
 		listUsersOptions.status = status;
+	}
+	if (verificationStatusValue !== undefined) {
+		listUsersOptions.verificationStatus = verificationStatusValue;
 	}
 
 	const { totalCount, users } = await usersModule.listUsers(listUsersOptions);

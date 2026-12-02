@@ -218,3 +218,28 @@ export async function renameCredentialForActiveSession(
 		return { credentials, status: 'ok' as const };
 	});
 }
+
+export async function updateCredentialCounterForUser({
+	credentialId,
+	expectedCounter,
+	nextCounter,
+	now,
+	userId,
+}: {
+	credentialId: TUserWebauthnCredential['credential_id'];
+	expectedCounter: TUserWebauthnCredential['counter'];
+	nextCounter: TUserWebauthnCredential['counter'];
+	now: number;
+	userId: TUser['id'];
+}) {
+	const db = await getAccountDatabase();
+	const result = await db
+		.updateTable(TABLE_NAME)
+		.set({ counter: nextCounter, last_used_at: now })
+		.where('credential_id', '=', credentialId)
+		.where('user_id', '=', userId)
+		.where('counter', '=', expectedCounter)
+		.executeTakeFirst();
+
+	return result.numUpdatedRows === 1n;
+}

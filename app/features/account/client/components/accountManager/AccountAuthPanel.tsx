@@ -181,13 +181,14 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 			<Link
 				isExternal
 				showAnchorIcon
+				animationUnderline={false}
 				href={
 					isChinaSurface
 						? SITE_LINKS.qqGroup1.href
 						: SITE_LINKS.githubIssues.href
 				}
 				title={accountLoginSupportMessage.supportLinkLabel}
-				className="inline whitespace-nowrap text-tiny leading-4 [&>svg]:ml-0.5 [&>svg]:mr-0 [&>svg]:inline-block [&>svg]:-translate-y-[0.125em]"
+				className="inline-link-underline text-tiny leading-4 [&>svg]:ml-0.5 [&>svg]:mr-0 [&>svg]:inline-block [&>svg]:-translate-y-[0.125em]"
 			>
 				{accountLoginSupportMessage.supportLinkLabel}
 			</Link>
@@ -375,18 +376,26 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 												? 'username webauthn'
 												: 'username'
 										}
-										description={t('account.usernameRule', {
-											max: USERNAME_MAX_LENGTH,
-											min: USERNAME_MIN_LENGTH,
-										})}
+										description={
+											authMode === 'register'
+												? t('account.usernameRule', {
+														max: USERNAME_MAX_LENGTH,
+														min: USERNAME_MIN_LENGTH,
+													})
+												: undefined
+										}
 										isInvalid={
 											authCredentialErrorMessage !== null
 										}
 										label={t(
-											'account.manager.field.username'
+											authMode === 'login'
+												? 'account.manager.auth.loginIdentifierLabel'
+												: 'account.manager.field.username'
 										)}
 										placeholder={t(
-											'account.manager.auth.usernamePlaceholder'
+											authMode === 'login'
+												? 'account.manager.auth.loginIdentifierPlaceholder'
+												: 'account.manager.auth.usernamePlaceholder'
 										)}
 										startContent={
 											<AccountInputIcon icon={faUser} />

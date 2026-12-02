@@ -2,6 +2,7 @@ import { publishAccountRuntimeInvalidation } from '@/features/account/client/acc
 import { AccountApiError } from '@/features/account/client/api';
 import {
 	hasPendingAccountStateInvalidationRefresh,
+	refreshAccountStateFromInvalidation,
 	resetAccountState,
 } from '@/features/account/client/session';
 import { accountStore } from '@/features/account/client/state/accountStore';
@@ -276,6 +277,12 @@ function finishForbiddenSyncError(error: AccountApiError) {
 	}
 	if (error.message === 'password-must-change') {
 		handlePasswordRequiredSyncError();
+		return true;
+	}
+	if (error.message === 'email-verification-required') {
+		getAccountSyncLifecyclePort().stopRuns();
+		accountStore.setEmailVerificationEnabled(true);
+		void refreshAccountStateFromInvalidation().catch(() => {});
 		return true;
 	}
 	handleOtherForbiddenSyncError(error);

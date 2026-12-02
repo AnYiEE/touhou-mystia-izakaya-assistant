@@ -51,7 +51,10 @@ export async function POST(request: NextRequest) {
 		import('@/features/account/server/auth/accountCsrf'),
 		import('@/features/account/server/auth/sessionLifecycle'),
 	]);
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowEmailVerificationRequired: true,
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request, {
 			clearSessionCookie: true,

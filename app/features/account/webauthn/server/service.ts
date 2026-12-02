@@ -1,6 +1,7 @@
 import {
 	type AuthenticationResponseJSON,
 	type RegistrationResponseJSON,
+	type UserVerificationRequirement,
 	type WebAuthnCredential,
 	generateAuthenticationOptions,
 	generateRegistrationOptions,
@@ -185,13 +186,24 @@ export function verifyRegistration({
 	});
 }
 
-export function buildAuthenticationOptions() {
+export function buildAuthenticationOptions({
+	allowCredentials = [],
+	userVerification = 'preferred',
+}: {
+	allowCredentials?: ReadonlyArray<
+		Pick<TUserWebauthnCredential, 'credential_id' | 'transports'>
+	>;
+	userVerification?: UserVerificationRequirement;
+} = {}) {
 	const { rpID } = getWebAuthnRelyingParty();
 
 	return generateAuthenticationOptions({
-		allowCredentials: [],
+		allowCredentials: allowCredentials.map((credential) => ({
+			id: credential.credential_id,
+			transports: parseTransports(credential.transports),
+		})),
 		rpID,
-		userVerification: 'preferred',
+		userVerification,
 	});
 }
 
@@ -199,10 +211,12 @@ export function verifyAuthentication({
 	credential,
 	expectedChallenge,
 	response,
+	userVerification = 'preferred',
 }: {
 	credential: WebAuthnCredential;
 	expectedChallenge: string;
 	response: AuthenticationResponseJSON;
+	userVerification?: UserVerificationRequirement;
 }) {
 	const { expectedOrigin, rpID } = getWebAuthnRelyingParty();
 
@@ -211,7 +225,7 @@ export function verifyAuthentication({
 		expectedChallenge,
 		expectedOrigin,
 		expectedRPID: rpID,
-		requireUserVerification: false,
+		requireUserVerification: userVerification === 'required',
 		response,
 	});
 }

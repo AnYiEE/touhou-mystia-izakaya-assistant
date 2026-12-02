@@ -9,6 +9,7 @@ import {
 	clearDisabledAccountSession,
 	deleteAccount,
 	fetchAccountMe,
+	invalidateEmailVerificationStatusRequest,
 	logoutAccount,
 	logoutAllAccount,
 } from '@/features/account/client/api';
@@ -18,7 +19,10 @@ import {
 	clearAccountSessionInitialData,
 	resetAccountSyncRuntime,
 } from '@/features/account/client/session';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	syncEmailVerificationGate,
+} from '@/features/account/client/state/accountStore';
 import {
 	readDirtyQueueEntries,
 	readIsolatedDirtyQueueNamespaces,
@@ -127,12 +131,14 @@ function setWorkspaceBlocked(
 }
 
 function applyGuestProjection(featureAccess: IFeatureAccessResponse | null) {
+	invalidateEmailVerificationStatusRequest();
 	clearAccountWorkspacePendingAuth();
 	clearAccountSessionInitialData();
 	clearAccountSyncRuntimeConflicts();
 	resetAccountSyncRuntime();
 	accountStore.shared.bootstrapStatus.set('anonymous');
 	accountStore.shared.csrfToken.set(null);
+	accountStore.setEmailVerificationEnabled(false);
 	accountStore.shared.featureAccess.set(featureAccess);
 	accountStore.shared.hasPassword.set(false);
 	accountStore.shared.isBootstrapped.set(true);
@@ -140,13 +146,16 @@ function applyGuestProjection(featureAccess: IFeatureAccessResponse | null) {
 	accountStore.setPasswordMustChange(false);
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
+	syncEmailVerificationGate();
 }
 
 function applyAuthenticatedProjection(
 	data: Extract<TAccountMeResponse, { isLoggedIn: true }>
 ) {
+	invalidateEmailVerificationStatusRequest();
 	const {
 		csrf_token: csrfToken,
+		email_verification_enabled: emailVerificationEnabled,
 		feature_access: featureAccess,
 		has_password: hasPassword,
 		password_must_change: passwordMustChange,
@@ -156,6 +165,7 @@ function applyAuthenticatedProjection(
 	clearAccountWorkspacePendingAuth();
 	accountStore.shared.bootstrapStatus.set('loggedIn');
 	accountStore.shared.csrfToken.set(csrfToken);
+	accountStore.setEmailVerificationEnabled(emailVerificationEnabled);
 	accountStore.shared.featureAccess.set(featureAccess);
 	accountStore.shared.hasPassword.set(hasPassword);
 	accountStore.shared.isBootstrapped.set(true);
@@ -164,16 +174,19 @@ function applyAuthenticatedProjection(
 	accountStore.shared.sync.meta.set(readAccountSyncMeta(user.id) ?? syncMeta);
 	accountStore.shared.user.set(user);
 	accountStore.setPasswordMustChange(passwordMustChange);
+	syncEmailVerificationGate();
 	restoreAccountSyncRuntimeState(user.id);
 }
 
 function applyLockedProjection() {
+	invalidateEmailVerificationStatusRequest();
 	clearAccountWorkspacePendingAuth();
 	clearAccountSessionInitialData();
 	clearAccountSyncRuntimeConflicts();
 	resetAccountSyncRuntime();
 	accountStore.shared.bootstrapStatus.set('anonymous');
 	accountStore.shared.csrfToken.set(null);
+	accountStore.setEmailVerificationEnabled(false);
 	accountStore.shared.featureAccess.set(null);
 	accountStore.shared.hasPassword.set(false);
 	accountStore.shared.isBootstrapped.set(true);
@@ -181,6 +194,7 @@ function applyLockedProjection() {
 	accountStore.setPasswordMustChange(false);
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
+	syncEmailVerificationGate();
 }
 
 async function readCurrentAccountWorkspaceAuthOutcome(): Promise<TAccountWorkspaceAuthOutcome> {
@@ -214,6 +228,7 @@ function createPendingGuestAuth(
 	setAccountWorkspacePendingAuth({
 		authOperationId: createAccountClientId(),
 		csrfToken: data.csrf_token,
+		emailVerificationEnabled: data.email_verification_enabled,
 		expectedWorkspaceGeneration: owner.generation,
 		featureAccess: data.feature_access,
 		hasPassword: data.has_password,
@@ -244,6 +259,7 @@ function createPendingMismatchAuth(
 	setAccountWorkspacePendingAuth({
 		authOperationId: createAccountClientId(),
 		csrfToken: data.csrf_token,
+		emailVerificationEnabled: data.email_verification_enabled,
 		expectedWorkspaceGeneration: owner.generation,
 		featureAccess: data.feature_access,
 		hasPassword: data.has_password,
@@ -335,6 +351,15 @@ let activeGuestAdoption: Promise<
 	Awaited<ReturnType<typeof runCompleteGuestAdoption>>
 > | null = null;
 
+function shouldDeferGuestAdoptionSync(
+	pendingAuth: NonNullable<ReturnType<typeof readAccountWorkspacePendingAuth>>
+) {
+	return (
+		pendingAuth.user.email_verification.status === 'unverified' &&
+		pendingAuth.emailVerificationEnabled
+	);
+}
+
 async function runCompleteGuestAdoption() {
 	const pendingAuth = readAccountWorkspacePendingAuth();
 	const owner = getCurrentOwner();
@@ -407,6 +432,7 @@ async function runCompleteGuestAdoption() {
 				pendingAuth.featureAccess.modules['account.sync'].allowed;
 			const didTakeOver =
 				!canSync ||
+				shouldDeferGuestAdoptionSync(pendingAuth) ||
 				(await takeOverLocalAccountData().catch(() => false));
 			if (!didTakeOver) {
 				return 'pending-retry' as const;
@@ -430,6 +456,8 @@ async function runCompleteGuestAdoption() {
 			workspaceStore.markAuthReconciled();
 			applyAuthenticatedProjection({
 				csrf_token: pendingAuth.csrfToken,
+				email_verification_enabled:
+					pendingAuth.emailVerificationEnabled,
 				feature_access: pendingAuth.featureAccess,
 				featureEnabled: true,
 				has_password: pendingAuth.hasPassword,
@@ -511,7 +539,9 @@ async function completePreparedGuestAdoption({
 
 	const canSync = pendingAuth.featureAccess.modules['account.sync'].allowed;
 	const didTakeOver =
-		!canSync || (await takeOverLocalAccountData().catch(() => false));
+		!canSync ||
+		shouldDeferGuestAdoptionSync(pendingAuth) ||
+		(await takeOverLocalAccountData().catch(() => false));
 	if (!didTakeOver) {
 		return 'pending-retry' as const;
 	}
@@ -540,6 +570,7 @@ async function completePreparedGuestAdoption({
 	workspaceStore.markAuthReconciled();
 	applyAuthenticatedProjection({
 		csrf_token: pendingAuth.csrfToken,
+		email_verification_enabled: pendingAuth.emailVerificationEnabled,
 		feature_access: pendingAuth.featureAccess,
 		featureEnabled: true,
 		has_password: pendingAuth.hasPassword,
@@ -1366,6 +1397,7 @@ export async function completeAccountAuthenticationSuccess(
 		setAccountWorkspacePendingAuth({
 			authOperationId: createAccountClientId(),
 			csrfToken: data.csrf_token,
+			emailVerificationEnabled: data.email_verification_enabled,
 			expectedWorkspaceGeneration: owner.generation,
 			featureAccess: data.feature_access,
 			hasPassword: data.has_password,
@@ -1388,6 +1420,7 @@ export async function completeAccountAuthenticationSuccess(
 			setAccountWorkspacePendingAuth({
 				authOperationId: createAccountClientId(),
 				csrfToken: data.csrf_token,
+				emailVerificationEnabled: data.email_verification_enabled,
 				expectedWorkspaceGeneration: owner.generation,
 				featureAccess: data.feature_access,
 				hasPassword: data.has_password,
@@ -1422,6 +1455,7 @@ export async function completeAccountAuthenticationSuccess(
 	setAccountWorkspacePendingAuth({
 		authOperationId: createAccountClientId(),
 		csrfToken: data.csrf_token,
+		emailVerificationEnabled: data.email_verification_enabled,
 		expectedWorkspaceGeneration: owner.generation,
 		featureAccess: data.feature_access,
 		hasPassword: data.has_password,
@@ -1631,6 +1665,8 @@ async function reconcilePendingAccountWorkspaceTransition(
 				setAccountWorkspacePendingAuth({
 					authOperationId: createAccountClientId(),
 					csrfToken: authOutcome.result.csrf_token,
+					emailVerificationEnabled:
+						authOutcome.result.email_verification_enabled,
 					expectedWorkspaceGeneration: owner.generation,
 					featureAccess: authOutcome.result.feature_access,
 					hasPassword: authOutcome.result.has_password,

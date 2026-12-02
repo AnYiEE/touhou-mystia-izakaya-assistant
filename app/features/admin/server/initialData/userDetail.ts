@@ -2,6 +2,8 @@ import type { IAdminSsoUserGrantsData } from '@/features/account/contracts';
 import type { IAdminUserDetailInitialData } from '@/features/admin/contracts';
 import { ADMIN_MESSAGE_MAP } from '@/features/admin/copy';
 import {
+	createAdminHref,
+	getAdminEmailVerificationStatusFromSearchValue,
 	getAdminListHref,
 	getAdminListPageFromSearchValue,
 	getAdminListStatusFromSearchValue,
@@ -19,7 +21,10 @@ interface IAdminUserDetailParams {
 interface IAdminUserDetailSearchParams {
 	page?: string;
 	query?: string;
+	return_to?: string;
+	send_status?: string;
 	status?: string;
+	verification_status?: string;
 }
 
 async function readInitialDetail(
@@ -31,6 +36,7 @@ async function readInitialDetail(
 		sessionsModule,
 		userStateModule,
 		webauthnCredentialsModule,
+		emailVerificationModule,
 		presentationModule,
 		userModule,
 	] = await Promise.all([
@@ -39,6 +45,7 @@ async function readInitialDetail(
 		import('@/features/account/server/persistence/repositories/sessions'),
 		import('@/features/account/sync/server'),
 		import('@/features/account/webauthn/server/persistence/credentials'),
+		import('@/features/account/emailVerification/server/adminService'),
 		import('@/features/account/webauthn/server/presentation'),
 		import('@/features/account/server/presentation/user'),
 	]);
@@ -47,14 +54,17 @@ async function readInitialDetail(
 		return null;
 	}
 
-	const [credential, sessions, namespaces, passkeys] = await Promise.all([
-		credentialsModule.getCredentialByUserId(user.id),
-		sessionsModule.listSessionsByUserId(user.id),
-		userStateModule.listUserNamespaces(user.id),
-		webauthnCredentialsModule.listCredentialsByUserId(user.id),
-	]);
+	const [credential, sessions, namespaces, passkeys, emailVerification] =
+		await Promise.all([
+			credentialsModule.getCredentialByUserId(user.id),
+			sessionsModule.listSessionsByUserId(user.id),
+			userStateModule.listUserNamespaces(user.id),
+			webauthnCredentialsModule.listCredentialsByUserId(user.id),
+			emailVerificationModule.getAdminUserEmailVerificationDetail(user),
+		]);
 
 	return {
+		email_verification: emailVerification,
 		has_password: credential?.password_set === 1,
 		namespaces,
 		passkeys: passkeys.map((passkey) =>
@@ -89,15 +99,35 @@ export async function readAdminUserDetailInitialData(
 		params,
 		searchParams,
 	]);
-	const listHref = getAdminListHref({
-		page: getAdminListPageFromSearchValue(
-			resolvedSearchParams.page ?? null
-		),
-		query: resolvedSearchParams.query ?? '',
-		status: getAdminListStatusFromSearchValue(
-			resolvedSearchParams.status ?? null
-		),
-	});
+	const emailVerificationStatus =
+		getAdminEmailVerificationStatusFromSearchValue(
+			resolvedSearchParams.verification_status ?? null
+		);
+	const page = getAdminListPageFromSearchValue(
+		resolvedSearchParams.page ?? null
+	);
+	const query = resolvedSearchParams.query ?? '';
+	const sendStatus =
+		resolvedSearchParams.send_status === 'failed' ||
+		resolvedSearchParams.send_status === 'succeeded'
+			? resolvedSearchParams.send_status
+			: '';
+	const listHref =
+		resolvedSearchParams.return_to === 'email-verification'
+			? createAdminHref('/admin/email-verification', {
+					emailVerificationStatus,
+					page,
+					query,
+					sendStatus,
+				})
+			: getAdminListHref({
+					emailVerificationStatus,
+					page,
+					query,
+					status: getAdminListStatusFromSearchValue(
+						resolvedSearchParams.status ?? null
+					),
+				});
 	const initialData: IAdminUserDetailInitialData = {
 		admin: null,
 		detail: null,

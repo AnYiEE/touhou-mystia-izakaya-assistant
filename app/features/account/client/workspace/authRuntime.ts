@@ -7,6 +7,7 @@ import type { IAccountUserProfile } from '@/features/account/contracts';
 export interface IAccountWorkspacePendingAuth {
 	authOperationId: string;
 	csrfToken: string;
+	emailVerificationEnabled: boolean;
 	expectedWorkspaceGeneration: number;
 	featureAccess: IFeatureAccessResponse;
 	hasPassword: boolean;

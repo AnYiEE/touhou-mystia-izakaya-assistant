@@ -8,6 +8,11 @@ import {
 import {
 	type TAccountSsoCallbackEvent,
 	type TAccountSyncStatus,
+	type TEmailVerificationSendPurpose,
+	type TEmailVerificationSendSource,
+	type TEmailVerificationSendStatus,
+	type TEmailVerificationTokenInvalidationReason,
+	type TEmailVerificationTokenState,
 	type TSsoActorType,
 	type TSsoCallbackDeliveryStatus,
 	type TSsoGrantEvent,
@@ -23,6 +28,8 @@ import {
 	type TFeatureAccessOverrideEffect,
 } from '@/domain/featureAccess/contracts';
 import type { TLoginGateModuleKey } from '@/domain/loginGate/contracts';
+
+import { type TLocale } from '@/shared/i18n/locale';
 
 export type TSsoCallbackEvent = TAccountSsoCallbackEvent;
 
@@ -117,6 +124,18 @@ interface ITableLoginGateSetting {
 interface ITableUser {
 	created_at: number;
 	deleted_at: number | null;
+	email: string | null;
+	email_admin_bypass_at: number | null;
+	email_admin_bypass_by: string | null;
+	email_normalized: string | null;
+	email_pending: string | null;
+	email_pending_normalized: string | null;
+	email_token_hash: string | null;
+	email_token_invalidated_reason: TEmailVerificationTokenInvalidationReason | null;
+	email_token_state: TEmailVerificationTokenState | null;
+	email_token_updated_at: number | null;
+	email_verification_revision: Generated<number>;
+	email_verified_at: number | null;
 	id: string;
 	last_login_at: number | null;
 	nickname: string | null;
@@ -128,6 +147,31 @@ interface ITableUser {
 	updated_at: number;
 	username: string;
 	username_normalized: string;
+}
+
+interface ITableEmailVerificationSend {
+	completed_at: number | null;
+	email: string;
+	email_normalized: string;
+	error_code: string | null;
+	id: Generated<number>;
+	locale: TLocale;
+	provider: string;
+	provider_event_id: string | null;
+	purpose: TEmailVerificationSendPurpose;
+	request_id: string | null;
+	requested_at: number;
+	source: TEmailVerificationSendSource;
+	status: TEmailVerificationSendStatus;
+	user_id: string;
+}
+
+interface ITableEmailVerificationPolicy {
+	key: string;
+	enabled: number;
+	revision: number;
+	updated_at: number;
+	updated_by_admin: string | null;
 }
 
 interface ITableUserCredential {
@@ -338,6 +382,18 @@ export type TUser = Selectable<ITableUser>;
 export type TUserNew = Insertable<ITableUser>;
 export type TUserUpdate = Updateable<ITableUser>;
 
+export type TEmailVerificationSend = Selectable<ITableEmailVerificationSend>;
+export type TEmailVerificationSendNew = Insertable<ITableEmailVerificationSend>;
+export type TEmailVerificationSendUpdate =
+	Updateable<ITableEmailVerificationSend>;
+
+export type TEmailVerificationPolicy =
+	Selectable<ITableEmailVerificationPolicy>;
+export type TEmailVerificationPolicyNew =
+	Insertable<ITableEmailVerificationPolicy>;
+export type TEmailVerificationPolicyUpdate =
+	Updateable<ITableEmailVerificationPolicy>;
+
 export type TUserCredential = Selectable<ITableUserCredential>;
 export type TUserCredentialNew = Insertable<ITableUserCredential>;
 export type TUserCredentialUpdate = Updateable<ITableUserCredential>;
@@ -421,6 +477,8 @@ export interface TDatabase {
 	announcement_dismissals: ITableAnnouncementDismissal;
 	announcement_versions: ITableAnnouncementVersion;
 	announcements: ITableAnnouncement;
+	email_verification_sends: ITableEmailVerificationSend;
+	email_verification_policy: ITableEmailVerificationPolicy;
 	feature_access_group_members: ITableFeatureAccessGroupMember;
 	feature_access_group_modules: ITableFeatureAccessGroupModule;
 	feature_access_groups: ITableFeatureAccessGroup;
