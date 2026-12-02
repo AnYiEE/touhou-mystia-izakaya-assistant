@@ -51,6 +51,21 @@ export const ADMIN_CLIENT_ERROR_MESSAGE_MAP: Record<string, string> = {
 	'announcement-not-visible':
 		'通知当前不可见，请检查启用状态、时间和受众设置',
 	'client-disabled': ADMIN_MESSAGE_MAP.ssoClientDisabled,
+	'email-verification-email-conflict': '该邮箱已被其他账号使用',
+	'email-verification-email-unavailable': '该邮箱域名无法接收验证邮件',
+	'email-verification-mail-not-configured':
+		'发信服务尚未正确配置，请先完成服务端配置',
+	'email-verification-missing-pending': '该用户没有待验证的邮箱',
+	'email-verification-missing-verification': '该用户没有已验证的邮箱',
+	'email-verification-policy-error': '邮件发送暂时受限，请稍后重试',
+	'email-verification-recipient-error':
+		'收件地址不可用，请检查邮箱地址或更换邮箱',
+	'email-verification-send-in-progress': '验证邮件正在发送，请稍候',
+	'email-verification-send-temporary-error': '暂时无法确认验证邮件是否已发送',
+	'email-verification-send-unavailable':
+		'暂时无法发送验证邮件，请查看服务端日志',
+	'email-verification-send-unknown-error':
+		'验证邮件发送结果未知，请检查收件箱和服务端日志',
 	'feature-access-group-invalid': '授权组名称或说明不符合要求',
 	'feature-access-group-name-conflict': '授权组名称已存在',
 	'feature-access-group-not-found': '授权组不存在或已被删除',

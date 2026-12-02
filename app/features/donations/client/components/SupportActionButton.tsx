@@ -32,6 +32,7 @@ export default function SupportActionButton({
 	return (
 		<Link
 			showAnchorIcon
+			animationUnderline={false}
 			href="#"
 			aria-haspopup="dialog"
 			role="button"
@@ -39,7 +40,10 @@ export default function SupportActionButton({
 			onClick={(event) => {
 				event.preventDefault();
 			}}
-			className={cn('rounded-small indent-0', className)}
+			className={cn(
+				'inline-link-underline rounded-small indent-0',
+				className
+			)}
 			{...(classNames === undefined ? {} : { classNames })}
 		>
 			{children}

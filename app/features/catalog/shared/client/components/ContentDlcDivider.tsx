@@ -14,8 +14,7 @@ import { META_MYSTIA_PAGE_PATH } from '@/features/metaMystia/links';
 import { useI18n } from '@/shared/i18n/useI18n';
 
 const LINK_CLASS_NAMES = {
-	base: 'text-small text-foreground-400',
-	underline: 'bottom-0',
+	base: 'inline-link-underline text-small text-foreground-400',
 } as const;
 
 interface IProps {
@@ -39,6 +38,7 @@ export default memo<IProps>(function ContentDlcDivider({
 				<Link
 					isExternal
 					showAnchorIcon
+					animationUnderline={false}
 					href={META_MYSTIA_PAGE_PATH}
 					classNames={LINK_CLASS_NAMES}
 				>

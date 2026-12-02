@@ -46,12 +46,16 @@ export async function GET(request: NextRequest) {
 	const [
 		authModule,
 		csrfModule,
+		emailVerificationPresentationModule,
+		emailVerificationRepositoryModule,
 		featureAccessModule,
 		userModule,
 		userStateModule,
 	] = await Promise.all([
 		import('@/features/account/server/auth/requestAuthentication'),
 		import('@/features/account/server/auth/csrf'),
+		import('@/features/account/emailVerification/server/presentation'),
+		import('@/features/account/emailVerification/server/repository'),
 		import('@/features/featureAccess/server/presentation'),
 		import('@/features/account/server/presentation/user'),
 		import('@/features/account/sync/server'),
@@ -59,11 +63,23 @@ export async function GET(request: NextRequest) {
 	const auth = await authModule.authenticateAccountFromRequestWithTransaction(
 		request,
 		async (trx, account) => {
-			const [featureAccess, stateSnapshot] = await Promise.all([
+			const [
+				emailVerificationPolicy,
+				featureAccess,
+				recentSend,
+				stateSnapshot,
+			] = await Promise.all([
+				emailVerificationRepositoryModule.getEmailVerificationPolicyInTransaction(
+					trx
+				),
 				featureAccessModule.presentUserFeatureAccessInTransaction(
 					trx,
 					account.user.id,
 					locale
+				),
+				emailVerificationRepositoryModule.getLatestUserEmailVerificationSendForUserInTransaction(
+					trx,
+					account.user.id
 				),
 				userStateModule.getUserStateSnapshotInTransaction(trx, {
 					credential: account.credential,
@@ -71,14 +87,20 @@ export async function GET(request: NextRequest) {
 					user: account.user,
 				}),
 			]);
-			return { featureAccess, stateSnapshot };
+			return {
+				emailVerificationPolicy,
+				featureAccess,
+				recentSend,
+				stateSnapshot,
+			};
 		},
-		true
+		{ allowEmailVerificationRequired: true, allowPasswordMustChange: true }
 	);
 	if (auth.status === 'error') {
 		if (auth.message === 'unauthorized') {
 			return createNoStoreJsonResponse({
 				csrf_token: null,
+				email_verification_enabled: false,
 				feature_access:
 					await featureAccessModule.presentAnonymousFeatureAccess(
 						locale
@@ -96,7 +118,12 @@ export async function GET(request: NextRequest) {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}
 
-	const { featureAccess, stateSnapshot } = auth.result;
+	const {
+		emailVerificationPolicy,
+		featureAccess,
+		recentSend,
+		stateSnapshot,
+	} = auth.result;
 	const revisions = stateSnapshot.records.reduce<Record<string, number>>(
 		(result, namespace) => {
 			result[namespace.namespace] = namespace.revision;
@@ -107,6 +134,7 @@ export async function GET(request: NextRequest) {
 
 	return createNoStoreJsonResponse({
 		csrf_token: csrfModule.createCsrfToken(auth.data.sessionTokenHash),
+		email_verification_enabled: emailVerificationPolicy.enabled === 1,
 		feature_access: featureAccess,
 		featureEnabled: true,
 		has_password: stateSnapshot.credential.password_set === 1,
@@ -121,6 +149,12 @@ export async function GET(request: NextRequest) {
 			sync_generation: stateSnapshot.user.sync_generation,
 			sync_status: stateSnapshot.user.sync_status,
 		},
-		user: userModule.createAccountUserProfile(stateSnapshot.user),
+		user: userModule.createAccountUserProfile({
+			...stateSnapshot.user,
+			email_verification_recent_send:
+				emailVerificationPresentationModule.createAccountEmailVerificationRecentSend(
+					recentSend
+				),
+		}),
 	} satisfies TAccountMeResponse);
 }

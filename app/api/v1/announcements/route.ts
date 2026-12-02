@@ -62,10 +62,9 @@ export async function GET(request: NextRequest) {
 			request.cookies.get(ANNOUNCEMENT_DISMISSED_COOKIE_NAME)?.value ??
 				null
 		);
-		const auth = await authModule.authenticateAccountFromRequest(
-			request,
-			true
-		);
+		const auth = await authModule.authenticateAccountFromRequest(request, {
+			allowPasswordMustChange: true,
+		});
 		const locale = readContentLocale(request);
 		const data =
 			auth.status === 'ok'

@@ -26,16 +26,51 @@ export async function GET(request: NextRequest) {
 	}
 
 	const accountRuntime = await getAccountFeatureStatus();
-	const [visitorResult, maintenanceResult, loginGateResult] =
-		await Promise.allSettled([
-			readVisitorCount(),
-			accountRuntime.enabled
-				? readDeploymentMaintenance(readContentLocale(request))
-				: Promise.resolve(null),
-			accountRuntime.enabled
-				? readLoginGatePublicPolicy()
-				: Promise.resolve(null),
-		]);
+	const [
+		visitorResult,
+		maintenanceResult,
+		loginGateResult,
+		emailVerificationEnabledResult,
+		accountEmailVerificationResult,
+	] = await Promise.allSettled([
+		readVisitorCount(),
+		accountRuntime.enabled
+			? readDeploymentMaintenance(readContentLocale(request))
+			: Promise.resolve(null),
+		accountRuntime.enabled
+			? readLoginGatePublicPolicy()
+			: Promise.resolve(null),
+		accountRuntime.enabled
+			? import('@/features/account/emailVerification/server/policy').then(
+					(module) => module.isEmailVerificationEnabled()
+				)
+			: Promise.resolve(false),
+		accountRuntime.enabled
+			? import('@/features/account/server/auth/requestAuthentication').then(
+					async (module) => {
+						const auth =
+							await module.authenticateAccountFromRequest(
+								request,
+								{
+									allowEmailVerificationRequired: true,
+									allowPasswordMustChange: true,
+									updateSessionLastSeen: false,
+								}
+							);
+
+						return auth.status === 'ok'
+							? {
+									revision:
+										auth.data.user
+											.email_verification_revision,
+									session_valid: true as const,
+									user_id: auth.data.user.id,
+								}
+							: { session_valid: false as const };
+					}
+				)
+			: Promise.resolve(null),
+	]);
 	if (maintenanceResult.status === 'rejected') {
 		console.warn('Deployment maintenance state read failed.', {
 			errorCode: getLogSafeErrorCode(maintenanceResult.reason),
@@ -46,8 +81,39 @@ export async function GET(request: NextRequest) {
 			errorCode: getLogSafeErrorCode(loginGateResult.reason),
 		});
 	}
+	if (emailVerificationEnabledResult.status === 'rejected') {
+		console.warn('Email verification enabled state read failed.', {
+			errorCode: getLogSafeErrorCode(
+				emailVerificationEnabledResult.reason
+			),
+		});
+	}
+	if (accountEmailVerificationResult.status === 'rejected') {
+		console.warn('Account email verification state read failed.', {
+			errorCode: getLogSafeErrorCode(
+				accountEmailVerificationResult.reason
+			),
+		});
+	}
 
 	return createNoStoreJsonResponse<ISiteStatusData>({
+		account_email_verification:
+			accountEmailVerificationResult.status === 'fulfilled' &&
+			accountEmailVerificationResult.value?.session_valid === true
+				? {
+						revision: accountEmailVerificationResult.value.revision,
+						user_id: accountEmailVerificationResult.value.user_id,
+					}
+				: null,
+		account_session_valid:
+			accountEmailVerificationResult.status === 'fulfilled' &&
+			accountEmailVerificationResult.value !== null
+				? accountEmailVerificationResult.value.session_valid
+				: null,
+		email_verification_enabled:
+			emailVerificationEnabledResult.status === 'fulfilled'
+				? emailVerificationEnabledResult.value
+				: null,
 		login_gate:
 			loginGateResult.status === 'fulfilled'
 				? loginGateResult.value

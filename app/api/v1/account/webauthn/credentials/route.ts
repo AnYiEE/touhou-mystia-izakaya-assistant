@@ -48,7 +48,9 @@ export async function GET(request: NextRequest) {
 
 	const authModule =
 		await import('@/features/account/server/auth/requestAuthentication');
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}

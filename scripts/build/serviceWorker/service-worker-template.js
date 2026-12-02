@@ -18,6 +18,20 @@
 	const STATIC_ASSET_PATH = '/assets/';
 	/** @type {string[]} */
 	const STATIC_ASSET_DIRECTORIES = JSON.parse('{{staticAssetDirectories}}');
+	const LOCALE_PREFIX_SEGMENTS = new Set([
+		'en',
+		'ja',
+		'ko',
+		'zh',
+		'zh-hans',
+		'zh-hant',
+	]);
+	const NON_CACHEABLE_NAVIGATION_PREFIXES = [
+		'/account/email-verification',
+		'/admin',
+		'/preferences',
+		'/sso',
+	];
 
 	const CDN_URL = '{{cdnUrl}}';
 	const FAKE_URL = 'https://url.internal';
@@ -101,6 +115,35 @@
 		);
 	}
 
+	function getPathnameWithoutLocalePrefix(/** @type {string} */ pathname) {
+		const [, prefix = '', ...segments] = pathname.split('/');
+		return LOCALE_PREFIX_SEGMENTS.has(prefix)
+			? `/${segments.join('/')}`
+			: pathname;
+	}
+
+	function checkNonCacheableNavigationPath(/** @type {string} */ pathname) {
+		const localPathname = getPathnameWithoutLocalePrefix(pathname);
+		return NON_CACHEABLE_NAVIGATION_PREFIXES.some(
+			(prefix) =>
+				localPathname === prefix ||
+				localPathname.startsWith(`${prefix}/`)
+		);
+	}
+
+	function checkCacheableAnonymousNavigationResponse(
+		/** @type {Response} */ response
+	) {
+		const cacheControl = response.headers
+			.get('Cache-Control')
+			?.toLowerCase();
+		return (
+			response.ok &&
+			cacheControl?.includes('no-store') !== true &&
+			cacheControl?.includes('private') !== true
+		);
+	}
+
 	async function deleteStaleStaticAssets() {
 		const cache = await caches.open(STATIC_CACHE);
 		const requests = await cache.keys();
@@ -121,6 +164,18 @@
 		);
 
 		await Promise.all(cachesToDelete.map(deleteCache));
+	}
+
+	async function deleteSensitiveNavigationCacheEntries() {
+		const cache = await caches.open(VERSION);
+		const requests = await cache.keys();
+		const sensitiveRequests = requests.filter((request) =>
+			checkNonCacheableNavigationPath(new URL(request.url).pathname)
+		);
+
+		await Promise.all(
+			sensitiveRequests.map((request) => cache.delete(request))
+		);
 	}
 
 	async function putInCache(
@@ -215,7 +270,7 @@
 			headers: request.headers,
 		});
 
-		if (response.ok) {
+		if (checkCacheableAnonymousNavigationResponse(response)) {
 			await cache.put(request, response);
 		}
 	}
@@ -330,6 +385,7 @@
 				Promise.all([
 					self.clients.claim(),
 					deleteOldCaches(),
+					deleteSensitiveNavigationCacheEntries(),
 					deleteStaleMapAssets(),
 					deleteStaleStaticAssets(),
 				])
@@ -370,11 +426,7 @@
 			return;
 		}
 
-		if (
-			pathname.startsWith('/admin') ||
-			pathname.startsWith('/preferences') ||
-			pathname.startsWith('/sso')
-		) {
+		if (checkNonCacheableNavigationPath(pathname)) {
 			// Never cache protected routes that may contain
 			// user-specific data or session-dependent content.
 			return;

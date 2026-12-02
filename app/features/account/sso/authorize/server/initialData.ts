@@ -111,6 +111,10 @@ async function createAccountMeInitialDataForAuthenticatedRequest({
 
 	return createAccountMeInitialData({
 		credential: stateSnapshot.credential,
+		emailVerificationEnabled:
+			await import('@/features/account/emailVerification/server/policy').then(
+				(module) => module.isEmailVerificationEnabled()
+			),
 		featureAccess,
 		records: stateSnapshot.records,
 		sessionTokenHash,
@@ -132,7 +136,10 @@ export async function readSsoAuthorizeInitialData(
 
 	try {
 		const request = await createCurrentRequest('/sso/authorize');
-		const auth = await authenticateAccountFromRequest(request, true);
+		const auth = await authenticateAccountFromRequest(request, {
+			allowEmailVerificationRequired: true,
+			allowPasswordMustChange: true,
+		});
 		if (auth.status === 'error') {
 			return auth.message === 'unauthorized' ||
 				auth.message === 'user-disabled'

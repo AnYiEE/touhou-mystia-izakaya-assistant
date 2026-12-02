@@ -6,6 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "next dev --turbopack",
+		"dev:email-mock": "tsx scripts/dev/emailVerificationMockMailServer.ts",
 		"build": "tsx scripts/build/selfHosted.ts",
 		"build:offline": "tsx scripts/build/offline.ts",
 		"build:vercel": "tsx scripts/build/vercel.ts",
@@ -88,6 +89,9 @@
 		"node": ">=24"
 	},
 	"dependencies": {
+		"@alicloud/credentials": "^2.4.7",
+		"@alicloud/openapi-client": "^0.4.15",
+		"@alicloud/tea-util": "^1.4.11",
 		"@davstack/store": "^1.4.6",
 		"@fingerprintjs/fingerprintjs": "^5.3.0",
 		"@fortawesome/fontawesome-svg-core": "^7.3.1",

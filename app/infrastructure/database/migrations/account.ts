@@ -52,6 +52,18 @@ const ACCOUNT_TABLE_COLUMNS_MAP = {
 		'username_normalized',
 		'nickname',
 		'nickname_normalized',
+		'email',
+		'email_normalized',
+		'email_verified_at',
+		'email_admin_bypass_at',
+		'email_admin_bypass_by',
+		'email_pending',
+		'email_pending_normalized',
+		'email_token_hash',
+		'email_token_invalidated_reason',
+		'email_token_state',
+		'email_token_updated_at',
+		'email_verification_revision',
 		'status',
 		'state_epoch',
 		'sync_generation',
@@ -115,6 +127,22 @@ const ACCOUNT_TABLE_COLUMN_DEFINITION_MAP = {
 	[TABLE_NAME_MAP.user]: {
 		created_at: { dataType: 'integer', defaultTo: 0, notNull: true },
 		deleted_at: { dataType: 'integer' },
+		email: { dataType: 'text' },
+		email_admin_bypass_at: { dataType: 'integer' },
+		email_admin_bypass_by: { dataType: 'text' },
+		email_normalized: { dataType: 'text' },
+		email_pending: { dataType: 'text' },
+		email_pending_normalized: { dataType: 'text' },
+		email_token_hash: { dataType: 'text' },
+		email_token_invalidated_reason: { dataType: 'text' },
+		email_token_state: { dataType: 'text' },
+		email_token_updated_at: { dataType: 'integer' },
+		email_verification_revision: {
+			dataType: 'integer',
+			defaultTo: 0,
+			notNull: true,
+		},
+		email_verified_at: { dataType: 'integer' },
 		id: { dataType: 'text', structural: true },
 		last_login_at: { dataType: 'integer' },
 		nickname: { dataType: 'text' },
@@ -400,6 +428,20 @@ async function ensureAccountTableStructure(database: Kysely<TDatabase>) {
 		TABLE_NAME_MAP.userWebauthnCredential,
 		'credential_id'
 	);
+	const { rows: emailUniqueIndexes } = await sql<{ name: string }>`
+		select name
+		from sqlite_master
+		where type = 'index'
+			and name = 'users_email_normalized_unique_index'
+			and sql is not null
+	`.execute(database);
+	const { rows: emailTokenUniqueIndexes } = await sql<{ name: string }>`
+		select name
+		from sqlite_master
+		where type = 'index'
+			and name = 'users_email_token_hash_unique_index'
+			and sql is not null
+	`.execute(database);
 
 	if (!hasUsernameUniqueIndex) {
 		throw new Error(
@@ -418,6 +460,17 @@ async function ensureAccountTableStructure(database: Kysely<TDatabase>) {
 			`${SERVER_MISCONFIGURED_MESSAGE}: user_webauthn_credentials.credential_id must have a unique index`
 		);
 	}
+
+	if (emailUniqueIndexes.length !== 1) {
+		throw new Error(
+			`${SERVER_MISCONFIGURED_MESSAGE}: users.email_normalized must have a partial unique index`
+		);
+	}
+	if (emailTokenUniqueIndexes.length !== 1) {
+		throw new Error(
+			`${SERVER_MISCONFIGURED_MESSAGE}: users.email_token_hash must have a partial unique index`
+		);
+	}
 }
 
 export async function migrateAccountTables(database: Kysely<TDatabase>) {
@@ -429,6 +482,20 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 		.addColumn('username_normalized', 'text', (col) => col.notNull())
 		.addColumn('nickname', 'text')
 		.addColumn('nickname_normalized', 'text')
+		.addColumn('email', 'text')
+		.addColumn('email_normalized', 'text')
+		.addColumn('email_verified_at', 'integer')
+		.addColumn('email_admin_bypass_at', 'integer')
+		.addColumn('email_admin_bypass_by', 'text')
+		.addColumn('email_pending', 'text')
+		.addColumn('email_pending_normalized', 'text')
+		.addColumn('email_token_hash', 'text')
+		.addColumn('email_token_invalidated_reason', 'text')
+		.addColumn('email_token_state', 'text')
+		.addColumn('email_token_updated_at', 'integer')
+		.addColumn('email_verification_revision', 'integer', (col) =>
+			col.notNull().defaultTo(0)
+		)
 		.addColumn('status', 'text', (col) =>
 			col.notNull().defaultTo(USER_STATUS_MAP.active)
 		)
@@ -563,6 +630,20 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 			unique: true,
 		},
 		{
+			columns: ['email_normalized'],
+			indexName: 'users_email_normalized_unique_index',
+			tableName: TABLE_NAME_MAP.user,
+			unique: true,
+			where: 'email_normalized is not null',
+		},
+		{
+			columns: ['email_token_hash'],
+			indexName: 'users_email_token_hash_unique_index',
+			tableName: TABLE_NAME_MAP.user,
+			unique: true,
+			where: 'email_token_hash is not null',
+		},
+		{
 			columns: ['status'],
 			indexName: 'users_status_index',
 			tableName: TABLE_NAME_MAP.user,
@@ -628,6 +709,18 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 		.on(TABLE_NAME_MAP.user)
 		.column('username_normalized')
 		.execute();
+
+	await sql`
+		create unique index if not exists users_email_normalized_unique_index
+		on ${sql.table(TABLE_NAME_MAP.user)} (email_normalized)
+		where email_normalized is not null
+	`.execute(database);
+
+	await sql`
+		create unique index if not exists users_email_token_hash_unique_index
+		on ${sql.table(TABLE_NAME_MAP.user)} (email_token_hash)
+		where email_token_hash is not null
+	`.execute(database);
 
 	await database.schema
 		.createIndex('users_status_index')

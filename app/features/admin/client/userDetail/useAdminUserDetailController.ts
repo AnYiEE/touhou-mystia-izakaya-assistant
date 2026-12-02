@@ -27,8 +27,12 @@ import {
 	enableAdminUser,
 	fetchAdminMe,
 	refreshAdminUserDetail,
+	resendAdminUserEmailVerification,
 	resetAdminUserPassword,
 	restoreAdminUser,
+	revokeAdminEmailVerification,
+	updateAdminEmailVerificationBypass,
+	validateAdminPendingEmail,
 } from '@/features/admin/client/api';
 import { ADMIN_LIST_DEBOUNCE_MS } from '@/features/admin/client/components/filters';
 import {
@@ -45,6 +49,8 @@ import {
 	createAdminSuccessWithDetailRefreshFailureMessage,
 } from '@/features/admin/copy';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+
+import { type TLocale } from '@/shared/i18n/locale';
 
 import type { TAdminUserDetailConfirmAction } from './contracts';
 
@@ -66,6 +72,8 @@ export function useAdminUserDetailController(
 	const [message, setMessage] = useState<string | null>(initialData.message);
 
 	const [password, setPassword] = useState('');
+	const [emailVerificationLocale, setEmailVerificationLocale] =
+		useState<TLocale>('zh-CN');
 
 	const [confirmAction, setConfirmAction] =
 		useState<TAdminUserDetailConfirmAction>(null);
@@ -381,6 +389,59 @@ export function useAdminUserDetailController(
 			'账号数据已清空'
 		);
 	}, [adminCsrfToken, id, runAction]);
+
+	const handleEmailVerificationResend = useCallback(() => {
+		if (adminCsrfToken === undefined) {
+			return;
+		}
+		runAction(
+			() =>
+				resendAdminUserEmailVerification(
+					id,
+					emailVerificationLocale,
+					adminCsrfToken
+				),
+			'验证邮件已重新发送'
+		);
+	}, [adminCsrfToken, emailVerificationLocale, id, runAction]);
+
+	const handleEmailVerificationValidate = useCallback(() => {
+		if (adminCsrfToken === undefined) {
+			return;
+		}
+		runAction(
+			() => validateAdminPendingEmail(id, adminCsrfToken),
+			'待验证的邮箱已标记为已验证'
+		);
+	}, [adminCsrfToken, id, runAction]);
+
+	const handleEmailVerificationRevoke = useCallback(() => {
+		if (adminCsrfToken === undefined) {
+			return;
+		}
+		runAction(
+			() => revokeAdminEmailVerification(id, adminCsrfToken),
+			'邮箱验证已撤销'
+		);
+	}, [adminCsrfToken, id, runAction]);
+
+	const handleEmailVerificationBypassChange = useCallback(
+		(enabled: boolean) => {
+			if (adminCsrfToken === undefined) {
+				return;
+			}
+			runAction(
+				() =>
+					updateAdminEmailVerificationBypass(
+						id,
+						enabled,
+						adminCsrfToken
+					),
+				enabled ? '已人工通过邮箱验证' : '已撤销人工通过'
+			);
+		},
+		[adminCsrfToken, id, runAction]
+	);
 
 	const applySsoGrantData = useCallback((data: IAdminSsoUserGrantsData) => {
 		setSsoGrants(data.grants);
@@ -752,9 +813,14 @@ export function useAdminUserDetailController(
 		adminListHref,
 		confirmAction,
 		detail,
+		emailVerificationLocale,
 		handleClearUserData,
 		handleDeleteUserSessions,
 		handleDisableUser,
+		handleEmailVerificationBypassChange,
+		handleEmailVerificationResend,
+		handleEmailVerificationRevoke,
+		handleEmailVerificationValidate,
 		handleEnableUser,
 		handleNextSsoGrantPage,
 		handlePreviousSsoGrantPage,
@@ -775,6 +841,7 @@ export function useAdminUserDetailController(
 		password,
 		revokingSsoClientId,
 		setConfirmAction,
+		setEmailVerificationLocale,
 		setPassword,
 		ssoGrantPage,
 		ssoGrantPageInput,

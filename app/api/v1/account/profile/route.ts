@@ -116,7 +116,9 @@ export async function POST(request: NextRequest) {
 			import('@/features/account/server/useCases/updateProfile'),
 		]);
 
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}
@@ -208,9 +210,14 @@ export async function POST(request: NextRequest) {
 		auth.data.user.id,
 		readContentLocale(request)
 	);
+	const emailVerificationPolicyModule =
+		await import('@/features/account/emailVerification/server/policy');
+	const emailVerificationEnabled =
+		await emailVerificationPolicyModule.isEmailVerificationEnabled();
 
 	return createNoStoreJsonResponse({
 		csrf_token: result.csrfToken,
+		email_verification_enabled: emailVerificationEnabled,
 		feature_access: featureAccess,
 		has_password: auth.data.credential.password_set === 1,
 		password_must_change: auth.data.credential.password_must_change === 1,

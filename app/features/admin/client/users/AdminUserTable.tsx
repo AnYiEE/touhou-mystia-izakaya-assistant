@@ -8,7 +8,11 @@ import TimeAgo from '@/design/ui/components/timeAgo';
 import type { IAdminUserListData } from '@/features/account/contracts';
 import { AdminEmptyState } from '@/features/admin/client/components/feedback';
 import { AdminMutedText } from '@/features/admin/client/components/panels';
-import { AdminStatusBadge } from '@/features/admin/client/components/statusBadges';
+import {
+	AdminEmailVerificationStatusBadge,
+	AdminStatusBadge,
+	getAdminEmailVerificationStatus,
+} from '@/features/admin/client/components/statusBadges';
 import {
 	AdminEntityCell,
 	AdminTable,
@@ -48,6 +52,13 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
 					<AdminStatusBadge status={user.status} />
+				</AdminTableCell>
+				<AdminTableCell isNowrap>
+					<AdminEmailVerificationStatusBadge
+						status={getAdminEmailVerificationStatus(
+							user.email_verification
+						)}
+					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
 					<TimeAgo
@@ -100,6 +111,7 @@ const AdminUserTable = memo<IAdminUserTableProps>(function AdminUserTable({
 				<tr>
 					<AdminTableHeadCell>用户名</AdminTableHeadCell>
 					<AdminTableHeadCell>状态</AdminTableHeadCell>
+					<AdminTableHeadCell>邮箱验证</AdminTableHeadCell>
 					<AdminTableHeadCell>创建时间</AdminTableHeadCell>
 					<AdminTableHeadCell>最近登录</AdminTableHeadCell>
 					<AdminTableHeadCell className="text-right">

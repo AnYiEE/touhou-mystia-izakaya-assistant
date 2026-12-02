@@ -15,7 +15,7 @@ const ABOUT_MESSAGES_ZH_CN = {
 	'about.introduction.p2':
 		'{shortName}提供顾客图鉴（包括羁绊奖励和符卡效果查询）、搭配稀客和普客的料理套餐，以及料理（食谱）、酒水、食材、厨具、摆件、衣服、伙伴、货币、道具、唱片、垂钓收藏和徽章查询等功能，通过本网站（{url}）以及现在或未来可能提供的其他网站、计算机软件、移动应用程序或其他类似的产品和服务，为{shortName}用户（下文中称“玩家”或“您”）的游玩过程提供相关信息和帮助。',
 	'about.introduction.p3':
-		'{shortName}还提供账号系统，您可以通过注册账号来使用云备份套餐搭配数据、在多个设备间同步数据等功能。账号系统支持通过用户名和密码登录，并提供会话管理、密码修改、账号注销等基础账号功能。',
+		'{shortName}还提供账号系统，您可以通过注册账号来使用云备份套餐搭配数据、在多个设备间同步数据等功能。账号系统支持使用用户名和密码、已验证邮箱和密码或通行密钥登录，并提供邮箱验证、会话管理、密码修改、账号注销等基础功能。',
 	'about.introduction.p4':
 		'此外，{shortName}实现了轻量级单点登录（SSO）能力，允许外部应用或服务请求您的授权以获取您的{shortName}账号身份。您可以在授权页面自主决定是否授权；授权后可在账号设置中随时撤销已授予的授权。',
 	'about.introduction.p5':
@@ -26,16 +26,20 @@ const ABOUT_MESSAGES_ZH_CN = {
 		'以支持{shortName}的开发和维护。但请注意，该捐赠仅为您个人的自愿行为，并非面向公众的募捐，仅构成平等主体之间的民事赠与关系，不附带任何物质或其他回报。',
 	'about.introduction.title': '项目介绍',
 	'about.legal.account.cookie.p1':
-		'{shortName}使用必要的账号会话Cookie来维持您的登录状态和提供SSO授权流程中的安全上下文传递。登录状态可能在关闭浏览器后继续有效，请勿在共用设备上依赖关闭浏览器来退出账号。SSO相关的临时上下文Cookie会在授权完成后自动清除。',
+		'{shortName}使用必要的Cookie来维持登录状态、保障账号操作安全和支持SSO授权流程。登录状态可能在关闭浏览器后继续有效，请勿在共用设备上依赖关闭浏览器来退出账号。当您绑定、更换或移除邮箱时，系统也可能使用短期Cookie确认该操作由当前登录账号发起。SSO授权使用的临时Cookie会在流程结束后清除。',
 	'about.legal.account.cookie.title': 'Cookie与会话',
 	'about.legal.account.deletion.p1':
-		'您可以在登录后随时选择注销账号。注销后，您的用户名、密码哈希以及其他直接关联您个人身份的数据将被删除或不可逆地去标识化处理。您通过账号功能产生的套餐搭配数据等用户生成内容，如不涉及第三方权益或法定义务保留，也将在注销时一并清除。为履行网络安全法规定的日志留存义务以及防范安全事件的合理需要，部分服务器日志和经去标识化的安全记录可能会在法定期限内继续保留。',
+		'您可以在登录后随时选择注销账号。注销后，您的账号资料、已绑定的邮箱、登录凭证、登录状态以及其他直接关联您个人身份的数据将被删除或不可逆地去标识化处理。您通过账号功能产生的套餐搭配数据等用户生成内容，如不涉及第三方权益或法定义务保留，也将在注销时一并清除。',
+	'about.legal.account.deletion.p2':
+		'为履行网络安全法规定的日志留存义务以及防范安全事件的合理需要，部分服务器日志、邮箱发送记录和其他必要的安全记录可能会在法定期限内继续保留。',
 	'about.legal.account.deletion.title': '账号注销与数据留存',
 	'about.legal.account.minor.p1':
 		'{shortName}未对访问者年龄进行主动验证，亦不面向未成年人提供差异化服务。如您为未成年人，请在监护人知情并同意的前提下注册账号和使用本网站的各项功能（包括SSO授权和捐赠行为）。监护人应就未成年人使用本网站的行为承担指导和监督责任。',
 	'about.legal.account.minor.title': '未成年人保护',
 	'about.legal.account.register.p1':
-		'当您注册{shortName}账号时，您需要提供用户名和密码，也可以选择设置昵称。用户名和昵称将会公开显示，密码在服务器端仅存储其不可逆的哈希摘要。此外，系统会在您登录时自动生成会话标识，并记录账号的创建时间、最近登录时间、登录失败次数和账号状态等必要信息。上述信息的收集基于您自愿注册账号的同意行为，且为实现账号服务功能（包括身份验证、会话管理、安全防护和密码找回等）所必需。',
+		'当您注册{shortName}账号时，您需要提供用户名和密码，也可以选择设置昵称。当站点启用邮箱验证，或您主动绑定邮箱时，您还需要提供能够正常接收邮件的邮箱地址。用户名和昵称将会公开显示，邮箱地址不会公开显示，密码不会以明文保存。系统还会记录账号创建时间、最近登录时间、登录失败次数、账号状态等实现账号服务所必需的信息。上述信息用于身份验证、邮箱验证、维持登录状态、安全防护和防止服务滥用。我们基于您注册账号并同意本声明处理上述账号信息；当您提交邮箱请求验证时，我们基于上述目的处理该邮箱信息。',
+	'about.legal.account.register.p2':
+		'为向您发送邮箱验证邮件，我们会委托邮件服务提供方处理必要的邮箱地址和邮件内容。邮件服务提供方可能依据其服务条款记录邮件投递或链接访问情况。邮箱不会公开显示，也不会通过SSO提供给外部应用，也不会用于广告或营销。',
 	'about.legal.account.register.title': '账号注册与个人信息收集',
 	'about.legal.account.security.p1.prefix':
 		'您有责任妥善保管您的账号凭据（用户名和密码），并对通过您账号发生的所有活动负责。如您发现账号存在未经授权的使用或安全漏洞，请及时通过',
@@ -103,7 +107,7 @@ export const aboutMessages = {
 		'about.introduction.p2':
 			'{shortName} provides a guest encyclopedia (including bond rewards and spell card effects), meal pairings for special and normal guests, and lookups for foods (recipes), beverages, ingredients, cookers, decorations, clothes, partners, currency, items, records, fishing collectibles, and badges, offering information and help for {shortName} users (hereafter “players” or “you”) through this website ({url}) as well as other websites, computer software, mobile applications, or similar products and services that may be offered now or in the future.',
 		'about.introduction.p3':
-			'{shortName} also provides an account system: by registering an account, you can use cloud backups of meal pairing data and sync data across multiple devices. The account system supports username and password sign-in and provides basic account features such as session management, password changes, and account deletion.',
+			'{shortName} also provides an account system: by registering an account, you can use cloud backups of meal pairing data and sync data across multiple devices. The account system supports signing in using a username and password, a verified email address and password, or a passkey. It also provides email verification, session management, password changes, and account deletion.',
 		'about.introduction.p4':
 			'In addition, {shortName} implements lightweight single sign-on (SSO), allowing external applications or services to request your authorization to obtain your {shortName} account identity. You can decide whether to authorize on the consent page; after authorization, you can revoke granted authorizations at any time in your account settings.',
 		'about.introduction.p5':
@@ -114,17 +118,21 @@ export const aboutMessages = {
 			' to support the development and maintenance of {shortName}. Please note that this donation is a voluntary personal act, not a public fundraising campaign; it only constitutes a civil gift between equal parties and carries no material or other return.',
 		'about.introduction.title': 'About the project',
 		'about.legal.account.cookie.p1':
-			'{shortName} uses a necessary account session cookie to keep you signed in and to pass the security context during the SSO authorization flow. Your signed-in state may remain after you close the browser, so do not rely on closing the browser to sign out on a shared device. Temporary SSO context cookies are cleared automatically once authorization completes.',
+			'{shortName} uses necessary cookies to keep you signed in, secure account-related actions, and support the SSO authorization flow. Your signed-in state may remain after you close the browser, so do not rely on closing the browser to sign out on a shared device. When you add, change, or remove an email address, the system may also use a short-lived cookie to confirm that the action was initiated by the currently signed-in account. Temporary cookies used for SSO authorization are cleared after the flow ends.',
 		'about.legal.account.cookie.title': 'Cookies and sessions',
 		'about.legal.account.deletion.p1':
-			'You may delete your account at any time after signing in. After deletion, your username, password hash, and other data directly linked to your personal identity will be deleted or irreversibly de-identified. User-generated content produced through account features, such as meal pairing data, will also be cleared upon deletion unless it involves third-party rights or a legal retention obligation. To fulfill log retention obligations under cybersecurity law and to reasonably prevent security incidents, some server logs and de-identified security records may be retained within the statutory period.',
+			'You may delete your account at any time after signing in. After deletion, your account details, the email address linked to your account, your sign-in credentials, your signed-in state, and other data directly linked to your personal identity will be deleted or irreversibly de-identified. User-generated content produced through account features, such as meal pairing data, will also be cleared upon deletion unless it involves third-party rights or a legal retention obligation.',
+		'about.legal.account.deletion.p2':
+			'To fulfill log retention obligations under cybersecurity law and to reasonably prevent security incidents, some server logs, email delivery records, and other necessary security records may be retained within the statutory period.',
 		'about.legal.account.deletion.title':
 			'Account deletion and data retention',
 		'about.legal.account.minor.p1':
 			'{shortName} does not actively verify visitors’ age and does not provide differentiated services for minors. If you are a minor, please register an account and use the features of this website (including SSO authorization and donations) only with the knowledge and consent of your guardian. Guardians should provide guidance and supervision for minors’ use of this website.',
 		'about.legal.account.minor.title': 'Protection of minors',
 		'about.legal.account.register.p1':
-			'When you register a {shortName} account, you need to provide a username and password, and you may optionally set a nickname. The username and nickname will be publicly displayed; the password is stored on the server only as an irreversible hash digest. In addition, the system automatically generates a session identifier when you sign in and records necessary information such as the account creation time, last sign-in time, failed sign-in count, and account status. This information is collected based on your consent through voluntary registration and is necessary to provide account service functions (including authentication, session management, security protection, and password recovery).',
+			'When you register a {shortName} account, you need to provide a username and password, and you may optionally set a nickname. When email verification is enabled on the site or you choose to bind an email address, you will also need to provide an email address that can receive messages. Your username and nickname will be publicly displayed; your email address will not be publicly displayed; and your password will not be stored in plain text. The system also records necessary information for providing account services, such as the account creation time, last sign-in time, failed sign-in count, and account status. This information is used for authentication, email verification, maintaining your signed-in state, security protection, and preventing abuse of the service. We process the account information described above when you register an account and agree to this statement. If you submit an email address for verification, we process that email address for the purposes described above.',
+		'about.legal.account.register.p2':
+			'To send verification emails, we entrust an email delivery provider with processing the necessary email address and email content. The provider may record message delivery or link access information in accordance with its service terms. Your email address will not be publicly displayed, provided to external applications through SSO, or used for advertising or marketing.',
 		'about.legal.account.register.title':
 			'Account registration and personal information collection',
 		'about.legal.account.security.p1.prefix':
@@ -193,7 +201,7 @@ export const aboutMessages = {
 		'about.introduction.p2':
 			'{shortName}は、お客様図鑑（絆報酬やスペルカード効果の検索を含む）、レア客・一般客に合う料理セット、料理（レシピ）、お酒、食材、調理器具、置物、衣装、仲間、通貨、アイテム、レコード、釣りコレクション、バッジの検索などの機能を提供し、本サイト（{url}）および現在または将来提供される可能性のあるその他のウェブサイト、ソフトウェア、モバイルアプリ等を通じて、{shortName}のユーザー（以下「プレイヤー」または「あなた」）のプレイに情報とサポートを提供します。',
 		'about.introduction.p3':
-			'{shortName}はアカウントシステムも提供します。アカウントを登録すると、セットメニュー構成データのクラウドバックアップや複数端末間のデータ同期などを利用できます。アカウントシステムはユーザー名とパスワードでのログインに対応し、セッション管理、パスワード変更、アカウント削除などの基本機能を提供します。',
+			'{shortName}はアカウントシステムも提供します。アカウントを登録すると、セットメニュー構成データのクラウドバックアップや複数端末間のデータ同期などを利用できます。アカウントシステムは、ユーザー名とパスワード、認証済みメールアドレスとパスワード、またはパスキーによるログインに対応し、メールアドレス認証、セッション管理、パスワード変更、アカウント削除などの基本機能を提供します。',
 		'about.introduction.p4':
 			'さらに{shortName}は軽量なシングルサインオン（SSO）を実装しており、外部アプリやサービスがあなたの{shortName}アカウント身分の認可を要求できます。認可ページで承認するかどうかを自分で決められ、認可後はアカウント設定でいつでも解除できます。',
 		'about.introduction.p5':
@@ -204,16 +212,20 @@ export const aboutMessages = {
 			'ことで{shortName}の開発と保守を支援できます。ただし、この寄付はあなた個人の自発的な行為であり、公募ではなく、対等な当事者間の民事贈与にすぎず、いかなる物資やその他の見返りも伴いません。',
 		'about.introduction.title': 'プロジェクト紹介',
 		'about.legal.account.cookie.p1':
-			'{shortName}は、ログイン状態を維持し、SSO認可フローにおけるセキュリティコンテキストを受け渡すために、必要なアカウントセッションCookieを使用します。ログイン状態はブラウザを閉じた後も続く場合があります。共用端末では、ブラウザを閉じるだけに頼らず、使用後に必ずログアウトしてください。SSO関連の一時コンテキストCookieは認可完了後に自動的に削除されます。',
+			'{shortName}は、ログイン状態の維持、アカウント操作の安全性確保、SSO認可フローの支援のために必要なCookieを使用します。ログイン状態はブラウザを閉じた後も続く場合があります。共用端末では、ブラウザを閉じるだけに頼らず、使用後に必ずログアウトしてください。メールアドレスを登録、変更または削除する際には、現在ログインしているアカウントによる操作であることを確認するため、短期間のみ有効なCookieを使用する場合があります。SSO認可に使用する一時Cookieは、フロー終了後に削除されます。',
 		'about.legal.account.cookie.title': 'Cookieとセッション',
 		'about.legal.account.deletion.p1':
-			'ログイン後はいつでもアカウントを削除できます。削除後、ユーザー名、パスワードハッシュ、その他あなたの個人身分に直接関連するデータは削除または不可逆的に匿名化されます。アカウント機能を通じて生成されたセットメニュー構成データなどのユーザー生成コンテンツも、第三者の権益や法的な保存義務に関係しない限り、削除時にあわせて消去されます。サイバーセキュリティ法に定められたログ保存義務の履行およびセキュリティインシデント防止の合理的な必要のため、一部のサーバーログと匿名化されたセキュリティ記録は法定期間内保持される場合があります。',
+			'ログイン後はいつでもアカウントを削除できます。削除後、アカウント情報、登録済みのメールアドレス、ログイン情報、ログイン状態、その他あなたの個人情報に直接関連するデータは削除または不可逆的に匿名化されます。アカウント機能を通じて生成されたセットメニュー構成データなどのユーザー生成コンテンツも、第三者の権益や法的な保存義務に関係しない限り、削除時にあわせて消去されます。',
+		'about.legal.account.deletion.p2':
+			'サイバーセキュリティ法に定められたログ保存義務の履行およびセキュリティインシデント防止の合理的な必要のため、一部のサーバーログ、メール送信記録その他の必要なセキュリティ記録は、法定期間内保持される場合があります。',
 		'about.legal.account.deletion.title': 'アカウント削除とデータ保持',
 		'about.legal.account.minor.p1':
 			'{shortName}は訪問者の年齢を能動的に検証しておらず、未成年者向けの差別化サービスも提供していません。未成年の方は、保護者の知情と同意のもとでアカウントを登録し、本サイトの各機能（SSO認可や寄付を含む）をご利用ください。保護者は未成年者の本サイト利用について指導と監督の責任を負います。',
 		'about.legal.account.minor.title': '未成年者の保護',
 		'about.legal.account.register.p1':
-			'{shortName}のアカウントを登録する際は、ユーザー名とパスワードの提供が必要で、任意でニックネームを設定できます。ユーザー名とニックネームは公開表示され、パスワードはサーバー側で不可逆なハッシュ要約のみを保存します。また、ログイン時にセッション識別子を自動生成し、アカウント作成日時、最終ログイン日時、ログイン失敗回数、アカウント状態などの必要な情報を記録します。これらの情報の収集は、自発的なアカウント登録による同意に基づくものであり、アカウントサービス機能（認証、セッション管理、セキュリティ保護、パスワード再発行など）の実現に必要なものです。',
+			'{shortName}のアカウントを登録する際は、ユーザー名とパスワードの提供が必要で、任意でニックネームを設定できます。サイトでメールアドレス認証が有効な場合、またはご自身でメールアドレスを登録する場合は、メールを受信できるメールアドレスの提供も必要です。ユーザー名とニックネームは公開表示され、メールアドレスは公開表示されず、パスワードは平文では保存されません。システムは、アカウント作成日時、最終ログイン日時、ログイン失敗回数、アカウント状態など、アカウントサービス提供に必要な情報も記録します。これらの情報は、認証、メールアドレス認証、ログイン状態の維持、セキュリティ保護およびサービスの不正利用防止に使用されます。当サイトは、アカウント登録および本声明への同意に基づいて上記のアカウント情報を処理し、メールアドレスを送信して認証を依頼する場合には、当該メールアドレスを上記の目的で処理します。',
+		'about.legal.account.register.p2':
+			'認証メールを送信するため、必要なメールアドレスとメール本文の処理をメール配信事業者に委託します。メール配信事業者は、そのサービス規約や運用方針に基づき、メールの配信状況やリンクへのアクセス状況を記録する場合があります。メールアドレスは公開表示されず、SSOを通じて外部アプリに提供されることも、広告やマーケティングに利用されることもありません。',
 		'about.legal.account.register.title': 'アカウント登録と個人情報の収集',
 		'about.legal.account.security.p1.prefix':
 			'あなたはアカウント資格情報（ユーザー名とパスワード）を適切に保管し、あなたのアカウントを通じて行われるすべての活動に責任を負います。不正使用やセキュリティ上の脆弱性を発見した場合は、速やかに',
@@ -279,7 +291,7 @@ export const aboutMessages = {
 		'about.introduction.p2':
 			'{shortName}는 손님 도감(인연 보상과 스펠카드 효과 검색 포함), 희귀 손님과 일반 손님에 맞는 요리 세트, 그리고 요리(레시피), 음료, 재료, 조리도구, 장식품, 의상, 동료, 화폐, 아이템, 레코드, 낚시 컬렉션, 배지 검색 등의 기능을 제공하며, 본 사이트({url})와 현재 또는 앞으로 제공될 수 있는 기타 웹사이트, 소프트웨어, 모바일 앱 등을 통해 {shortName} 사용자(이하 “플레이어” 또는 “귀하”)의 플레이에 정보와 도움을 제공합니다.',
 		'about.introduction.p3':
-			'{shortName}는 또한 계정 시스템을 제공합니다. 계정을 등록하면 세트 메뉴 데이터의 클라우드 백업과 여러 기기 간 데이터 동기화 등을 사용할 수 있습니다. 계정 시스템은 사용자 이름과 비밀번호 로그인을 지원하고 세션 관리, 비밀번호 변경, 계정 삭제 등 기본 기능을 제공합니다.',
+			'{shortName}는 또한 계정 시스템을 제공합니다. 계정을 등록하면 세트 메뉴 데이터의 클라우드 백업과 여러 기기 간 데이터 동기화 등을 사용할 수 있습니다. 계정 시스템은 사용자 이름과 비밀번호, 인증된 이메일 주소와 비밀번호, 또는 패스키를 사용한 로그인을 지원하며, 이메일 인증, 세션 관리, 비밀번호 변경, 계정 삭제 등 기본 기능을 제공합니다.',
 		'about.introduction.p4':
 			'또한 {shortName}는 경량 싱글 사인온(SSO)을 구현하여 외부 앱이나 서비스가 귀하의 {shortName} 계정 신원에 대한 권한을 요청할 수 있습니다. 권한 페이지에서 승인 여부를 스스로 결정할 수 있으며, 승인 후에는 계정 설정에서 언제든지 권한을 철회할 수 있습니다.',
 		'about.introduction.p5':
@@ -290,16 +302,20 @@ export const aboutMessages = {
 			'로 {shortName}의 개발과 유지보수를 후원할 수 있습니다. 다만 이 후원은 귀하 개인의 자발적 행위이며 대중 모금이 아니고, 대등한 당사자 간의 민사 증여에 불과하며 어떠한 물질적 대가나 보답도 따르지 않습니다.',
 		'about.introduction.title': '프로젝트 소개',
 		'about.legal.account.cookie.p1':
-			'{shortName}는 로그인 상태를 유지하고 SSO 권한 흐름에서 보안 컨텍스트를 전달하기 위해 필요한 계정 세션 쿠키를 사용합니다. 로그인 상태는 브라우저를 닫은 후에도 유지될 수 있습니다. 공용 기기에서는 브라우저를 닫는 것에만 의존하지 말고 사용 후 반드시 로그아웃하세요. SSO 관련 임시 컨텍스트 쿠키는 권한 부여가 완료되면 자동으로 삭제됩니다.',
+			'{shortName}는 로그인 상태 유지, 계정 관련 작업의 보안 및 SSO 권한 부여 흐름 지원을 위해 필요한 쿠키를 사용합니다. 로그인 상태는 브라우저를 닫은 후에도 유지될 수 있습니다. 공용 기기에서는 브라우저를 닫는 것에만 의존하지 말고 사용 후 반드시 로그아웃하세요. 이메일 주소를 등록, 변경 또는 삭제할 때 현재 로그인한 계정에서 수행한 작업인지 확인하기 위해 단기간 유효한 쿠키를 사용할 수 있습니다. SSO 권한 부여에 사용되는 임시 쿠키는 흐름이 끝난 후 삭제됩니다.',
 		'about.legal.account.cookie.title': '쿠키와 세션',
 		'about.legal.account.deletion.p1':
-			'로그인 후 언제든지 계정을 삭제할 수 있습니다. 삭제 후에는 사용자 이름, 비밀번호 해시, 그 밖에 귀하의 개인 신원과 직접 연결된 데이터가 삭제되거나 되돌릴 수 없게 비식별화됩니다. 계정 기능을 통해 생성한 세트 메뉴 데이터 등 사용자 생성 콘텐츠도 제3자의 권익이나 법적 보존 의무와 관련되지 않는 한 삭제 시 함께 지워집니다. 사이버안전법이 정한 로그 보존 의무 이행과 보안 사고 방지를 위한 합리적 필요에 따라 일부 서버 로그와 비식별화된 보안 기록은 법정 기간 동안 보존될 수 있습니다.',
+			'로그인 후 언제든지 계정을 삭제할 수 있습니다. 삭제 후에는 계정 정보, 등록된 이메일 주소, 로그인 정보, 로그인 상태 및 그 밖에 귀하를 직접 식별할 수 있는 데이터가 삭제되거나 되돌릴 수 없게 비식별화됩니다. 계정 기능을 통해 생성한 세트 메뉴 데이터 등 사용자 생성 콘텐츠도 제3자의 권익이나 법적 보존 의무와 관련되지 않는 한 삭제 시 함께 지워집니다.',
+		'about.legal.account.deletion.p2':
+			'사이버안전법이 정한 로그 보존 의무 이행과 보안 사고 방지를 위한 합리적 필요에 따라 일부 서버 로그, 이메일 발송 기록 및 기타 필요한 보안 기록은 법정 기간 동안 보존될 수 있습니다.',
 		'about.legal.account.deletion.title': '계정 삭제와 데이터 보존',
 		'about.legal.account.minor.p1':
 			'{shortName}는 방문자의 연령을 능동적으로 검증하지 않으며 미성년자에게 차별화된 서비스를 제공하지 않습니다. 미성년자인 경우 보호자의 인지와 동의하에 계정을 등록하고 본 사이트의 기능(SSO 권한 부여와 후원 포함)을 사용해 주세요. 보호자는 미성년자의 본 사이트 이용에 대해 지도와 감독의 책임을 집니다.',
 		'about.legal.account.minor.title': '미성년자 보호',
 		'about.legal.account.register.p1':
-			'{shortName} 계정을 등록할 때는 사용자 이름과 비밀번호를 제공해야 하며, 선택적으로 닉네임을 설정할 수 있습니다. 사용자 이름과 닉네임은 공개 표시되며 비밀번호는 서버 측에 되돌릴 수 없는 해시 요약만 저장합니다. 또한 시스템은 로그인 시 세션 식별자를 자동 생성하고 계정 생성 시각, 최근 로그인 시각, 로그인 실패 횟수, 계정 상태 등 필요한 정보를 기록합니다. 이러한 정보 수집은 자발적 계정 등록에 따른 동의에 기반하며, 계정 서비스 기능(인증, 세션 관리, 보안 보호, 비밀번호 찾기 등) 구현에 필요합니다.',
+			'{shortName} 계정을 등록할 때는 사용자 이름과 비밀번호를 제공해야 하며, 선택적으로 닉네임을 설정할 수 있습니다. 사이트에서 이메일 인증이 활성화되어 있거나 이메일 주소 등록을 선택한 경우에는 이메일을 받을 수 있는 주소도 제공해야 합니다. 사용자 이름과 닉네임은 공개 표시되며 이메일 주소는 공개 표시되지 않고 비밀번호는 평문으로 저장되지 않습니다. 시스템은 계정 생성 시각, 최근 로그인 시각, 로그인 실패 횟수, 계정 상태 등 계정 서비스 제공에 필요한 정보도 기록합니다. 이러한 정보는 인증, 이메일 인증, 로그인 상태 유지, 보안 보호 및 서비스 남용 방지에 사용됩니다. 당사는 계정 등록 및 본 고지에 대한 동의를 바탕으로 위 계정 정보를 처리하며, 이메일 주소를 제출하여 인증을 요청하는 경우 해당 이메일 주소를 위 목적에 따라 처리합니다.',
+		'about.legal.account.register.p2':
+			'이메일 인증 메일을 보내기 위해 필요한 이메일 주소와 메일 내용의 처리를 이메일 발송 서비스 제공자에게 위탁합니다. 이메일 발송 서비스 제공자는 자체 서비스 약관과 운영 정책에 따라 메일 발송 상태 또는 링크 접속 정보를 기록할 수 있습니다. 이메일 주소는 공개되지 않으며 SSO를 통해 외부 앱에 제공되거나 광고 또는 마케팅에 사용되지 않습니다.',
 		'about.legal.account.register.title': '계정 등록과 개인정보 수집',
 		'about.legal.account.security.p1.prefix':
 			'귀하는 계정 자격 증명(사용자 이름과 비밀번호)을 잘 보관하고 귀하의 계정을 통해 발생하는 모든 활동에 책임이 있습니다. 계정의 무단 사용이나 보안 취약점을 발견하면 즉시 ',
@@ -364,7 +380,7 @@ export const aboutMessages = {
 		'about.introduction.p2':
 			'{shortName}提供顧客圖鑑（包括羈絆獎勵和符卡效果查詢）、搭配稀客和普客的料理套餐，以及料理（食譜）、酒水、食材、廚具、擺件、衣服、夥伴、貨幣、道具、唱片、垂釣收藏和徽章查詢等功能，透過本網站（{url}）以及現在或未來可能提供的其他網站、電腦軟體、行動應用程式或其他類似的產品和服務，為{shortName}使用者（下文中稱「玩家」或「您」）的遊玩過程提供相關資訊和幫助。',
 		'about.introduction.p3':
-			'{shortName}還提供帳號系統，您可以透過註冊帳號來使用雲端備份套餐搭配資料、在多個裝置間同步資料等功能。帳號系統支援透過使用者名稱和密碼登入，並提供工作階段管理、密碼修改、帳號註銷等基礎帳號功能。',
+			'{shortName}還提供帳號系統，您可以透過註冊帳號來使用雲端備份套餐搭配資料、在多個裝置間同步資料等功能。帳號系統支援使用使用者名稱和密碼、已驗證電子郵件和密碼，或通行金鑰登入，並提供電子郵件驗證、工作階段管理、密碼修改、帳號註銷等基礎功能。',
 		'about.introduction.p4':
 			'此外，{shortName}實現了輕量級單一登入（SSO）能力，允許外部應用程式或服務請求您的授權以取得您的{shortName}帳號身分。您可以在授權頁面自主決定是否授權；授權後可在帳號設定中隨時撤銷已授予的授權。',
 		'about.introduction.p5':
@@ -375,16 +391,20 @@ export const aboutMessages = {
 			'以支持{shortName}的開發和維護。但請注意，該捐贈僅為您個人的自願行為，並非面向公眾的募捐，僅構成平等主體之間的民事贈與關係，不附帶任何物質或其他回報。',
 		'about.introduction.title': '專案介紹',
 		'about.legal.account.cookie.p1':
-			'{shortName}使用必要的帳號工作階段Cookie來維持您的登入狀態和提供SSO授權流程中的安全情境傳遞。登入狀態可能在關閉瀏覽器後繼續有效，請勿在共用裝置上依賴關閉瀏覽器來登出帳號。SSO相關的臨時情境Cookie會在授權完成後自動清除。',
+			'{shortName}使用必要的Cookie來維持登入狀態、確保帳號操作安全及支援SSO授權流程。登入狀態可能在關閉瀏覽器後繼續有效，請勿在共用裝置上依賴關閉瀏覽器來登出帳號。當您綁定、更換或移除電子郵件時，系統也可能使用短期Cookie確認該操作是由目前登入的帳號執行。SSO授權使用的臨時Cookie會在流程結束後清除。',
 		'about.legal.account.cookie.title': 'Cookie與工作階段',
 		'about.legal.account.deletion.p1':
-			'您可以在登入後隨時選擇註銷帳號。註銷後，您的使用者名稱、密碼雜湊以及其他直接關聯您個人身分的資料將被刪除或不可逆地去識別化處理。您透過帳號功能產生的套餐搭配資料等使用者生成內容，如不涉及第三方權益或法定義務保留，也將在註銷時一併清除。為履行網路安全法規定的日誌留存義務以及防範安全事件的合理需要，部分伺服器日誌和經去識別化的安全記錄可能會在法定期限內繼續保留。',
+			'您可以在登入後隨時選擇註銷帳號。註銷後，您的帳號資料、已綁定的電子郵件、登入憑證、登入狀態以及其他直接關聯您個人身分的資料將被刪除或不可逆地去識別化處理。您透過帳號功能產生的套餐搭配資料等使用者生成內容，如不涉及第三方權益或法定義務保留，也將在註銷時一併清除。',
+		'about.legal.account.deletion.p2':
+			'為履行網路安全法規定的日誌留存義務以及防範安全事件的合理需要，部分伺服器日誌、電子郵件傳送記錄和其他必要的安全記錄可能會在法定期限內繼續保留。',
 		'about.legal.account.deletion.title': '帳號註銷與資料留存',
 		'about.legal.account.minor.p1':
 			'{shortName}未對訪問者年齡進行主動驗證，亦不面向未成年人提供差異化服務。如您為未成年人，請在監護人知情並同意的前提下註冊帳號和使用本網站的各項功能（包括SSO授權和捐贈行為）。監護人應就未成年人使用本網站的行為承擔指導和監督責任。',
 		'about.legal.account.minor.title': '未成年人保護',
 		'about.legal.account.register.p1':
-			'當您註冊{shortName}帳號時，您需要提供使用者名稱和密碼，也可以選擇設定暱稱。使用者名稱和暱稱將會公開顯示，密碼在伺服器端僅儲存其不可逆的雜湊摘要。此外，系統會在您登入時自動產生工作階段識別碼，並記錄帳號的建立時間、最近登入時間、登入失敗次數和帳號狀態等必要資訊。上述資訊的收集基於您自願註冊帳號的同意行為，且為實現帳號服務功能（包括身分驗證、工作階段管理、安全防護和密碼找回等）所必需。',
+			'當您註冊{shortName}帳號時，您需要提供使用者名稱和密碼，也可以選擇設定暱稱。當網站啟用電子郵件驗證，或您主動綁定電子郵件時，您還需要提供能夠正常接收郵件的電子郵件地址。使用者名稱和暱稱將會公開顯示，電子郵件地址不會公開顯示，密碼不會以明文保存。系統還會記錄帳號建立時間、最近登入時間、登入失敗次數、帳號狀態等提供帳號服務所必需的資訊。上述資訊用於身分驗證、電子郵件驗證、維持登入狀態、安全防護和防止服務濫用。我們基於您註冊帳號並同意本聲明處理上述帳號資訊；當您提交電子郵件請求驗證時，我們基於上述目的處理該電子郵件資訊。',
+		'about.legal.account.register.p2':
+			'為向您傳送驗證郵件，我們會委託電子郵件服務提供者處理必要的電子郵件地址和郵件內容。電子郵件服務提供者可能依其服務條款記錄郵件傳送或連結存取情況。電子郵件不會公開顯示，也不會透過SSO提供給外部應用程式，亦不會用於廣告或行銷。',
 		'about.legal.account.register.title': '帳號註冊與個人資訊收集',
 		'about.legal.account.security.p1.prefix':
 			'您有責任妥善保管您的帳號憑據（使用者名稱和密碼），並對透過您帳號發生的所有活動負責。如您發現帳號存在未經授權的使用或安全漏洞，請及時透過',

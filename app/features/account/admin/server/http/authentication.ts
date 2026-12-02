@@ -22,7 +22,9 @@ export async function authenticateAdminFromRequest(request: NextRequest) {
 		};
 	}
 
-	const accountAuthResult = await authenticateAccountFromRequest(request);
+	const accountAuthResult = await authenticateAccountFromRequest(request, {
+		allowEmailVerificationRequired: true,
+	});
 	if (
 		accountAuthResult.status === 'ok' &&
 		checkAdminUserIdAuthorized(accountAuthResult.data.user.id)

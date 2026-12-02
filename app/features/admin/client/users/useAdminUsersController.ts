@@ -15,6 +15,7 @@ import { accountStore } from '@/features/account/client/state/accountStore';
 import type {
 	IAdminMeData,
 	IAdminUserListData,
+	TAdminEmailVerificationStatus,
 } from '@/features/account/contracts';
 import {
 	fetchAdminMe,
@@ -60,6 +61,9 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 	const [query, setQuery] = useState(initialData.query);
 	const [queryInput, setQueryInput] = useState(initialData.query);
 	const [status, setStatus] = useState<TUserStatus | ''>(initialData.status);
+	const [emailVerificationStatus, setEmailVerificationStatus] = useState<
+		TAdminEmailVerificationStatus | ''
+	>(initialData.emailVerificationStatus);
 	const [username, setUsername] = useState('');
 	const [isAdminActionLoading, setIsAdminActionLoading] = useState(false);
 	const [isUsersLoading, setIsUsersLoading] = useState(false);
@@ -105,6 +109,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 				page: overridePage ?? page,
 				query: overrideQuery ?? query,
 				status,
+				verificationStatus: emailVerificationStatus,
 			})
 				.then((result) => {
 					if (refreshUsersRequestIdRef.current !== requestId) {
@@ -145,7 +150,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 					setIsUsersLoading(false);
 				});
 		},
-		[page, query, status]
+		[emailVerificationStatus, page, query, status]
 	);
 
 	const checkAdminAuth = useCallback(() => {
@@ -314,6 +319,14 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		setStatus(value);
 	}, []);
 
+	const handleEmailVerificationStatusAction = useCallback(
+		(value: TAdminEmailVerificationStatus | '') => {
+			setPage(1);
+			setEmailVerificationStatus(value);
+		},
+		[]
+	);
+
 	const handleRefreshPress = useCallback(() => {
 		const nextQuery = queryInput;
 
@@ -409,6 +422,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 				setQueryInput(initialData.query);
 			}
 			setStatus(initialData.status);
+			setEmailVerificationStatus(initialData.emailVerificationStatus);
 			setIsUsersLoading(false);
 
 			if (initialData.admin !== null) {
@@ -421,6 +435,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		cancelPendingQuerySync,
 		initialData.admin,
 		initialData.authStatus,
+		initialData.emailVerificationStatus,
 		initialData.message,
 		initialData.page,
 		initialData.query,
@@ -479,7 +494,12 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 			return;
 		}
 
-		const nextHref = getAdminListHref({ page, query, status });
+		const nextHref = getAdminListHref({
+			emailVerificationStatus,
+			page,
+			query,
+			status,
+		});
 		const currentHref = `${location.pathname}${location.search}`;
 
 		if (currentHref === nextHref) {
@@ -493,7 +513,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		return () => {
 			clearTimeout(timeoutId);
 		};
-	}, [isAdminListPath, page, query, router, status]);
+	}, [emailVerificationStatus, isAdminListPath, page, query, router, status]);
 
 	useEffect(() => {
 		setPageInput(String(page));
@@ -625,6 +645,8 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		admin,
 		adminAuthStatus,
 		checkAdminAuth,
+		emailVerificationStatus,
+		handleEmailVerificationStatusAction,
 		handleLeaveUserList,
 		handleLogin,
 		handleLogout,

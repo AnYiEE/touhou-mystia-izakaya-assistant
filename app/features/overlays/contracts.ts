@@ -1,5 +1,6 @@
 export type TOverlayId =
 	| 'account.data-manager'
+	| 'account.email-verification-required'
 	| 'account.legal'
 	| 'account.legal-required'
 	| 'account.logout-recovery'

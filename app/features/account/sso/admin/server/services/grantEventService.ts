@@ -1,12 +1,12 @@
 import { type TSsoActorType } from '@/domain/account/contracts';
 
 import type {
-	IAccountUserProfile,
+	IAccountUserSummary,
 	IAdminSsoGrantEventListData,
 	IAdminSsoGrantEventRecord,
 	TAdminSsoGrantEvent,
 } from '@/features/account/contracts';
-import { createAccountUserProfile } from '@/features/account/server/presentation/user';
+import { createAccountUserSummary } from '@/features/account/server/presentation/user';
 import {
 	type IAdminSsoGrantEventListOptions as IRepositoryAdminSsoGrantEventListOptions,
 	cleanupSsoGrantEvents,
@@ -79,9 +79,9 @@ function checkListOptions(options: IAdminSsoGrantEventListOptions) {
 	);
 }
 
-function createNullableUserProfile(
+function createNullableUserSummary(
 	event: Awaited<ReturnType<typeof listAdminSsoGrantEvents>>['events'][number]
-): IAccountUserProfile | null {
+): IAccountUserSummary | null {
 	if (
 		event.user_id === null ||
 		event.user_created_at === null ||
@@ -95,7 +95,7 @@ function createNullableUserProfile(
 		return null;
 	}
 
-	return createAccountUserProfile({
+	return createAccountUserSummary({
 		created_at: event.user_created_at,
 		id: event.user_id,
 		last_login_at: event.user_last_login_at,
@@ -136,7 +136,7 @@ function createGrantEventRecord(
 		event: event.event,
 		id: event.event_id,
 		reason: event.reason,
-		user: createNullableUserProfile(event),
+		user: createNullableUserSummary(event),
 	};
 }
 

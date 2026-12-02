@@ -44,6 +44,9 @@ export default function LegalStatement() {
 				<p className="indent-8">
 					{t('about.legal.account.register.p1', { shortName })}
 				</p>
+				<p className="indent-8">
+					{t('about.legal.account.register.p2')}
+				</p>
 
 				<Heading as="h3">
 					{t('about.legal.account.security.title')}
@@ -79,6 +82,9 @@ export default function LegalStatement() {
 				</Heading>
 				<p className="indent-8">
 					{t('about.legal.account.deletion.p1')}
+				</p>
+				<p className="indent-8">
+					{t('about.legal.account.deletion.p2')}
 				</p>
 
 				<Heading as="h3">

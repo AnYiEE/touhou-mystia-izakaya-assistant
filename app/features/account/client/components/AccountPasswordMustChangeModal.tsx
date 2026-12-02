@@ -538,7 +538,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									/>
 								</div>
 								<div className="min-w-0 space-y-1">
-									<p className="truncate text-base font-medium leading-none">
+									<p className="truncate text-base font-medium leading-5">
 										{effectiveUser?.username ??
 											t(
 												'account.manager.passwordChange.currentAccount'

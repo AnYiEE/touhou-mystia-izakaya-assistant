@@ -169,6 +169,8 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.logoutRecovery.title': '同步尚未完成',
 	'account.manager.accountDeleteFailed': '删除账号失败',
 	'account.manager.auth.loginAction': '登录账号',
+	'account.manager.auth.loginIdentifierLabel': '用户名或邮箱',
+	'account.manager.auth.loginIdentifierPlaceholder': '输入用户名或邮箱',
 	'account.manager.auth.loginTab': '登录',
 	'account.manager.auth.nicknamePlaceholder': '设置显示名称',
 	'account.manager.auth.passkeyContinue': '使用通行密钥继续',
@@ -703,6 +705,9 @@ export const accountMessages = {
 		'account.logoutRecovery.title': 'Sync is incomplete',
 		'account.manager.accountDeleteFailed': 'Failed to delete the account',
 		'account.manager.auth.loginAction': 'Sign in',
+		'account.manager.auth.loginIdentifierLabel': 'Username or email',
+		'account.manager.auth.loginIdentifierPlaceholder':
+			'Enter your username or email',
 		'account.manager.auth.loginTab': 'Sign in',
 		'account.manager.auth.nicknamePlaceholder': 'Set a display name',
 		'account.manager.auth.passkeyContinue': 'Continue with a passkey',
@@ -1272,6 +1277,10 @@ export const accountMessages = {
 		'account.logoutRecovery.title': '同期が完了していません',
 		'account.manager.accountDeleteFailed': 'アカウントの削除に失敗しました',
 		'account.manager.auth.loginAction': 'ログイン',
+		'account.manager.auth.loginIdentifierLabel':
+			'ユーザー名またはメールアドレス',
+		'account.manager.auth.loginIdentifierPlaceholder':
+			'ユーザー名またはメールアドレスを入力',
 		'account.manager.auth.loginTab': 'ログイン',
 		'account.manager.auth.nicknamePlaceholder': '表示名を設定',
 		'account.manager.auth.passkeyContinue': 'パスキーで続行',
@@ -1842,6 +1851,9 @@ export const accountMessages = {
 		'account.logoutRecovery.title': '동기화가 완료되지 않았습니다',
 		'account.manager.accountDeleteFailed': '계정 삭제 실패',
 		'account.manager.auth.loginAction': '로그인',
+		'account.manager.auth.loginIdentifierLabel': '사용자 이름 또는 이메일',
+		'account.manager.auth.loginIdentifierPlaceholder':
+			'사용자 이름 또는 이메일 입력',
 		'account.manager.auth.loginTab': '로그인',
 		'account.manager.auth.nicknamePlaceholder': '표시 이름 설정',
 		'account.manager.auth.passkeyContinue': '패스키로 계속',
@@ -2392,6 +2404,9 @@ export const accountMessages = {
 		'account.logoutRecovery.title': '同步尚未完成',
 		'account.manager.accountDeleteFailed': '刪除帳號失敗',
 		'account.manager.auth.loginAction': '登入帳號',
+		'account.manager.auth.loginIdentifierLabel': '使用者名稱或電子郵件',
+		'account.manager.auth.loginIdentifierPlaceholder':
+			'輸入使用者名稱或電子郵件',
 		'account.manager.auth.loginTab': '登入',
 		'account.manager.auth.nicknamePlaceholder': '設定顯示名稱',
 		'account.manager.auth.passkeyContinue': '使用通行密鑰繼續',

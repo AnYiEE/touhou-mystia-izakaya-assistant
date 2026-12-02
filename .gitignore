@@ -2,7 +2,7 @@
 .*cache
 .DS_Store
 /.playwright-cli/
-/.tmp/
+/.tmp*/
 
 # next.js
 /.next/

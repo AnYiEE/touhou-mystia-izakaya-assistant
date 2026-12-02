@@ -102,7 +102,7 @@ export default memo<IAuthorizePanelProps>(function SsoAuthorizePanel({
 					>
 						<FontAwesomeIcon icon={icon} className="w-4" />
 					</div>
-					<div className="min-w-0 space-y-1">
+					<div className="min-w-0">
 						<h1 className="break-words text-xl font-semibold leading-7 text-foreground-900">
 							{title ?? t('account.sso.panelTitle')}
 						</h1>
@@ -130,7 +130,9 @@ export const SsoAuthorizeNotice = memo<IAuthorizeNoticeProps>(
 					toneClassNames[tone].notice
 				)}
 			>
-				<FontAwesomeIcon icon={icon} className="mt-1 w-4 shrink-0" />
+				<span className="flex h-6 w-4 shrink-0 items-center justify-center">
+					<FontAwesomeIcon icon={icon} className="w-4" />
+				</span>
 				<p>{children}</p>
 			</div>
 		);

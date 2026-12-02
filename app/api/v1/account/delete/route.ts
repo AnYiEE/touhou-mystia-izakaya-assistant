@@ -49,7 +49,9 @@ export async function DELETE(request: NextRequest) {
 		import('@/features/account/server/auth/accountCsrf'),
 		import('@/features/account/server/auth/sessionLifecycle'),
 	]);
-	const auth = await authModule.authenticateAccountFromRequest(request);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowEmailVerificationRequired: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}

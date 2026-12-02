@@ -40,6 +40,7 @@ async function createAccountAnonymousInitialData(
 ): Promise<TAccountMeResponse> {
 	return {
 		csrf_token: null,
+		email_verification_enabled: false,
 		feature_access: await presentAnonymousFeatureAccess(locale),
 		featureEnabled: true,
 		has_password: false,
@@ -68,12 +69,19 @@ export async function readAccountFeatureInitialData(
 			return null;
 		}
 
-		const [sessionsModule, ssoModule, credentialsModule] =
-			await Promise.all([
-				import('./persistence/repositories/sessions'),
-				import('@/features/account/sso/server/grants'),
-				import('@/features/account/webauthn/server/persistence/credentials'),
-			]);
+		const [
+			credentialsModule,
+			emailVerificationPresentationModule,
+			emailVerificationRepositoryModule,
+			sessionsModule,
+			ssoModule,
+		] = await Promise.all([
+			import('@/features/account/webauthn/server/persistence/credentials'),
+			import('@/features/account/emailVerification/server/presentation'),
+			import('@/features/account/emailVerification/server/repository'),
+			import('./persistence/repositories/sessions'),
+			import('@/features/account/sso/server/grants'),
+		]);
 		const auth = await authenticateAccountFromRequestWithTransaction(
 			request,
 			async (trx, authenticatedAccount) => {
@@ -91,11 +99,22 @@ export async function readAccountFeatureInitialData(
 						authenticatedAccount.user.id,
 						contentLocale
 					);
+				const emailVerificationRecentSend =
+					await emailVerificationRepositoryModule.getLatestUserEmailVerificationSendForUserInTransaction(
+						trx,
+						authenticatedAccount.user.id
+					);
+				const emailVerificationPolicy =
+					await emailVerificationRepositoryModule.getEmailVerificationPolicyInTransaction(
+						trx
+					);
 				if (
 					authenticatedAccount.credential.password_must_change === 1
 				) {
 					return {
 						credentials: null,
+						emailVerificationPolicy,
+						emailVerificationRecentSend,
 						featureAccess,
 						grantRecords: null,
 						sessionRecords: null,
@@ -121,13 +140,18 @@ export async function readAccountFeatureInitialData(
 
 				return {
 					credentials,
+					emailVerificationPolicy,
+					emailVerificationRecentSend,
 					featureAccess,
 					grantRecords,
 					sessionRecords,
 					stateSnapshot,
 				};
 			},
-			true
+			{
+				allowEmailVerificationRequired: true,
+				allowPasswordMustChange: true,
+			}
 		);
 		if (auth.status === 'error') {
 			return auth.message === 'unauthorized'
@@ -146,6 +170,8 @@ export async function readAccountFeatureInitialData(
 
 		const {
 			credentials,
+			emailVerificationPolicy,
+			emailVerificationRecentSend,
 			featureAccess,
 			grantRecords,
 			sessionRecords,
@@ -153,6 +179,11 @@ export async function readAccountFeatureInitialData(
 		} = auth.result;
 		const account = createAccountMeInitialData({
 			credential: stateSnapshot.credential,
+			emailVerificationEnabled: emailVerificationPolicy.enabled === 1,
+			emailVerificationRecentSend:
+				emailVerificationPresentationModule.createAccountEmailVerificationRecentSend(
+					emailVerificationRecentSend
+				),
 			featureAccess,
 			records: stateSnapshot.records,
 			sessionTokenHash: auth.data.sessionTokenHash,
@@ -177,11 +208,7 @@ export async function readAccountFeatureInitialData(
 		const sessions = {
 			rendered_at: Date.now(),
 			sessions: sessionRecords.map((session) =>
-				createAccountSessionRecord(
-					session,
-					auth.data.session.id,
-					contentLocale
-				)
+				createAccountSessionRecord(session, auth.data.session.id)
 			),
 			user_id: auth.data.user.id,
 		} satisfies IAccountSessionInitialData;

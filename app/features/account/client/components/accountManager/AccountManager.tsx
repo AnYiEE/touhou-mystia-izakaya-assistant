@@ -19,7 +19,10 @@ import AccountWorkspaceAdoptionPanel from '@/features/account/client/components/
 import { ACCOUNT_MODAL_CLASS_NAMES } from '@/features/account/client/components/accountModalSpacing';
 import { getAccountClientErrorMessage } from '@/features/account/client/errorMessage';
 import { accountMessages } from '@/features/account/client/messages';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	checkAccountEmailVerificationRequired,
+} from '@/features/account/client/state/accountStore';
 import { type TAccountAuthPurpose } from '@/features/account/client/workspace/authContracts';
 import { accountWorkspacePendingAuthStore } from '@/features/account/client/workspace/authRuntime';
 import { workspaceStore } from '@/features/account/client/workspace/workspaceStore';
@@ -28,6 +31,7 @@ import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
 } from '@/features/account/constants';
+import AccountEmailVerificationPanel from '@/features/account/emailVerification/client/AccountEmailVerificationPanel';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { useFeatureModuleAccess } from '@/features/featureAccess/client/useFeatureModuleAccess';
 import { featureAccessMessages } from '@/features/featureAccess/messages';
@@ -83,6 +87,10 @@ export default memo<IProps>(function AccountManager({
 
 	const bootstrapStatus = accountStore.shared.bootstrapStatus.use();
 	const csrfToken = accountStore.shared.csrfToken.use();
+	const emailVerificationGateOpen =
+		accountStore.shared.emailVerificationGateOpen.use();
+	const emailVerificationEnabled =
+		accountStore.shared.emailVerificationEnabled.use();
 	const hasPassword = accountStore.shared.hasPassword.use();
 	const lastError = accountStore.shared.sync.lastError.use();
 	const passwordMustChange = accountStore.shared.passwordMustChange.use();
@@ -159,10 +167,17 @@ export default memo<IProps>(function AccountManager({
 		setIsSubmitting,
 		setMessage,
 	} satisfies IAccountActionController;
+	const accountAccessBlocked =
+		passwordMustChange ||
+		checkAccountEmailVerificationRequired(
+			user,
+			emailVerificationEnabled,
+			emailVerificationGateOpen
+		);
 	const passkeyController = useAccountPasskeys({
+		accountAccessBlocked,
 		controller: actionController,
 		csrfToken,
-		passwordMustChange,
 		user,
 		vibrate,
 		webauthnInitialData,
@@ -187,19 +202,19 @@ export default memo<IProps>(function AccountManager({
 		vibrate,
 	});
 	const sessionsController = useAccountSessions({
+		accountAccessBlocked,
 		bootstrapStatus,
 		controller: actionController,
 		csrfToken,
-		passwordMustChange,
 		sessionInitialData,
 		user,
 		vibrate,
 	});
 	const ssoGrantsController = useAccountSsoGrants({
+		accountAccessBlocked,
 		bootstrapStatus,
 		controller: actionController,
 		csrfToken,
-		passwordMustChange,
 		sessionListUpdatedAtRef: sessionsController.sessionListUpdatedAtRef,
 		setAccountSessions: sessionsController.setAccountSessions,
 		setAccountSessionsUserId: sessionsController.setAccountSessionsUserId,
@@ -352,7 +367,7 @@ export default memo<IProps>(function AccountManager({
 					: t('account.manager.ui.ariaManage')
 			}
 			tabIndex={-1}
-			className="space-y-4 rounded-small px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+			className="min-w-0 max-w-full space-y-4 rounded-small px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 		>
 			<Heading
 				as="h2"
@@ -383,8 +398,8 @@ export default memo<IProps>(function AccountManager({
 					}
 				/>
 			) : (
-				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-					<div className="space-y-4">
+				<div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+					<div className="min-w-0 space-y-4">
 						<AccountProfileSummary
 							accountStatusDescription={accountStatusDescription}
 							accountStatusMessage={accountStatusMessage}
@@ -393,6 +408,13 @@ export default memo<IProps>(function AccountManager({
 							passwordMustChange={passwordMustChange}
 							user={user}
 						/>
+						{!passwordMustChange && emailVerificationEnabled && (
+							<AccountEmailVerificationPanel
+								csrfToken={csrfToken}
+								hasPassword={hasPassword}
+								user={user}
+							/>
+						)}
 						{!passwordMustChange && (
 							<AccountPasskeysPanel
 								{...passkeyController}

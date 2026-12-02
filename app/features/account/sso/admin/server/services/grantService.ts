@@ -9,7 +9,7 @@ import type {
 import { findUserById } from '@/features/account/server/persistence/repositories/users';
 import {
 	checkUserStatus,
-	createAccountUserProfile,
+	createAccountUserSummary,
 } from '@/features/account/server/presentation/user';
 import { type TSsoAdminClientStatusFilter } from '@/features/account/sso/server/persistence/clients';
 import {
@@ -192,7 +192,7 @@ function createAdminSsoGrantListData(
 			},
 			created_at: grant.grant_created_at,
 			updated_at: grant.grant_updated_at,
-			user: createAccountUserProfile({
+			user: createAccountUserSummary({
 				created_at: grant.user_created_at,
 				id: grant.user_id,
 				last_login_at: grant.user_last_login_at,
@@ -240,7 +240,7 @@ export async function listAdminSsoClientUsers(
 			grants: grants.map((grant) => ({
 				created_at: grant.grant_created_at,
 				updated_at: grant.grant_updated_at,
-				user: createAccountUserProfile({
+				user: createAccountUserSummary({
 					created_at: grant.user_created_at,
 					id: grant.user_id,
 					last_login_at: grant.user_last_login_at,

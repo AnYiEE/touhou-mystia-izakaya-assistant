@@ -1,5 +1,7 @@
 import { type TUserStatus } from '@/domain/account/contracts';
 
+import type { TAdminEmailVerificationStatus } from '@/features/account/contracts';
+
 import type { IAdminListLocationState } from './contracts';
 
 export interface IAdminLocationState {
@@ -10,11 +12,13 @@ export interface IAdminLocationState {
 	clientId?: string;
 	clientStatus?: string;
 	endTime?: number;
+	emailVerificationStatus?: TAdminEmailVerificationStatus | '';
 	event?: string;
 	grant?: '' | 'has' | 'none';
 	page?: number;
 	query?: string;
 	scope?: string;
+	sendStatus?: '' | 'failed' | 'succeeded';
 	startTime?: number;
 	status?: string;
 	targetId?: string;
@@ -46,9 +50,26 @@ export function getAdminListStatusFromSearchValue(
 	}
 }
 
+export function getAdminEmailVerificationStatusFromSearchValue(
+	value: string | null
+): TAdminEmailVerificationStatus | '' {
+	switch (value) {
+		case 'admin':
+		case 'pending':
+		case 'unverified':
+		case 'verified':
+			return value;
+		default:
+			return '';
+	}
+}
+
 function createAdminListSearchParams({
+	emailVerificationStatus,
 	page,
 	query,
+	returnTo,
+	sendStatus,
 	status,
 }: IAdminListLocationState) {
 	const params = new URLSearchParams();
@@ -61,6 +82,18 @@ function createAdminListSearchParams({
 	}
 	if (status !== '') {
 		params.set('status', status);
+	}
+	if (
+		emailVerificationStatus !== undefined &&
+		emailVerificationStatus !== ''
+	) {
+		params.set('verification_status', emailVerificationStatus);
+	}
+	if (returnTo !== undefined) {
+		params.set('return_to', returnTo);
+	}
+	if (sendStatus !== undefined && sendStatus !== '') {
+		params.set('send_status', sendStatus);
 	}
 
 	return params;
@@ -131,6 +164,12 @@ function createAdminSearchParams(state: IAdminLocationState) {
 	setTrimmedSearchParam(params, 'actor_type', state.actorType);
 	setTrimmedSearchParam(params, 'target_id', state.targetId);
 	setTrimmedSearchParam(params, 'target_type', state.targetType);
+	setTrimmedSearchParam(
+		params,
+		'verification_status',
+		state.emailVerificationStatus
+	);
+	setTrimmedSearchParam(params, 'send_status', state.sendStatus);
 
 	return params;
 }

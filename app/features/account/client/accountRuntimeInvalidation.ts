@@ -1,3 +1,4 @@
+import { isNullableNonNegativeSafeInteger } from '@/shared/utilities/numbers/check';
 import { checkIsRecord } from '@/shared/utilities/objects/checkIsRecord';
 
 import { createAccountClientId } from './clientId';
@@ -13,6 +14,8 @@ export type TAccountRuntimeInvalidationReason =
 	| 'account-deleted'
 	| 'account-disabled'
 	| 'credential-changed'
+	| 'email-verification-acknowledged'
+	| 'email-verification-changed'
 	| 'login'
 	| 'logout'
 	| 'logout-all'
@@ -21,8 +24,9 @@ export type TAccountRuntimeInvalidationReason =
 	| 'session-expired'
 	| 'workspace-owner-changed';
 
-interface IAccountRuntimeSignalRecord {
+export interface IAccountRuntimeSignalRecord {
 	createdAt: number;
+	email_verification_revision: number | null;
 	operationId: string;
 	reason: TAccountRuntimeInvalidationReason;
 	state_epoch: number;
@@ -40,6 +44,8 @@ const ACCOUNT_RUNTIME_INVALIDATION_REASON_SET =
 		'account-deleted',
 		'account-disabled',
 		'credential-changed',
+		'email-verification-acknowledged',
+		'email-verification-changed',
 		'login',
 		'logout',
 		'logout-all',
@@ -67,12 +73,14 @@ export function createAccountRuntimeSignalKey(userId: string) {
 
 export function createAccountRuntimeSignalRecord({
 	createdAt,
+	emailVerificationRevision = null,
 	operationId,
 	reason,
 	stateEpoch,
 	userId,
 }: {
 	createdAt: number;
+	emailVerificationRevision?: number | null;
 	operationId: string;
 	reason: TAccountRuntimeInvalidationReason;
 	stateEpoch: number;
@@ -80,6 +88,7 @@ export function createAccountRuntimeSignalRecord({
 }): IAccountRuntimeSignalRecord {
 	return {
 		createdAt,
+		email_verification_revision: emailVerificationRevision,
 		operationId,
 		reason,
 		state_epoch: stateEpoch,
@@ -114,6 +123,7 @@ export function parseAccountRuntimeSignal({
 
 	const {
 		createdAt,
+		email_verification_revision: emailVerificationRevisionValue,
 		operationId,
 		reason,
 		state_epoch: stateEpoch,
@@ -130,6 +140,9 @@ export function parseAccountRuntimeSignal({
 		) ||
 		!Number.isSafeInteger(stateEpoch) ||
 		(stateEpoch as number) < 0 ||
+		!isNullableNonNegativeSafeInteger(emailVerificationRevisionValue) ||
+		(reason === 'email-verification-acknowledged' &&
+			emailVerificationRevisionValue === null) ||
 		!Number.isSafeInteger(createdAt) ||
 		(createdAt as number) >
 			now + ACCOUNT_RUNTIME_SIGNAL_FUTURE_TOLERANCE_MS ||
@@ -141,6 +154,7 @@ export function parseAccountRuntimeSignal({
 
 	return createAccountRuntimeSignalRecord({
 		createdAt: createdAt as number,
+		emailVerificationRevision: emailVerificationRevisionValue,
 		operationId,
 		reason: reason as TAccountRuntimeInvalidationReason,
 		stateEpoch: stateEpoch as number,
@@ -190,10 +204,12 @@ export function consumeAccountRuntimeInvalidationOperation(
 }
 
 export function publishAccountRuntimeInvalidation({
+	emailVerificationRevision = null,
 	reason,
 	stateEpoch,
 	userId,
 }: {
+	emailVerificationRevision?: number | null;
 	reason: TAccountRuntimeInvalidationReason;
 	stateEpoch: number;
 	userId: string;
@@ -202,6 +218,7 @@ export function publishAccountRuntimeInvalidation({
 	const createdAt = Date.now();
 	const signal = createAccountRuntimeSignalRecord({
 		createdAt,
+		emailVerificationRevision,
 		operationId: mutationId,
 		reason,
 		stateEpoch,
@@ -217,6 +234,7 @@ export function publishAccountRuntimeInvalidation({
 	return postAccountSyncBroadcastMessage({
 		accountRuntime: {
 			createdAt,
+			emailVerificationRevision,
 			reason,
 			version: ACCOUNT_RUNTIME_SIGNAL_VERSION,
 		},

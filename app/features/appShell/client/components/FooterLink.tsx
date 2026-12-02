@@ -16,8 +16,7 @@ interface IFooterLinkProps extends Pick<
 }
 
 const FOOTER_LINK_CLASS_NAMES = {
-	base: 'rounded-small text-tiny text-primary',
-	underline: 'bottom-0',
+	base: 'inline-link-underline rounded-small text-tiny text-primary',
 } as const;
 
 export const FooterLink = memo<PropsWithChildren<IFooterLinkProps>>(
@@ -31,6 +30,7 @@ export const FooterLink = memo<PropsWithChildren<IFooterLinkProps>>(
 	}) {
 		return (
 			<Link
+				animationUnderline={false}
 				isExternal={isExternal}
 				showAnchorIcon={isExternal}
 				href={href}

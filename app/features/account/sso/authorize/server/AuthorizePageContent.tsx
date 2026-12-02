@@ -35,6 +35,7 @@ function t(locale: TLocale, key: TAccountMessageKey) {
 async function createSsoAuthorizeLoggedOutAccountState(locale: TLocale) {
 	return {
 		csrf_token: null,
+		email_verification_enabled: false,
 		feature_access: await presentAnonymousFeatureAccess(locale),
 		featureEnabled: true,
 		has_password: false,

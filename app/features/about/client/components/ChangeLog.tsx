@@ -280,6 +280,12 @@ const changelog = [
 			},
 		],
 	},
+	{
+		version: 'v3.6',
+		changes: [
+			'新增：账号邮箱验证功能，可通过验证邮件完成验证，并使用已验证邮箱登录。',
+		],
+	},
 ] as const satisfies Array<{
 	changes: TChangelogChange[];
 	version: `v${string}`;

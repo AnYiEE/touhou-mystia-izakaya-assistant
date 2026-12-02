@@ -4,7 +4,7 @@ import type {
 	TAdminSsoTicketStatus,
 } from '@/features/account/contracts';
 import { findUserById } from '@/features/account/server/persistence/repositories/users';
-import { createAccountUserProfile } from '@/features/account/server/presentation/user';
+import { createAccountUserSummary } from '@/features/account/server/presentation/user';
 import {
 	type IAdminSsoTicketListOptions as IRepositoryAdminSsoTicketListOptions,
 	cleanupExpiredSsoTickets,
@@ -168,7 +168,7 @@ export async function listAdminSsoTicketRecords(
 				status: getTicketStatus(ticket, now),
 				ticket_hash_prefix: ticket.ticket_hash.slice(0, 12),
 				used_at: ticket.ticket_used_at,
-				user: createAccountUserProfile({
+				user: createAccountUserSummary({
 					created_at: ticket.user_created_at,
 					id: ticket.user_id,
 					last_login_at: ticket.user_last_login_at,

@@ -175,6 +175,9 @@ const CHANGELOG_EN: TLocalizedChangelog = {
 			suffix: ' on Bilibili.',
 		},
 	],
+	'v3.6': [
+		'Added: account email verification, allowing you to verify an email address and use it to sign in.',
+	],
 };
 
 const CHANGELOG_JA: TLocalizedChangelog = {
@@ -329,6 +332,9 @@ const CHANGELOG_JA: TLocalizedChangelog = {
 			suffix: '（Bilibili）。',
 		},
 	],
+	'v3.6': [
+		'追加：アカウントのメールアドレス認証に対応し、認証済みメールアドレスでログインできるようになりました。',
+	],
 };
 
 const CHANGELOG_KO: TLocalizedChangelog = {
@@ -479,6 +485,9 @@ const CHANGELOG_KO: TLocalizedChangelog = {
 			suffix: ' (빌리빌리).',
 		},
 	],
+	'v3.6': [
+		'추가: 계정 이메일 인증을 지원하여 인증된 이메일 주소로 로그인할 수 있습니다.',
+	],
 };
 
 const CHANGELOG_ZH_TW: TLocalizedChangelog = {
@@ -618,6 +627,9 @@ const CHANGELOG_ZH_TW: TLocalizedChangelog = {
 			prefix: '改善：更新「夜雀服」和「雀酒屋工作裝」的圖示；圖示為非官方自繪。作者：',
 			suffix: '（嗶哩嗶哩）。',
 		},
+	],
+	'v3.6': [
+		'新增：帳號電子郵件驗證功能，可透過驗證郵件完成驗證，並使用已驗證的電子郵件登入。',
 	],
 };
 

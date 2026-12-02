@@ -5,6 +5,7 @@ interface IAccountSyncClientReadiness {
 	bootstrapStatus: TAccountBootstrapStatus;
 	isAuthReconciled: boolean;
 	isBootstrapped: boolean;
+	isEmailVerificationRequired: boolean;
 	isWorkspaceReady: boolean;
 	phase: TAccountWorkspacePhase;
 }
@@ -13,6 +14,7 @@ export function checkAccountSyncClientReady({
 	bootstrapStatus,
 	isAuthReconciled,
 	isBootstrapped,
+	isEmailVerificationRequired,
 	isWorkspaceReady,
 	phase,
 }: IAccountSyncClientReadiness) {
@@ -21,6 +23,7 @@ export function checkAccountSyncClientReady({
 		isAuthReconciled &&
 		phase === 'ready' &&
 		isBootstrapped &&
+		!isEmailVerificationRequired &&
 		(bootstrapStatus === 'anonymous' || bootstrapStatus === 'loggedIn')
 	);
 }

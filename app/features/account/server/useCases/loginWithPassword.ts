@@ -4,6 +4,7 @@ import { USER_STATUS_MAP } from '@/domain/account/contracts';
 
 import {
 	ACCOUNT_AUDIT_ACTION_MAP,
+	createAccountAuditValueDigest,
 	createAccountSystemAuditLogInput,
 	createAccountUserAuditLogInput,
 	writeAccountAuditLogBestEffort,
@@ -18,7 +19,10 @@ import {
 	getCredentialByUserId,
 	resetFailedAttemptsForCredential,
 } from '@/features/account/server/persistence/repositories/credentials';
-import { findUserByUsernameNormalized } from '@/features/account/server/persistence/repositories/users';
+import {
+	findUserByUsernameNormalized,
+	findUserByVerifiedEmailNormalized,
+} from '@/features/account/server/persistence/repositories/users';
 
 import type { TUser } from '@/infrastructure/database/schema';
 
@@ -39,13 +43,27 @@ export type TLoginWithPasswordResult =
 
 function createLoginFailureMetadata(
 	reason: string,
-	username: string,
-	usernameNormalized: string
+	identifier: string,
+	identifierNormalized: string,
+	identifierType: 'email' | 'username' | 'username-or-email'
 ) {
-	return { reason, username, username_normalized: usernameNormalized };
+	const shouldRedactIdentifier =
+		identifierType !== 'username' || identifier.includes('@');
+
+	return {
+		...(shouldRedactIdentifier
+			? {
+					identifier_digest:
+						createAccountAuditValueDigest(identifierNormalized),
+				}
+			: { identifier }),
+		identifier_type: identifierType,
+		reason,
+	};
 }
 
 async function writeLoginFailure({
+	identifierType,
 	metadata,
 	reason,
 	request,
@@ -54,6 +72,7 @@ async function writeLoginFailure({
 	usernameNormalized,
 }: {
 	metadata?: Record<string, unknown>;
+	identifierType: 'email' | 'username' | 'username-or-email';
 	reason: string;
 	request: NextRequest;
 	targetId: string | null;
@@ -67,7 +86,8 @@ async function writeLoginFailure({
 				...createLoginFailureMetadata(
 					reason,
 					username,
-					usernameNormalized
+					usernameNormalized,
+					identifierType
 				),
 				...metadata,
 			},
@@ -88,10 +108,28 @@ export async function loginWithPassword({
 	username: string;
 	usernameNormalized: string;
 }): Promise<TLoginWithPasswordResult> {
-	const user = await findUserByUsernameNormalized(usernameNormalized);
+	const usernameUser = await findUserByUsernameNormalized(usernameNormalized);
+	const emailUser =
+		usernameUser === null
+			? await findUserByVerifiedEmailNormalized(usernameNormalized)
+			: null;
+	const user = usernameUser ?? emailUser;
+
+	let identifierType: 'email' | 'username' | 'username-or-email';
+	if (usernameUser !== null) {
+		identifierType = 'username';
+	} else if (emailUser !== null) {
+		identifierType = 'email';
+	} else if (username.includes('@')) {
+		identifierType = 'username-or-email';
+	} else {
+		identifierType = 'username';
+	}
+
 	if (user === null) {
 		await consumePasswordVerificationCost(password);
 		await writeLoginFailure({
+			identifierType,
 			reason: 'user-not-found',
 			request,
 			targetId: null,
@@ -103,6 +141,7 @@ export async function loginWithPassword({
 	if (user.status === USER_STATUS_MAP.deleted) {
 		await consumePasswordVerificationCost(password);
 		await writeLoginFailure({
+			identifierType,
 			reason: 'user-deleted',
 			request,
 			targetId: user.id,
@@ -114,6 +153,7 @@ export async function loginWithPassword({
 	if (user.status === USER_STATUS_MAP.disabled) {
 		await consumePasswordVerificationCost(password);
 		await writeLoginFailure({
+			identifierType,
 			reason: 'user-disabled',
 			request,
 			targetId: user.id,
@@ -128,6 +168,7 @@ export async function loginWithPassword({
 		await consumePasswordVerificationCost(password);
 		console.warn('Account credential is missing during login.');
 		await writeLoginFailure({
+			identifierType,
 			reason: 'credential-missing',
 			request,
 			targetId: user.id,
@@ -139,6 +180,7 @@ export async function loginWithPassword({
 	if (credential.password_set !== 1) {
 		await consumePasswordVerificationCost(password);
 		await writeLoginFailure({
+			identifierType,
 			reason: 'password-not-set',
 			request,
 			targetId: user.id,
@@ -151,6 +193,7 @@ export async function loginWithPassword({
 	const now = Date.now();
 	if (!(await verifyPassword(credential.password_hash, password))) {
 		await writeLoginFailure({
+			identifierType,
 			reason: 'password-invalid',
 			request,
 			targetId: user.id,
@@ -167,6 +210,7 @@ export async function loginWithPassword({
 	});
 	if (resetState.status === 'stale') {
 		await writeLoginFailure({
+			identifierType,
 			reason: 'credential-state-stale-after-verify',
 			request,
 			targetId: user.id,
@@ -202,6 +246,7 @@ export async function loginWithPassword({
 	);
 	if (session.status === 'credential-stale') {
 		await writeLoginFailure({
+			identifierType,
 			reason: 'credential-state-stale-before-session',
 			request,
 			targetId: user.id,
@@ -212,6 +257,7 @@ export async function loginWithPassword({
 	}
 	if (session.status === 'user-unavailable') {
 		await writeLoginFailure({
+			identifierType,
 			reason: 'session-create-failed',
 			request,
 			targetId: user.id,

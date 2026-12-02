@@ -7,6 +7,63 @@ export const USER_STATUS_MAP = {
 export type TUserStatus =
 	(typeof USER_STATUS_MAP)[keyof typeof USER_STATUS_MAP];
 
+export const EMAIL_VERIFICATION_SEND_PURPOSE_MAP = {
+	bind: 'bind',
+	replace: 'replace',
+	resending: 'resend',
+} as const;
+
+export type TEmailVerificationSendPurpose =
+	(typeof EMAIL_VERIFICATION_SEND_PURPOSE_MAP)[keyof typeof EMAIL_VERIFICATION_SEND_PURPOSE_MAP];
+
+export const EMAIL_VERIFICATION_SEND_SOURCE_MAP = {
+	admin: 'admin',
+	user: 'user',
+} as const;
+
+export type TEmailVerificationSendSource =
+	(typeof EMAIL_VERIFICATION_SEND_SOURCE_MAP)[keyof typeof EMAIL_VERIFICATION_SEND_SOURCE_MAP];
+
+export const EMAIL_VERIFICATION_SEND_STATUS_MAP = {
+	configError: 'config_error',
+	pending: 'pending',
+	policyError: 'policy_error',
+	recipientError: 'recipient_error',
+	requestError: 'request_error',
+	succeeded: 'succeeded',
+	temporaryError: 'temporary_error',
+	unknownError: 'unknown_error',
+} as const;
+
+export type TEmailVerificationSendStatus =
+	(typeof EMAIL_VERIFICATION_SEND_STATUS_MAP)[keyof typeof EMAIL_VERIFICATION_SEND_STATUS_MAP];
+
+export const EMAIL_VERIFICATION_FAILED_SEND_STATUSES = [
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.configError,
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.policyError,
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.recipientError,
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.requestError,
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.temporaryError,
+	EMAIL_VERIFICATION_SEND_STATUS_MAP.unknownError,
+] as const satisfies ReadonlyArray<TEmailVerificationSendStatus>;
+
+export const EMAIL_VERIFICATION_TOKEN_STATE_MAP = {
+	consumed: 'consumed',
+	invalidated: 'invalidated',
+	pending: 'pending',
+} as const;
+
+export type TEmailVerificationTokenState =
+	(typeof EMAIL_VERIFICATION_TOKEN_STATE_MAP)[keyof typeof EMAIL_VERIFICATION_TOKEN_STATE_MAP];
+
+export const EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP = {
+	accountDisabled: 'account-disabled',
+	cancelled: 'cancelled',
+} as const;
+
+export type TEmailVerificationTokenInvalidationReason =
+	(typeof EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP)[keyof typeof EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP];
+
 export const ACCOUNT_SYNC_STATUS_MAP = {
 	active: 'active',
 	pausedEmpty: 'paused_empty',

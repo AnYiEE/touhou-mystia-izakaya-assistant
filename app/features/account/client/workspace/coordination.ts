@@ -3,6 +3,7 @@ import {
 	createAccountRuntimeSignalKey,
 	parseAccountRuntimeSignal,
 } from '@/features/account/client/accountRuntimeInvalidation';
+import { applyAccountRuntimeInvalidationSignal } from '@/features/account/client/accountRuntimeInvalidationHandler';
 import { refreshAccountStateFromInvalidation } from '@/features/account/client/session';
 import { ACCOUNT_STORAGE_KEY_MAP } from '@/features/account/client/storage';
 import { subscribeAccountSyncBroadcastMessage } from '@/features/account/client/sync/broadcast';
@@ -85,8 +86,11 @@ export function startAccountWorkspaceCoordinationClient() {
 				return;
 			}
 			if (message.type === 'account-updated') {
+				let accountRuntimeSignal: ReturnType<
+					typeof parseAccountRuntimeSignal
+				> = null;
 				if (message.accountRuntime !== undefined) {
-					const signal = parseAccountRuntimeSignal({
+					accountRuntimeSignal = parseAccountRuntimeSignal({
 						key: createAccountRuntimeSignalKey(message.userId),
 						value: JSON.stringify({
 							...message.accountRuntime,
@@ -95,7 +99,7 @@ export function startAccountWorkspaceCoordinationClient() {
 							userId: message.userId,
 						}),
 					});
-					if (signal === null) {
+					if (accountRuntimeSignal === null) {
 						return;
 					}
 				} else if (
@@ -114,7 +118,13 @@ export function startAccountWorkspaceCoordinationClient() {
 				) {
 					return;
 				}
-				void refreshAccountStateFromInvalidation().catch(() => {});
+				if (accountRuntimeSignal === null) {
+					void refreshAccountStateFromInvalidation().catch(() => {});
+				} else {
+					void applyAccountRuntimeInvalidationSignal(
+						accountRuntimeSignal
+					).catch(() => {});
+				}
 				return;
 			}
 			if (message.type === 'profile-updated') {
@@ -172,7 +182,7 @@ export function startAccountWorkspaceCoordinationClient() {
 		) {
 			return;
 		}
-		void refreshAccountStateFromInvalidation().catch(() => {});
+		void applyAccountRuntimeInvalidationSignal(signal).catch(() => {});
 	};
 
 	globalThis.addEventListener('storage', handleStorage);

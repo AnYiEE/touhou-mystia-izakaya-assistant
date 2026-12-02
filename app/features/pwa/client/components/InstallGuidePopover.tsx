@@ -90,12 +90,13 @@ function InstallGuideContent() {
 				<Link
 					isExternal
 					showAnchorIcon
+					animationUnderline={false}
 					href={links.appQA.href}
 					title={tAppShell('appShell.links.appQA')}
 					onPress={() => {
 						trackEvent(trackEvent.category.click, 'Link', 'APP QA');
 					}}
-					className="w-fit text-tiny"
+					className="inline-link-underline w-fit text-tiny"
 				>
 					{tAppShell('appShell.links.appQA')}
 				</Link>

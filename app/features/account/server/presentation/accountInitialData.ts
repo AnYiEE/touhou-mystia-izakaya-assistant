@@ -1,6 +1,9 @@
 import { type IFeatureAccessResponse } from '@/domain/featureAccess/contracts';
 
-import type { IAccountMeSuccessResponse } from '@/features/account/contracts';
+import type {
+	IAccountEmailVerificationRecentSend,
+	IAccountMeSuccessResponse,
+} from '@/features/account/contracts';
 import { createCsrfToken } from '@/features/account/server/auth/csrf';
 
 import type {
@@ -13,12 +16,16 @@ import { createAccountUserProfile } from './user';
 
 export function createAccountMeInitialData({
 	credential,
+	emailVerificationEnabled,
+	emailVerificationRecentSend = null,
 	featureAccess,
 	records,
 	sessionTokenHash,
 	user,
 }: {
 	credential: TUserCredential;
+	emailVerificationRecentSend?: IAccountEmailVerificationRecentSend | null;
+	emailVerificationEnabled: boolean;
 	featureAccess: IFeatureAccessResponse;
 	records: TUserState[];
 	sessionTokenHash: string;
@@ -34,6 +41,7 @@ export function createAccountMeInitialData({
 
 	return {
 		csrf_token: createCsrfToken(sessionTokenHash),
+		email_verification_enabled: emailVerificationEnabled,
 		feature_access: featureAccess,
 		featureEnabled: true,
 		has_password: credential.password_set === 1,
@@ -47,6 +55,9 @@ export function createAccountMeInitialData({
 			sync_generation: user.sync_generation,
 			sync_status: user.sync_status,
 		},
-		user: createAccountUserProfile(user),
+		user: createAccountUserProfile({
+			...user,
+			email_verification_recent_send: emailVerificationRecentSend,
+		}),
 	};
 }

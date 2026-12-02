@@ -87,7 +87,10 @@ export async function POST(request: NextRequest) {
 		import('@/features/featureAccess/server/presentation'),
 	]);
 
-	const auth = await authModule.authenticateAccountFromRequest(request, true);
+	const auth = await authModule.authenticateAccountFromRequest(request, {
+		allowEmailVerificationRequired: true,
+		allowPasswordMustChange: true,
+	});
 	if (auth.status === 'error') {
 		return createAccountAuthErrorRouteResponse(auth, request);
 	}
@@ -149,9 +152,14 @@ export async function POST(request: NextRequest) {
 		auth.data.user.id,
 		readContentLocale(request)
 	);
+	const emailVerificationPolicyModule =
+		await import('@/features/account/emailVerification/server/policy');
+	const emailVerificationEnabled =
+		await emailVerificationPolicyModule.isEmailVerificationEnabled();
 
 	return createNoStoreJsonResponse({
 		csrf_token: result.csrfToken,
+		email_verification_enabled: emailVerificationEnabled,
 		feature_access: featureAccess,
 		has_password: true,
 		password_must_change: false,

@@ -2,7 +2,7 @@ import { type NextRequest } from 'next/server';
 
 import { MAX_ACCOUNT_JSON_BODY_BYTES } from '@/features/account/requestLimits';
 import { checkAccountFeatureRouteResponse } from '@/features/account/server/http/routeGuards';
-import { createAccountUserProfile } from '@/features/account/server/presentation/user';
+import { createAccountUserSummary } from '@/features/account/server/presentation/user';
 import { ACCOUNT_SSO_API_RESPONSE_CODE_MAP } from '@/features/account/sso/apiResponseCodes';
 import { checkSsoRateLimitRouteResponse } from '@/features/account/sso/server/http/routeResponses';
 import {
@@ -182,14 +182,14 @@ export async function POST(request: NextRequest) {
 					);
 				}
 
-				const profile = createAccountUserProfile(validationResult.user);
+				const summary = createAccountUserSummary(validationResult.user);
 
 				return createNoStoreJsonResponse({
 					user: {
-						id: profile.id,
-						nickname: profile.nickname,
-						status: profile.status,
-						username: profile.username,
+						id: summary.id,
+						nickname: summary.nickname,
+						status: summary.status,
+						username: summary.username,
 					},
 				});
 			}

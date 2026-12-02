@@ -4,7 +4,12 @@ import {
 	USERNAME_MAX_LENGTH,
 	checkUsernamePolicy as checkUsernamePolicyValue,
 } from '@/features/account/constants';
-import type { IAccountUserProfile } from '@/features/account/contracts';
+import type {
+	IAccountEmailVerificationRecentSend,
+	IAccountUserProfile,
+	IAccountUserSummary,
+} from '@/features/account/contracts';
+import { createAccountEmailVerificationProfile } from '@/features/account/emailVerification/server/presentation';
 
 import type { TUser } from '@/infrastructure/database/schema';
 
@@ -37,20 +42,22 @@ export function checkUserStatus(value: string): value is TUserStatus {
 	return Object.values(USER_STATUS_MAP).includes(value as TUserStatus);
 }
 
-export function createAccountUserProfile(
-	user: Pick<
-		TUser,
-		| 'created_at'
-		| 'id'
-		| 'last_login_at'
-		| 'nickname'
-		| 'state_epoch'
-		| 'status'
-		| 'sync_generation'
-		| 'sync_status'
-		| 'username'
-	>
-): IAccountUserProfile {
+export type TAccountUserSummarySource = Pick<
+	TUser,
+	| 'created_at'
+	| 'id'
+	| 'last_login_at'
+	| 'nickname'
+	| 'state_epoch'
+	| 'status'
+	| 'sync_generation'
+	| 'sync_status'
+	| 'username'
+>;
+
+export function createAccountUserSummary(
+	user: TAccountUserSummarySource
+): IAccountUserSummary {
 	return {
 		created_at: user.created_at,
 		id: user.id,
@@ -61,5 +68,39 @@ export function createAccountUserProfile(
 		sync_generation: user.sync_generation,
 		sync_status: user.sync_status,
 		username: user.username,
+	};
+}
+
+type TAccountUserProfileSource = TAccountUserSummarySource &
+	Pick<
+		TUser,
+		| 'email'
+		| 'email_admin_bypass_at'
+		| 'email_pending'
+		| 'email_token_hash'
+		| 'email_token_state'
+		| 'email_verification_revision'
+		| 'email_verified_at'
+	> & {
+		email_verification_recent_send?: IAccountEmailVerificationRecentSend | null;
+	};
+
+export function createAccountUserProfile(
+	user: TAccountUserProfileSource
+): IAccountUserProfile {
+	return {
+		...createAccountUserSummary(user),
+		email_verification: createAccountEmailVerificationProfile(
+			{
+				email: user.email,
+				email_admin_bypass_at: user.email_admin_bypass_at,
+				email_pending: user.email_pending,
+				email_token_hash: user.email_token_hash,
+				email_token_state: user.email_token_state,
+				email_verification_revision: user.email_verification_revision,
+				email_verified_at: user.email_verified_at,
+			},
+			user.email_verification_recent_send ?? null
+		),
 	};
 }
