@@ -168,6 +168,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.logoutRecovery.retry': '重试同步',
 	'account.logoutRecovery.title': '同步尚未完成',
 	'account.manager.accountDeleteFailed': '删除账号失败',
+	'account.manager.auth.forgotPassword': '忘记密码？',
 	'account.manager.auth.loginAction': '登录账号',
 	'account.manager.auth.loginIdentifierLabel': '用户名或邮箱',
 	'account.manager.auth.loginIdentifierPlaceholder': '输入用户名或邮箱',
@@ -224,7 +225,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.field.username': '用户名',
 	'account.manager.loginSuccess': '登录成功',
 	'account.manager.loginSupport.invalidCredentials':
-		'用户名或密码不正确。如需帮助，请',
+		'账号或密码错误。如需帮助，请',
 	'account.manager.loginSupport.userDeleted': '账号已删除。如需恢复，请',
 	'account.manager.loginSupport.userDisabled': '账号已停用。如需启用，请',
 	'account.manager.loginSupportLink': '联系维护者',
@@ -704,6 +705,7 @@ export const accountMessages = {
 		'account.logoutRecovery.retry': 'Retry sync',
 		'account.logoutRecovery.title': 'Sync is incomplete',
 		'account.manager.accountDeleteFailed': 'Failed to delete the account',
+		'account.manager.auth.forgotPassword': 'Forgot password?',
 		'account.manager.auth.loginAction': 'Sign in',
 		'account.manager.auth.loginIdentifierLabel': 'Username or email',
 		'account.manager.auth.loginIdentifierPlaceholder':
@@ -770,7 +772,7 @@ export const accountMessages = {
 		'account.manager.field.username': 'Username',
 		'account.manager.loginSuccess': 'Signed in successfully',
 		'account.manager.loginSupport.invalidCredentials':
-			'Incorrect username or password. For help, please ',
+			'The account or password is incorrect. For help, please ',
 		'account.manager.loginSupport.userDeleted':
 			'The account was deleted. To restore it, please ',
 		'account.manager.loginSupport.userDisabled':
@@ -1276,6 +1278,7 @@ export const accountMessages = {
 		'account.logoutRecovery.retry': '同期を再試行',
 		'account.logoutRecovery.title': '同期が完了していません',
 		'account.manager.accountDeleteFailed': 'アカウントの削除に失敗しました',
+		'account.manager.auth.forgotPassword': 'パスワードをお忘れですか？',
 		'account.manager.auth.loginAction': 'ログイン',
 		'account.manager.auth.loginIdentifierLabel':
 			'ユーザー名またはメールアドレス',
@@ -1343,7 +1346,7 @@ export const accountMessages = {
 		'account.manager.field.username': 'ユーザー名',
 		'account.manager.loginSuccess': 'ログインしました',
 		'account.manager.loginSupport.invalidCredentials':
-			'ユーザー名またはパスワードが正しくありません。サポートが必要な場合は ',
+			'アカウントまたはパスワードが正しくありません。サポートが必要な場合は ',
 		'account.manager.loginSupport.userDeleted':
 			'アカウントは削除されました。復元する場合は ',
 		'account.manager.loginSupport.userDisabled':
@@ -1850,6 +1853,7 @@ export const accountMessages = {
 		'account.logoutRecovery.retry': '동기화 다시 시도',
 		'account.logoutRecovery.title': '동기화가 완료되지 않았습니다',
 		'account.manager.accountDeleteFailed': '계정 삭제 실패',
+		'account.manager.auth.forgotPassword': '비밀번호를 잊으셨나요?',
 		'account.manager.auth.loginAction': '로그인',
 		'account.manager.auth.loginIdentifierLabel': '사용자 이름 또는 이메일',
 		'account.manager.auth.loginIdentifierPlaceholder':
@@ -1913,7 +1917,7 @@ export const accountMessages = {
 		'account.manager.field.username': '사용자 이름',
 		'account.manager.loginSuccess': '로그인했습니다',
 		'account.manager.loginSupport.invalidCredentials':
-			'사용자 이름 또는 비밀번호가 틀립니다. 도움이 필요하면 ',
+			'계정 또는 비밀번호가 올바르지 않습니다. 도움이 필요하면 ',
 		'account.manager.loginSupport.userDeleted':
 			'계정이 삭제되었습니다. 복원하려면 ',
 		'account.manager.loginSupport.userDisabled':
@@ -2403,6 +2407,7 @@ export const accountMessages = {
 		'account.logoutRecovery.retry': '重試同步',
 		'account.logoutRecovery.title': '同步尚未完成',
 		'account.manager.accountDeleteFailed': '刪除帳號失敗',
+		'account.manager.auth.forgotPassword': '忘記密碼？',
 		'account.manager.auth.loginAction': '登入帳號',
 		'account.manager.auth.loginIdentifierLabel': '使用者名稱或電子郵件',
 		'account.manager.auth.loginIdentifierPlaceholder':
@@ -2462,7 +2467,7 @@ export const accountMessages = {
 		'account.manager.field.username': '使用者名稱',
 		'account.manager.loginSuccess': '登入成功',
 		'account.manager.loginSupport.invalidCredentials':
-			'使用者名稱或密碼不正確。如需協助，請',
+			'帳號或密碼錯誤。如需協助，請',
 		'account.manager.loginSupport.userDeleted': '帳號已刪除。如需恢復，請',
 		'account.manager.loginSupport.userDisabled': '帳號已停用。如需啟用，請',
 		'account.manager.loginSupportLink': '聯絡維護者',

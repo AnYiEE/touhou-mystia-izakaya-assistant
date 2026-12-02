@@ -140,6 +140,10 @@ interface ITableUser {
 	last_login_at: number | null;
 	nickname: string | null;
 	nickname_normalized: string | null;
+	password_reset_email_normalized: string | null;
+	password_reset_expires_at: number | null;
+	password_reset_requested_at: number | null;
+	password_reset_token_hash: string | null;
 	state_epoch: number;
 	status: TUserStatus;
 	sync_generation: number;

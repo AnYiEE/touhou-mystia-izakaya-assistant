@@ -756,6 +756,10 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 					TUser['email_verification_revision']
 				>`email_verification_revision + 1`,
 				email_verified_at: null,
+				password_reset_email_normalized: null,
+				password_reset_expires_at: null,
+				password_reset_requested_at: null,
+				password_reset_token_hash: null,
 				state_epoch: sql<TUser['state_epoch']>`state_epoch + 1`,
 				status: 'deleted',
 				updated_at: now,
@@ -829,6 +833,10 @@ export async function disableUserWithSsoCallbacks(id: TUser['id']) {
 		email_verification_revision: sql<
 			TUser['email_verification_revision']
 		>`email_verification_revision + 1`,
+		password_reset_email_normalized: null,
+		password_reset_expires_at: null,
+		password_reset_requested_at: null,
+		password_reset_token_hash: null,
 		status: 'disabled' as const,
 		updated_at: now,
 	};
@@ -888,6 +896,10 @@ export async function disableUserWithSsoCallbacksAndAudit(
 		email_verification_revision: sql<
 			TUser['email_verification_revision']
 		>`email_verification_revision + 1`,
+		password_reset_email_normalized: null,
+		password_reset_expires_at: null,
+		password_reset_requested_at: null,
+		password_reset_token_hash: null,
 		status: 'disabled' as const,
 		updated_at: now,
 	};

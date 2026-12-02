@@ -52,6 +52,10 @@ const ACCOUNT_TABLE_COLUMNS_MAP = {
 		'username_normalized',
 		'nickname',
 		'nickname_normalized',
+		'password_reset_email_normalized',
+		'password_reset_expires_at',
+		'password_reset_requested_at',
+		'password_reset_token_hash',
 		'email',
 		'email_normalized',
 		'email_verified_at',
@@ -147,6 +151,10 @@ const ACCOUNT_TABLE_COLUMN_DEFINITION_MAP = {
 		last_login_at: { dataType: 'integer' },
 		nickname: { dataType: 'text' },
 		nickname_normalized: { dataType: 'text' },
+		password_reset_email_normalized: { dataType: 'text' },
+		password_reset_expires_at: { dataType: 'integer' },
+		password_reset_requested_at: { dataType: 'integer' },
+		password_reset_token_hash: { dataType: 'text' },
 		state_epoch: { dataType: 'integer', defaultTo: 0, notNull: true },
 		status: {
 			dataType: 'text',
@@ -442,6 +450,15 @@ async function ensureAccountTableStructure(database: Kysely<TDatabase>) {
 			and name = 'users_email_token_hash_unique_index'
 			and sql is not null
 	`.execute(database);
+	const { rows: passwordResetTokenUniqueIndexes } = await sql<{
+		name: string;
+	}>`
+			select name
+			from sqlite_master
+			where type = 'index'
+				and name = 'users_password_reset_token_hash_unique_index'
+				and sql is not null
+		`.execute(database);
 
 	if (!hasUsernameUniqueIndex) {
 		throw new Error(
@@ -471,6 +488,11 @@ async function ensureAccountTableStructure(database: Kysely<TDatabase>) {
 			`${SERVER_MISCONFIGURED_MESSAGE}: users.email_token_hash must have a partial unique index`
 		);
 	}
+	if (passwordResetTokenUniqueIndexes.length !== 1) {
+		throw new Error(
+			`${SERVER_MISCONFIGURED_MESSAGE}: users.password_reset_token_hash must have a partial unique index`
+		);
+	}
 }
 
 export async function migrateAccountTables(database: Kysely<TDatabase>) {
@@ -482,6 +504,10 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 		.addColumn('username_normalized', 'text', (col) => col.notNull())
 		.addColumn('nickname', 'text')
 		.addColumn('nickname_normalized', 'text')
+		.addColumn('password_reset_email_normalized', 'text')
+		.addColumn('password_reset_expires_at', 'integer')
+		.addColumn('password_reset_requested_at', 'integer')
+		.addColumn('password_reset_token_hash', 'text')
 		.addColumn('email', 'text')
 		.addColumn('email_normalized', 'text')
 		.addColumn('email_verified_at', 'integer')
@@ -644,6 +670,13 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 			where: 'email_token_hash is not null',
 		},
 		{
+			columns: ['password_reset_token_hash'],
+			indexName: 'users_password_reset_token_hash_unique_index',
+			tableName: TABLE_NAME_MAP.user,
+			unique: true,
+			where: 'password_reset_token_hash is not null',
+		},
+		{
 			columns: ['status'],
 			indexName: 'users_status_index',
 			tableName: TABLE_NAME_MAP.user,
@@ -720,6 +753,12 @@ export async function migrateAccountTables(database: Kysely<TDatabase>) {
 		create unique index if not exists users_email_token_hash_unique_index
 		on ${sql.table(TABLE_NAME_MAP.user)} (email_token_hash)
 		where email_token_hash is not null
+	`.execute(database);
+
+	await sql`
+		create unique index if not exists users_password_reset_token_hash_unique_index
+		on ${sql.table(TABLE_NAME_MAP.user)} (password_reset_token_hash)
+		where password_reset_token_hash is not null
 	`.execute(database);
 
 	await database.schema

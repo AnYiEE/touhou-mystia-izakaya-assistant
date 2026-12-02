@@ -1015,6 +1015,10 @@ export async function confirmEmailVerification({
 						1
 					),
 					email_verified_at: now,
+					password_reset_email_normalized: null,
+					password_reset_expires_at: null,
+					password_reset_requested_at: null,
+					password_reset_token_hash: null,
 					updated_at: now,
 				}))
 				.where('id', '=', user.id)
@@ -1159,6 +1163,10 @@ export async function removeVerifiedEmail({
 					1
 				),
 				email_verified_at: null,
+				password_reset_email_normalized: null,
+				password_reset_expires_at: null,
+				password_reset_requested_at: null,
+				password_reset_token_hash: null,
 				updated_at: now,
 			}))
 			.where('id', '=', userId)
@@ -1260,6 +1268,10 @@ export async function verifyPendingEmailAsAdmin({
 						1
 					),
 					email_verified_at: now,
+					password_reset_email_normalized: null,
+					password_reset_expires_at: null,
+					password_reset_requested_at: null,
+					password_reset_token_hash: null,
 					updated_at: now,
 				}))
 				.where('id', '=', userId)
@@ -1334,6 +1346,10 @@ export async function revokeEmailVerificationAsAdmin({
 					1
 				),
 				email_verified_at: null,
+				password_reset_email_normalized: null,
+				password_reset_expires_at: null,
+				password_reset_requested_at: null,
+				password_reset_token_hash: null,
 				updated_at: now,
 			}))
 			.where('id', '=', userId)

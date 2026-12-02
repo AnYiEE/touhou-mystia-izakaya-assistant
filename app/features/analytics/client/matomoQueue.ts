@@ -2,6 +2,7 @@ import { type IAnalyticsTracker } from '@/features/analytics/contracts';
 
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
 
+import { createTrackedPageUrl } from './trackedPageUrl';
 import { readAnalyticsUserId } from './visitorIdentity';
 
 const { analyticsApiUrl, analyticsSiteId, baseURL } = PUBLIC_RUNTIME_CONFIG;
@@ -49,7 +50,7 @@ export function initializeMatomoQueue() {
 
 export function trackPageView() {
 	pushWithAnalyticsUserId((tracker) => {
-		tracker.setCustomUrl(location.href);
+		tracker.setCustomUrl(createTrackedPageUrl(location.href));
 		tracker.setDocumentTitle(document.title);
 		tracker.trackPageView();
 	});

@@ -14,6 +14,7 @@ import {
 
 import { incrementTrackedInteractionCount } from './interactionCount';
 import { pushWithAnalyticsUserId } from './matomoQueue';
+import { createTrackedPageUrl } from './trackedPageUrl';
 
 function queueTrackEvent(
 	category: TTrackCategory,
@@ -22,7 +23,7 @@ function queueTrackEvent(
 	value?: number | string
 ) {
 	pushWithAnalyticsUserId((tracker) => {
-		tracker.setCustomUrl(location.href);
+		tracker.setCustomUrl(createTrackedPageUrl(location.href));
 		tracker.setDocumentTitle(document.title);
 		tracker.trackEvent(category, action, name, value);
 	});

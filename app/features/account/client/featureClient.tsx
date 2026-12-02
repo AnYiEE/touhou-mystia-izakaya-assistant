@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 import { SYNC_NAMESPACE_MAP } from '@/domain/account/contracts';
 
 import AccountEmailVerificationModal from '@/features/account/emailVerification/client/AccountEmailVerificationModal';
@@ -19,6 +21,7 @@ import type { IStartAccountFeatureClientsOptions } from './featureClient.types';
 import {
 	accountStore,
 	checkAccountEmailVerificationRequired,
+	shouldBypassAccountWorkspaceBlockerForPath,
 } from './state/accountStore';
 import { checkAccountSyncClientReady } from './sync/clientReadiness';
 import {
@@ -246,16 +249,27 @@ export function startAccountFeatureClients({
 	};
 }
 
-export function AccountFeatureModals() {
+export function AccountFeatureModals({
+	passwordResetEnabled,
+}: {
+	passwordResetEnabled: boolean;
+}) {
+	const pathname = usePathname();
+	if (shouldBypassAccountWorkspaceBlockerForPath(pathname)) {
+		return <AccountModal passwordResetEnabled={passwordResetEnabled} />;
+	}
+
 	return (
 		<>
 			<AccountPasswordMustChangeModal />
 			<AccountEmailVerificationModal />
 			<AccountConflictModal />
 			<AccountLogoutRecoveryModal />
-			<AccountWorkspaceSessionModal />
+			<AccountWorkspaceSessionModal
+				passwordResetEnabled={passwordResetEnabled}
+			/>
 			<AccountWorkspaceLegalRequiredModal />
-			<AccountModal />
+			<AccountModal passwordResetEnabled={passwordResetEnabled} />
 		</>
 	);
 }

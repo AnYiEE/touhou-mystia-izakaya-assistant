@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 import Button from '@/design/ui/components/button';
@@ -10,11 +11,17 @@ import Placeholder from '@/design/ui/components/placeholder';
 import AccountWorkspaceAdoptionPanel from '@/features/account/client/components/AccountWorkspaceAdoptionPanel';
 import { logoutRecoveryStore } from '@/features/account/client/components/accountManager/logoutRecoveryStore';
 import { accountMessages } from '@/features/account/client/messages';
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	shouldBypassAccountWorkspaceBlockerForPath,
+} from '@/features/account/client/state/accountStore';
 import { accountWorkspacePendingAuthStore } from '@/features/account/client/workspace/authRuntime';
 import { type TInitialAccountWorkspaceAuth } from '@/features/account/client/workspace/contracts';
 import { retryAccountWorkspaceLifecycle } from '@/features/account/client/workspace/lifecycle';
-import { releaseWorkspacePendingAttribute } from '@/features/account/client/workspace/readinessGate';
+import {
+	clearWorkspacePendingAttribute,
+	releaseWorkspacePendingAttribute,
+} from '@/features/account/client/workspace/readinessGate';
 import {
 	checkInitialWorkspaceAuthCompatible,
 	workspaceStore,
@@ -28,6 +35,7 @@ export default function AccountWorkspaceReadiness({
 	initialAuth: TInitialAccountWorkspaceAuth;
 }) {
 	const { t } = useI18n(accountMessages);
+	const pathname = usePathname();
 	const blocker = workspaceStore.blocker.use();
 	const error = workspaceStore.error.use();
 	const isInitialized = workspaceStore.isInitialized.use();
@@ -46,6 +54,10 @@ export default function AccountWorkspaceReadiness({
 		isReady && isAuthReconciled && canShowInitialAuth;
 
 	useEffect(() => {
+		if (shouldBypassAccountWorkspaceBlockerForPath(pathname)) {
+			clearWorkspacePendingAttribute();
+			return;
+		}
 		releaseWorkspacePendingAttribute(
 			isAuthReconciled && canShowInitialAuth
 		);
@@ -54,9 +66,13 @@ export default function AccountWorkspaceReadiness({
 		isAuthReconciled,
 		isReady,
 		owner,
+		pathname,
 		transitionStatus,
 	]);
 
+	if (shouldBypassAccountWorkspaceBlockerForPath(pathname)) {
+		return null;
+	}
 	if (blocker !== null || canRevealWorkspace) {
 		return null;
 	}

@@ -35,7 +35,11 @@ const LEGAL_MODAL_COORDINATION = { id: 'account.legal-required' } as const;
 
 type TSessionView = 'choice' | 'relogin';
 
-export default function AccountWorkspaceSessionModal() {
+export default function AccountWorkspaceSessionModal({
+	passwordResetEnabled,
+}: {
+	passwordResetEnabled: boolean;
+}) {
 	const { t } = useI18n(accountMessages);
 	const blocker = workspaceStore.blocker.use();
 	const isReady = workspaceStore.isReady.use();
@@ -188,7 +192,10 @@ export default function AccountWorkspaceSessionModal() {
 								{t('account.workspace.session.back')}
 							</Button>
 						</div>
-						<AccountManager authPurpose="required-account" />
+						<AccountManager
+							authPurpose="required-account"
+							passwordResetEnabled={passwordResetEnabled}
+						/>
 					</div>
 				)}
 			</div>

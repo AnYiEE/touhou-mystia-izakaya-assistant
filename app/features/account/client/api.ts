@@ -24,6 +24,10 @@ import type {
 	TAccountMeResponse,
 } from '@/features/account/contracts';
 import {
+	type IAccountPasswordResetConfirm,
+	type IAccountPasswordResetRequest,
+} from '@/features/account/passwordReset/contracts';
+import {
 	SYNC_PROTOCOL_VERSION,
 	createSyncProtocolRequestBody,
 } from '@/features/account/sync/protocol';
@@ -250,6 +254,24 @@ export function confirmEmailVerification(token: string) {
 	}>(
 		'/api/v1/account/email-verification/confirm',
 		createJsonRequestInit('POST', { token })
+	);
+}
+
+export function requestAccountPasswordReset(
+	body: IAccountPasswordResetRequest
+) {
+	return fetchAccountApiResult<{ message: string }>(
+		'/api/v1/auth/password-reset/request',
+		createJsonRequestInit('POST', body)
+	);
+}
+
+export function confirmAccountPasswordReset(
+	body: IAccountPasswordResetConfirm
+) {
+	return fetchAccountApiResult<{ message: string }>(
+		'/api/v1/auth/password-reset/confirm',
+		createJsonRequestInit('POST', body)
 	);
 }
 

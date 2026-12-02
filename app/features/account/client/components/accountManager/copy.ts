@@ -72,6 +72,11 @@ const ACCOUNT_LOGIN_SUPPORT_MESSAGE_PREFIX_KEY_MAP = new Map<
 		'account.manager.loginSupport.userDisabled',
 	],
 ]);
+const ACCOUNT_LOGIN_CREDENTIAL_ERROR_SET = new Set<string>([
+	ACCOUNT_API_RESPONSE_CODE_MAP.invalidCredentials,
+	ACCOUNT_API_RESPONSE_CODE_MAP.userDeleted,
+	ACCOUNT_API_RESPONSE_CODE_MAP.userDisabled,
+]);
 
 export interface IAccountLoginSupportMessage {
 	messagePrefix: string;
@@ -79,16 +84,20 @@ export interface IAccountLoginSupportMessage {
 }
 
 export function checkAccountLoginCredentialError(message: string | null) {
-	return (
-		message !== null &&
-		ACCOUNT_LOGIN_SUPPORT_MESSAGE_PREFIX_KEY_MAP.has(message)
-	);
+	return message !== null && ACCOUNT_LOGIN_CREDENTIAL_ERROR_SET.has(message);
 }
 
 export function getAccountLoginSupportMessage(
 	message: string | null,
-	t: TAccountTranslate
+	t: TAccountTranslate,
+	{ showInvalidCredentialsSupport = false } = {}
 ): IAccountLoginSupportMessage | null {
+	if (
+		message === ACCOUNT_API_RESPONSE_CODE_MAP.invalidCredentials &&
+		!showInvalidCredentialsSupport
+	) {
+		return null;
+	}
 	const messagePrefixKey =
 		message === null
 			? undefined

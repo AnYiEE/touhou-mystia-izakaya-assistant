@@ -23,7 +23,7 @@ const ACCOUNT_ERROR_MESSAGES_ZH_CN = {
 	'account.error.fallback': '操作失败，请稍后重试',
 	'account.error.forbidden': '登录状态已变化，请刷新后重试',
 	'account.error.invalid-api-response': '服务器响应异常，请重试',
-	'account.error.invalid-credentials': '用户名或密码不正确',
+	'account.error.invalid-credentials': '账号或密码错误',
 	'account.error.invalid-nickname': '昵称格式不符合要求',
 	'account.error.invalid-object-structure': '提交内容格式异常',
 	'account.error.invalid-passkey-name': '通行密钥名称格式不符合要求',
@@ -120,7 +120,8 @@ export const accountErrorMessages = {
 			'The sign-in state has changed; refresh and try again',
 		'account.error.invalid-api-response':
 			'Unexpected server response; try again',
-		'account.error.invalid-credentials': 'Incorrect username or password',
+		'account.error.invalid-credentials':
+			'The account or password is incorrect',
 		'account.error.invalid-nickname':
 			'The nickname format does not meet the requirements',
 		'account.error.invalid-object-structure':
@@ -232,7 +233,7 @@ export const accountErrorMessages = {
 		'account.error.invalid-api-response':
 			'サーバー応答が異常です。再試行してください',
 		'account.error.invalid-credentials':
-			'ユーザー名またはパスワードが正しくありません',
+			'アカウントまたはパスワードが正しくありません',
 		'account.error.invalid-nickname':
 			'ニックネームの形式が要件を満たしていません',
 		'account.error.invalid-object-structure': '送信内容の形式が異常です',
@@ -347,7 +348,7 @@ export const accountErrorMessages = {
 		'account.error.invalid-api-response':
 			'서버 응답이 비정상입니다. 다시 시도하세요',
 		'account.error.invalid-credentials':
-			'사용자 이름 또는 비밀번호가 틀립니다',
+			'계정 또는 비밀번호가 올바르지 않습니다',
 		'account.error.invalid-nickname':
 			'닉네임 형식이 요구 사항을 충족하지 않습니다',
 		'account.error.invalid-object-structure':
@@ -452,7 +453,7 @@ export const accountErrorMessages = {
 		'account.error.fallback': '操作失敗，請稍後重試',
 		'account.error.forbidden': '登入狀態已變化，請重新整理後重試',
 		'account.error.invalid-api-response': '伺服器回應異常，請重試',
-		'account.error.invalid-credentials': '使用者名稱或密碼不正確',
+		'account.error.invalid-credentials': '帳號或密碼錯誤',
 		'account.error.invalid-nickname': '暱稱格式不符合要求',
 		'account.error.invalid-object-structure': '提交內容格式異常',
 		'account.error.invalid-passkey-name': '通行密鑰名稱格式不符合要求',

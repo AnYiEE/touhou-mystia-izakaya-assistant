@@ -199,7 +199,7 @@ export function useAccountAuthentication({
 		authMode === 'register' &&
 		normalizedRegistrationNickname !== null &&
 		!checkNicknamePolicy(normalizedRegistrationNickname);
-	const isSsoContext = pathname === '/sso/authorize';
+	const isSsoContext = authPurpose === 'sso-authorize';
 	const canRegister = checkAccountAuthCanRegister(authPurpose);
 	const isPasskeyPreferredAuthAvailable =
 		bootstrapStatus === 'anonymous' && isWebauthnSupported && user === null;
