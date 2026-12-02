@@ -24,7 +24,7 @@ type TAuthorizePanelTone = 'danger' | 'primary' | 'warning';
 interface IAuthorizePanelProps extends Omit<ICardProps, 'children' | 'title'> {
 	children: ReactNode;
 	icon?: IconDefinition;
-	subtitle: ReactNode;
+	subtitle?: ReactNode;
 	title?: ReactNode;
 	tone?: TAuthorizePanelTone;
 }
@@ -96,7 +96,9 @@ export default memo<IAuthorizePanelProps>(function SsoAuthorizePanel({
 					<div
 						className={cn(
 							'flex h-10 w-10 shrink-0 items-center justify-center rounded-small',
-							subtitle !== undefined && 'mt-0.5',
+							subtitle !== undefined &&
+								subtitle !== null &&
+								'mt-0.5',
 							toneClassNames[tone].icon
 						)}
 					>
@@ -106,9 +108,11 @@ export default memo<IAuthorizePanelProps>(function SsoAuthorizePanel({
 						<h1 className="break-words text-xl font-semibold leading-7 text-foreground-900">
 							{title ?? t('account.sso.panelTitle')}
 						</h1>
-						<p className="break-words text-small leading-5 text-foreground-500">
-							{subtitle}
-						</p>
+						{subtitle !== undefined && subtitle !== null && (
+							<p className="break-words text-small leading-5 text-foreground-500">
+								{subtitle}
+							</p>
+						)}
 					</div>
 				</div>
 				{children}

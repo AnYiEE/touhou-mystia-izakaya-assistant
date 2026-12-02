@@ -1,8 +1,12 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useCallback } from 'react';
 
-import { accountStore } from '@/features/account/client/state/accountStore';
+import {
+	accountStore,
+	shouldBypassAccountWorkspaceBlockerForPath,
+} from '@/features/account/client/state/accountStore';
 import { accountWorkspacePendingAuthStore } from '@/features/account/client/workspace/authRuntime';
 import { workspaceStore } from '@/features/account/client/workspace/workspaceStore';
 import { workspaceUiStore } from '@/features/account/client/workspace/workspaceUiStore';
@@ -15,8 +19,15 @@ import { ACCOUNT_MODAL_CLASS_NAMES } from './accountModalSpacing';
 
 const ACCOUNT_MODAL_COORDINATION = { id: 'account.main' } as const;
 
-export default function AccountModal() {
+export default function AccountModal({
+	passwordResetEnabled,
+}: {
+	passwordResetEnabled: boolean;
+}) {
 	const vibrate = useVibrate();
+	const pathname = usePathname();
+	const shouldBypassWorkspaceBlocker =
+		shouldBypassAccountWorkspaceBlockerForPath(pathname);
 
 	const isOpen = accountStore.shared.accountModal.isOpen.use();
 	const pendingAuth = accountWorkspacePendingAuthStore.value.use();
@@ -28,15 +39,16 @@ export default function AccountModal() {
 	const isGuestAdoptionPending =
 		phase === 'transitioning' && pendingAuth?.reason === 'guest-adoption';
 	const shouldRenderAccountManager =
-		blocker === null &&
-		phase !== 'password-required' &&
-		(phase !== 'transitioning' ||
-			isGuestAdoptionPending ||
-			logoutRecoveryOperation !== null);
+		shouldBypassWorkspaceBlocker ||
+		(blocker === null &&
+			phase !== 'password-required' &&
+			(phase !== 'transitioning' ||
+				isGuestAdoptionPending ||
+				logoutRecoveryOperation !== null));
 	const isDismissable =
 		shouldRenderAccountManager &&
 		!isAuthRequestPending &&
-		phase !== 'transitioning';
+		(shouldBypassWorkspaceBlocker || phase !== 'transitioning');
 
 	const handleClose = useCallback(() => {
 		vibrate();
@@ -54,7 +66,10 @@ export default function AccountModal() {
 			classNames={ACCOUNT_MODAL_CLASS_NAMES}
 		>
 			{shouldRenderAccountManager && (
-				<AccountManager authPurpose={authPurpose} />
+				<AccountManager
+					authPurpose={authPurpose}
+					passwordResetEnabled={passwordResetEnabled}
+				/>
 			)}
 		</CoordinatedModal>
 	);

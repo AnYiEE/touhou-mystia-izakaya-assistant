@@ -28,6 +28,7 @@
 	]);
 	const NON_CACHEABLE_NAVIGATION_PREFIXES = [
 		'/account/email-verification',
+		'/account/password-reset',
 		'/admin',
 		'/preferences',
 		'/sso',

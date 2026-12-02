@@ -97,6 +97,12 @@ export default async function RootLayout({
 		'site.runtime.storageWarning'
 	);
 	const accountFeatureInitialData = await readRootAccountFeatureInitialData();
+	let passwordResetEnabled = false;
+	if (accountFeatureInitialData !== null) {
+		const { checkPasswordResetMailAvailable } =
+			await import('./features/account/passwordReset/server/availability');
+		passwordResetEnabled = await checkPasswordResetMailAvailable();
+	}
 	const accountInitialData =
 		accountFeatureInitialData === null
 			? null
@@ -159,6 +165,7 @@ export default async function RootLayout({
 					<Providers
 						accountInitialData={accountInitialData}
 						locale={locale}
+						passwordResetEnabled={passwordResetEnabled}
 						routeLocale={isPrefixed ? locale : null}
 					>
 						<div

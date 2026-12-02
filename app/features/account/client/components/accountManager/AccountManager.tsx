@@ -76,10 +76,12 @@ const ACCOUNT_LEGAL_COORDINATION = { id: 'account.legal' } as const;
 
 interface IProps {
 	authPurpose?: TAccountAuthPurpose;
+	passwordResetEnabled: boolean;
 }
 
 export default memo<IProps>(function AccountManager({
 	authPurpose = 'default',
+	passwordResetEnabled,
 }) {
 	const { locale, t } = useI18n(accountMessages);
 	const { t: tFeatureAccess } = useI18n(featureAccessMessages);
@@ -302,8 +304,18 @@ export default memo<IProps>(function AccountManager({
 			: null;
 	const authCredentialErrorMessage =
 		registrationNicknameErrorMessage === null ? authErrorMessage : null;
+	const isPasswordResetVisible =
+		passwordResetEnabled &&
+		authMode === 'login' &&
+		message !== 'user-deleted' &&
+		message !== 'user-disabled';
+	const openPasswordResetInNewTab = isSsoContext || authPurpose !== 'default';
 	const accountLoginSupportMessage =
-		authMode === 'login' ? getAccountLoginSupportMessage(message, t) : null;
+		authMode === 'login'
+			? getAccountLoginSupportMessage(message, t, {
+					showInvalidCredentialsSupport: !passwordResetEnabled,
+				})
+			: null;
 	const accountStatusMessage =
 		messageText !== null && authErrorMessage === null ? messageText : null;
 	const isAccountSyncPaused =
@@ -391,7 +403,9 @@ export default memo<IProps>(function AccountManager({
 					accountLoginSupportMessage={accountLoginSupportMessage}
 					authCredentialErrorMessage={authCredentialErrorMessage}
 					handleOpenLegalModal={handleOpenLegalModal}
+					isPasswordResetVisible={isPasswordResetVisible}
 					isSubmitting={isSubmitting}
+					openPasswordResetInNewTab={openPasswordResetInNewTab}
 					passwordDescription={passwordDescription}
 					registrationNicknameErrorMessage={
 						registrationNicknameErrorMessage

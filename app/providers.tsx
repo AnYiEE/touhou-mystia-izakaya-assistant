@@ -54,6 +54,7 @@ const { version } = SITE_METADATA;
 interface IProps {
 	accountInitialData: IAccountInitialData | null;
 	locale: TLocale;
+	passwordResetEnabled: boolean;
 	routeLocale: TLocale | null;
 }
 
@@ -116,6 +117,7 @@ export default function Providers({
 	accountInitialData,
 	children,
 	locale,
+	passwordResetEnabled,
 	routeLocale,
 }: PropsWithChildren<IProps>) {
 	const isWorkspaceReady = workspaceStore.isReady.use();
@@ -166,7 +168,7 @@ export default function Providers({
 			<OverlayCoordinatorHost />
 			{children}
 			<ProgressBar className="fixed top-0 z-60 h-1 rounded-2xl bg-primary dark:lg:h-0.5" />
-			<AccountFeatureModals />
+			<AccountFeatureModals passwordResetEnabled={passwordResetEnabled} />
 			{canShowWorkspace && (
 				<>
 					<SpecialGuestTutorial />

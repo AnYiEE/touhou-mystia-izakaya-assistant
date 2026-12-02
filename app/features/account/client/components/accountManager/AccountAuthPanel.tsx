@@ -19,6 +19,7 @@ import Link from '@/design/ui/components/link';
 
 import { getAccountClientErrorMessage } from '@/features/account/client/errorMessage';
 import { accountMessages } from '@/features/account/client/messages';
+import { accountStore } from '@/features/account/client/state/accountStore';
 import {
 	NICKNAME_MAX_LENGTH,
 	PASSWORD_MAX_LENGTH,
@@ -50,7 +51,9 @@ interface IAccountAuthPanelProps extends IUseAccountAuthenticationResult {
 	accountLoginSupportMessage: IAccountLoginSupportMessage | null;
 	authCredentialErrorMessage: string | null;
 	handleOpenLegalModal: () => void;
+	isPasswordResetVisible: boolean;
 	isSubmitting: boolean;
+	openPasswordResetInNewTab: boolean;
 	passwordDescription: string | undefined;
 	registrationNicknameErrorMessage: string | null;
 }
@@ -59,7 +62,9 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 	accountLoginSupportMessage,
 	authCredentialErrorMessage,
 	handleOpenLegalModal,
+	isPasswordResetVisible,
 	isSubmitting,
+	openPasswordResetInNewTab,
 	passwordDescription,
 	registrationNicknameErrorMessage,
 	...authentication
@@ -188,12 +193,48 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 						: SITE_LINKS.githubIssues.href
 				}
 				title={accountLoginSupportMessage.supportLinkLabel}
-				className="inline-link-underline text-tiny leading-4 [&>svg]:ml-0.5 [&>svg]:mr-0 [&>svg]:inline-block [&>svg]:-translate-y-[0.125em]"
+				className="inline-link-underline text-tiny leading-4 [&>svg]:ml-0.5 [&>svg]:mr-0 [&>svg]:inline-block"
 			>
 				{accountLoginSupportMessage.supportLinkLabel}
 			</Link>
 		</>
 	);
+	const passwordResetLink =
+		authMode === 'login' && isPasswordResetVisible ? (
+			<Link
+				href="/account/password-reset"
+				className="inline-link-underline shrink-0 whitespace-nowrap text-tiny"
+				animationUnderline={false}
+				{...(openPasswordResetInNewTab
+					? { rel: 'noopener noreferrer', target: '_blank' }
+					: {})}
+				onPress={() => {
+					if (!openPasswordResetInNewTab) {
+						accountStore.closeAccountModal();
+					}
+				}}
+			>
+				{t('account.manager.auth.forgotPassword')}
+			</Link>
+		) : null;
+	const passwordDescriptionContent =
+		passwordResetLink === null ? (
+			passwordDescription
+		) : (
+			<div className="flex min-w-0 items-start justify-between gap-3">
+				<span className="min-w-0">{passwordDescription}</span>
+				{passwordResetLink}
+			</div>
+		);
+	const passwordErrorMessageContent =
+		passwordResetLink === null ? (
+			passwordErrorMessage
+		) : (
+			<div className="flex min-w-0 items-start justify-between gap-3">
+				<span className="min-w-0">{passwordErrorMessage}</span>
+				{passwordResetLink}
+			</div>
+		);
 
 	return (
 		<div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -458,8 +499,12 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 													? 'current-password webauthn'
 													: 'new-password'
 											}
-											description={passwordDescription}
-											errorMessage={passwordErrorMessage}
+											description={
+												passwordDescriptionContent
+											}
+											errorMessage={
+												passwordErrorMessageContent
+											}
 											isInvalid={
 												isRegistrationPasswordInvalid ||
 												authCredentialErrorMessage !==

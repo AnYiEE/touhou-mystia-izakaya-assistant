@@ -121,6 +121,19 @@ export function checkAccountEmailVerificationGateAcknowledged(
 	);
 }
 
+export function shouldBypassAccountWorkspaceBlockerForPath(pathname: string) {
+	const pathnameWithoutLocalePrefix =
+		getPathnameWithoutLocalePrefix(pathname);
+	return (
+		pathnameWithoutLocalePrefix === '/account/email-verification' ||
+		pathnameWithoutLocalePrefix.startsWith(
+			'/account/email-verification/'
+		) ||
+		pathnameWithoutLocalePrefix === '/account/password-reset' ||
+		pathnameWithoutLocalePrefix.startsWith('/account/password-reset/')
+	);
+}
+
 export function shouldBypassAccountEmailVerificationGateForPath(
 	pathname: string
 ) {
@@ -131,8 +144,7 @@ export function shouldBypassAccountEmailVerificationGateForPath(
 		.slice(1);
 	return (
 		firstPathSegment === 'admin' ||
-		pathnameWithoutLocalePrefix === '/account/email-verification' ||
-		pathnameWithoutLocalePrefix.startsWith('/account/email-verification/')
+		shouldBypassAccountWorkspaceBlockerForPath(pathname)
 	);
 }
 

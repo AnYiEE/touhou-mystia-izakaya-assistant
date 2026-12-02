@@ -176,7 +176,8 @@ const CHANGELOG_EN: TLocalizedChangelog = {
 		},
 	],
 	'v3.6': [
-		'Added: account email verification, allowing you to verify an email address and use it to sign in.',
+		'Added: email verification for accounts, so you can sign in with a verified email address.',
+		'Added: password recovery through a verified email address.',
 	],
 };
 
@@ -333,7 +334,8 @@ const CHANGELOG_JA: TLocalizedChangelog = {
 		},
 	],
 	'v3.6': [
-		'追加：アカウントのメールアドレス認証に対応し、認証済みメールアドレスでログインできるようになりました。',
+		'追加：アカウントのメールアドレス認証に対応し、認証完了後はそのメールアドレスでログインできます。',
+		'追加：メールアドレスの認証完了後、そのメールアドレスを使ってアカウントのパスワードを再設定できます。',
 	],
 };
 
@@ -486,7 +488,8 @@ const CHANGELOG_KO: TLocalizedChangelog = {
 		},
 	],
 	'v3.6': [
-		'추가: 계정 이메일 인증을 지원하여 인증된 이메일 주소로 로그인할 수 있습니다.',
+		'추가: 계정 이메일 인증을 지원하며, 인증 완료 후 해당 이메일 주소로 로그인할 수 있습니다.',
+		'추가: 이메일 인증을 완료한 후 해당 이메일 주소로 비밀번호를 재설정할 수 있습니다.',
 	],
 };
 
@@ -629,7 +632,8 @@ const CHANGELOG_ZH_TW: TLocalizedChangelog = {
 		},
 	],
 	'v3.6': [
-		'新增：帳號電子郵件驗證功能，可透過驗證郵件完成驗證，並使用已驗證的電子郵件登入。',
+		'新增：帳號支援電子郵件驗證，完成驗證後可使用該電子郵件地址登入。',
+		'新增：完成電子郵件驗證後，可透過該電子郵件地址重設密碼。',
 	],
 };
 

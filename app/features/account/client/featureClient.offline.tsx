@@ -38,6 +38,9 @@ export function startAccountFeatureClients(
 	return () => {};
 }
 
-export function AccountFeatureModals() {
+export function AccountFeatureModals(_props: {
+	passwordResetEnabled: boolean;
+}) {
+	void _props;
 	return null;
 }

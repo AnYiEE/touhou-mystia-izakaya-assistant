@@ -181,6 +181,17 @@ export async function updateCredentialAndDeleteSessionsWithAudit(
 		}
 
 		await trx
+			.updateTable(USER_TABLE_NAME)
+			.set({
+				password_reset_email_normalized: null,
+				password_reset_expires_at: null,
+				password_reset_requested_at: null,
+				password_reset_token_hash: null,
+				updated_at: now,
+			})
+			.where('id', '=', userId)
+			.execute();
+		await trx
 			.deleteFrom(SESSION_TABLE_NAME)
 			.where('user_id', '=', userId)
 			.execute();
@@ -352,6 +363,17 @@ export async function updateCredentialAndKeepCurrentSession({
 			throw new Error('credential-changed');
 		}
 
+		await trx
+			.updateTable(USER_TABLE_NAME)
+			.set({
+				password_reset_email_normalized: null,
+				password_reset_expires_at: null,
+				password_reset_requested_at: null,
+				password_reset_token_hash: null,
+				updated_at: now,
+			})
+			.where('id', '=', userId)
+			.execute();
 		const deleteOtherSessionsCreatedBefore = Date.now() + 1;
 		const updateSessionResult = await trx
 			.updateTable(SESSION_TABLE_NAME)

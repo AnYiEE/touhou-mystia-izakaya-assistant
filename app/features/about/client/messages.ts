@@ -37,9 +37,9 @@ const ABOUT_MESSAGES_ZH_CN = {
 		'{shortName}未对访问者年龄进行主动验证，亦不面向未成年人提供差异化服务。如您为未成年人，请在监护人知情并同意的前提下注册账号和使用本网站的各项功能（包括SSO授权和捐赠行为）。监护人应就未成年人使用本网站的行为承担指导和监督责任。',
 	'about.legal.account.minor.title': '未成年人保护',
 	'about.legal.account.register.p1':
-		'当您注册{shortName}账号时，您需要提供用户名和密码，也可以选择设置昵称。当站点启用邮箱验证，或您主动绑定邮箱时，您还需要提供能够正常接收邮件的邮箱地址。用户名和昵称将会公开显示，邮箱地址不会公开显示，密码不会以明文保存。系统还会记录账号创建时间、最近登录时间、登录失败次数、账号状态等实现账号服务所必需的信息。上述信息用于身份验证、邮箱验证、维持登录状态、安全防护和防止服务滥用。我们基于您注册账号并同意本声明处理上述账号信息；当您提交邮箱请求验证时，我们基于上述目的处理该邮箱信息。',
+		'当您注册{shortName}账号时，您需要提供用户名和密码，也可以选择设置昵称。当站点启用邮箱验证，或您主动绑定邮箱时，您还需要提供能够正常接收邮件的邮箱地址。用户名和昵称将会公开显示，邮箱地址不会公开显示，密码不会以明文保存。系统还会记录账号创建时间、最近登录时间、登录失败次数、账号状态等实现账号服务所必需的信息。上述信息用于身份验证、邮箱验证、账号找回、维持登录状态、安全防护和防止服务滥用。我们基于您注册账号并同意本声明处理上述账号信息；当您提交邮箱用于验证或申请账号找回时，我们基于上述目的处理该邮箱信息。',
 	'about.legal.account.register.p2':
-		'为向您发送邮箱验证邮件，我们会委托邮件服务提供方处理必要的邮箱地址和邮件内容。邮件服务提供方可能依据其服务条款记录邮件投递或链接访问情况。邮箱不会公开显示，也不会通过SSO提供给外部应用，也不会用于广告或营销。',
+		'为向您发送邮箱验证或密码重置邮件，我们会委托邮件服务提供方处理必要的邮箱地址和邮件内容。邮件服务提供方可能依据其服务条款记录邮件投递或链接访问情况。邮箱不会公开显示，也不会通过SSO提供给外部应用，也不会用于广告或营销。',
 	'about.legal.account.register.title': '账号注册与个人信息收集',
 	'about.legal.account.security.p1.prefix':
 		'您有责任妥善保管您的账号凭据（用户名和密码），并对通过您账号发生的所有活动负责。如您发现账号存在未经授权的使用或安全漏洞，请及时通过',
@@ -130,9 +130,9 @@ export const aboutMessages = {
 			'{shortName} does not actively verify visitors’ age and does not provide differentiated services for minors. If you are a minor, please register an account and use the features of this website (including SSO authorization and donations) only with the knowledge and consent of your guardian. Guardians should provide guidance and supervision for minors’ use of this website.',
 		'about.legal.account.minor.title': 'Protection of minors',
 		'about.legal.account.register.p1':
-			'When you register a {shortName} account, you need to provide a username and password, and you may optionally set a nickname. When email verification is enabled on the site or you choose to bind an email address, you will also need to provide an email address that can receive messages. Your username and nickname will be publicly displayed; your email address will not be publicly displayed; and your password will not be stored in plain text. The system also records necessary information for providing account services, such as the account creation time, last sign-in time, failed sign-in count, and account status. This information is used for authentication, email verification, maintaining your signed-in state, security protection, and preventing abuse of the service. We process the account information described above when you register an account and agree to this statement. If you submit an email address for verification, we process that email address for the purposes described above.',
+			'When you register a {shortName} account, you need to provide a username and password, and you may optionally set a nickname. When email verification is enabled on the site or you choose to bind an email address, you will also need to provide an email address that can receive messages. Your username and nickname will be publicly displayed; your email address will not be publicly displayed; and your password will not be stored in plain text. The system also records necessary information for providing account services, such as the account creation time, last sign-in time, failed sign-in count, and account status. This information is used for authentication, email verification, account recovery, maintaining your signed-in state, security protection, and preventing abuse of the service. We process the account information described above when you register an account and agree to this statement. If you submit an email address for verification or account recovery, we process that email address for the purposes described above.',
 		'about.legal.account.register.p2':
-			'To send verification emails, we entrust an email delivery provider with processing the necessary email address and email content. The provider may record message delivery or link access information in accordance with its service terms. Your email address will not be publicly displayed, provided to external applications through SSO, or used for advertising or marketing.',
+			'To send email verification or password reset messages, we entrust an email delivery provider with processing the necessary email address and email content. The provider may record message delivery or link access information in accordance with its service terms. Your email address will not be publicly displayed, provided to external applications through SSO, or used for advertising or marketing.',
 		'about.legal.account.register.title':
 			'Account registration and personal information collection',
 		'about.legal.account.security.p1.prefix':
@@ -223,9 +223,9 @@ export const aboutMessages = {
 			'{shortName}は訪問者の年齢を能動的に検証しておらず、未成年者向けの差別化サービスも提供していません。未成年の方は、保護者の知情と同意のもとでアカウントを登録し、本サイトの各機能（SSO認可や寄付を含む）をご利用ください。保護者は未成年者の本サイト利用について指導と監督の責任を負います。',
 		'about.legal.account.minor.title': '未成年者の保護',
 		'about.legal.account.register.p1':
-			'{shortName}のアカウントを登録する際は、ユーザー名とパスワードの提供が必要で、任意でニックネームを設定できます。サイトでメールアドレス認証が有効な場合、またはご自身でメールアドレスを登録する場合は、メールを受信できるメールアドレスの提供も必要です。ユーザー名とニックネームは公開表示され、メールアドレスは公開表示されず、パスワードは平文では保存されません。システムは、アカウント作成日時、最終ログイン日時、ログイン失敗回数、アカウント状態など、アカウントサービス提供に必要な情報も記録します。これらの情報は、認証、メールアドレス認証、ログイン状態の維持、セキュリティ保護およびサービスの不正利用防止に使用されます。当サイトは、アカウント登録および本声明への同意に基づいて上記のアカウント情報を処理し、メールアドレスを送信して認証を依頼する場合には、当該メールアドレスを上記の目的で処理します。',
+			'{shortName}のアカウントを登録する際は、ユーザー名とパスワードの提供が必要で、任意でニックネームを設定できます。サイトでメールアドレス認証が有効な場合、またはご自身でメールアドレスを登録する場合は、メールを受信できるメールアドレスの提供も必要です。ユーザー名とニックネームは公開表示され、メールアドレスは公開表示されず、パスワードは平文では保存されません。システムは、アカウント作成日時、最終ログイン日時、ログイン失敗回数、アカウント状態など、アカウントサービス提供に必要な情報も記録します。これらの情報は、認証、メールアドレス認証、アカウントの復旧、ログイン状態の維持、セキュリティ保護およびサービスの不正利用防止に使用されます。当サイトは、アカウント登録および本声明への同意に基づいて上記のアカウント情報を処理し、メールアドレスを認証またはアカウント復旧のために提出する場合には、当該メールアドレスを上記の目的で処理します。',
 		'about.legal.account.register.p2':
-			'認証メールを送信するため、必要なメールアドレスとメール本文の処理をメール配信事業者に委託します。メール配信事業者は、そのサービス規約や運用方針に基づき、メールの配信状況やリンクへのアクセス状況を記録する場合があります。メールアドレスは公開表示されず、SSOを通じて外部アプリに提供されることも、広告やマーケティングに利用されることもありません。',
+			'メールアドレス認証またはパスワード再設定のメールを送信するため、必要なメールアドレスとメール本文の処理をメール配信事業者に委託します。メール配信事業者は、そのサービス規約や運用方針に基づき、メールの配信状況やリンクへのアクセス状況を記録する場合があります。メールアドレスは公開表示されず、SSOを通じて外部アプリに提供されることも、広告やマーケティングに利用されることもありません。',
 		'about.legal.account.register.title': 'アカウント登録と個人情報の収集',
 		'about.legal.account.security.p1.prefix':
 			'あなたはアカウント資格情報（ユーザー名とパスワード）を適切に保管し、あなたのアカウントを通じて行われるすべての活動に責任を負います。不正使用やセキュリティ上の脆弱性を発見した場合は、速やかに',
@@ -313,9 +313,9 @@ export const aboutMessages = {
 			'{shortName}는 방문자의 연령을 능동적으로 검증하지 않으며 미성년자에게 차별화된 서비스를 제공하지 않습니다. 미성년자인 경우 보호자의 인지와 동의하에 계정을 등록하고 본 사이트의 기능(SSO 권한 부여와 후원 포함)을 사용해 주세요. 보호자는 미성년자의 본 사이트 이용에 대해 지도와 감독의 책임을 집니다.',
 		'about.legal.account.minor.title': '미성년자 보호',
 		'about.legal.account.register.p1':
-			'{shortName} 계정을 등록할 때는 사용자 이름과 비밀번호를 제공해야 하며, 선택적으로 닉네임을 설정할 수 있습니다. 사이트에서 이메일 인증이 활성화되어 있거나 이메일 주소 등록을 선택한 경우에는 이메일을 받을 수 있는 주소도 제공해야 합니다. 사용자 이름과 닉네임은 공개 표시되며 이메일 주소는 공개 표시되지 않고 비밀번호는 평문으로 저장되지 않습니다. 시스템은 계정 생성 시각, 최근 로그인 시각, 로그인 실패 횟수, 계정 상태 등 계정 서비스 제공에 필요한 정보도 기록합니다. 이러한 정보는 인증, 이메일 인증, 로그인 상태 유지, 보안 보호 및 서비스 남용 방지에 사용됩니다. 당사는 계정 등록 및 본 고지에 대한 동의를 바탕으로 위 계정 정보를 처리하며, 이메일 주소를 제출하여 인증을 요청하는 경우 해당 이메일 주소를 위 목적에 따라 처리합니다.',
+			'{shortName} 계정을 등록할 때는 사용자 이름과 비밀번호를 제공해야 하며, 선택적으로 닉네임을 설정할 수 있습니다. 사이트에서 이메일 인증이 활성화되어 있거나 이메일 주소 등록을 선택한 경우에는 이메일을 받을 수 있는 주소도 제공해야 합니다. 사용자 이름과 닉네임은 공개 표시되며 이메일 주소는 공개 표시되지 않고 비밀번호는 평문으로 저장되지 않습니다. 시스템은 계정 생성 시각, 최근 로그인 시각, 로그인 실패 횟수, 계정 상태 등 계정 서비스 제공에 필요한 정보도 기록합니다. 이러한 정보는 인증, 이메일 인증, 계정 복구, 로그인 상태 유지, 보안 보호 및 서비스 남용 방지에 사용됩니다. 당사는 계정 등록 및 본 고지에 대한 동의를 바탕으로 위 계정 정보를 처리하며, 이메일 주소를 인증 또는 계정 복구를 위해 제출하는 경우 해당 이메일 주소를 위 목적에 따라 처리합니다.',
 		'about.legal.account.register.p2':
-			'이메일 인증 메일을 보내기 위해 필요한 이메일 주소와 메일 내용의 처리를 이메일 발송 서비스 제공자에게 위탁합니다. 이메일 발송 서비스 제공자는 자체 서비스 약관과 운영 정책에 따라 메일 발송 상태 또는 링크 접속 정보를 기록할 수 있습니다. 이메일 주소는 공개되지 않으며 SSO를 통해 외부 앱에 제공되거나 광고 또는 마케팅에 사용되지 않습니다.',
+			'이메일 인증 또는 비밀번호 재설정 메일을 보내기 위해 필요한 이메일 주소와 메일 내용의 처리를 이메일 발송 서비스 제공자에게 위탁합니다. 이메일 발송 서비스 제공자는 자체 서비스 약관과 운영 정책에 따라 메일 발송 상태 또는 링크 접속 정보를 기록할 수 있습니다. 이메일 주소는 공개되지 않으며 SSO를 통해 외부 앱에 제공되거나 광고 또는 마케팅에 사용되지 않습니다.',
 		'about.legal.account.register.title': '계정 등록과 개인정보 수집',
 		'about.legal.account.security.p1.prefix':
 			'귀하는 계정 자격 증명(사용자 이름과 비밀번호)을 잘 보관하고 귀하의 계정을 통해 발생하는 모든 활동에 책임이 있습니다. 계정의 무단 사용이나 보안 취약점을 발견하면 즉시 ',
@@ -402,9 +402,9 @@ export const aboutMessages = {
 			'{shortName}未對訪問者年齡進行主動驗證，亦不面向未成年人提供差異化服務。如您為未成年人，請在監護人知情並同意的前提下註冊帳號和使用本網站的各項功能（包括SSO授權和捐贈行為）。監護人應就未成年人使用本網站的行為承擔指導和監督責任。',
 		'about.legal.account.minor.title': '未成年人保護',
 		'about.legal.account.register.p1':
-			'當您註冊{shortName}帳號時，您需要提供使用者名稱和密碼，也可以選擇設定暱稱。當網站啟用電子郵件驗證，或您主動綁定電子郵件時，您還需要提供能夠正常接收郵件的電子郵件地址。使用者名稱和暱稱將會公開顯示，電子郵件地址不會公開顯示，密碼不會以明文保存。系統還會記錄帳號建立時間、最近登入時間、登入失敗次數、帳號狀態等提供帳號服務所必需的資訊。上述資訊用於身分驗證、電子郵件驗證、維持登入狀態、安全防護和防止服務濫用。我們基於您註冊帳號並同意本聲明處理上述帳號資訊；當您提交電子郵件請求驗證時，我們基於上述目的處理該電子郵件資訊。',
+			'當您註冊{shortName}帳號時，您需要提供使用者名稱和密碼，也可以選擇設定暱稱。當網站啟用電子郵件驗證，或您主動綁定電子郵件時，您還需要提供能夠正常接收郵件的電子郵件地址。使用者名稱和暱稱將會公開顯示，電子郵件地址不會公開顯示，密碼不會以明文保存。系統還會記錄帳號建立時間、最近登入時間、登入失敗次數、帳號狀態等提供帳號服務所必需的資訊。上述資訊用於身分驗證、電子郵件驗證、帳號復原、維持登入狀態、安全防護和防止服務濫用。我們基於您註冊帳號並同意本聲明處理上述帳號資訊；當您提交電子郵件用於驗證或申請帳號復原時，我們基於上述目的處理該電子郵件資訊。',
 		'about.legal.account.register.p2':
-			'為向您傳送驗證郵件，我們會委託電子郵件服務提供者處理必要的電子郵件地址和郵件內容。電子郵件服務提供者可能依其服務條款記錄郵件傳送或連結存取情況。電子郵件不會公開顯示，也不會透過SSO提供給外部應用程式，亦不會用於廣告或行銷。',
+			'為向您傳送電子郵件驗證或密碼重設郵件，我們會委託電子郵件服務提供者處理必要的電子郵件地址和郵件內容。電子郵件服務提供者可能依其服務條款記錄郵件傳送或連結存取情況。電子郵件不會公開顯示，也不會透過SSO提供給外部應用程式，亦不會用於廣告或行銷。',
 		'about.legal.account.register.title': '帳號註冊與個人資訊收集',
 		'about.legal.account.security.p1.prefix':
 			'您有責任妥善保管您的帳號憑據（使用者名稱和密碼），並對透過您帳號發生的所有活動負責。如您發現帳號存在未經授權的使用或安全漏洞，請及時透過',
