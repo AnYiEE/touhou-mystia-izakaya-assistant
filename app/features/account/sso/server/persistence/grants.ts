@@ -164,9 +164,8 @@ async function revokeSsoGrantSideEffectsInTransaction(
 			trx,
 			grant.client_id,
 			grant.user_id,
-			'grant_revoked',
-			timestamp,
-			{ reason: actor.reason }
+			{ event: 'grant_revoked', metadata: { reason: actor.reason } },
+			timestamp
 		);
 	}
 }

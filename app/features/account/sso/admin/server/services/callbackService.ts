@@ -10,6 +10,7 @@ import type {
 	TAdminSsoCallbackEvent,
 	TAdminSsoCallbackQueueStatus,
 } from '@/features/account/contracts';
+import { normalizeSsoCallbackMetadata } from '@/features/account/sso/server/callbackMetadata';
 import {
 	SSO_CALLBACK_DELIVERY_MAX_ROWS,
 	SSO_CALLBACK_DELIVERY_RETENTION_MS,
@@ -40,12 +41,7 @@ import {
 import { parseJsonObjectOrEmpty } from '@/shared/utilities/objects/parseJsonObjectOrEmpty';
 
 const ADMIN_SSO_CALLBACK_DELIVERY_CLEANUP_GRACE_MS = 60 * 1000;
-const ADMIN_SSO_CALLBACK_METADATA_MAX_KEYS = 24;
-const ADMIN_SSO_CALLBACK_METADATA_MAX_STRING_LENGTH = 256;
 const ADMIN_SSO_CALLBACK_ERROR_MAX_LENGTH = 160;
-const SENSITIVE_ADMIN_SSO_CALLBACK_KEY_PATTERN =
-	/(secret|token|ticket|hash|password|credential|authorization|cookie|session)/iu;
-
 export type TAdminSsoCallbackServiceError =
 	| 'invalid-object-structure'
 	| 'sso-callback-queue-busy'
@@ -108,41 +104,13 @@ function checkCallbackEvent(value: TAdminSsoCallbackEvent | undefined) {
 	return value === undefined || SSO_CALLBACK_EVENT_LIST.includes(value);
 }
 
-function sanitizeAdminSsoCallbackMetadataValue(
-	value: unknown
-): boolean | null | number | string | undefined {
-	if (value === null || typeof value === 'boolean') {
-		return value;
-	}
-	if (typeof value === 'number') {
-		return Number.isFinite(value) ? value : String(value);
-	}
-	if (typeof value === 'string') {
-		return value.slice(0, ADMIN_SSO_CALLBACK_METADATA_MAX_STRING_LENGTH);
-	}
-
-	return undefined;
-}
-
-function sanitizeAdminSsoCallbackMetadata(value: string) {
-	const parsedMetadata = parseJsonObjectOrEmpty(value);
-	const sanitizedMetadata: Record<string, boolean | null | number | string> =
-		{};
-	for (const [key, metadataValue] of Object.entries(parsedMetadata)
-		.values()
-		.take(ADMIN_SSO_CALLBACK_METADATA_MAX_KEYS)) {
-		if (SENSITIVE_ADMIN_SSO_CALLBACK_KEY_PATTERN.test(key)) {
-			continue;
-		}
-
-		const sanitizedValue =
-			sanitizeAdminSsoCallbackMetadataValue(metadataValue);
-		if (sanitizedValue !== undefined) {
-			sanitizedMetadata[key.slice(0, 64)] = sanitizedValue;
-		}
-	}
-
-	return sanitizedMetadata;
+function sanitizeAdminSsoCallbackMetadata(
+	event: TSsoCallbackQueue['event'],
+	value: string
+) {
+	return (
+		normalizeSsoCallbackMetadata(event, parseJsonObjectOrEmpty(value)) ?? {}
+	);
 }
 
 function sanitizeAdminSsoCallbackError(value: string | null) {
@@ -241,7 +209,10 @@ function createCallbackQueueRecord(
 		event: callback.event,
 		id: callback.id,
 		last_error: sanitizeAdminSsoCallbackError(callback.last_error),
-		metadata: sanitizeAdminSsoCallbackMetadata(callback.metadata_json),
+		metadata: sanitizeAdminSsoCallbackMetadata(
+			callback.event,
+			callback.metadata_json
+		),
 		next_retry_at: callback.next_retry_at,
 		status: getCallbackQueueStatus(callback),
 		timestamp: callback.timestamp,
@@ -453,7 +424,10 @@ export async function listAdminSsoCallbackDeliveries(
 				return {
 					...deliveryRecord,
 					error: sanitizeAdminSsoCallbackError(delivery.error),
-					metadata: sanitizeAdminSsoCallbackMetadata(metadataJson),
+					metadata: sanitizeAdminSsoCallbackMetadata(
+						delivery.event,
+						metadataJson
+					),
 				};
 			}),
 			page: options.page,

@@ -28,6 +28,18 @@ export async function deleteExpiredChallenges(now = Date.now()) {
 	await db.deleteFrom(TABLE_NAME).where('expires_at', '<=', now).execute();
 }
 
+export async function deleteChallengesByUserIdInTransaction(
+	trx: Parameters<typeof lockActiveUserSessionInTransaction>[0],
+	userId: TUser['id']
+) {
+	const result = await trx
+		.deleteFrom(TABLE_NAME)
+		.where('user_id', '=', userId)
+		.executeTakeFirst();
+
+	return Number(result.numDeletedRows);
+}
+
 async function cleanupExpiredWebauthnChallengesBestEffort(now = Date.now()) {
 	if (
 		now - lastWebauthnChallengeCleanupAt <

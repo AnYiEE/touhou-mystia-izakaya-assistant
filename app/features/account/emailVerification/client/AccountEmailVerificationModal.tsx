@@ -26,7 +26,6 @@ import {
 import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
 import Input from '@/design/ui/components/input';
-import Link from '@/design/ui/components/link';
 
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import {
@@ -35,6 +34,7 @@ import {
 	sendEmailVerification,
 } from '@/features/account/client/api';
 import AccountConfirmButton from '@/features/account/client/components/AccountConfirmButton';
+import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import { AccountProfileSummary } from '@/features/account/client/components/accountManager/AccountProfilePanel';
 import {
 	AccountCollapseMotion,
@@ -78,11 +78,9 @@ import {
 	checkEmailVerificationSendRequiresReauthentication,
 	checkEmailVerificationTargetIsVerifiedEmail,
 } from '@/features/account/emailVerification/sendPolicy';
-import { SITE_LINKS } from '@/features/appShell/links';
 import { CoordinatedModal } from '@/features/overlays/client';
 
 import { useI18n } from '@/shared/i18n/useI18n';
-import { isChinaSurfaceLocale } from '@/shared/site/chinaSurfaces';
 import { siteMessages } from '@/shared/site/messages';
 
 const EMAIL_VERIFICATION_MODAL_COORDINATION = {
@@ -499,10 +497,6 @@ export default memo(function AccountEmailVerificationModal() {
 		cooldownSeconds > 0 ||
 		currentTargetCooldownSeconds > 0 ||
 		!hasSendReauthentication;
-	const supportHref = isChinaSurfaceLocale(locale)
-		? SITE_LINKS.qqGroup1.href
-		: SITE_LINKS.githubIssues.href;
-
 	const handleSend = useCallback(() => {
 		if (isSubmitDisabled || user === null) {
 			return;
@@ -1325,19 +1319,7 @@ export default memo(function AccountEmailVerificationModal() {
 										? ' '
 										: ''}
 									{t('emailVerification.send.contact')}
-									<Link
-										isExternal
-										showAnchorIcon
-										href={supportHref}
-										title={tAccount(
-											'account.manager.loginSupportLink'
-										)}
-										className="inline whitespace-nowrap text-tiny leading-4 [&>svg]:mx-0 [&>svg]:ml-0.5 [&>svg]:inline-block [&>svg]:-translate-y-[0.125em]"
-									>
-										{tAccount(
-											'account.manager.loginSupportLink'
-										)}
-									</Link>
+									<AccountSupportLink className="text-tiny leading-4" />
 								</p>
 							</div>
 

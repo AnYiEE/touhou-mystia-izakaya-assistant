@@ -57,6 +57,7 @@ export type TEmailVerificationTokenState =
 	(typeof EMAIL_VERIFICATION_TOKEN_STATE_MAP)[keyof typeof EMAIL_VERIFICATION_TOKEN_STATE_MAP];
 
 export const EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP = {
+	accountDeleted: 'account-deleted',
 	accountDisabled: 'account-disabled',
 	cancelled: 'cancelled',
 } as const;

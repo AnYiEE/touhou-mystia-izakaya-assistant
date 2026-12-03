@@ -51,6 +51,14 @@ const POLICY_ERROR_CODES = new Set([
 	'Throttling',
 	'Throttling.User',
 ]);
+const POLICY_RATE_LIMIT_ERROR_CODES = new Set([
+	'Throttling',
+	'Throttling.User',
+]);
+const POLICY_QUOTA_ERROR_CODES = new Set([
+	'DailyQuotaExceeded',
+	'MonthlyQuotaExceeded',
+]);
 const TEMPORARY_ERROR_CODES = new Set(['InternalError', 'ServiceUnavailable']);
 const NETWORK_ERROR_CODES = new Set([
 	'EAI_AGAIN',
@@ -137,10 +145,17 @@ export function classifyEmailDeliveryError(
 	} else if (errorCode !== null && REQUEST_ERROR_CODES.has(errorCode)) {
 		category = 'request';
 	} else if (
+		errorCode !== null &&
+		POLICY_RATE_LIMIT_ERROR_CODES.has(errorCode)
+	) {
+		category = 'rateLimit';
+	} else if (errorCode !== null && POLICY_QUOTA_ERROR_CODES.has(errorCode)) {
+		category = 'quota';
+	} else if (
 		(errorCode !== null && POLICY_ERROR_CODES.has(errorCode)) ||
 		statusCode === 429
 	) {
-		category = 'policy';
+		category = statusCode === 429 ? 'rateLimit' : 'policy';
 	} else if (statusCode === 408) {
 		category = 'temporary';
 	} else if (statusCode !== null && statusCode >= 400 && statusCode < 500) {

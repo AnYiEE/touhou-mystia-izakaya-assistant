@@ -57,13 +57,17 @@ export const ADMIN_CLIENT_ERROR_MESSAGE_MAP: Record<string, string> = {
 		'发信服务尚未正确配置，请先完成服务端配置',
 	'email-verification-missing-pending': '该用户没有待验证的邮箱',
 	'email-verification-missing-verification': '该用户没有已验证的邮箱',
-	'email-verification-policy-error': '邮件发送暂时受限，请稍后重试',
+	'email-verification-policy-quota-exceeded':
+		'邮件发送额度已用尽，请检查邮件服务商额度',
+	'email-verification-policy-rate-limited': '邮件发送频率受限，请稍后重试',
+	'email-verification-policy-rejected':
+		'邮件发送被服务商策略拒绝，请检查发信配置或内容',
 	'email-verification-recipient-error':
 		'收件地址不可用，请检查邮箱地址或更换邮箱',
+	'email-verification-send-configuration-error':
+		'验证邮件服务配置异常，请查看服务端日志',
 	'email-verification-send-in-progress': '验证邮件正在发送，请稍候',
 	'email-verification-send-temporary-error': '暂时无法确认验证邮件是否已发送',
-	'email-verification-send-unavailable':
-		'暂时无法发送验证邮件，请查看服务端日志',
 	'email-verification-send-unknown-error':
 		'验证邮件发送结果未知，请检查收件箱和服务端日志',
 	'feature-access-group-invalid': '授权组名称或说明不符合要求',

@@ -20,6 +20,9 @@ import {
 	EMAIL_VERIFICATION_ERROR_CODE_MAP,
 	EMAIL_VERIFICATION_ROLLING_LIMIT,
 	EMAIL_VERIFICATION_ROLLING_WINDOW_MS,
+	EMAIL_VERIFICATION_SEND_CLEANUP_INTERVAL_MS,
+	EMAIL_VERIFICATION_SEND_MAX_ROWS,
+	EMAIL_VERIFICATION_SEND_RETENTION_MS,
 	EMAIL_VERIFICATION_TARGET_COOLDOWN_MS,
 	EMAIL_VERIFICATION_UNKNOWN_RESULT_RETRY_SECONDS,
 	type IMailDeliveryAdapter,
@@ -35,6 +38,7 @@ import {
 import { createLocalizedEmailVerificationMail } from '@/features/account/emailVerification/server/mailCopy';
 import { createAccountEmailVerificationState } from '@/features/account/emailVerification/server/presentation';
 import {
+	cleanupEmailVerificationSends,
 	findUserByEmailTokenHashInTransaction,
 	findUserByVerifiedEmailNormalizedInTransaction,
 	getEmailVerificationPolicyInTransaction,
@@ -54,6 +58,10 @@ import {
 	writeAccountAuditLogInTransaction,
 } from '@/features/account/server/audit/service';
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
+import {
+	maskEmailAddress,
+	maskEmailLikeIdentifier,
+} from '@/features/account/server/presentation/emailPrivacy';
 
 import type { TUser } from '@/infrastructure/database/schema';
 import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
@@ -64,6 +72,29 @@ import { type TLocale } from '@/shared/i18n/locale';
 
 const USER_TABLE_NAME = TABLE_NAME_MAP.user;
 const SEND_TABLE_NAME = TABLE_NAME_MAP.emailVerificationSend;
+
+let lastEmailVerificationSendCleanupAt = 0;
+
+async function cleanupEmailVerificationSendsBestEffort(now = Date.now()) {
+	if (
+		now - lastEmailVerificationSendCleanupAt <
+		EMAIL_VERIFICATION_SEND_CLEANUP_INTERVAL_MS
+	) {
+		return;
+	}
+
+	lastEmailVerificationSendCleanupAt = now;
+	try {
+		await cleanupEmailVerificationSends({
+			before: now - EMAIL_VERIFICATION_SEND_RETENTION_MS,
+			maxRows: EMAIL_VERIFICATION_SEND_MAX_ROWS,
+		});
+	} catch (error) {
+		console.warn('Failed to clean up email verification sends.', {
+			errorCode: getLogSafeErrorCode(error),
+		});
+	}
+}
 
 export interface IEmailVerificationServiceFailure {
 	code: TEmailVerificationErrorCode;
@@ -244,6 +275,7 @@ function writeAuditForSend({
 	status: TEmailVerificationSendStatus;
 	userId: string;
 }) {
+	void cleanupEmailVerificationSendsBestEffort();
 	if (request === undefined) {
 		return;
 	}
@@ -291,6 +323,8 @@ function getSendStatusFromCategory(
 		case 'config':
 			return 'config_error' as const;
 		case 'policy':
+		case 'quota':
+		case 'rateLimit':
 			return 'policy_error' as const;
 		case 'recipient':
 			return 'recipient_error' as const;
@@ -309,9 +343,13 @@ function getFailureCodeForCategory(
 	switch (category) {
 		case 'config':
 		case 'request':
-			return EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnavailable;
+			return EMAIL_VERIFICATION_ERROR_CODE_MAP.sendConfigurationError;
 		case 'policy':
-			return EMAIL_VERIFICATION_ERROR_CODE_MAP.policyError;
+			return EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRejected;
+		case 'quota':
+			return EMAIL_VERIFICATION_ERROR_CODE_MAP.policyQuotaExceeded;
+		case 'rateLimit':
+			return EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRateLimited;
 		case 'recipient':
 			return EMAIL_VERIFICATION_ERROR_CODE_MAP.recipientError;
 		case 'temporary':
@@ -863,7 +901,7 @@ export async function sendEmailVerification({
 					: EMAIL_VERIFICATION_UNKNOWN_RESULT_RETRY_SECONDS),
 		};
 	}
-	if (deliveryResult.category === 'policy') {
+	if (deliveryResult.category === 'rateLimit') {
 		return {
 			...failure,
 			retryAfterSeconds:
@@ -896,7 +934,10 @@ export async function inspectEmailVerificationToken(
 	if (
 		user.email_token_state === EMAIL_VERIFICATION_TOKEN_STATE_MAP.consumed
 	) {
-		return { kind: 'used', username: user.username };
+		return {
+			kind: 'used',
+			username: maskEmailLikeIdentifier(user.username),
+		};
 	}
 	if (user.email_token_state !== EMAIL_VERIFICATION_TOKEN_STATE_MAP.pending) {
 		return { kind: 'invalid' };
@@ -914,9 +955,9 @@ export async function inspectEmailVerificationToken(
 	}
 
 	return {
-		email: user.email_pending,
+		email: maskEmailAddress(user.email_pending),
 		kind: 'confirm',
-		username: user.username,
+		username: maskEmailLikeIdentifier(user.username),
 	};
 }
 
@@ -1051,7 +1092,7 @@ export async function confirmEmailVerification({
 				stateEpoch: updatedUser.state_epoch,
 				status: 'ok' as const,
 				userId: updatedUser.id,
-				username: updatedUser.username,
+				username: maskEmailLikeIdentifier(updatedUser.username),
 			};
 		});
 	} catch (error) {

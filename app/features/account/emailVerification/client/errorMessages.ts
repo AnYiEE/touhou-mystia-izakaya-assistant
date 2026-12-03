@@ -1,5 +1,3 @@
-import { type TEmailVerificationSendStatus } from '@/domain/account/contracts';
-
 import { type TAccountApiResult } from '@/features/account/client/api';
 import {
 	EMAIL_VERIFICATION_COOLDOWN_MS,
@@ -26,20 +24,24 @@ const ERROR_MESSAGE_KEY_MAP = {
 		'emailVerification.error.emailUnavailable',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailInvalid]:
 		'emailVerification.error.emailInvalid',
-	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyError]:
-		'emailVerification.error.policy',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRateLimited]:
+		'emailVerification.error.policyRateLimited',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyQuotaExceeded]:
+		'emailVerification.error.policyQuotaExceeded',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRejected]:
+		'emailVerification.error.policyRejected',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.quotaExceeded]:
 		'emailVerification.error.quota',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.reauthRequired]:
 		'emailVerification.error.reauth',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.recipientError]:
 		'emailVerification.error.recipient',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendConfigurationError]:
+		'emailVerification.error.sendConfiguration',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendInProgress]:
 		'emailVerification.error.sendInProgress',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendTemporaryError]:
 		'emailVerification.error.sendTemporary',
-	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnavailable]:
-		'emailVerification.error.sendUnavailable',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnknownError]:
 		'emailVerification.error.sendUnknown',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.targetCooldown]:
@@ -65,6 +67,7 @@ export function getEmailVerificationErrorMessage(
 
 	if (
 		key !== 'emailVerification.error.cooldown' &&
+		key !== 'emailVerification.error.policyRateLimited' &&
 		key !== 'emailVerification.error.targetCooldown'
 	) {
 		return t(key);
@@ -78,7 +81,10 @@ export function getEmailVerificationErrorMessage(
 				: Math.ceil(
 						(key === 'emailVerification.error.cooldown'
 							? EMAIL_VERIFICATION_COOLDOWN_MS
-							: EMAIL_VERIFICATION_TARGET_COOLDOWN_MS) / 1000
+							: key === 'emailVerification.error.targetCooldown'
+								? EMAIL_VERIFICATION_TARGET_COOLDOWN_MS
+								: EMAIL_VERIFICATION_DEFAULT_RETRY_SECONDS *
+									1000) / 1000
 					),
 	});
 }
@@ -92,9 +98,8 @@ export function getEmailVerificationRetryAfterSeconds(
 	}
 
 	switch (result.message) {
-		case 'email-verification-policy-error':
+		case 'email-verification-policy-rate-limited':
 		case 'email-verification-send-temporary-error':
-		case 'email-verification-send-unavailable':
 			return EMAIL_VERIFICATION_DEFAULT_RETRY_SECONDS;
 		case 'email-verification-send-unknown-error':
 			return EMAIL_VERIFICATION_UNKNOWN_RESULT_RETRY_SECONDS;
@@ -115,27 +120,4 @@ export function shouldRefreshAccountAfterEmailVerificationStatusError(
 		result.message === 'user-deleted' ||
 		result.message === 'user-disabled'
 	);
-}
-
-export function getEmailVerificationRecentSendMessageKey(
-	status: TEmailVerificationSendStatus
-) {
-	switch (status) {
-		case 'pending':
-		case 'succeeded':
-			return 'emailVerification.send.waitingTitle' as const;
-		case 'config_error':
-		case 'request_error':
-			return 'emailVerification.error.sendUnavailable' as const;
-		case 'policy_error':
-			return 'emailVerification.error.policy' as const;
-		case 'recipient_error':
-			return 'emailVerification.error.recipient' as const;
-		case 'temporary_error':
-			return 'emailVerification.error.sendTemporary' as const;
-		case 'unknown_error':
-			return 'emailVerification.error.sendUnknown' as const;
-		default:
-			return null;
-	}
 }

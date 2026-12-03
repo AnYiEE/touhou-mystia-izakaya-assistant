@@ -7,9 +7,9 @@ import type {
 	TAdminSsoGrantEvent,
 } from '@/features/account/contracts';
 import { createAccountUserSummary } from '@/features/account/server/presentation/user';
+import { cleanupSsoGrantEventsBestEffort } from '@/features/account/sso/server/grantEventCleanup';
 import {
 	type IAdminSsoGrantEventListOptions as IRepositoryAdminSsoGrantEventListOptions,
-	cleanupSsoGrantEvents,
 	listAdminSsoGrantEvents,
 } from '@/features/account/sso/server/persistence/grantEvents';
 import {
@@ -17,8 +17,6 @@ import {
 	getReachableAdminTotalCount,
 } from '@/features/admin/server/pagination';
 import { checkAdminTimeRange } from '@/features/admin/server/validation/timeRange';
-
-import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 import {
 	isNonNegativeSafeInteger,
@@ -35,12 +33,6 @@ export const ADMIN_SSO_GRANT_EVENT_SERVICE_ERROR_STATUS_MAP: Record<
 	TAdminSsoGrantEventServiceError,
 	number
 > = { 'invalid-object-structure': 400 };
-
-export const ADMIN_SSO_GRANT_EVENT_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
-export const ADMIN_SSO_GRANT_EVENT_MAX_ROWS = 100_000;
-const ADMIN_SSO_GRANT_EVENT_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
-
-let lastAdminSsoGrantEventCleanupAt = 0;
 
 export interface IAdminSsoGrantEventListOptions {
 	actorId?: string;
@@ -163,34 +155,13 @@ function createRepositoryListOptions(
 	};
 }
 
-export async function cleanupAdminSsoGrantEventsBestEffort(now = Date.now()) {
-	if (
-		now - lastAdminSsoGrantEventCleanupAt <
-		ADMIN_SSO_GRANT_EVENT_CLEANUP_INTERVAL_MS
-	) {
-		return;
-	}
-
-	lastAdminSsoGrantEventCleanupAt = now;
-	try {
-		await cleanupSsoGrantEvents({
-			before: now - ADMIN_SSO_GRANT_EVENT_RETENTION_MS,
-			maxRows: ADMIN_SSO_GRANT_EVENT_MAX_ROWS,
-		});
-	} catch (error) {
-		console.warn('Failed to clean up SSO grant events.', {
-			errorCode: getLogSafeErrorCode(error),
-		});
-	}
-}
-
 export async function listAdminSsoGrantEventRecords(
 	options: IAdminSsoGrantEventListOptions
 ): Promise<TAdminSsoGrantEventServiceResult<IAdminSsoGrantEventListData>> {
 	if (!checkListOptions(options)) {
 		return { error: 'invalid-object-structure', status: 'error' };
 	}
-	void cleanupAdminSsoGrantEventsBestEffort();
+	void cleanupSsoGrantEventsBestEffort();
 
 	const { events, totalCount } = await listAdminSsoGrantEvents(
 		createRepositoryListOptions(options)

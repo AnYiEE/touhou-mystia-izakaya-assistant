@@ -18,6 +18,9 @@ export const EMAIL_VERIFICATION_STATUS_POLL_MS = 10 * 1000;
 export const EMAIL_VERIFICATION_REAUTH_COOKIE_MAX_AGE_MS = 5 * 60 * 1000;
 export const EMAIL_VERIFICATION_DEFAULT_RETRY_SECONDS = 60;
 export const EMAIL_VERIFICATION_SEND_IN_PROGRESS_RETRY_SECONDS = 5;
+export const EMAIL_VERIFICATION_SEND_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+export const EMAIL_VERIFICATION_SEND_MAX_ROWS = 100_000;
+export const EMAIL_VERIFICATION_SEND_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
 export const EMAIL_VERIFICATION_UNKNOWN_RESULT_RETRY_SECONDS = 120;
 export const EMAIL_VERIFICATION_COOLDOWN_SEND_STATUSES = [
 	EMAIL_VERIFICATION_SEND_STATUS_MAP.succeeded,
@@ -54,13 +57,15 @@ export const EMAIL_VERIFICATION_ERROR_CODE_MAP = {
 	invalidToken: 'email-verification-invalid-token',
 	mailNotConfigured: 'email-verification-mail-not-configured',
 	missingPending: 'email-verification-missing-pending',
-	policyError: 'email-verification-policy-error',
+	policyQuotaExceeded: 'email-verification-policy-quota-exceeded',
+	policyRateLimited: 'email-verification-policy-rate-limited',
+	policyRejected: 'email-verification-policy-rejected',
 	quotaExceeded: 'email-verification-quota-exceeded',
 	reauthRequired: 'email-verification-reauth-required',
 	recipientError: 'email-verification-recipient-error',
+	sendConfigurationError: 'email-verification-send-configuration-error',
 	sendInProgress: 'email-verification-send-in-progress',
 	sendTemporaryError: 'email-verification-send-temporary-error',
-	sendUnavailable: 'email-verification-send-unavailable',
 	sendUnknownError: 'email-verification-send-unknown-error',
 	targetCooldown: 'email-verification-target-cooldown',
 	tokenUsed: 'email-verification-token-used',

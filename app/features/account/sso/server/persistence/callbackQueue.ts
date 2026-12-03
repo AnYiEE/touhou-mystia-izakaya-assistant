@@ -2,6 +2,11 @@ import { type Transaction, sql } from 'kysely';
 
 import type { TAdminSsoCallbackQueueStatus } from '@/features/account/contracts';
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
+import {
+	type TSsoClientCallbackInput,
+	type TSsoUserCallbackInput,
+	normalizeSsoCallbackMetadata,
+} from '@/features/account/sso/server/callbackMetadata';
 
 import { normalizeDatabaseCount } from '@/infrastructure/database/queryValues';
 import type {
@@ -38,11 +43,6 @@ export interface IAdminSsoCallbackQueueListOptions {
 	userId?: TUser['id'];
 }
 
-export type ISsoCallbackMetadataInput = Record<
-	string,
-	boolean | null | number | string
->;
-
 export interface IListAdminSsoCallbackQueueResult {
 	callbacks: TSsoCallbackQueue[];
 	totalCount: number;
@@ -72,8 +72,13 @@ function createSsoCallbackQueueRecord(
 	userId: TUser['id'] | null,
 	event: TSsoCallbackEvent,
 	timestamp: number,
-	metadata: ISsoCallbackMetadataInput = {}
+	metadata: unknown
 ) {
+	const normalizedMetadata = normalizeSsoCallbackMetadata(event, metadata);
+	if (normalizedMetadata === null) {
+		throw new Error('invalid-sso-callback-metadata');
+	}
+
 	return {
 		attempts: 0,
 		client_id: clientId,
@@ -83,7 +88,7 @@ function createSsoCallbackQueueRecord(
 		last_error: null,
 		lease_expires_at: null,
 		lease_token: null,
-		metadata_json: JSON.stringify(metadata),
+		metadata_json: JSON.stringify(normalizedMetadata),
 		next_retry_at: timestamp,
 		timestamp,
 		user_id: userId,
@@ -92,8 +97,14 @@ function createSsoCallbackQueueRecord(
 
 function createCallbackQueueUpdate(
 	timestamp: number,
-	metadata: ISsoCallbackMetadataInput = {}
+	event: TSsoCallbackEvent,
+	metadata: unknown
 ) {
+	const normalizedMetadata = normalizeSsoCallbackMetadata(event, metadata);
+	if (normalizedMetadata === null) {
+		throw new Error('invalid-sso-callback-metadata');
+	}
+
 	return {
 		attempts: 0,
 		created_at: timestamp,
@@ -101,7 +112,7 @@ function createCallbackQueueUpdate(
 		last_error: null,
 		lease_expires_at: null,
 		lease_token: null,
-		metadata_json: JSON.stringify(metadata),
+		metadata_json: JSON.stringify(normalizedMetadata),
 		next_retry_at: timestamp,
 		timestamp,
 	};
@@ -111,14 +122,14 @@ export async function enqueueSsoCallbackInTransaction(
 	trx: Transaction<TDatabase>,
 	clientId: TSsoClient['id'],
 	userId: TUser['id'],
-	event: TSsoCallbackEvent,
-	timestamp: number,
-	metadata: ISsoCallbackMetadataInput = {}
+	callback: TSsoUserCallbackInput,
+	timestamp: number
 ) {
+	const metadata = callback.metadata ?? {};
 	const record = createSsoCallbackQueueRecord(
 		clientId,
 		userId,
-		event,
+		callback.event,
 		timestamp,
 		metadata
 	);
@@ -130,7 +141,13 @@ export async function enqueueSsoCallbackInTransaction(
 			oc
 				.columns(['client_id', 'user_id', 'event'])
 				.where('user_id', 'is not', null)
-				.doUpdateSet(createCallbackQueueUpdate(timestamp, metadata))
+				.doUpdateSet(
+					createCallbackQueueUpdate(
+						timestamp,
+						callback.event,
+						metadata
+					)
+				)
 				.where('generation', '>=', 0)
 				.where('generation', '<', Number.MAX_SAFE_INTEGER)
 		)
@@ -143,16 +160,15 @@ export async function enqueueSsoCallbackInTransaction(
 export async function enqueueSsoClientCallbackInTransaction(
 	trx: Transaction<TDatabase>,
 	clientId: TSsoClient['id'],
-	event: TSsoCallbackEvent,
-	timestamp: number,
-	metadata: ISsoCallbackMetadataInput = {}
+	callback: TSsoClientCallbackInput,
+	timestamp: number
 ) {
 	const record = createSsoCallbackQueueRecord(
 		clientId,
 		null,
-		event,
+		callback.event,
 		timestamp,
-		metadata
+		callback.metadata
 	);
 
 	const result = await trx
@@ -162,7 +178,13 @@ export async function enqueueSsoClientCallbackInTransaction(
 			oc
 				.columns(['client_id', 'event'])
 				.where('user_id', 'is', null)
-				.doUpdateSet(createCallbackQueueUpdate(timestamp, metadata))
+				.doUpdateSet(
+					createCallbackQueueUpdate(
+						timestamp,
+						callback.event,
+						callback.metadata
+					)
+				)
 				.where('generation', '>=', 0)
 				.where('generation', '<', Number.MAX_SAFE_INTEGER)
 		)
@@ -175,9 +197,8 @@ export async function enqueueSsoClientCallbackInTransaction(
 export async function enqueueSsoCallback(
 	clientId: TSsoClient['id'],
 	userId: TUser['id'],
-	event: TSsoCallbackEvent,
-	timestamp = Date.now(),
-	metadata: ISsoCallbackMetadataInput = {}
+	callback: TSsoUserCallbackInput,
+	timestamp = Date.now()
 ) {
 	const db = await getAccountDatabase();
 
@@ -186,18 +207,16 @@ export async function enqueueSsoCallback(
 			trx,
 			clientId,
 			userId,
-			event,
-			timestamp,
-			metadata
+			callback,
+			timestamp
 		);
 	});
 }
 
 export async function enqueueSsoClientCallback(
 	clientId: TSsoClient['id'],
-	event: TSsoCallbackEvent,
-	timestamp = Date.now(),
-	metadata: ISsoCallbackMetadataInput = {}
+	callback: TSsoClientCallbackInput,
+	timestamp = Date.now()
 ) {
 	const db = await getAccountDatabase();
 
@@ -205,9 +224,8 @@ export async function enqueueSsoClientCallback(
 		await enqueueSsoClientCallbackInTransaction(
 			trx,
 			clientId,
-			event,
-			timestamp,
-			metadata
+			callback,
+			timestamp
 		);
 	});
 }
@@ -529,9 +547,8 @@ export async function discardSsoCallbackQueueRecord(
 export async function enqueueSsoCallbacksForUserEventInTransaction(
 	trx: Transaction<TDatabase>,
 	userId: TUser['id'],
-	event: TSsoCallbackEvent,
-	timestamp: number,
-	metadata: ISsoCallbackMetadataInput = {}
+	callback: TSsoUserCallbackInput,
+	timestamp: number
 ) {
 	const clients = await trx
 		.selectFrom(GRANT_TABLE_NAME)
@@ -558,9 +575,9 @@ export async function enqueueSsoCallbacksForUserEventInTransaction(
 				createSsoCallbackQueueRecord(
 					client.id,
 					userId,
-					event,
+					callback.event,
 					timestamp,
-					metadata
+					callback.metadata ?? {}
 				)
 			)
 		)
@@ -568,7 +585,13 @@ export async function enqueueSsoCallbacksForUserEventInTransaction(
 			oc
 				.columns(['client_id', 'user_id', 'event'])
 				.where('user_id', 'is not', null)
-				.doUpdateSet(createCallbackQueueUpdate(timestamp, metadata))
+				.doUpdateSet(
+					createCallbackQueueUpdate(
+						timestamp,
+						callback.event,
+						callback.metadata ?? {}
+					)
+				)
 				.where('generation', '>=', 0)
 				.where('generation', '<', Number.MAX_SAFE_INTEGER)
 		)

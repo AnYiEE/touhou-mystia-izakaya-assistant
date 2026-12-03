@@ -35,6 +35,10 @@ import {
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
 import { getCredentialByUserId } from '@/features/account/server/persistence/repositories/credentials';
 import { findUserByUsernameNormalized } from '@/features/account/server/persistence/repositories/users';
+import {
+	maskEmailAddress,
+	maskEmailLikeIdentifier,
+} from '@/features/account/server/presentation/emailPrivacy';
 import { normalizeUsername } from '@/features/account/server/presentation/user';
 
 import type { TUser } from '@/infrastructure/database/schema';
@@ -350,7 +354,11 @@ async function inspectPasswordResetTokenByHash(
 		return { state: { kind: 'password-not-set' }, user: null };
 	}
 	return {
-		state: { email: user.email, kind: 'confirm', username: user.username },
+		state: {
+			email: maskEmailAddress(user.email),
+			kind: 'confirm',
+			username: maskEmailLikeIdentifier(user.username),
+		},
 		user,
 	};
 }

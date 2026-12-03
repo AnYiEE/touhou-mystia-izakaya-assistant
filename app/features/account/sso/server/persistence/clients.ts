@@ -4,13 +4,13 @@ import { createSsoAppFeatureModuleKey } from '@/domain/featureAccess/contracts';
 
 import type { TSsoClientNameTranslations } from '@/features/account/contracts';
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
+import { type TSsoClientCallbackInput } from '@/features/account/sso/server/callbackMetadata';
 import { createSsoClientSecret } from '@/features/account/sso/server/crypto';
 import { deleteFeatureAccessModuleReferencesInTransaction } from '@/features/featureAccess/server/moduleCleanup';
 
 import { normalizeDatabaseCount } from '@/infrastructure/database/queryValues';
 import type {
 	TDatabase,
-	TSsoCallbackEvent,
 	TSsoClient,
 	TSsoClientNew,
 	TSsoClientUpdate,
@@ -21,7 +21,6 @@ import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/shared/i18n/locale';
 
 import {
-	type ISsoCallbackMetadataInput,
 	SSO_CALLBACK_FINAL_FAILURE_NEXT_RETRY_AT,
 	enqueueSsoClientCallbackInTransaction,
 } from './callbackQueue';
@@ -69,11 +68,7 @@ export interface ISsoClientConfigUpdateInput extends Omit<
 > {}
 
 export interface ISsoClientConfigUpdateWithCallbackInput extends ISsoClientConfigUpdateInput {
-	callback?: {
-		event: TSsoCallbackEvent;
-		metadata?: ISsoCallbackMetadataInput;
-		timestamp: number;
-	};
+	callback?: TSsoClientCallbackInput & { timestamp: number };
 }
 
 export type TSsoAdminClientCallbackFilter = 'configured' | 'missing';
@@ -326,9 +321,8 @@ export async function updateSsoClientConfigWithCallback(
 			await enqueueSsoClientCallbackInTransaction(
 				trx,
 				client.id,
-				input.callback.event,
-				input.callback.timestamp,
-				input.callback.metadata
+				input.callback,
+				input.callback.timestamp
 			);
 		}
 		await writeAuditLog?.(trx, now, client);
@@ -406,9 +400,11 @@ export async function deleteSsoClient(
 		await enqueueSsoClientCallbackInTransaction(
 			trx,
 			id,
-			'client_deleted',
-			now,
-			{ reason: actor.reason ?? 'admin-delete-client' }
+			{
+				event: 'client_deleted',
+				metadata: { reason: actor.reason ?? 'admin-delete-client' },
+			},
+			now
 		);
 
 		const deleteResult = {

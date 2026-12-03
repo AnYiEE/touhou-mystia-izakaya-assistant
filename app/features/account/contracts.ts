@@ -125,7 +125,14 @@ export interface IAccountEmailVerificationState extends IAccountEmailVerificatio
 }
 
 export type TEmailVerificationSendErrorCategory =
-	'config' | 'policy' | 'recipient' | 'request' | 'temporary' | 'unknown';
+	| 'config'
+	| 'policy'
+	| 'quota'
+	| 'rateLimit'
+	| 'recipient'
+	| 'request'
+	| 'temporary'
+	| 'unknown';
 
 export type TEmailVerificationLinkState =
 	| { kind: 'confirm'; email: string; username: string }
@@ -447,12 +454,10 @@ export interface IAdminAuditLogRecord {
 	actor_type: TSsoActorType;
 	created_at: number;
 	id: number;
-	ip_hash: string | null;
 	metadata: Record<string, unknown>;
 	scope: string;
 	target_id: string | null;
 	target_type: string;
-	user_agent_hash: string | null;
 }
 
 export interface IAdminAuditLogListData {

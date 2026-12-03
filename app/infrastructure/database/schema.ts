@@ -293,12 +293,10 @@ interface ITableAccountAuditLog {
 	actor_type: TSsoActorType;
 	created_at: number;
 	id: Generated<number>;
-	ip_hash: string | null;
 	metadata_json: string;
 	scope: string;
 	target_id: string | null;
 	target_type: string;
-	user_agent_hash: string | null;
 }
 
 interface ITableSsoTicket {

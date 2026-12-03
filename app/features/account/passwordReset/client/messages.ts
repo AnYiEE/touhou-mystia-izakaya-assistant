@@ -14,21 +14,21 @@ const zhCN = {
 	'passwordReset.request.identifierLabel': '用户名或已完成验证的邮箱地址',
 	'passwordReset.request.identifierPlaceholder': 'name@example.com',
 	'passwordReset.request.sentBody':
-		'如果账号已设置密码，并且绑定的邮箱已完成验证，密码重置邮件将发送至该邮箱。',
+		'如果账号已设置密码，且账号邮箱已完成验证，密码重置邮件将发送至该邮箱。',
 	'passwordReset.request.sentTitle': '请检查邮箱',
 	'passwordReset.request.subtitle': '请输入要找回密码的账号',
 	'passwordReset.request.title': '找回密码',
 	'passwordReset.request.unknownError': '暂时无法处理请求，请稍后重试',
-	'passwordReset.status.accountDisabledBody':
-		'该账号当前不可用，无法完成密码找回。',
-	'passwordReset.status.accountDisabledTitle': '账号暂时不可用',
+	'passwordReset.status.accountDisabledBodyPrefix':
+		'该账号当前不可用，无法完成密码找回。请',
+	'passwordReset.status.accountDisabledTitle': '账号不可用',
 	'passwordReset.status.expiredBody': '请重新申请密码重置。',
 	'passwordReset.status.expiredTitle': '重置链接已过期',
 	'passwordReset.status.invalidBody':
 		'该重置链接无效、已被替换，或账号状态已发生变化。',
 	'passwordReset.status.invalidTitle': '无法找回密码',
-	'passwordReset.status.passwordNotSetBody':
-		'请使用通行密钥登录；如无法登录，请联系维护者。',
+	'passwordReset.status.passwordNotSetBodyPrefix':
+		'请使用通行密钥登录；如无法登录，请',
 	'passwordReset.status.passwordNotSetTitle': '该账号未设置密码',
 	'passwordReset.status.requestAgain': '重新申请',
 	'passwordReset.status.retry': '重试',
@@ -38,7 +38,6 @@ const zhCN = {
 	'passwordReset.success.body': '请返回登录页面重新登录',
 	'passwordReset.success.return': '返回登录',
 	'passwordReset.success.title': '密码已更新',
-	'passwordReset.support.link': '联系维护者',
 	'passwordReset.support.prefix':
 		'仅使用通行密钥登录的账号，请直接使用通行密钥。如果账号尚未设置密码、尚未完成邮箱验证，或者无法使用通行密钥，请',
 	'passwordReset.unavailable.back': '返回首页',
@@ -68,15 +67,15 @@ export const passwordResetMessages = {
 			'Username or verified email address',
 		'passwordReset.request.identifierPlaceholder': 'name@example.com',
 		'passwordReset.request.sentBody':
-			'If the account has a password and its linked email address is verified, the password reset email will be sent to that address.',
+			'If the account has a password and a verified email address, the password reset email will be sent to that address.',
 		'passwordReset.request.sentTitle': 'Check your email',
 		'passwordReset.request.subtitle':
 			'Enter the username or verified email address for the account',
 		'passwordReset.request.title': 'Reset your password',
 		'passwordReset.request.unknownError':
 			'The request cannot be completed right now. Try again later',
-		'passwordReset.status.accountDisabledBody':
-			'This account is currently unavailable, so its password cannot be reset.',
+		'passwordReset.status.accountDisabledBodyPrefix':
+			'This account is unavailable, so its password cannot be reset. Please ',
 		'passwordReset.status.accountDisabledTitle': 'Account unavailable',
 		'passwordReset.status.expiredBody':
 			'Request another password reset email.',
@@ -84,8 +83,8 @@ export const passwordResetMessages = {
 		'passwordReset.status.invalidBody':
 			'This reset link is invalid, has been replaced, or the account has changed.',
 		'passwordReset.status.invalidTitle': 'Unable to reset the password',
-		'passwordReset.status.passwordNotSetBody':
-			'Sign in with a passkey; if you cannot, contact the maintainer.',
+		'passwordReset.status.passwordNotSetBodyPrefix':
+			'Sign in with a passkey; if you cannot, please ',
 		'passwordReset.status.passwordNotSetTitle':
 			'This account does not have a password',
 		'passwordReset.status.requestAgain': 'Request another email',
@@ -99,7 +98,6 @@ export const passwordResetMessages = {
 			'Return to the sign-in page and sign in again',
 		'passwordReset.success.return': 'Return to sign in',
 		'passwordReset.success.title': 'Password updated',
-		'passwordReset.support.link': 'contact the maintainer',
 		'passwordReset.support.prefix':
 			'If your account only uses a passkey, sign in with that passkey. If the account does not have a password or verified email, or the passkey cannot be used, please ',
 		'passwordReset.unavailable.back': 'Back to home',
@@ -128,14 +126,14 @@ export const passwordResetMessages = {
 			'ユーザー名または認証済みのメールアドレス',
 		'passwordReset.request.identifierPlaceholder': 'name@example.com',
 		'passwordReset.request.sentBody':
-			'アカウントにパスワードが設定されており、そのアカウントのメールアドレス認証が完了している場合、パスワード再設定メールをそのアドレスに送信します。',
+			'アカウントにパスワードが設定されており、メールアドレス認証が完了している場合、パスワード再設定メールをそのアドレスに送信します。',
 		'passwordReset.request.sentTitle': 'メールを確認してください',
 		'passwordReset.request.subtitle':
 			'ユーザー名または認証済みメールアドレスを入力してください',
 		'passwordReset.request.title': 'パスワードを再設定',
 		'passwordReset.request.unknownError':
 			'現在リクエストを処理できません。しばらくしてから再試行してください',
-		'passwordReset.status.accountDisabledBody':
+		'passwordReset.status.accountDisabledBodyPrefix':
 			'このアカウントは現在利用できないため、パスワードを再設定できません。',
 		'passwordReset.status.accountDisabledTitle':
 			'アカウントを利用できません',
@@ -146,8 +144,8 @@ export const passwordResetMessages = {
 		'passwordReset.status.invalidBody':
 			'この再設定リンクは無効か、新しいリンクに置き換えられたか、アカウントの状態が変更されています。',
 		'passwordReset.status.invalidTitle': 'パスワードを再設定できません',
-		'passwordReset.status.passwordNotSetBody':
-			'パスキーでログインしてください。ログインできない場合はメンテナーにお問い合わせください。',
+		'passwordReset.status.passwordNotSetBodyPrefix':
+			'パスキーでログインしてください。ログインできない場合は',
 		'passwordReset.status.passwordNotSetTitle':
 			'このアカウントにはパスワードが設定されていません',
 		'passwordReset.status.requestAgain': 'もう一度申請',
@@ -162,7 +160,6 @@ export const passwordResetMessages = {
 			'ログインページに戻り、もう一度ログインしてください',
 		'passwordReset.success.return': 'ログインに戻る',
 		'passwordReset.success.title': 'パスワードを更新しました',
-		'passwordReset.support.link': 'メンテナーにお問い合わせください',
 		'passwordReset.support.prefix':
 			'パスキーのみを使用するアカウントは、そのパスキーでログインしてください。パスワードまたは認証済みメールアドレスがない場合、またはパスキーを使用できない場合は、',
 		'passwordReset.unavailable.back': 'ホームに戻る',
@@ -191,14 +188,14 @@ export const passwordResetMessages = {
 			'사용자 이름 또는 인증된 이메일 주소',
 		'passwordReset.request.identifierPlaceholder': 'name@example.com',
 		'passwordReset.request.sentBody':
-			'계정에 비밀번호가 설정되어 있고 연결된 이메일 주소의 인증이 완료된 경우, 해당 주소로 비밀번호 재설정 메일이 전송됩니다.',
+			'계정에 비밀번호와 인증된 이메일 주소가 설정되어 있는 경우, 해당 주소로 비밀번호 재설정 메일이 전송됩니다.',
 		'passwordReset.request.sentTitle': '이메일을 확인하세요',
 		'passwordReset.request.subtitle':
 			'비밀번호를 재설정할 계정을 입력하세요',
 		'passwordReset.request.title': '비밀번호 재설정',
 		'passwordReset.request.unknownError':
 			'현재 요청을 처리할 수 없습니다. 잠시 후 다시 시도하세요',
-		'passwordReset.status.accountDisabledBody':
+		'passwordReset.status.accountDisabledBodyPrefix':
 			'이 계정은 현재 사용할 수 없어 비밀번호를 재설정할 수 없습니다.',
 		'passwordReset.status.accountDisabledTitle': '계정을 사용할 수 없음',
 		'passwordReset.status.expiredBody':
@@ -207,8 +204,8 @@ export const passwordResetMessages = {
 		'passwordReset.status.invalidBody':
 			'이 재설정 링크는 유효하지 않거나 새 링크로 교체되었거나 계정 상태가 변경되었습니다.',
 		'passwordReset.status.invalidTitle': '비밀번호를 재설정할 수 없습니다',
-		'passwordReset.status.passwordNotSetBody':
-			'패스키로 로그인하세요. 로그인할 수 없다면 메인테이너에게 문의하세요.',
+		'passwordReset.status.passwordNotSetBodyPrefix':
+			'패스키로 로그인하세요. 로그인할 수 없다면',
 		'passwordReset.status.passwordNotSetTitle':
 			'이 계정에는 비밀번호가 설정되어 있지 않습니다',
 		'passwordReset.status.requestAgain': '다시 요청',
@@ -222,7 +219,6 @@ export const passwordResetMessages = {
 			'로그인 페이지로 돌아가 다시 로그인하세요',
 		'passwordReset.success.return': '로그인으로 돌아가기',
 		'passwordReset.success.title': '비밀번호가 업데이트되었습니다',
-		'passwordReset.support.link': '메인테이너에게 문의하세요',
 		'passwordReset.support.prefix':
 			'패스키만 사용하는 계정은 해당 패스키로 로그인하세요. 비밀번호 또는 인증된 이메일 주소가 없거나 패스키를 사용할 수 없다면 ',
 		'passwordReset.unavailable.back': '홈으로 돌아가기',
@@ -248,21 +244,21 @@ export const passwordResetMessages = {
 			'使用者名稱或已完成驗證的電子郵件地址',
 		'passwordReset.request.identifierPlaceholder': 'name@example.com',
 		'passwordReset.request.sentBody':
-			'如果帳號已設定密碼，且綁定的電子郵件已完成驗證，密碼重設郵件將傳送至該電子郵件。',
+			'如果帳號已設定密碼，且帳號電子郵件已完成驗證，密碼重設郵件將傳送至該電子郵件。',
 		'passwordReset.request.sentTitle': '請檢查電子郵件',
 		'passwordReset.request.subtitle': '請輸入需要重設密碼的帳號',
 		'passwordReset.request.title': '重設密碼',
 		'passwordReset.request.unknownError': '目前無法處理請求，請稍後重試',
-		'passwordReset.status.accountDisabledBody':
+		'passwordReset.status.accountDisabledBodyPrefix':
 			'此帳號目前無法使用，因此無法重設密碼。',
-		'passwordReset.status.accountDisabledTitle': '帳號暫時無法使用',
+		'passwordReset.status.accountDisabledTitle': '帳號無法使用',
 		'passwordReset.status.expiredBody': '請重新申請密碼重設郵件。',
 		'passwordReset.status.expiredTitle': '重設連結已過期',
 		'passwordReset.status.invalidBody':
 			'此重設連結無效、已被取代，或帳號狀態已改變。',
 		'passwordReset.status.invalidTitle': '無法重設密碼',
-		'passwordReset.status.passwordNotSetBody':
-			'請改用通行密鑰登入；如仍無法登入，請聯絡維護者。',
+		'passwordReset.status.passwordNotSetBodyPrefix':
+			'請改用通行密鑰登入；如仍無法登入，請',
 		'passwordReset.status.passwordNotSetTitle': '此帳號尚未設定密碼',
 		'passwordReset.status.requestAgain': '重新申請',
 		'passwordReset.status.retry': '重試',
@@ -272,7 +268,6 @@ export const passwordResetMessages = {
 		'passwordReset.success.body': '請返回登入頁面重新登入',
 		'passwordReset.success.return': '返回登入',
 		'passwordReset.success.title': '密碼已更新',
-		'passwordReset.support.link': '聯絡維護者',
 		'passwordReset.support.prefix':
 			'僅使用通行密鑰登入的帳號，請直接使用該通行密鑰。如果帳號尚未設定密碼、尚未完成電子郵件驗證，或者無法使用通行密鑰，請',
 		'passwordReset.unavailable.back': '返回首頁',

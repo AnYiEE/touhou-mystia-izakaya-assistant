@@ -17,6 +17,7 @@ import Button from '@/design/ui/components/button';
 import Input from '@/design/ui/components/input';
 import Link from '@/design/ui/components/link';
 
+import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import { getAccountClientErrorMessage } from '@/features/account/client/errorMessage';
 import { accountMessages } from '@/features/account/client/messages';
 import { accountStore } from '@/features/account/client/state/accountStore';
@@ -27,10 +28,8 @@ import {
 	USERNAME_MAX_LENGTH,
 	USERNAME_MIN_LENGTH,
 } from '@/features/account/constants';
-import { SITE_LINKS } from '@/features/appShell/links';
 
 import { useI18n } from '@/shared/i18n/useI18n';
-import { isChinaSurfaceLocale } from '@/shared/site/chinaSurfaces';
 
 import {
 	AccountAuthEntryMotion,
@@ -70,7 +69,6 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 	...authentication
 }) {
 	const { locale, t } = useI18n(accountMessages);
-	const isChinaSurface = isChinaSurfaceLocale(locale);
 
 	const {
 		authMode,
@@ -183,20 +181,7 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 	) : (
 		<>
 			{accountLoginSupportMessage.messagePrefix}
-			<Link
-				isExternal
-				showAnchorIcon
-				animationUnderline={false}
-				href={
-					isChinaSurface
-						? SITE_LINKS.qqGroup1.href
-						: SITE_LINKS.githubIssues.href
-				}
-				title={accountLoginSupportMessage.supportLinkLabel}
-				className="inline-link-underline text-tiny leading-4 [&>svg]:ml-0.5 [&>svg]:mr-0 [&>svg]:inline-block"
-			>
-				{accountLoginSupportMessage.supportLinkLabel}
-			</Link>
+			<AccountSupportLink className="text-tiny leading-4" />
 		</>
 	);
 	const passwordResetLink =
