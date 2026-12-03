@@ -2,6 +2,8 @@ import { type ExpressionBuilder, type Transaction, sql } from 'kysely';
 
 import {
 	EMAIL_VERIFICATION_FAILED_SEND_STATUSES,
+	EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP,
+	EMAIL_VERIFICATION_TOKEN_STATE_MAP,
 	type TUserStatus,
 } from '@/domain/account/contracts';
 
@@ -10,9 +12,7 @@ import { getAccountDatabase } from '@/features/account/server/persistence/databa
 import { enqueueSsoCallbacksForUserEventInTransaction } from '@/features/account/sso/server/persistence/callbackQueue';
 import { deleteSsoUserClientGrantsForAccountDeletionInTransaction } from '@/features/account/sso/server/persistence/grants';
 import { revokeUnusedSsoTicketsForUserInTransaction } from '@/features/account/sso/server/persistence/tickets';
-import { deleteCredentialsByUserIdInTransaction } from '@/features/account/webauthn/server';
-import { deleteFeatureAccessGroupMembersByUserIdInTransaction } from '@/features/featureAccess/server/groupRepository';
-import { deleteUserFeatureAccessOverridesByUserIdInTransaction } from '@/features/featureAccess/server/userAccessOverrideRepository';
+import { deleteChallengesByUserIdInTransaction } from '@/features/account/webauthn/server/persistence/challenges';
 
 import { normalizeDatabaseCount } from '@/infrastructure/database/queryValues';
 import type {
@@ -578,18 +578,20 @@ export async function updateActiveUserProfile({
 		await enqueueSsoCallbacksForUserEventInTransaction(
 			trx,
 			userId,
-			'user_profile_updated',
-			now,
 			{
-				new_nickname: updatedUser.nickname,
-				new_username: updatedUser.username,
-				...(oldNickname === undefined
-					? {}
-					: { old_nickname: oldNickname }),
-				...(oldUsername === undefined
-					? {}
-					: { old_username: oldUsername }),
-			}
+				event: 'user_profile_updated',
+				metadata: {
+					new_nickname: updatedUser.nickname,
+					new_username: updatedUser.username,
+					...(oldNickname === undefined
+						? {}
+						: { old_nickname: oldNickname }),
+					...(oldUsername === undefined
+						? {}
+						: { old_username: oldUsername }),
+				},
+			},
+			now
 		);
 		await writeAuditLog?.(trx, now, updatedUser);
 
@@ -742,20 +744,35 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 			.updateTable(TABLE_NAME)
 			.set({
 				deleted_at: now,
-				email: null,
-				email_admin_bypass_at: null,
-				email_admin_bypass_by: null,
-				email_normalized: null,
 				email_pending: null,
 				email_pending_normalized: null,
 				email_token_hash: null,
-				email_token_invalidated_reason: null,
-				email_token_state: null,
-				email_token_updated_at: null,
+				email_token_invalidated_reason: sql<
+					TUser['email_token_invalidated_reason']
+				>`
+					case
+						when email_token_state = ${EMAIL_VERIFICATION_TOKEN_STATE_MAP.pending}
+							then ${EMAIL_VERIFICATION_TOKEN_INVALIDATION_REASON_MAP.accountDeleted}
+						else email_token_invalidated_reason
+					end
+				`,
+				email_token_state: sql<TUser['email_token_state']>`
+					case
+						when email_token_state = ${EMAIL_VERIFICATION_TOKEN_STATE_MAP.pending}
+							then ${EMAIL_VERIFICATION_TOKEN_STATE_MAP.invalidated}
+						else email_token_state
+					end
+				`,
+				email_token_updated_at: sql<TUser['email_token_updated_at']>`
+					case
+						when email_token_state = ${EMAIL_VERIFICATION_TOKEN_STATE_MAP.pending}
+							then ${now}
+						else email_token_updated_at
+					end
+				`,
 				email_verification_revision: sql<
 					TUser['email_verification_revision']
 				>`email_verification_revision + 1`,
-				email_verified_at: null,
 				password_reset_email_normalized: null,
 				password_reset_expires_at: null,
 				password_reset_requested_at: null,
@@ -777,13 +794,11 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 			.where('user_id', '=', id)
 			.execute();
 
-		await deleteFeatureAccessGroupMembersByUserIdInTransaction(trx, id);
-		await deleteUserFeatureAccessOverridesByUserIdInTransaction(trx, id);
-		await deleteCredentialsByUserIdInTransaction(trx, id);
+		await deleteChallengesByUserIdInTransaction(trx, id);
 		await enqueueSsoCallbacksForUserEventInTransaction(
 			trx,
 			id,
-			'user_deleted',
+			{ event: 'user_deleted' },
 			now
 		);
 		await deleteSsoUserClientGrantsForAccountDeletionInTransaction(
@@ -855,7 +870,7 @@ export async function disableUserWithSsoCallbacks(id: TUser['id']) {
 		await enqueueSsoCallbacksForUserEventInTransaction(
 			trx,
 			id,
-			'user_disabled',
+			{ event: 'user_disabled' },
 			now
 		);
 
@@ -918,7 +933,7 @@ export async function disableUserWithSsoCallbacksAndAudit(
 		await enqueueSsoCallbacksForUserEventInTransaction(
 			trx,
 			id,
-			'user_disabled',
+			{ event: 'user_disabled' },
 			now
 		);
 		await writeAuditLog(trx, now);

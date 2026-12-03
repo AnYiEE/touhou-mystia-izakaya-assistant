@@ -293,6 +293,47 @@ export async function recoverStaleEmailVerificationSends(
 		.execute();
 }
 
+export async function cleanupEmailVerificationSends({
+	before,
+	maxRows,
+}: {
+	before: number;
+	maxRows: number;
+}) {
+	const db = await getAccountDatabase();
+	const deletedByAge = await db
+		.deleteFrom(SEND_TABLE_NAME)
+		.where('requested_at', '<', before)
+		.executeTakeFirst()
+		.then((result) => Number(result.numDeletedRows));
+	const cutoff = await db
+		.selectFrom(SEND_TABLE_NAME)
+		.select(['id', 'requested_at'])
+		.orderBy('requested_at', 'desc')
+		.orderBy('id', 'desc')
+		.offset(maxRows)
+		.limit(1)
+		.executeTakeFirst();
+	let deletedByCap = 0;
+	if (cutoff !== undefined) {
+		const result = await db
+			.deleteFrom(SEND_TABLE_NAME)
+			.where((eb) =>
+				eb.or([
+					eb('requested_at', '<', cutoff.requested_at),
+					eb.and([
+						eb('requested_at', '=', cutoff.requested_at),
+						eb('id', '<=', cutoff.id),
+					]),
+				])
+			)
+			.executeTakeFirst();
+		deletedByCap = Number(result.numDeletedRows);
+	}
+
+	return { deletedByAge, deletedByCap };
+}
+
 export async function lockUserForUpdateInTransaction(
 	trx: Transaction<TDatabase>,
 	userId: TUser['id']

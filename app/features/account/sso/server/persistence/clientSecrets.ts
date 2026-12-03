@@ -278,9 +278,11 @@ export async function createSsoClientSecretForClient(
 		await enqueueSsoClientCallbackInTransaction(
 			trx,
 			clientId,
-			'secret_rotated',
-			now,
-			{ action: 'created', secret_id: createdSecret.id }
+			{
+				event: 'secret_rotated',
+				metadata: { action: 'created', secret_id: createdSecret.id },
+			},
+			now
 		);
 
 		const result = {
@@ -370,12 +372,14 @@ export async function setSsoClientSecretDisabled(
 			await enqueueSsoClientCallbackInTransaction(
 				trx,
 				clientId,
-				'secret_rotated',
-				now,
 				{
-					action: disabled ? 'disabled' : 'enabled',
-					secret_id: secret.id,
-				}
+					event: 'secret_rotated',
+					metadata: {
+						action: disabled ? 'disabled' : 'enabled',
+						secret_id: secret.id,
+					},
+				},
+				now
 			);
 		}
 
@@ -448,12 +452,14 @@ export async function updateSsoClientSecret(
 			await enqueueSsoClientCallbackInTransaction(
 				trx,
 				clientId,
-				'secret_rotated',
-				now,
 				{
-					action: input.disabled ? 'disabled' : 'enabled',
-					secret_id: secret.id,
-				}
+					event: 'secret_rotated',
+					metadata: {
+						action: input.disabled ? 'disabled' : 'enabled',
+						secret_id: secret.id,
+					},
+				},
+				now
 			);
 		}
 
@@ -516,9 +522,11 @@ export async function revokeSsoClientSecret(
 		await enqueueSsoClientCallbackInTransaction(
 			trx,
 			clientId,
-			'secret_rotated',
-			now,
-			{ action: 'revoked', secret_id: secret.id }
+			{
+				event: 'secret_rotated',
+				metadata: { action: 'revoked', secret_id: secret.id },
+			},
+			now
 		);
 
 		await writeAuditLog?.(trx, now, secret);

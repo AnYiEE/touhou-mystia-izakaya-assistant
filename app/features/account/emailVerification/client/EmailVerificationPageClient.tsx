@@ -12,8 +12,10 @@ import Button from '@/design/ui/components/button';
 
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import { confirmEmailVerification } from '@/features/account/client/api';
+import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import { accountMessages } from '@/features/account/client/messages';
 import { refreshAccountStateFromInvalidation } from '@/features/account/client/session';
+import { useRemoveUrlSearchParam } from '@/features/account/client/useRemoveUrlSearchParam';
 import type { TEmailVerificationLinkState } from '@/features/account/contracts';
 import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
 import {
@@ -48,6 +50,8 @@ export default memo<IProps>(function EmailVerificationPageClient({
 	const shortName = tSite('site.shortName');
 	const [viewState, setViewState] = useState<TViewState>(initialState);
 	const isSubmittingRef = useRef(false);
+
+	useRemoveUrlSearchParam('token');
 
 	const handleConfirm = useCallback(() => {
 		if (isSubmittingRef.current) {
@@ -181,13 +185,18 @@ export default memo<IProps>(function EmailVerificationPageClient({
 	const errorCopy =
 		viewState.kind === 'used'
 			? {
-					body: t('emailVerification.confirm.usedBody'),
+					body: <>{t('emailVerification.confirm.usedBody')}</>,
 					title: t('emailVerification.confirm.usedTitle'),
 				}
 			: viewState.kind === 'account-disabled'
 				? {
-						body: t(
-							'emailVerification.confirm.accountDisabledBody'
+						body: (
+							<>
+								{t(
+									'emailVerification.confirm.accountDisabledBodyPrefix'
+								)}
+								<AccountSupportLink className="text-small leading-5" />
+							</>
 						),
 						title: t(
 							'emailVerification.confirm.accountDisabledTitle'
@@ -195,13 +204,23 @@ export default memo<IProps>(function EmailVerificationPageClient({
 					}
 				: viewState.kind === 'email-conflict'
 					? {
-							body: t('emailVerification.confirm.conflictBody'),
+							body: (
+								<>
+									{t(
+										'emailVerification.confirm.conflictBody'
+									)}
+								</>
+							),
 							title: t('emailVerification.confirm.conflictTitle'),
 						}
 					: viewState.kind === 'feature-unavailable'
 						? {
-								body: t(
-									'emailVerification.confirm.featureUnavailableBody'
+								body: (
+									<>
+										{t(
+											'emailVerification.confirm.featureUnavailableBody'
+										)}
+									</>
 								),
 								title: t(
 									'emailVerification.confirm.featureUnavailableTitle'
@@ -209,16 +228,24 @@ export default memo<IProps>(function EmailVerificationPageClient({
 							}
 						: viewState.kind === 'temporary'
 							? {
-									body: t(
-										'emailVerification.confirm.temporaryBody'
+									body: (
+										<>
+											{t(
+												'emailVerification.confirm.temporaryBody'
+											)}
+										</>
 									),
 									title: t(
 										'emailVerification.confirm.temporaryTitle'
 									),
 								}
 							: {
-									body: t(
-										'emailVerification.confirm.invalidBody'
+									body: (
+										<>
+											{t(
+												'emailVerification.confirm.invalidBody'
+											)}
+										</>
 									),
 									title: t(
 										'emailVerification.confirm.invalidTitle'

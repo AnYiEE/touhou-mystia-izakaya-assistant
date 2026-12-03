@@ -4,10 +4,12 @@ import { cn } from '@heroui/theme';
 import { memo } from 'react';
 
 interface IAdminMetadataProps {
+	allowFullValue?: boolean;
 	metadata: Record<string, unknown>;
 }
 
 export const AdminMetadata = memo<IAdminMetadataProps>(function AdminMetadata({
+	allowFullValue = false,
 	metadata,
 }) {
 	const entries = Object.entries(metadata);
@@ -25,7 +27,13 @@ export const AdminMetadata = memo<IAdminMetadataProps>(function AdminMetadata({
 						'font-mono text-[0.68rem] leading-4 text-foreground-500'
 					)}
 				>
-					<span className="truncate">
+					<span
+						className={
+							allowFullValue
+								? 'whitespace-normal break-all'
+								: 'truncate'
+						}
+					>
 						{key}:{' '}
 						{typeof value === 'string' || typeof value === 'number'
 							? value

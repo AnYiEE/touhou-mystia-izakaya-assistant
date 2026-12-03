@@ -15,6 +15,7 @@ import { ACCOUNT_SYNC_STATUS_MAP } from '@/domain/account/contracts';
 
 import LegalStatement from '@/features/about/client/components/LegalStatement';
 import AccountConfirmButton from '@/features/account/client/components/AccountConfirmButton';
+import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import AccountWorkspaceAdoptionPanel from '@/features/account/client/components/AccountWorkspaceAdoptionPanel';
 import { ACCOUNT_MODAL_CLASS_NAMES } from '@/features/account/client/components/accountModalSpacing';
 import { getAccountClientErrorMessage } from '@/features/account/client/errorMessage';
@@ -276,6 +277,13 @@ export default memo<IProps>(function AccountManager({
 				</Heading>
 				<p className="text-small leading-5 text-danger-600 dark:text-danger">
 					{getAccountBootstrapErrorMessage(lastError, t)}
+					{lastError === null ||
+					lastError === 'server-misconfigured' ? (
+						<>
+							{t('account.manager.bootstrapSupportPrefix')}
+							<AccountSupportLink className="text-small leading-5" />
+						</>
+					) : null}
 				</p>
 			</div>
 		);

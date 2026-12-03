@@ -20,7 +20,7 @@ import { createNoStoreErrorResponse } from '@/infrastructure/http/server/respons
 function getFailureHttpStatus(code: TEmailVerificationErrorCode) {
 	switch (code) {
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.cooldown:
-		case EMAIL_VERIFICATION_ERROR_CODE_MAP.policyError:
+		case EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRateLimited:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.quotaExceeded:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.targetCooldown:
 			return 429;
@@ -37,11 +37,13 @@ function getFailureHttpStatus(code: TEmailVerificationErrorCode) {
 			return 409;
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.emailInvalid:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.emailUnavailable:
+		case EMAIL_VERIFICATION_ERROR_CODE_MAP.policyQuotaExceeded:
+		case EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRejected:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.recipientError:
 			return 422;
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.sendTemporaryError:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnknownError:
-		case EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnavailable:
+		case EMAIL_VERIFICATION_ERROR_CODE_MAP.sendConfigurationError:
 			return 503;
 	}
 }

@@ -96,12 +96,10 @@ function createAuditLogRecord(
 		actor_type: log.actor_type,
 		created_at: log.created_at,
 		id: log.id,
-		ip_hash: log.ip_hash,
 		metadata: parseJsonObjectOrEmpty(log.metadata_json),
 		scope: log.scope,
 		target_id: log.target_id,
 		target_type: log.target_type,
-		user_agent_hash: log.user_agent_hash,
 	};
 }
 

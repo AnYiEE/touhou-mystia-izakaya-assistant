@@ -144,8 +144,6 @@ const SSO_TABLE_COLUMNS_MAP = {
 		'target_type',
 		'target_id',
 		'metadata_json',
-		'ip_hash',
-		'user_agent_hash',
 		'created_at',
 	],
 } as const;
@@ -258,12 +256,10 @@ const SSO_TABLE_COLUMN_DEFINITION_MAP = {
 		actor_type: { dataType: 'text', defaultTo: 'system', notNull: true },
 		created_at: { dataType: 'integer', defaultTo: 0, notNull: true },
 		id: { dataType: 'integer', structural: true },
-		ip_hash: { dataType: 'text' },
 		metadata_json: { dataType: 'text', defaultTo: '{}', notNull: true },
 		scope: { dataType: 'text', defaultTo: '', notNull: true },
 		target_id: { dataType: 'text' },
 		target_type: { dataType: 'text', defaultTo: '', notNull: true },
-		user_agent_hash: { dataType: 'text' },
 	},
 } as const satisfies Record<
 	keyof typeof SSO_TABLE_COLUMNS_MAP,
@@ -897,6 +893,65 @@ async function rebuildSsoCallbackDeliveryTable(database: Kysely<TDatabase>) {
 	});
 }
 
+async function rebuildAccountAuditLogTableIfNeeded(
+	database: Kysely<TDatabase>
+) {
+	const columns = await getTableColumns(
+		database,
+		TABLE_NAME_MAP.accountAuditLog
+	);
+	if (!columns.includes('ip_hash') && !columns.includes('user_agent_hash')) {
+		return;
+	}
+
+	const oldTableName = sql.raw(TABLE_NAME_MAP.accountAuditLog);
+	const nextTableName = sql.raw(`${TABLE_NAME_MAP.accountAuditLog}_next`);
+	await database.transaction().execute(async (transaction) => {
+		await sql`drop table if exists ${nextTableName}`.execute(transaction);
+		await sql`
+			create table ${nextTableName} (
+				id integer not null primary key autoincrement,
+				scope text not null,
+				action text not null,
+				actor_type text not null,
+				actor_id text,
+				target_type text not null,
+				target_id text,
+				metadata_json text not null default '{}',
+				created_at integer not null
+			)
+		`.execute(transaction);
+		await sql`
+			insert into ${nextTableName} (
+				id,
+				scope,
+				action,
+				actor_type,
+				actor_id,
+				target_type,
+				target_id,
+				metadata_json,
+				created_at
+			)
+			select
+				id,
+				scope,
+				action,
+				actor_type,
+				actor_id,
+				target_type,
+				target_id,
+				metadata_json,
+				created_at
+			from ${oldTableName}
+		`.execute(transaction);
+		await sql`drop table ${oldTableName}`.execute(transaction);
+		await sql`alter table ${nextTableName} rename to ${oldTableName}`.execute(
+			transaction
+		);
+	});
+}
+
 async function ensureSsoCallbackQueueIndexes(database: Kysely<TDatabase>) {
 	const callbackQueueTableName = sql.raw(TABLE_NAME_MAP.ssoCallbackQueue);
 
@@ -965,6 +1020,8 @@ async function ensureSsoCallbackQueueIndexes(database: Kysely<TDatabase>) {
 }
 
 async function rebuildSsoTablesIfNeeded(database: Kysely<TDatabase>) {
+	await rebuildAccountAuditLogTableIfNeeded(database);
+
 	const needsTicketRebuild =
 		!(await hasCascadeForeignKey(
 			database,
@@ -1367,8 +1424,6 @@ export async function migrateSsoTables(database: Kysely<TDatabase>) {
 			target_type text not null,
 			target_id text,
 			metadata_json text not null default '{}',
-			ip_hash text,
-			user_agent_hash text,
 			created_at integer not null
 		)
 	`.execute(database);

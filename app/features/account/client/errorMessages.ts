@@ -41,7 +41,7 @@ const ACCOUNT_ERROR_MESSAGES_ZH_CN = {
 		'本地存储空间不足，无法安全隔离同步数据；原始数据已保留，请先释放空间后重试',
 	'account.error.remote-conflict-source-unavailable':
 		'产生冲突的标签页暂时不可用，请回到该标签页或刷新后重试',
-	'account.error.server-misconfigured': '服务器账号配置异常',
+	'account.error.server-misconfigured': '服务器账号配置异常，请联系维护者',
 	'account.error.session-not-found': '登录设备已失效，请刷新后重试',
 	'account.error.session-revoked': '已下线登录设备',
 	'account.error.state-epoch-mismatch': '账号数据刚刚变化，请刷新后重试',
@@ -72,8 +72,8 @@ const ACCOUNT_ERROR_MESSAGES_ZH_CN = {
 		'通行密钥数量已达上限，请先删除部分通行密钥',
 	'account.error.too-many-requests': '尝试次数过多，请稍后再试',
 	'account.error.unauthorized': '登录已过期，请重新登录',
-	'account.error.user-deleted': '账号已删除。如需恢复，请联系管理员',
-	'account.error.user-disabled': '账号已停用。如需启用，请联系管理员',
+	'account.error.user-deleted': '账号已删除。如需恢复，请联系维护者',
+	'account.error.user-disabled': '账号已停用。如需启用，请联系维护者',
 	'account.error.username-conflict': '用户名已被使用',
 	'account.error.webauthn-canceled': '通行密钥操作已取消',
 	'account.error.webauthn-failed': '通行密钥操作失败，请重试',
@@ -149,7 +149,7 @@ export const accountErrorMessages = {
 		'account.error.remote-conflict-source-unavailable':
 			'The tab that produced the conflict is temporarily unavailable; return to that tab or refresh and try again',
 		'account.error.server-misconfigured':
-			'Server account configuration error',
+			'Server account configuration error. Contact the maintainer',
 		'account.error.session-not-found':
 			'The signed-in device is no longer valid; refresh and try again',
 		'account.error.session-revoked': 'Signed-in device removed',
@@ -188,9 +188,9 @@ export const accountErrorMessages = {
 		'account.error.too-many-requests': 'Too many attempts; try again later',
 		'account.error.unauthorized': 'Sign-in expired; sign in again',
 		'account.error.user-deleted':
-			'The account was deleted. Contact the administrator to restore it',
+			'The account was deleted. Contact the maintainer to restore it',
 		'account.error.user-disabled':
-			'The account is disabled. Contact the administrator to enable it',
+			'The account is disabled. Contact the maintainer to enable it',
 		'account.error.username-conflict': 'The username is already taken',
 		'account.error.webauthn-canceled': 'The passkey operation was canceled',
 		'account.error.webauthn-failed':
@@ -261,7 +261,7 @@ export const accountErrorMessages = {
 		'account.error.remote-conflict-source-unavailable':
 			'競合を発生させたタブが一時的に利用できません。そのタブに戻るか、更新して再試行してください',
 		'account.error.server-misconfigured':
-			'サーバーのアカウント設定が異常です',
+			'サーバーのアカウント設定が異常です。メンテナーに連絡してください',
 		'account.error.session-not-found':
 			'ログイン端末が無効です。更新して再試行してください',
 		'account.error.session-revoked': 'ログイン端末を解除しました',
@@ -302,9 +302,9 @@ export const accountErrorMessages = {
 		'account.error.unauthorized':
 			'ログインの有効期限が切れました。再ログインしてください',
 		'account.error.user-deleted':
-			'アカウントは削除されました。復元する場合は管理者にお問い合わせください',
+			'アカウントは削除されました。復元する場合はメンテナーにお問い合わせください',
 		'account.error.user-disabled':
-			'アカウントは無効化されています。有効化する場合は管理者にお問い合わせください',
+			'アカウントは無効化されています。有効化する場合はメンテナーにお問い合わせください',
 		'account.error.username-conflict':
 			'このユーザー名はすでに使用されています',
 		'account.error.webauthn-canceled': 'パスキー操作はキャンセルされました',
@@ -375,7 +375,8 @@ export const accountErrorMessages = {
 			'로컬 저장 공간이 부족해 동기화 데이터를 안전하게 격리할 수 없습니다. 원본 데이터는 보존되었으니 공간을 확보한 뒤 다시 시도하세요',
 		'account.error.remote-conflict-source-unavailable':
 			'충돌을 만든 탭을 일시적으로 사용할 수 없습니다. 해당 탭으로 돌아가거나 새로고침한 뒤 다시 시도하세요',
-		'account.error.server-misconfigured': '서버 계정 설정이 비정상입니다',
+		'account.error.server-misconfigured':
+			'서버 계정 설정이 비정상입니다. 메인테이너에게 문의하세요',
 		'account.error.session-not-found':
 			'로그인 기기가 더 이상 유효하지 않습니다. 새로고침한 뒤 다시 시도하세요',
 		'account.error.session-revoked': '로그인 기기를 해제했습니다',
@@ -416,9 +417,9 @@ export const accountErrorMessages = {
 		'account.error.unauthorized':
 			'로그인이 만료되었습니다. 다시 로그인하세요',
 		'account.error.user-deleted':
-			'계정이 삭제되었습니다. 복원하려면 관리자에게 문의하세요',
+			'계정이 삭제되었습니다. 복원하려면 메인테이너에게 문의하세요',
 		'account.error.user-disabled':
-			'계정이 비활성화되었습니다. 활성화하려면 관리자에게 문의하세요',
+			'계정이 비활성화되었습니다. 활성화하려면 메인테이너에게 문의하세요',
 		'account.error.username-conflict': '이미 사용 중인 사용자 이름입니다',
 		'account.error.webauthn-canceled': '패스키 작업이 취소되었습니다',
 		'account.error.webauthn-failed':
@@ -472,7 +473,8 @@ export const accountErrorMessages = {
 			'本地儲存空間不足，無法安全隔離同步資料；原始資料已保留，請先釋放空間後重試',
 		'account.error.remote-conflict-source-unavailable':
 			'產生衝突的分頁暫時不可用，請回到該分頁或重新整理後重試',
-		'account.error.server-misconfigured': '伺服器帳號設定異常',
+		'account.error.server-misconfigured':
+			'伺服器帳號設定異常，請聯絡維護者',
 		'account.error.session-not-found': '登入裝置已失效，請重新整理後重試',
 		'account.error.session-revoked': '已登出登入裝置',
 		'account.error.state-epoch-mismatch':
@@ -506,8 +508,8 @@ export const accountErrorMessages = {
 			'通行密鑰數量已達上限，請先刪除部分通行密鑰',
 		'account.error.too-many-requests': '嘗試次數過多，請稍後再試',
 		'account.error.unauthorized': '登入已過期，請重新登入',
-		'account.error.user-deleted': '帳號已刪除。如需恢復，請聯絡管理員',
-		'account.error.user-disabled': '帳號已停用。如需啟用，請聯絡管理員',
+		'account.error.user-deleted': '帳號已刪除。如需恢復，請聯絡維護者',
+		'account.error.user-disabled': '帳號已停用。如需啟用，請聯絡維護者',
 		'account.error.username-conflict': '使用者名稱已被使用',
 		'account.error.webauthn-canceled': '通行密鑰操作已取消',
 		'account.error.webauthn-failed': '通行密鑰操作失敗，請重試',

@@ -52,9 +52,6 @@ export const ACCOUNT_MANAGER_SUCCESS_MESSAGE_KEY_SET = new Set<string>([
 	ACCOUNT_MANAGER_MESSAGE_KEYS.ssoGrantRevoked,
 ]);
 
-const ACCOUNT_LOGIN_SUPPORT_LINK_KEY: TAccountMessageKey =
-	'account.manager.loginSupportLink';
-
 const ACCOUNT_LOGIN_SUPPORT_MESSAGE_PREFIX_KEY_MAP = new Map<
 	string,
 	TAccountMessageKey
@@ -80,7 +77,6 @@ const ACCOUNT_LOGIN_CREDENTIAL_ERROR_SET = new Set<string>([
 
 export interface IAccountLoginSupportMessage {
 	messagePrefix: string;
-	supportLinkLabel: string;
 }
 
 export function checkAccountLoginCredentialError(message: string | null) {
@@ -104,10 +100,7 @@ export function getAccountLoginSupportMessage(
 			: ACCOUNT_LOGIN_SUPPORT_MESSAGE_PREFIX_KEY_MAP.get(message);
 	return messagePrefixKey === undefined
 		? null
-		: {
-				messagePrefix: t(messagePrefixKey),
-				supportLinkLabel: t(ACCOUNT_LOGIN_SUPPORT_LINK_KEY),
-			};
+		: { messagePrefix: t(messagePrefixKey) };
 }
 
 export const ACCOUNT_MANAGER_STATUS_LABEL_KEYS = {

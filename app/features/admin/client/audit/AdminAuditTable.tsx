@@ -68,6 +68,26 @@ const AdminAuditIdCell = memo<IAdminAuditIdCellProps>(
 	}
 );
 
+function createAuditMetadataWithSources(metadata: Record<string, unknown>) {
+	const {
+		ip_address: ipAddress,
+		user_agent: userAgent,
+		...otherMetadata
+	} = metadata;
+
+	return {
+		...otherMetadata,
+		ip_address:
+			typeof ipAddress === 'string' && ipAddress !== ''
+				? ipAddress
+				: '无',
+		user_agent:
+			typeof userAgent === 'string' && userAgent !== ''
+				? userAgent
+				: '无',
+	};
+}
+
 const AdminAuditRow = memo<{ log: IAdminAuditLogListData['logs'][number] }>(
 	function AdminAuditRow({ log }) {
 		return (
@@ -103,7 +123,10 @@ const AdminAuditRow = memo<{ log: IAdminAuditLogListData['logs'][number] }>(
 					{createAdminDateTimeText(log.created_at)}
 				</AdminTableCell>
 				<AdminTableCell>
-					<AdminMetadata metadata={log.metadata} />
+					<AdminMetadata
+						allowFullValue
+						metadata={createAuditMetadataWithSources(log.metadata)}
+					/>
 				</AdminTableCell>
 			</AdminTableRow>
 		);

@@ -13,8 +13,8 @@ import { FILE_TYPE_JSON } from '@/infrastructure/http/mediaTypes';
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 import { isNonNegativeSafeInteger } from '@/shared/utilities/numbers/check';
-import { checkIsRecord } from '@/shared/utilities/objects/checkIsRecord';
 
+import { parseSsoCallbackMetadata } from './callbackMetadata';
 import {
 	SSO_CALLBACK_CLAIM_LEASE_MS,
 	SSO_CALLBACK_DELIVERY_CLEANUP_INTERVAL_MS,
@@ -30,6 +30,7 @@ import {
 } from './callbackPolicy';
 import { getSsoClientByIdForCallback } from './clients';
 import { createSsoCallbackSignature } from './crypto';
+import { cleanupSsoGrantEventsBestEffort } from './grantEventCleanup';
 import {
 	cleanupSsoCallbackDeliveries,
 	writeSsoCallbackDelivery,
@@ -87,40 +88,12 @@ function getSsoCallbackRetryDelayMs(nextAttempts: number) {
 	}
 }
 
-function parseSsoCallbackMetadata(
-	value: string
-): Record<string, boolean | null | number | string> {
-	let parsed: unknown;
-	try {
-		parsed = JSON.parse(value);
-	} catch {
-		return {};
-	}
-
-	if (!checkIsRecord(parsed)) {
-		return {};
-	}
-
-	const metadata: Record<string, boolean | null | number | string> = {};
-	for (const [key, metadataValue] of Object.entries(parsed)) {
-		if (
-			metadataValue === null ||
-			typeof metadataValue === 'boolean' ||
-			typeof metadataValue === 'number' ||
-			typeof metadataValue === 'string'
-		) {
-			metadata[key] = metadataValue;
-		}
-	}
-
-	return metadata;
-}
-
 function createSsoCallbackBody(record: TSsoCallbackQueue): ISsoCallbackBody {
 	return {
 		client_id: record.client_id,
 		event: record.event,
-		metadata: parseSsoCallbackMetadata(record.metadata_json),
+		metadata:
+			parseSsoCallbackMetadata(record.event, record.metadata_json) ?? {},
 		timestamp: record.timestamp,
 		user_id: record.user_id,
 	};
@@ -419,6 +392,7 @@ export async function dispatchSsoCallbacks(
 ): Promise<ISsoCallbackDispatchResult> {
 	const db = await getAccountDatabase();
 	const now = Date.now();
+	void cleanupSsoGrantEventsBestEffort(now);
 	const records = await db
 		.selectFrom(CALLBACK_QUEUE_TABLE_NAME)
 		.selectAll()

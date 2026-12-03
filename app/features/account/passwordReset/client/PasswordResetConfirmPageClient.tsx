@@ -19,8 +19,10 @@ import Input from '@/design/ui/components/input';
 import Link from '@/design/ui/components/link';
 
 import { confirmAccountPasswordReset } from '@/features/account/client/api';
+import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import { accountMessages } from '@/features/account/client/messages';
 import { accountStore } from '@/features/account/client/state/accountStore';
+import { useRemoveUrlSearchParam } from '@/features/account/client/useRemoveUrlSearchParam';
 import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
@@ -52,7 +54,12 @@ function getErrorCopy(
 	switch (state.kind) {
 		case 'account-disabled':
 			return {
-				body: t('passwordReset.status.accountDisabledBody'),
+				body: (
+					<>
+						{t('passwordReset.status.accountDisabledBodyPrefix')}
+						<AccountSupportLink className="text-small leading-5" />
+					</>
+				),
 				title: t('passwordReset.status.accountDisabledTitle'),
 			};
 		case 'expired':
@@ -62,7 +69,12 @@ function getErrorCopy(
 			};
 		case 'password-not-set':
 			return {
-				body: t('passwordReset.status.passwordNotSetBody'),
+				body: (
+					<>
+						{t('passwordReset.status.passwordNotSetBodyPrefix')}
+						<AccountSupportLink className="text-small leading-5" />
+					</>
+				),
 				title: t('passwordReset.status.passwordNotSetTitle'),
 			};
 		case 'temporary':
@@ -99,6 +111,8 @@ export default memo(function PasswordResetConfirmPageClient({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [viewState, setViewState] = useState<TViewState>(initialState);
 	const isSubmittingRef = useRef(false);
+
+	useRemoveUrlSearchParam('token');
 
 	const handleSubmit = useCallback(
 		(event: SyntheticEvent<HTMLFormElement>) => {
@@ -202,6 +216,9 @@ export default memo(function PasswordResetConfirmPageClient({
 
 	if (viewState.kind !== 'confirm') {
 		const copy = getErrorCopy(viewState, t);
+		const hasInlineSupport =
+			viewState.kind === 'account-disabled' ||
+			viewState.kind === 'password-not-set';
 		const canRequestAgain =
 			viewState.kind === 'invalid' || viewState.kind === 'expired';
 		return (
@@ -218,7 +235,7 @@ export default memo(function PasswordResetConfirmPageClient({
 					>
 						{copy.body}
 					</SsoAuthorizeNotice>
-					<PasswordResetSupport />
+					{hasInlineSupport ? null : <PasswordResetSupport />}
 					<div className="flex flex-col-reverse gap-2 border-t border-default-200/80 pt-4 sm:flex-row sm:justify-end">
 						{viewState.kind === 'temporary' ? (
 							<Button

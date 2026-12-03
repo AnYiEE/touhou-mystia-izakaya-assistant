@@ -16,7 +16,7 @@ export type TEmailVerificationMessageKey =
 	| 'emailVerification.accountPanel.targetCooldownAction'
 	| 'emailVerification.accountPanel.title'
 	| 'emailVerification.confirm.action'
-	| 'emailVerification.confirm.accountDisabledBody'
+	| 'emailVerification.confirm.accountDisabledBodyPrefix'
 	| 'emailVerification.confirm.accountDisabledTitle'
 	| 'emailVerification.confirm.conflictBody'
 	| 'emailVerification.confirm.conflictTitle'
@@ -43,12 +43,14 @@ export type TEmailVerificationMessageKey =
 	| 'emailVerification.error.emailConflict'
 	| 'emailVerification.error.emailInvalid'
 	| 'emailVerification.error.emailUnavailable'
-	| 'emailVerification.error.policy'
+	| 'emailVerification.error.policyQuotaExceeded'
+	| 'emailVerification.error.policyRateLimited'
+	| 'emailVerification.error.policyRejected'
 	| 'emailVerification.error.quota'
 	| 'emailVerification.error.reauth'
 	| 'emailVerification.error.recipient'
+	| 'emailVerification.error.sendConfiguration'
 	| 'emailVerification.error.sendInProgress'
-	| 'emailVerification.error.sendUnavailable'
 	| 'emailVerification.error.sendTemporary'
 	| 'emailVerification.error.sendUnknown'
 	| 'emailVerification.error.targetCooldown'
@@ -94,13 +96,13 @@ const zhCN = {
 	'emailVerification.accountPanel.targetCooldownAction':
 		'重新发送（{seconds}秒后）',
 	'emailVerification.accountPanel.title': '邮箱验证',
-	'emailVerification.confirm.accountDisabledBody':
-		'该账号当前不可用，无法完成邮箱验证。',
-	'emailVerification.confirm.accountDisabledTitle': '账号暂时不可用',
+	'emailVerification.confirm.accountDisabledBodyPrefix':
+		'该账号当前不可用，无法完成邮箱验证。请',
+	'emailVerification.confirm.accountDisabledTitle': '账号不可用',
 	'emailVerification.confirm.action': '完成邮箱验证',
 	'emailVerification.confirm.conflictBody':
-		'该邮箱已被其他账号验证，因此此验证链接无法使用。',
-	'emailVerification.confirm.conflictTitle': '该邮箱已被其他账号验证',
+		'该邮箱无法用于完成验证，请返回账号设置后更换邮箱。',
+	'emailVerification.confirm.conflictTitle': '无法使用该邮箱',
 	'emailVerification.confirm.email': '待验证的邮箱',
 	'emailVerification.confirm.errorSubtitle': '无法继续当前邮箱验证',
 	'emailVerification.confirm.featureUnavailableBody':
@@ -123,28 +125,32 @@ const zhCN = {
 	'emailVerification.confirm.usedTitle': '该邮箱已完成验证',
 	'emailVerification.confirm.username': '用户名',
 	'emailVerification.error.accountDisabled':
-		'该账号当前不可用，暂时无法验证邮箱',
+		'该账号当前不可用，无法验证邮箱，请联系维护者',
 	'emailVerification.error.cooldown':
 		'发送验证邮件过于频繁，请{seconds}秒后重试',
 	'emailVerification.error.emailAlreadyVerified':
 		'该邮箱已绑定到当前账号，无需重复验证',
 	'emailVerification.error.emailConflict':
-		'该邮箱已被其他账号使用，请更换邮箱',
+		'该邮箱无法用于当前账号，请更换邮箱',
 	'emailVerification.error.emailInvalid': '请输入有效的邮箱地址',
 	'emailVerification.error.emailUnavailable':
 		'该邮箱域名无法接收验证邮件，请更换邮箱',
-	'emailVerification.error.policy':
-		'暂时无法发送验证邮件，请稍后重试或联系维护者',
+	'emailVerification.error.policyQuotaExceeded':
+		'邮件发送额度已用尽，请联系维护者',
+	'emailVerification.error.policyRateLimited':
+		'邮件发送受限，请{seconds}秒后重试',
+	'emailVerification.error.policyRejected':
+		'邮件发送被服务商拒绝，请联系维护者',
 	'emailVerification.error.quota': '近期发送验证邮件次数过多，请稍后重试',
 	'emailVerification.error.reauth':
 		'出于账号安全考虑，请先重新验证当前登录方式',
 	'emailVerification.error.recipient':
-		'该邮箱暂时无法接收验证邮件，请检查邮箱地址或更换邮箱',
+		'该邮箱无法接收验证邮件，请检查邮箱地址或更换邮箱',
+	'emailVerification.error.sendConfiguration':
+		'邮件服务配置异常，请联系维护者',
 	'emailVerification.error.sendInProgress': '验证邮件正在发送，请稍候',
 	'emailVerification.error.sendTemporary':
 		'暂时无法确认验证邮件是否已发送。请先检查收件箱。如未收到，请稍后重试或联系维护者',
-	'emailVerification.error.sendUnavailable':
-		'暂时无法发送验证邮件，请稍后重试或联系维护者',
 	'emailVerification.error.sendUnknown':
 		'暂时无法确认验证邮件是否已发送。请先检查收件箱。如仍未收到，请联系维护者',
 	'emailVerification.error.targetCooldown':
@@ -198,13 +204,13 @@ export const emailVerificationMessages = {
 		'emailVerification.accountPanel.targetCooldownAction':
 			'Resend ({seconds}s)',
 		'emailVerification.accountPanel.title': 'Email verification',
-		'emailVerification.confirm.accountDisabledBody':
-			'This account is currently unavailable, so the email cannot be verified.',
+		'emailVerification.confirm.accountDisabledBodyPrefix':
+			'This account is unavailable, so the email cannot be verified. Please ',
 		'emailVerification.confirm.accountDisabledTitle': 'Account unavailable',
 		'emailVerification.confirm.action': 'Verify email',
 		'emailVerification.confirm.conflictBody':
-			'Another account has already verified this email, so this link cannot be used.',
-		'emailVerification.confirm.conflictTitle': 'Email already in use',
+			'This email address cannot be used to complete verification. Return to your account settings and use a different email address.',
+		'emailVerification.confirm.conflictTitle': 'Email unavailable',
 		'emailVerification.confirm.email': 'Email pending verification',
 		'emailVerification.confirm.errorSubtitle':
 			'Unable to continue email verification',
@@ -232,30 +238,34 @@ export const emailVerificationMessages = {
 		'emailVerification.confirm.usedTitle': 'This email is already verified',
 		'emailVerification.confirm.username': 'Username',
 		'emailVerification.error.accountDisabled':
-			'This account is currently unavailable, so its email cannot be verified',
+			'This account is unavailable, so its email cannot be verified. Contact the maintainer',
 		'emailVerification.error.cooldown':
 			'Please wait {seconds} seconds before sending again',
 		'emailVerification.error.emailAlreadyVerified':
 			'This email is already bound to your account and does not need to be verified again',
 		'emailVerification.error.emailConflict':
-			'This email is already in use. Use a different email address',
+			'This email address cannot be used for your account. Use a different email address',
 		'emailVerification.error.emailInvalid': 'Enter a valid email address',
 		'emailVerification.error.emailUnavailable':
 			'This email domain cannot receive verification messages. Use a different email address',
-		'emailVerification.error.policy':
-			'Email delivery is temporarily restricted. Try again later or contact the maintainer',
+		'emailVerification.error.policyQuotaExceeded':
+			'The mail sending quota has been exhausted. Contact the maintainer',
+		'emailVerification.error.policyRateLimited':
+			'Email sending is rate limited. Try again in {seconds} seconds',
+		'emailVerification.error.policyRejected':
+			'The mail provider rejected this delivery. Contact the maintainer',
 		'emailVerification.error.quota':
 			'You have sent too many verification emails recently. Try again later',
 		'emailVerification.error.reauth':
 			'For account security, please verify your current sign-in method first',
 		'emailVerification.error.recipient':
-			'This email cannot receive the verification message right now. Check the email address or use another one',
+			'This email address cannot receive verification messages. Check the address or use another one',
+		'emailVerification.error.sendConfiguration':
+			'Email delivery is unavailable because the mail service is not configured correctly. Contact the maintainer',
 		'emailVerification.error.sendInProgress':
 			'The verification email is being sent. Please wait',
 		'emailVerification.error.sendTemporary':
 			'We could not confirm whether the email was sent. Check your inbox first; if it is not there, try again later or contact the maintainer',
-		'emailVerification.error.sendUnavailable':
-			'The verification email cannot be sent right now. Try again later or contact the maintainer',
 		'emailVerification.error.sendUnknown':
 			'We could not confirm whether the email was sent. Check your inbox first; if it is still missing, contact the maintainer',
 		'emailVerification.error.targetCooldown':
@@ -312,15 +322,15 @@ export const emailVerificationMessages = {
 		'emailVerification.accountPanel.targetCooldownAction':
 			'再送（{seconds}秒後）',
 		'emailVerification.accountPanel.title': 'メールアドレス認証',
-		'emailVerification.confirm.accountDisabledBody':
+		'emailVerification.confirm.accountDisabledBodyPrefix':
 			'このアカウントは現在利用できないため、メールアドレスを認証できません。',
 		'emailVerification.confirm.accountDisabledTitle':
 			'アカウントを利用できません',
 		'emailVerification.confirm.action': '認証を完了',
 		'emailVerification.confirm.conflictBody':
-			'このメールアドレスは別のアカウントで認証済みのため、このリンクは使用できません。',
+			'このメールアドレスは認証の完了に使用できません。アカウント設定に戻り、別のメールアドレスを使用してください。',
 		'emailVerification.confirm.conflictTitle':
-			'メールアドレスは使用されています',
+			'このメールアドレスは使用できません',
 		'emailVerification.confirm.email': '認証待ちのメールアドレス',
 		'emailVerification.confirm.errorSubtitle':
 			'メールアドレスの認証を続行できません',
@@ -351,31 +361,35 @@ export const emailVerificationMessages = {
 			'このメールアドレスは認証済みです',
 		'emailVerification.confirm.username': 'ユーザー名',
 		'emailVerification.error.accountDisabled':
-			'このアカウントは現在利用できないため、メールアドレスを認証できません',
+			'このアカウントは現在利用できないため、メールアドレスを認証できません。メンテナーに連絡してください',
 		'emailVerification.error.cooldown':
 			'送信頻度が高すぎます。{seconds}秒後にもう一度お試しください',
 		'emailVerification.error.emailAlreadyVerified':
 			'このメールアドレスは現在のアカウントに登録済みです。再認証は不要です',
 		'emailVerification.error.emailConflict':
-			'このメールアドレスはすでに使用されています。別のメールアドレスを使用してください',
+			'このメールアドレスは現在のアカウントでは使用できません。別のメールアドレスを使用してください',
 		'emailVerification.error.emailInvalid':
 			'有効なメールアドレスを入力してください',
 		'emailVerification.error.emailUnavailable':
 			'このメールアドレスのドメインは認証メールを受信できません。別のメールアドレスを使用してください',
-		'emailVerification.error.policy':
-			'現在認証メールを送信できません。しばらくしてから再試行するか、メンテナーに連絡してください',
+		'emailVerification.error.policyQuotaExceeded':
+			'メール送信の利用上限に達しています。メンテナーに連絡してください',
+		'emailVerification.error.policyRateLimited':
+			'メール送信が制限されています。{seconds}秒後にもう一度お試しください',
+		'emailVerification.error.policyRejected':
+			'メール送信はメールサービスによって拒否されました。メンテナーに連絡してください',
 		'emailVerification.error.quota':
 			'最近の送信回数が上限に達しています。しばらくしてから再試行してください',
 		'emailVerification.error.reauth':
 			'アカウントの安全のため、現在のログイン方法を再確認してください',
 		'emailVerification.error.recipient':
-			'このメールアドレスでは現在認証メールを受信できません。アドレスを確認するか、別のメールアドレスを使用してください',
+			'このメールアドレスでは認証メールを受信できません。アドレスを確認するか、別のメールアドレスを使用してください',
+		'emailVerification.error.sendConfiguration':
+			'メールサービスの設定に問題があるため、認証メールを送信できません。メンテナーに連絡してください',
 		'emailVerification.error.sendInProgress':
 			'認証メールを送信中です。しばらくお待ちください',
 		'emailVerification.error.sendTemporary':
 			'認証メールを送信できたか確認できませんでした。まず受信トレイを確認し、届いていない場合はしばらくしてから再試行するか、メンテナーに連絡してください',
-		'emailVerification.error.sendUnavailable':
-			'現在認証メールを送信できません。しばらくしてから再試行するか、メンテナーに連絡してください',
 		'emailVerification.error.sendUnknown':
 			'認証メールを送信できたか確認できませんでした。まず受信トレイを確認し、届いていない場合はメンテナーに連絡してください',
 		'emailVerification.error.targetCooldown':
@@ -430,14 +444,15 @@ export const emailVerificationMessages = {
 		'emailVerification.accountPanel.targetCooldownAction':
 			'다시 보내기 ({seconds}초 후)',
 		'emailVerification.accountPanel.title': '이메일 인증',
-		'emailVerification.confirm.accountDisabledBody':
+		'emailVerification.confirm.accountDisabledBodyPrefix':
 			'이 계정은 현재 사용할 수 없어 이메일을 인증할 수 없습니다.',
 		'emailVerification.confirm.accountDisabledTitle':
 			'계정을 사용할 수 없음',
 		'emailVerification.confirm.action': '이메일 인증하기',
 		'emailVerification.confirm.conflictBody':
-			'다른 계정에서 이미 이 이메일을 인증했으므로 이 링크를 사용할 수 없습니다.',
-		'emailVerification.confirm.conflictTitle': '이미 사용 중인 이메일',
+			'현재 이메일 주소로는 인증을 완료할 수 없습니다. 계정 설정으로 돌아가 다른 이메일 주소를 사용하세요.',
+		'emailVerification.confirm.conflictTitle':
+			'이 이메일 주소를 사용할 수 없음',
 		'emailVerification.confirm.email': '인증 대기 중인 이메일',
 		'emailVerification.confirm.errorSubtitle':
 			'이메일 인증을 계속할 수 없습니다',
@@ -466,31 +481,35 @@ export const emailVerificationMessages = {
 		'emailVerification.confirm.usedTitle': '이미 인증된 이메일입니다',
 		'emailVerification.confirm.username': '사용자 이름',
 		'emailVerification.error.accountDisabled':
-			'이 계정은 현재 사용할 수 없어 이메일을 인증할 수 없습니다',
+			'이 계정은 현재 사용할 수 없어 이메일을 인증할 수 없습니다. 메인테이너에게 문의하세요',
 		'emailVerification.error.cooldown':
 			'시도가 너무 많습니다. {seconds}초 후 다시 시도하세요',
 		'emailVerification.error.emailAlreadyVerified':
 			'이 이메일은 현재 계정에 이미 연결되어 있으며 다시 인증할 필요가 없습니다',
 		'emailVerification.error.emailConflict':
-			'이미 사용 중인 이메일입니다. 다른 이메일 주소를 사용하세요',
+			'현재 계정에는 이 이메일 주소를 사용할 수 없습니다. 다른 이메일 주소를 사용하세요',
 		'emailVerification.error.emailInvalid':
 			'올바른 이메일 주소를 입력하세요',
 		'emailVerification.error.emailUnavailable':
 			'이 이메일의 도메인은 인증 메일을 받을 수 없습니다. 다른 이메일 주소를 사용하세요',
-		'emailVerification.error.policy':
-			'인증 이메일 발송이 일시적으로 제한되었습니다. 잠시 후 다시 시도하거나 메인테이너에게 문의하세요',
+		'emailVerification.error.policyQuotaExceeded':
+			'이메일 발송 한도에 도달했습니다. 메인테이너에게 문의하세요',
+		'emailVerification.error.policyRateLimited':
+			'이메일 발송이 제한되었습니다. {seconds}초 후 다시 시도하세요',
+		'emailVerification.error.policyRejected':
+			'이메일 서비스에서 발송을 거부했습니다. 메인테이너에게 문의하세요',
 		'emailVerification.error.quota':
 			'최근 이메일 발송 횟수가 너무 많습니다. 잠시 후 다시 시도하세요',
 		'emailVerification.error.reauth':
 			'계정 보안을 위해 현재 로그인 방법을 먼저 다시 확인하세요',
 		'emailVerification.error.recipient':
-			'이 이메일 주소로는 현재 인증 메일을 받을 수 없습니다. 주소를 확인하거나 다른 이메일 주소를 사용하세요',
+			'이 이메일 주소로는 인증 메일을 받을 수 없습니다. 주소를 확인하거나 다른 이메일 주소를 사용하세요',
+		'emailVerification.error.sendConfiguration':
+			'이메일 서비스 설정에 문제가 있어 인증 메일을 보낼 수 없습니다. 메인테이너에게 문의하세요',
 		'emailVerification.error.sendInProgress':
 			'인증 이메일을 보내는 중입니다. 잠시 기다리세요',
 		'emailVerification.error.sendTemporary':
 			'인증 이메일 발송 여부를 확인할 수 없습니다. 먼저 받은편지함을 확인하고, 메일이 없다면 잠시 후 다시 시도하거나 메인테이너에게 문의하세요',
-		'emailVerification.error.sendUnavailable':
-			'현재 인증 이메일을 보낼 수 없습니다. 잠시 후 다시 시도하거나 메인테이너에게 문의하세요',
 		'emailVerification.error.sendUnknown':
 			'인증 이메일 발송 여부를 확인할 수 없습니다. 먼저 받은편지함을 확인하고, 메일이 없다면 메인테이너에게 문의하세요',
 		'emailVerification.error.targetCooldown':
@@ -546,13 +565,13 @@ export const emailVerificationMessages = {
 		'emailVerification.accountPanel.targetCooldownAction':
 			'重新傳送（{seconds}秒後）',
 		'emailVerification.accountPanel.title': '電子郵件驗證',
-		'emailVerification.confirm.accountDisabledBody':
+		'emailVerification.confirm.accountDisabledBodyPrefix':
 			'此帳號目前無法使用，因此無法完成電子郵件驗證。',
-		'emailVerification.confirm.accountDisabledTitle': '帳號暫時無法使用',
+		'emailVerification.confirm.accountDisabledTitle': '帳號無法使用',
 		'emailVerification.confirm.action': '完成電子郵件驗證',
 		'emailVerification.confirm.conflictBody':
-			'此電子郵件已被其他帳號驗證，因此此連結無法使用。',
-		'emailVerification.confirm.conflictTitle': '電子郵件已被其他帳號驗證',
+			'此電子郵件無法用於完成驗證，請返回帳號設定後更換電子郵件。',
+		'emailVerification.confirm.conflictTitle': '無法使用此電子郵件',
 		'emailVerification.confirm.email': '待驗證的電子郵件',
 		'emailVerification.confirm.errorSubtitle': '無法繼續目前電子郵件驗證',
 		'emailVerification.confirm.featureUnavailableBody':
@@ -576,28 +595,32 @@ export const emailVerificationMessages = {
 		'emailVerification.confirm.usedTitle': '此電子郵件已完成驗證',
 		'emailVerification.confirm.username': '使用者名稱',
 		'emailVerification.error.accountDisabled':
-			'此帳號目前無法使用，暫時無法完成電子郵件驗證',
+			'此帳號目前無法使用，無法完成電子郵件驗證，請聯絡維護者',
 		'emailVerification.error.cooldown':
 			'傳送驗證郵件過於頻繁，請{seconds}秒後重試',
 		'emailVerification.error.emailAlreadyVerified':
 			'此電子郵件已綁定到目前帳號，無需重複驗證',
 		'emailVerification.error.emailConflict':
-			'此電子郵件已被其他帳號使用，請更換電子郵件',
+			'此電子郵件無法用於目前帳號，請更換電子郵件',
 		'emailVerification.error.emailInvalid': '請輸入有效的電子郵件地址',
 		'emailVerification.error.emailUnavailable':
 			'此電子郵件網域無法接收驗證郵件，請更換電子郵件',
-		'emailVerification.error.policy':
-			'目前暫時無法傳送驗證郵件，請稍後重試或聯絡維護者',
+		'emailVerification.error.policyQuotaExceeded':
+			'電子郵件傳送額度已用盡，請聯絡維護者',
+		'emailVerification.error.policyRateLimited':
+			'電子郵件傳送受限，請{seconds}秒後重試',
+		'emailVerification.error.policyRejected':
+			'電子郵件傳送被服務商拒絕，請聯絡維護者',
 		'emailVerification.error.quota': '近期傳送驗證郵件次數過多，請稍後重試',
 		'emailVerification.error.reauth':
 			'基於帳號安全考量，請先重新驗證目前的登入方式',
 		'emailVerification.error.recipient':
-			'此電子郵件暫時無法接收驗證郵件，請檢查電子郵件地址或更換電子郵件',
+			'此電子郵件無法接收驗證郵件，請檢查電子郵件地址或更換電子郵件',
+		'emailVerification.error.sendConfiguration':
+			'電子郵件服務設定異常，請聯絡維護者',
 		'emailVerification.error.sendInProgress': '正在傳送驗證郵件，請稍候',
 		'emailVerification.error.sendTemporary':
 			'暫時無法確認驗證郵件是否已傳送。請先檢查收件匣；若未收到，請稍後重試或聯絡維護者',
-		'emailVerification.error.sendUnavailable':
-			'目前暫時無法傳送驗證郵件，請稍後重試或聯絡維護者',
 		'emailVerification.error.sendUnknown':
 			'暫時無法確認驗證郵件是否已傳送。請先檢查收件匣；若仍未收到，請聯絡維護者',
 		'emailVerification.error.targetCooldown':

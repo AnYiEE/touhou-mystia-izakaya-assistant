@@ -8,7 +8,7 @@ import {
 export const ADMIN_EMAIL_VERIFICATION_SEND_STATUS_LABEL_MAP = {
 	config_error: '发信配置错误',
 	pending: '发送中',
-	policy_error: '频率或额度受限',
+	policy_error: '频率、额度或发送策略受限',
 	recipient_error: '收件地址不可用',
 	request_error: '请求或内容错误',
 	succeeded: '已发送',
@@ -19,7 +19,7 @@ export const ADMIN_EMAIL_VERIFICATION_SEND_STATUS_LABEL_MAP = {
 const ADMIN_EMAIL_VERIFICATION_APPLICATION_ERROR_LABEL_MAP: Readonly<
 	Partial<Record<TEmailVerificationErrorCode, string>>
 > = {
-	[EMAIL_VERIFICATION_ERROR_CODE_MAP.accountDisabled]: '账号暂时不可用',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.accountDisabled]: '账号不可用',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.cooldown]: '账号发送冷却中',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailAlreadyVerified]:
 		'邮箱已绑定到当前账号',
@@ -27,13 +27,16 @@ const ADMIN_EMAIL_VERIFICATION_APPLICATION_ERROR_LABEL_MAP: Readonly<
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailInvalid]: '邮箱地址无效',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailUnavailable]:
 		'邮箱域名无法接收邮件',
-	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyError]: '发信策略受限',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRateLimited]: '发送频率受限',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyQuotaExceeded]: '发信额度已用尽',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.policyRejected]: '发信策略拒绝',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.quotaExceeded]: '发送次数已超出限制',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.reauthRequired]: '需要重新认证',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.recipientError]: '收件地址不可用',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendConfigurationError]:
+		'发信配置或请求错误',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendInProgress]: '邮件仍在发送',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendTemporaryError]: '临时服务故障',
-	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnavailable]: '发信配置或请求错误',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.sendUnknownError]: '发送结果未知',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.targetCooldown]: '目标邮箱发送冷却中',
 };

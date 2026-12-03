@@ -199,7 +199,8 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.authenticationFailed': '认证失败',
 	'account.manager.bootstrapFailed': '账号服务初始化失败，请刷新页面重试',
 	'account.manager.bootstrapServerMisconfigured': '服务器配置异常',
-	'account.manager.bootstrapUnavailable': '账号功能暂不可用：{message}',
+	'account.manager.bootstrapSupportPrefix': '，请',
+	'account.manager.bootstrapUnavailable': '账号功能当前不可用：{message}',
 	'account.manager.cloudDataChangedReconfirm':
 		'云端数据已发生变化，请重新确认后再清空',
 	'account.manager.cloudDataChangedRefreshing':
@@ -745,8 +746,9 @@ export const accountMessages = {
 			'Account service initialization failed; refresh the page and try again',
 		'account.manager.bootstrapServerMisconfigured':
 			'Server configuration error',
+		'account.manager.bootstrapSupportPrefix': '. Please ',
 		'account.manager.bootstrapUnavailable':
-			'Accounts are temporarily unavailable: {message}',
+			'Account features are unavailable: {message}',
 		'account.manager.cloudDataChangedReconfirm':
 			'Cloud data has changed; review it again before clearing',
 		'account.manager.cloudDataChangedRefreshing':
@@ -1318,8 +1320,9 @@ export const accountMessages = {
 			'アカウントサービスの初期化に失敗しました。ページを更新して再試行してください',
 		'account.manager.bootstrapServerMisconfigured':
 			'サーバー設定が異常です',
+		'account.manager.bootstrapSupportPrefix': '。',
 		'account.manager.bootstrapUnavailable':
-			'アカウント機能は一時利用できません：{message}',
+			'アカウント機能は現在利用できません：{message}',
 		'account.manager.cloudDataChangedReconfirm':
 			'クラウドデータが変更されました。再確認してから消去してください',
 		'account.manager.cloudDataChangedRefreshing':
@@ -1890,8 +1893,9 @@ export const accountMessages = {
 			'계정 서비스 초기화에 실패했습니다. 페이지를 새로고침한 뒤 다시 시도하세요',
 		'account.manager.bootstrapServerMisconfigured':
 			'서버 설정이 비정상입니다',
+		'account.manager.bootstrapSupportPrefix': '. ',
 		'account.manager.bootstrapUnavailable':
-			'계정 기능을 일시적으로 사용할 수 없습니다: {message}',
+			'현재 계정 기능을 사용할 수 없습니다: {message}',
 		'account.manager.cloudDataChangedReconfirm':
 			'클라우드 데이터가 변경되었습니다. 다시 확인한 뒤 비우세요',
 		'account.manager.cloudDataChangedRefreshing':
@@ -2441,7 +2445,9 @@ export const accountMessages = {
 		'account.manager.bootstrapFailed':
 			'帳號服務初始化失敗，請重新整理頁面重試',
 		'account.manager.bootstrapServerMisconfigured': '伺服器設定異常',
-		'account.manager.bootstrapUnavailable': '帳號功能暫不可用：{message}',
+		'account.manager.bootstrapSupportPrefix': '，請',
+		'account.manager.bootstrapUnavailable':
+			'帳號功能目前無法使用：{message}',
 		'account.manager.cloudDataChangedReconfirm':
 			'雲端資料已發生變化，請重新確認後再清空',
 		'account.manager.cloudDataChangedRefreshing':

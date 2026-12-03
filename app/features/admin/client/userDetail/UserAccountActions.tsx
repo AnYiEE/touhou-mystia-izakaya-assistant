@@ -162,7 +162,7 @@ export function UserAccountActions({
 					<AdminConfirmButton
 						color="danger"
 						confirmAction="clear-data"
-						confirmLabel="确认清空"
+						confirmLabel="确认清空云端数据"
 						icon={faTrash}
 						isDisabled={!canClearUserData}
 						isLoading={isLoading}
@@ -170,7 +170,7 @@ export function UserAccountActions({
 						onOpenChange={setConfirmAction}
 						onConfirm={handleClearUserData}
 					>
-						清空账号数据
+						清空云端数据
 					</AdminConfirmButton>
 				</div>
 			</AdminPanel>
