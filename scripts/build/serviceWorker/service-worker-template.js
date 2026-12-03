@@ -36,6 +36,9 @@
 
 	const CDN_URL = '{{cdnUrl}}';
 	const FAKE_URL = 'https://url.internal';
+	const FETCH_RETRY_DELAYS_MS = [1000, 2000, 4000];
+	const RETRYABLE_RESPONSE_STATUS_MIN = 500;
+	const RETRYABLE_RESPONSE_STATUS_MAX = 599;
 
 	const CDN_HOST = new URL(CDN_URL, FAKE_URL).host;
 	const IS_USE_CDN = Boolean(CDN_URL);
@@ -49,6 +52,20 @@
 		return new Promise((resolve) => {
 			setTimeout(resolve, ms);
 		});
+	}
+
+	function createTransparentRequestInit(/** @type {Request} */ request) {
+		return {
+			referrer: request.referrer,
+			referrerPolicy: request.referrerPolicy,
+		};
+	}
+
+	function checkRetryableResponse(/** @type {Response} */ response) {
+		return (
+			response.status >= RETRYABLE_RESPONSE_STATUS_MIN &&
+			response.status <= RETRYABLE_RESPONSE_STATUS_MAX
+		);
 	}
 
 	async function deleteCache(/** @type {string} */ key) {
@@ -195,6 +212,7 @@
 		cacheName = VERSION
 	) {
 		const response = await fetch(request, {
+			...createTransparentRequestInit(request),
 			cache: 'no-cache',
 			// When caching cross-origin resources, the mode must be set to `cors`,
 			// so that the cached resources have the correct size (i.e., non-opaque responses).
@@ -229,7 +247,10 @@
 		/** @type {Request} */ request,
 		/** @type {FetchEvent} */ event
 	) {
-		const response = await fetch(request, { cache: 'no-cache' });
+		const response = await fetch(request, {
+			...createTransparentRequestInit(request),
+			cache: 'no-cache',
+		});
 		if (checkCacheableMapAssetResponse(response)) {
 			event.waitUntil(
 				putInCache(request, response.clone(), MAP_CACHE).catch(() => {})
@@ -265,10 +286,10 @@
 			return;
 		}
 
-		const response = await fetch(request.url, {
+		const response = await fetch(request, {
+			...createTransparentRequestInit(request),
 			cache: 'no-cache',
 			credentials: 'omit',
-			headers: request.headers,
 		});
 
 		if (checkCacheableAnonymousNavigationResponse(response)) {
@@ -277,31 +298,38 @@
 	}
 
 	async function fetchWithoutCache(/** @type {Request} */ request) {
-		return fetch(request, { cache: 'no-cache' });
+		return fetch(request, {
+			...createTransparentRequestInit(request),
+			cache: 'no-cache',
+		});
 	}
 
 	async function fetchWithRetry(
 		/** @type {Request} */ request,
-		/** @type {number} */ retries,
+		/** @type {number} */ attempt,
 		/** @type {FetchEvent} */ event,
 		/** @type {typeof fetchAndCache} */ fetcher,
 		cacheName = VERSION
 	) {
 		try {
-			return await fetcher(request, event, cacheName);
-		} catch (error) {
-			if (retries > 1) {
-				await delay(1000);
-				return fetchWithRetry(
-					request,
-					retries - 1,
-					event,
-					fetcher,
-					cacheName
-				);
+			const response = await fetcher(request, event, cacheName);
+			// Origin restarts and CDN propagation can surface as temporary 5xx.
+			if (
+				!checkRetryableResponse(response) ||
+				attempt >= FETCH_RETRY_DELAYS_MS.length
+			) {
+				return response;
 			}
-			throw error;
+
+			await response.body?.cancel().catch(() => {});
+		} catch (error) {
+			if (attempt >= FETCH_RETRY_DELAYS_MS.length) {
+				throw error;
+			}
 		}
+
+		await delay(FETCH_RETRY_DELAYS_MS[attempt]);
+		return fetchWithRetry(request, attempt + 1, event, fetcher, cacheName);
 	}
 
 	/**
@@ -330,7 +358,7 @@
 
 		return await fetchWithRetry(
 			request,
-			3,
+			0,
 			event,
 			fetchMapAssetAndCache,
 			MAP_CACHE
@@ -351,7 +379,7 @@
 		try {
 			return await fetchWithRetry(
 				request,
-				3,
+				0,
 				event,
 				fetchAndCache,
 				cacheName
@@ -369,7 +397,7 @@
 		const responseFromCache = await cache.match(request);
 
 		try {
-			return await fetchWithRetry(request, 3, event, fetchWithoutCache);
+			return await fetchWithRetry(request, 0, event, fetchWithoutCache);
 		} catch {
 			return responseFromCache ?? networkErrorResponse.clone();
 		}
