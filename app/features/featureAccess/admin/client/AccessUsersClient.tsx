@@ -7,7 +7,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { IAdminUserListData } from '@/features/account/contracts';
+import type {
+	IAdminMeData,
+	IAdminUserListData,
+} from '@/features/account/contracts';
 import {
 	AdminEmptyState,
 	AdminMessage,
@@ -26,21 +29,25 @@ import { AdminStatusBadge } from '@/features/admin/client/components/statusBadge
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
+import { createAdminHref } from '@/features/admin/navigation';
 import { fetchAdminFeatureAccessUsers } from '@/features/featureAccess/admin/client/api';
 import { FEATURE_ACCESS_ADMIN_MESSAGE_MAP } from '@/features/featureAccess/admin/client/copy';
 
 export function AccessUsersClient({
+	admin,
 	initialData,
 	initialQuery = '',
 }: {
+	admin: IAdminMeData;
 	initialData: IAdminUserListData;
 	initialQuery?: string;
 }) {
@@ -133,13 +140,12 @@ export function AccessUsersClient({
 	}, [query, users.page]);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				icon={faUserLock}
 				subtitle="为用户分配授权组并设置直接允许或禁止"
-				title="用户访问"
+				title="用户访问权限"
 			/>
-			<AccessAdminNavigation />
 			<AdminFilterPanel icon={faMagnifyingGlass}>
 				<AdminSearchInput
 					icon={faMagnifyingGlass}
@@ -155,13 +161,13 @@ export function AccessUsersClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<AdminTableRow>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>用户名</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</AdminTableRow>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{users.users.map((user) => (
@@ -169,6 +175,9 @@ export function AccessUsersClient({
 								<AdminTableCell className="w-96 max-w-96">
 									<AdminEntityCell
 										className="max-w-80"
+										href={`/admin/users/${encodeURIComponent(
+											user.id
+										)}`}
 										id={user.id}
 										title={createAdminUserDisplayName(user)}
 									/>
@@ -177,11 +186,16 @@ export function AccessUsersClient({
 									<AdminStatusBadge status={user.status} />
 								</AdminTableCell>
 								<AdminTableCell isNowrap className="text-right">
-									<AdminTableActionLink
-										href={`/admin/access/users/${encodeURIComponent(user.id)}`}
-									>
-										管理访问
-									</AdminTableActionLink>
+									<AdminTableActionGroup>
+										<AdminTableActionLink
+											href={createAdminHref(
+												`/admin/access/users/${encodeURIComponent(user.id)}`,
+												{ page: users.page, query }
+											)}
+										>
+											管理访问
+										</AdminTableActionLink>
+									</AdminTableActionGroup>
 								</AdminTableCell>
 							</AdminTableRow>
 						))}

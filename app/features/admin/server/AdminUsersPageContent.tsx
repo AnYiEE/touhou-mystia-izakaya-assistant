@@ -2,7 +2,7 @@ import AdminUsersClient from '@/features/admin/client/users/AdminUsersClient';
 
 import { readAdminUsersInitialData } from './initialData/users';
 
-interface IAdminPageContentProps {
+interface IAdminUsersPageContentProps {
 	searchParams: Promise<{
 		page?: string;
 		query?: string;
@@ -11,9 +11,9 @@ interface IAdminPageContentProps {
 	}>;
 }
 
-export async function AdminPageContent({
+export async function AdminUsersPageContent({
 	searchParams,
-}: IAdminPageContentProps) {
+}: IAdminUsersPageContentProps) {
 	return (
 		<AdminUsersClient
 			initialData={await readAdminUsersInitialData(searchParams)}

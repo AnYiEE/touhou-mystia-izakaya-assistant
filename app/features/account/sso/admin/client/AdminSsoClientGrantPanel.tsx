@@ -40,9 +40,11 @@ import { AdminStatusBadge } from '@/features/admin/client/components/statusBadge
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
@@ -461,6 +463,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 				<AdminTableRow key={grant.user.id}>
 					<AdminTableCell>
 						<AdminEntityCell
+							href={`/admin/users/${encodeURIComponent(grant.user.id)}`}
 							id={grant.user.id}
 							title={createAdminUserDisplayName(grant.user)}
 						/>
@@ -475,26 +478,30 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 						<TimeAgo timestamp={grant.updated_at} />
 					</AdminTableCell>
 					<AdminTableCell className="text-right">
-						<AdminConfirmButton
-							color="danger"
-							confirmAction={`revoke-grant:${grant.user.id}`}
-							confirmLabel="确认撤销"
-							icon={faUserSlash}
-							isDisabled={
-								isSaving ||
-								isRevokingAll ||
-								revokingGrantUserId !== null
-							}
-							isLoading={revokingGrantUserId === grant.user.id}
-							openAction={confirmAction}
-							size="sm"
-							onOpenChange={setConfirmAction}
-							onConfirm={() => {
-								handleRevokeGrant(grant.user.id);
-							}}
-						>
-							撤销
-						</AdminConfirmButton>
+						<AdminTableActionGroup>
+							<AdminConfirmButton
+								color="danger"
+								confirmAction={`revoke-grant:${grant.user.id}`}
+								confirmLabel="确认撤销"
+								icon={faUserSlash}
+								isDisabled={
+									isSaving ||
+									isRevokingAll ||
+									revokingGrantUserId !== null
+								}
+								isLoading={
+									revokingGrantUserId === grant.user.id
+								}
+								openAction={confirmAction}
+								size="sm"
+								onOpenChange={setConfirmAction}
+								onConfirm={() => {
+									handleRevokeGrant(grant.user.id);
+								}}
+							>
+								撤销
+							</AdminConfirmButton>
+						</AdminTableActionGroup>
 					</AdminTableCell>
 				</AdminTableRow>
 			)),
@@ -529,7 +536,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 							onValueChange={setGrantQuery}
 						/>
 						<AdminConfirmButton
-							className="h-12 min-h-12"
+							className="h-10 min-h-10 min-w-24"
 							color="danger"
 							confirmAction="revoke-client-grants"
 							confirmLabel="确认撤销"
@@ -543,7 +550,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 							撤销全部授权
 						</AdminConfirmButton>
 						<Button
-							className="h-12 min-h-12"
+							className="h-10 min-h-10 min-w-24"
 							color="primary"
 							isLoading={isGrantLoading || isSummaryLoading}
 							startContent={
@@ -573,7 +580,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 					)}
 				/>
 				<AdminMetric
-					label="未消费ticket"
+					label="未消费Ticket"
 					value={createMetricValue(
 						summary.pendingTickets,
 						isSummaryLoading
@@ -603,7 +610,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>用户</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>授权时间</AdminTableHeadCell>
@@ -611,7 +618,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{grantRows}</tbody>
 				</AdminTable>

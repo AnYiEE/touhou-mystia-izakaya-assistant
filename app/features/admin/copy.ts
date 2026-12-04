@@ -1,5 +1,7 @@
 import { type TUserStatus } from '@/domain/account/contracts';
 
+export const ADMIN_LOGIN_SUBTITLE = '管理账号、访问权限与站点运营';
+
 export const ADMIN_MESSAGE_MAP = {
 	adminAuthCheckFailed: '检查管理员登录状态失败',
 	adminLoginFailed: '管理员登录失败',
@@ -8,7 +10,7 @@ export const ADMIN_MESSAGE_MAP = {
 	adminSessionChecking: '正在校验管理员会话',
 	adminSessionExpired: '管理员登录已失效，请重新登录',
 	adminSessionReading: '正在读取管理员会话',
-	adminSignInRequired: '请先返回管理员页登录',
+	adminSignInRequired: '请先登录管理后台',
 	adminStateReadFailed: '读取管理员状态失败',
 	auditLogReadFailed: '读取审计日志失败',
 	auditLogReading: '正在读取审计日志',

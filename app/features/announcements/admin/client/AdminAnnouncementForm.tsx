@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	faArrowLeft,
 	faBullhorn,
 	faClockRotateLeft,
 	faEye,
@@ -31,7 +30,6 @@ import {
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
-import Input from '@/design/ui/components/input';
 import Switch from '@/design/ui/components/switch';
 
 import {
@@ -52,6 +50,7 @@ import {
 } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -61,6 +60,7 @@ import {
 	AdminInputIcon,
 	adminTextareaClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
 	AdminMetric,
 	AdminMetricPanel,
@@ -69,14 +69,16 @@ import {
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
+	AdminHeaderActionButton,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
+import { AdminBadge } from '@/features/admin/client/components/statusBadges';
 import {
 	AdminTable,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -92,7 +94,6 @@ import type { IAdminAnnouncementFormInitialData } from '@/features/announcements
 import {
 	ADMIN_ANNOUNCEMENT_MESSAGE_MAP,
 	ANNOUNCEMENT_LEVEL_LABEL_MAP,
-	ANNOUNCEMENT_STATUS_LABEL_MAP as STATUS_LABEL_MAP,
 } from '@/features/announcements/admin/copy';
 import { AnnouncementHtml } from '@/features/announcements/client/components/AnnouncementHtml';
 import { ANNOUNCEMENT_LEVEL_PRESENTATION } from '@/features/announcements/client/presentation';
@@ -125,6 +126,7 @@ import {
 	restoreAnnouncement,
 	updateAnnouncement,
 } from './api';
+import { AdminAnnouncementStatusBadge } from './statusBadges';
 
 const emptyBody = '<p>您好，{{user.display_name}}</p>';
 
@@ -170,10 +172,13 @@ function createAnnouncementSelectClassNames(
 		popoverContent: cn({
 			'bg-content1/70 backdrop-blur-lg': isHighAppearance,
 		}),
-		trigger: cn('transition-background motion-reduce:transition-none', {
-			'backdrop-blur': isHighAppearance,
-			'bg-default/40 data-[hover=true]:bg-default-400/40': true,
-		}),
+		trigger: cn(
+			'h-10 min-h-10 transition-background motion-reduce:transition-none',
+			{
+				'backdrop-blur': isHighAppearance,
+				'bg-default/40 data-[hover=true]:bg-default-400/40': true,
+			}
+		),
 	};
 }
 
@@ -1317,50 +1322,36 @@ export default function AdminAnnouncementForm({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink href="/admin">
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="站点通知"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="站点通知"
+			/>
 		);
 	}
 
 	if (loadError !== null && isEditMode && announcement === null) {
 		return (
-			<AdminShell>
+			<AdminShell admin={admin} isNavigationVisible>
 				<AdminHeader
 					actions={
-						<>
-							<AdminHeaderActionLink
-								href="/admin/announcements"
-								icon={faArrowLeft}
-							>
-								返回列表
-							</AdminHeaderActionLink>
-							<Button
-								isLoading={isLoading}
-								startContent={
-									isLoading ? null : (
-										<FontAwesomeIcon
-											icon={faRotate}
-											className="w-3.5"
-										/>
-									)
-								}
-								variant="flat"
-								onPress={refreshAnnouncement}
-							>
-								{ADMIN_STATUS_LABEL_MAP.retry}
-							</Button>
-						</>
+						<AdminHeaderActionButton
+							className="min-w-24"
+							icon={faRotate}
+							isLoading={isLoading}
+							onPress={refreshAnnouncement}
+						>
+							{ADMIN_STATUS_LABEL_MAP.retry}
+						</AdminHeaderActionButton>
 					}
+					backLink={{
+						href: '/admin/announcements',
+						label: '返回站点通知',
+					}}
+					breadcrumbs={[
+						{ href: '/admin/announcements', label: '站点通知' },
+						{ label: '编辑站点通知' },
+					]}
 					icon={faBullhorn}
 					subtitle={loadError}
 					title="编辑站点通知"
@@ -1378,33 +1369,20 @@ export default function AdminAnnouncementForm({
 	const hasVersionRows = versions !== null && versions.versions.length > 0;
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
 					<>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faArrowLeft}
-						>
-							返回列表
-						</AdminHeaderActionLink>
 						{isEditMode && isConflictMessage && (
-							<Button
+							<AdminHeaderActionButton
+								className="min-w-24"
 								color="primary"
+								icon={faRotate}
 								isLoading={isLoading}
-								startContent={
-									isLoading ? null : (
-										<FontAwesomeIcon
-											icon={faRotate}
-											className="w-3.5"
-										/>
-									)
-								}
-								variant="flat"
 								onPress={refreshAnnouncement}
 							>
 								刷新通知
-							</Button>
+							</AdminHeaderActionButton>
 						)}
 						{isEditMode && !isArchived && (
 							<AdminConfirmButton
@@ -1422,80 +1400,63 @@ export default function AdminAnnouncementForm({
 								归档
 							</AdminConfirmButton>
 						)}
-						<Button
+						<AdminHeaderActionButton
+							icon={faEye}
 							isDisabled={formBody === null || csrfToken === null}
 							isLoading={isSaving}
-							startContent={
-								isSaving ? null : (
-									<FontAwesomeIcon
-										icon={faEye}
-										className="w-3.5"
-									/>
-								)
-							}
-							variant="flat"
 							onPress={handlePreview}
 						>
 							预览
-						</Button>
-						<Button
+						</AdminHeaderActionButton>
+						<AdminHeaderActionButton
 							color="primary"
+							icon={faSave}
 							isDisabled={
 								formBody === null ||
 								csrfToken === null ||
 								!hasFormChanges
 							}
 							isLoading={isSaving}
-							startContent={
-								isSaving ? null : (
-									<FontAwesomeIcon
-										icon={faSave}
-										className="w-3.5"
-									/>
-								)
-							}
-							variant="flat"
 							onPress={handleSave}
 						>
 							保存
-						</Button>
+						</AdminHeaderActionButton>
 						{isEditMode && isArchived && (
-							<Button
+							<AdminHeaderActionButton
 								color="primary"
+								icon={faRotate}
 								isDisabled={csrfToken === null || isSaving}
 								isLoading={isSaving}
-								startContent={
-									isSaving ? null : (
-										<FontAwesomeIcon
-											icon={faRotate}
-											className="w-3.5"
-										/>
-									)
-								}
-								variant="flat"
 								onPress={handleRestore}
 							>
 								恢复归档
-							</Button>
+							</AdminHeaderActionButton>
 						)}
 					</>
 				}
+				backLink={{
+					href: '/admin/announcements',
+					label: '返回站点通知',
+				}}
+				breadcrumbs={[
+					{ href: '/admin/announcements', label: '站点通知' },
+					{ label: pageTitle },
+				]}
 				icon={faBullhorn}
+				status={
+					statusLabel === null ? (
+						<AdminBadge>未保存</AdminBadge>
+					) : (
+						<AdminAnnouncementStatusBadge status={statusLabel} />
+					)
+				}
 				subtitle={announcement?.id ?? undefined}
 				title={pageTitle}
 			/>
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
-				<AdminMetric
-					label="状态"
-					value={
-						statusLabel === null
-							? '未保存'
-							: STATUS_LABEL_MAP[statusLabel]
-					}
-				/>
+			<AdminMetricPanel className="sm:grid-cols-3">
 				<AdminMetric
 					label="版本"
 					value={
@@ -1529,11 +1490,11 @@ export default function AdminAnnouncementForm({
 			/>
 
 			<div className="grid min-w-0 gap-4">
-				<AdminPanel className="space-y-4">
-					<AdminPanelTitle icon={faBullhorn}>
+				<AdminPanel className="space-y-3">
+					<AdminPanelTitle className="mb-0" icon={faBullhorn}>
 						通知内容
 					</AdminPanelTitle>
-					<Input
+					<AdminInput
 						isDisabled={isEditMode || isSaving}
 						label="ID"
 						placeholder="留空自动生成"
@@ -1541,7 +1502,7 @@ export default function AdminAnnouncementForm({
 						value={id}
 						onValueChange={setId}
 					/>
-					<Input
+					<AdminInput
 						isDisabled={isSaving}
 						label="标题"
 						value={title}
@@ -1686,6 +1647,7 @@ export default function AdminAnnouncementForm({
 								label="搜索用户名、昵称或用户ID"
 								placeholder="输入用户名、昵称或用户ID"
 								selectedKey={null}
+								size="sm"
 								startContent={
 									<AdminInputIcon icon={faMagnifyingGlass} />
 								}
@@ -1790,7 +1752,7 @@ export default function AdminAnnouncementForm({
 												</span>
 											)}
 										</div>
-										<Input
+										<AdminInput
 											aria-label={`${LOCALE_LABEL_MAP[locale]}标题`}
 											isDisabled={isSaving}
 											label="标题"
@@ -1834,7 +1796,7 @@ export default function AdminAnnouncementForm({
 							<span className="text-small font-medium text-foreground-600">
 								优先级
 							</span>
-							<Input
+							<AdminInput
 								aria-label="优先级"
 								isDisabled={isSaving}
 								type="number"
@@ -1846,7 +1808,7 @@ export default function AdminAnnouncementForm({
 							<span className="text-small font-medium text-foreground-600">
 								开始时间
 							</span>
-							<Input
+							<AdminInput
 								aria-label="开始时间"
 								isDisabled={isSaving}
 								type="datetime-local"
@@ -1858,7 +1820,7 @@ export default function AdminAnnouncementForm({
 							<span className="text-small font-medium text-foreground-600">
 								结束时间
 							</span>
-							<Input
+							<AdminInput
 								aria-label="结束时间"
 								isDisabled={isSaving}
 								type="datetime-local"
@@ -1869,6 +1831,7 @@ export default function AdminAnnouncementForm({
 					</div>
 					<div className="flex flex-wrap gap-4 rounded-small border border-default-200/80 px-3 py-2">
 						<Switch
+							className="shrink-0 whitespace-nowrap"
 							isDisabled={isSaving}
 							isSelected={enabled}
 							onValueChange={setEnabled}
@@ -1876,6 +1839,7 @@ export default function AdminAnnouncementForm({
 							启用
 						</Switch>
 						<Switch
+							className="shrink-0 whitespace-nowrap"
 							isDisabled={isSaving}
 							isSelected={dismissible}
 							onValueChange={setDismissible}
@@ -1887,13 +1851,16 @@ export default function AdminAnnouncementForm({
 
 				<div className="min-w-0 space-y-4">
 					<AdminPanel className="min-w-0 space-y-3">
-						<AdminPanelTitle icon={faClockRotateLeft}>
+						<AdminPanelTitle
+							className="mb-0"
+							icon={faClockRotateLeft}
+						>
 							版本历史
 						</AdminPanelTitle>
 						{hasVersionRows ? (
 							<AdminTable>
 								<AdminTableHeader>
-									<tr>
+									<AdminTableHeaderRow>
 										<AdminTableHeadCell>
 											版本
 										</AdminTableHeadCell>
@@ -1903,7 +1870,7 @@ export default function AdminAnnouncementForm({
 										<AdminTableHeadCell>
 											变更
 										</AdminTableHeadCell>
-									</tr>
+									</AdminTableHeaderRow>
 								</AdminTableHeader>
 								<tbody>
 									{versions.versions.map((version) => (

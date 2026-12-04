@@ -62,6 +62,7 @@ export function useAdminUserDetailController(
 	const id = initialData.userId;
 
 	const adminListHref = initialData.listHref;
+	const adminListLabel = initialData.listLabel;
 
 	const [admin, setAdmin] = useState<IAdminMeData | null>(initialData.admin);
 
@@ -811,6 +812,7 @@ export function useAdminUserDetailController(
 	return {
 		admin,
 		adminListHref,
+		adminListLabel,
 		confirmAction,
 		detail,
 		emailVerificationLocale,

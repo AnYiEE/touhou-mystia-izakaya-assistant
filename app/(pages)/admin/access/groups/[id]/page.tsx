@@ -52,8 +52,17 @@ export default async function AdminAccessGroupDetailPage({
 	]);
 	if (groupResult.status === 'error') {
 		return (
-			<AdminShell>
+			<AdminShell admin={auth.admin} isNavigationVisible>
 				<AdminHeader
+					backLink={{
+						href: '/admin/access/groups',
+						label: '返回授权组',
+					}}
+					breadcrumbs={[
+						{ href: '/admin/access', label: '访问控制总览' },
+						{ href: '/admin/access/groups', label: '授权组' },
+						{ label: '授权组不存在' },
+					]}
 					icon={faLayerGroup}
 					subtitle={id}
 					title="授权组不存在"

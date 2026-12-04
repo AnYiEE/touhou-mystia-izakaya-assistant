@@ -21,7 +21,6 @@ import {
 	fetchAdminMe,
 	listAdminUsers,
 	loginAdmin,
-	logoutAdmin,
 } from '@/features/admin/client/api';
 import { ADMIN_LIST_DEBOUNCE_MS } from '@/features/admin/client/components/filters';
 import {
@@ -41,7 +40,7 @@ const pageInputRegexp = /^\d*$/u;
 export function useAdminUsersController(initialData: IAdminPageInitialData) {
 	const router = useRouter();
 	const pathname = usePathname();
-	const isAdminListPath = pathname === '/admin';
+	const isAdminListPath = pathname === '/admin/users';
 
 	const accountBootstrapStatus = accountStore.shared.bootstrapStatus.use();
 	const accountUser = accountStore.shared.user.use();
@@ -249,67 +248,6 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 			});
 	}, [isAdminActionLoading, password, trimmedUsername]);
 
-	const handleLogout = useCallback(() => {
-		if (admin === null) {
-			return;
-		}
-		if (isAdminActionLoading) {
-			return;
-		}
-
-		trackEvent(trackEvent.category.click, 'Admin Auth Button', 'Logout');
-
-		const requestId = adminAuthRequestIdRef.current + 1;
-		adminAuthRequestIdRef.current = requestId;
-		refreshUsersRequestIdRef.current += 1;
-
-		setIsUsersLoading(false);
-		setIsAdminActionLoading(true);
-		setMessage(null);
-
-		void logoutAdmin(admin.csrf_token)
-			.then((result) => {
-				if (adminAuthRequestIdRef.current !== requestId) {
-					return;
-				}
-				if (result.status === 'error') {
-					if (isAdminSessionInvalidResult(result)) {
-						clearAdminSession();
-						setAdmin(null);
-						setAdminAuthStatus('unauthenticated');
-						setUsers(null);
-						return;
-					}
-
-					setMessage(result.displayMessage);
-					return;
-				}
-
-				clearAdminSession();
-				setAdmin(null);
-				setAdminAuthStatus('unauthenticated');
-				setUsers(null);
-			})
-			.catch((error: unknown) => {
-				if (adminAuthRequestIdRef.current !== requestId) {
-					return;
-				}
-
-				setMessage(
-					Error.isError(error)
-						? error.message
-						: ADMIN_MESSAGE_MAP.adminLogoutFailed
-				);
-			})
-			.finally(() => {
-				if (adminAuthRequestIdRef.current !== requestId) {
-					return;
-				}
-
-				setIsAdminActionLoading(false);
-			});
-	}, [admin, isAdminActionLoading]);
-
 	const handleQueryInputChange = useCallback((value: string) => {
 		setQueryInput(value);
 	}, []);
@@ -336,20 +274,6 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		setPage(1);
 		refreshUsers(nextQuery, 1);
 	}, [cancelPendingQuerySync, page, query, queryInput, refreshUsers]);
-
-	const handleLeaveUserList = useCallback(() => {
-		refreshUsersRequestIdRef.current += 1;
-		setIsUsersLoading(false);
-	}, []);
-
-	const handleOpenSsoClientList = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Open List From Users'
-		);
-		handleLeaveUserList();
-	}, [handleLeaveUserList]);
 
 	const handleOpenUserDetail = useCallback(() => {
 		trackEvent(
@@ -647,11 +571,8 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		checkAdminAuth,
 		emailVerificationStatus,
 		handleEmailVerificationStatusAction,
-		handleLeaveUserList,
 		handleLogin,
-		handleLogout,
 		handleNextPage,
-		handleOpenSsoClientList,
 		handleOpenUserDetail,
 		handlePageInputChange,
 		handlePageJumpSubmit,

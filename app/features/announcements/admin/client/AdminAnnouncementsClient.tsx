@@ -2,13 +2,10 @@
 
 import {
 	faBullhorn,
-	faClipboardList,
 	faClock,
 	faPlus,
 	faSearch,
-	faServer,
 	faShieldHalved,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@heroui/theme';
 import {
@@ -31,6 +28,7 @@ import {
 import type { IAdminMeData } from '@/features/account/contracts';
 import { fetchAdminMe } from '@/features/admin/client/api';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -55,10 +53,12 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -69,7 +69,6 @@ import {
 	ADMIN_MESSAGE_MAP,
 	ADMIN_STATUS_LABEL_MAP,
 } from '@/features/admin/copy';
-import { trackEvent } from '@/features/analytics/client/trackEvent';
 import type { IAdminAnnouncementsInitialData } from '@/features/announcements/admin/contracts';
 import {
 	ADMIN_ANNOUNCEMENT_MESSAGE_MAP,
@@ -114,6 +113,9 @@ const AdminAnnouncementRow = memo<IAdminAnnouncementRowProps>(
 				<AdminTableCell className="w-96 max-w-96">
 					<AdminEntityCell
 						className="max-w-96"
+						href={`/admin/announcements/${encodeURIComponent(
+							announcement.id
+						)}`}
 						id={announcement.id}
 						title={announcement.title}
 					/>
@@ -152,13 +154,15 @@ const AdminAnnouncementRow = memo<IAdminAnnouncementRowProps>(
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap className="text-right">
-					<AdminTableActionLink
-						href={`/admin/announcements/${encodeURIComponent(
-							announcement.id
-						)}`}
-					>
-						编辑
-					</AdminTableActionLink>
+					<AdminTableActionGroup>
+						<AdminTableActionLink
+							href={`/admin/announcements/${encodeURIComponent(
+								announcement.id
+							)}`}
+						>
+							编辑
+						</AdminTableActionLink>
+					</AdminTableActionGroup>
 				</AdminTableCell>
 			</AdminTableRow>
 		);
@@ -336,29 +340,6 @@ export default function AdminAnnouncementsClient({
 		refreshAnnouncements(1, nextQuery);
 	}, [page, query, queryInput, refreshAnnouncements]);
 
-	const handleLeaveAnnouncementList = useCallback(() => {
-		requestIdRef.current += 1;
-		setIsLoading(false);
-	}, []);
-
-	const handleOpenSsoClientList = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Link',
-			'Open List From Announcements'
-		);
-		handleLeaveAnnouncementList();
-	}, [handleLeaveAnnouncementList]);
-
-	const handleOpenAuditLog = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin Audit Button',
-			'Open Announcement Audit'
-		);
-		handleLeaveAnnouncementList();
-	}, [handleLeaveAnnouncementList]);
-
 	const handlePreviousPage = useCallback(() => {
 		setPage((current) => Math.max(1, current - 1));
 	}, []);
@@ -472,18 +453,11 @@ export default function AdminAnnouncementsClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink href="/admin">
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="站点通知"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="站点通知"
+			/>
 		);
 	}
 
@@ -495,39 +469,16 @@ export default function AdminAnnouncementsClient({
 	const totalPages = Math.max(1, announcements?.total_pages ?? 1);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
-					<>
-						<AdminHeaderActionLink
-							href="/admin"
-							icon={faUsers}
-							onPress={handleLeaveAnnouncementList}
-						>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/sso"
-							icon={faServer}
-							onPress={handleOpenSsoClientList}
-						>
-							SSO客户端
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/audit?scope=announcement"
-							icon={faClipboardList}
-							onPress={handleOpenAuditLog}
-						>
-							审计日志
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							color="primary"
-							href="/admin/announcements/new"
-							icon={faPlus}
-						>
-							新建
-						</AdminHeaderActionLink>
-					</>
+					<AdminHeaderActionLink
+						color="primary"
+						href="/admin/announcements/new"
+						icon={faPlus}
+					>
+						新建
+					</AdminHeaderActionLink>
 				}
 				icon={faBullhorn}
 				title="站点通知"
@@ -569,6 +520,7 @@ export default function AdminAnnouncementsClient({
 					onValueChange={handleQueryInputChange}
 				/>
 				<Switch
+					className="shrink-0 whitespace-nowrap"
 					isSelected={includeArchived}
 					onValueChange={(value) => {
 						setPage(1);
@@ -606,7 +558,7 @@ export default function AdminAnnouncementsClient({
 			{message !== null && <AdminMessage message={message} />}
 
 			{announcements === null ? (
-				<AdminEmptyState icon={faClock}>
+				<AdminEmptyState icon={faClock} isLoading>
 					{ADMIN_ANNOUNCEMENT_MESSAGE_MAP.listReading}
 				</AdminEmptyState>
 			) : announcements.announcements.length === 0 ? (
@@ -616,7 +568,7 @@ export default function AdminAnnouncementsClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>通知</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>等级</AdminTableHeadCell>
@@ -628,7 +580,7 @@ export default function AdminAnnouncementsClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{announcements.announcements.map((announcement) => (

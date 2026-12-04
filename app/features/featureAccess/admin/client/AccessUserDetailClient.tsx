@@ -40,10 +40,10 @@ import {
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
 import { updateAdminFeatureAccessUser } from '@/features/featureAccess/admin/client/api';
 import {
 	FEATURE_ACCESS_ADMIN_MESSAGE_MAP,
@@ -107,10 +107,12 @@ function getReasonBadgeTone(
 export function AccessUserDetailClient({
 	admin,
 	initialData,
+	listHref,
 	modules,
 }: {
 	admin: IAdminMeData;
 	initialData: IAdminFeatureAccessUserData;
+	listHref: string;
 	modules: IAdminFeatureModuleListData;
 }) {
 	const [data, setData] = useState(initialData);
@@ -225,7 +227,7 @@ export function AccessUserDetailClient({
 	]);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
 					<>
@@ -246,30 +248,28 @@ export function AccessUserDetailClient({
 						</AdminHeaderActionButton>
 					</>
 				}
+				backLink={{ href: listHref, label: '返回用户访问权限' }}
+				breadcrumbs={[
+					{ href: '/admin/access', label: '访问控制总览' },
+					{ href: listHref, label: '用户访问权限' },
+					{ label: '用户访问配置' },
+				]}
 				icon={faUserLock}
+				status={<AdminStatusBadge status={data.user.status} />}
 				subtitle={createAdminUserDisplayName(data.user)}
 				title="用户访问配置"
 			/>
-			<AccessAdminNavigation />
 			{message !== null && <AdminMessage message={message} />}
 			{!isEditable && (
 				<AdminMessage message="该用户已删除，不能继续修改访问配置。" />
 			)}
 			<AdminPanel>
-				<AdminPanelToolbar
-					icon={faUserShield}
-					actions={
-						<div className="flex items-center gap-2 text-small text-foreground-500">
-							<span>账号状态</span>
-							<AdminStatusBadge status={data.user.status} />
-						</div>
-					}
-				>
+				<AdminPanelToolbar icon={faUserShield}>
 					有效权限
 				</AdminPanelToolbar>
 				<AdminTable tableClassName="!w-full !min-w-0 table-fixed">
 					<AdminTableHeader>
-						<AdminTableRow>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell className="w-[44%]">
 								模块
 							</AdminTableHeadCell>
@@ -277,7 +277,7 @@ export function AccessUserDetailClient({
 								结果
 							</AdminTableHeadCell>
 							<AdminTableHeadCell>来源</AdminTableHeadCell>
-						</AdminTableRow>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{modules.modules.map((module) => {
@@ -339,6 +339,7 @@ export function AccessUserDetailClient({
 			>
 				<AdminPanel className="min-w-0 space-y-3">
 					<AdminPanelToolbar
+						className="mb-0"
 						icon={faLayerGroup}
 						actions={
 							<AdminBadge
@@ -420,7 +421,9 @@ export function AccessUserDetailClient({
 										!module.is_available
 									}
 									aria-label={`${module.label}用户覆盖`}
-									classNames={{ trigger: 'w-full' }}
+									classNames={{
+										trigger: 'h-10 min-h-10 w-full',
+									}}
 									selectedKeys={
 										new Set([
 											overrides[module.key] ?? 'inherit',

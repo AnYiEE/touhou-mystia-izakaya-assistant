@@ -1,13 +1,11 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClock,
 	faMagnifyingGlass,
 	faRotate,
 	faShieldHalved,
 	faTrash,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -19,8 +17,6 @@ import {
 	useRef,
 	useState,
 } from 'react';
-
-import Input from '@/design/ui/components/input';
 
 import type {
 	IAdminMeData,
@@ -34,7 +30,7 @@ import {
 	listAdminSsoCallbacks,
 	retryAdminSsoCallback,
 } from '@/features/account/sso/admin/client/api/callbacks';
-import { AdminSsoOperationNav } from '@/features/account/sso/admin/client/components/operationNav';
+import { AdminSsoCallbackNavigation } from '@/features/account/sso/admin/client/components/callbackNavigation';
 import {
 	AdminSsoCallbackQueueStatusBadge,
 	getAdminSsoCallbackEventLabel,
@@ -50,6 +46,7 @@ import {
 import { fetchAdminMe } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -63,24 +60,27 @@ import {
 	AdminSearchInput,
 	adminAdvancedFilterInputClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import { AdminMetadata } from '@/features/admin/client/components/metadata';
 import { AdminPagination } from '@/features/admin/client/components/pagination';
 import {
+	AdminActionBar,
 	AdminFilterPanel,
 	AdminMetric,
 	AdminMetricPanel,
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import {
 	AdminTable,
-	AdminTableActionLink,
+	AdminTableActionGroup,
 	AdminTableCell,
+	AdminTableEntityLink,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -162,7 +162,7 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 					{getAdminSsoCallbackEventLabel(callback.event)}
 				</AdminTableCell>
 				<AdminTableCell>
-					<AdminTableActionLink
+					<AdminTableEntityLink
 						href={`/admin/sso/${encodeURIComponent(callback.client_id)}`}
 						onPress={() => {
 							trackEvent(
@@ -174,13 +174,13 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 						}}
 					>
 						{callback.client_id}
-					</AdminTableActionLink>
+					</AdminTableEntityLink>
 				</AdminTableCell>
 				<AdminTableCell>
 					{callback.user_id === null ? (
 						<span className="text-foreground-400">客户端级</span>
 					) : (
-						<AdminTableActionLink
+						<AdminTableEntityLink
 							href={`/admin/users/${encodeURIComponent(callback.user_id)}`}
 							onPress={() => {
 								trackEvent(
@@ -192,7 +192,7 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 							}}
 						>
 							{callback.user_id}
-						</AdminTableActionLink>
+						</AdminTableEntityLink>
 					)}
 				</AdminTableCell>
 				<AdminTableCell>
@@ -211,7 +211,7 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 					</span>
 				</AdminTableCell>
 				<AdminTableCell isNowrap className="text-right">
-					<div className="flex flex-nowrap items-center justify-end gap-2">
+					<AdminTableActionGroup>
 						<AdminConfirmButton
 							color="primary"
 							confirmAction={`retry:${callback.id}`}
@@ -245,7 +245,7 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 						>
 							丢弃
 						</AdminConfirmButton>
-					</div>
+					</AdminTableActionGroup>
 				</AdminTableCell>
 			</AdminTableRow>
 		);
@@ -740,33 +740,18 @@ export default function AdminSsoCallbacksClient({
 				icon={faShieldHalved}
 				label={ADMIN_STATUS_LABEL_MAP.sessionReading}
 				subtitle={ADMIN_MESSAGE_MAP.adminSessionChecking}
-				title="SSO Callback"
+				title="Callback队列"
 			/>
 		);
 	}
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<>
-							<AdminHeaderActionLink href="/admin" icon={faUsers}>
-								用户管理
-							</AdminHeaderActionLink>
-							<AdminHeaderActionLink
-								href="/admin/announcements"
-								icon={faBullhorn}
-							>
-								站点通知
-							</AdminHeaderActionLink>
-						</>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="SSO Callback"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="Callback队列"
+			/>
 		);
 	}
 
@@ -787,25 +772,9 @@ export default function AdminSsoCallbacksClient({
 	].filter((value) => value.trim() !== '').length;
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-					</>
-				}
-				icon={faRotate}
-				title="SSO Callback"
-			/>
-			<AdminSsoOperationNav activeHref="/admin/sso/callbacks" />
+		<AdminShell admin={admin} isNavigationVisible>
+			<AdminHeader icon={faRotate} title="Callback队列" />
+			<AdminSsoCallbackNavigation />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
 				<AdminMetric
@@ -860,7 +829,7 @@ export default function AdminSsoCallbacksClient({
 						/>
 					}
 				>
-					<Input
+					<AdminInput
 						aria-label="按客户端ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -868,7 +837,7 @@ export default function AdminSsoCallbacksClient({
 						value={clientIdInput}
 						onValueChange={handleClientIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="按用户ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -876,7 +845,7 @@ export default function AdminSsoCallbacksClient({
 						value={userIdInput}
 						onValueChange={handleUserIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="开始时间"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -885,7 +854,7 @@ export default function AdminSsoCallbacksClient({
 						value={startTimeInput}
 						onValueChange={handleStartTimeInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="结束时间"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -917,11 +886,8 @@ export default function AdminSsoCallbacksClient({
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminMetricPanel className="grid-cols-1">
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<span className="text-small text-foreground-500">
-						本操作会按系统Dispatch限制投递已到期的一批Callback
-					</span>
+			<AdminActionBar
+				actions={
 					<AdminConfirmButton
 						color="primary"
 						confirmAction="dispatch"
@@ -936,8 +902,10 @@ export default function AdminSsoCallbacksClient({
 					>
 						投递一批
 					</AdminConfirmButton>
-				</div>
-			</AdminMetricPanel>
+				}
+			>
+				本操作会按系统Dispatch限制投递已到期的一批Callback
+			</AdminActionBar>
 
 			{callbacks === null ? (
 				<AdminEmptyState isLoading icon={faClock}>
@@ -950,7 +918,7 @@ export default function AdminSsoCallbacksClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>ID</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>事件</AdminTableHeadCell>
@@ -964,7 +932,7 @@ export default function AdminSsoCallbacksClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{rows}</tbody>
 				</AdminTable>

@@ -1,14 +1,12 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClipboardList,
-	faPlug,
 	faShieldHalved,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 
 import {
+	AdminAuthRequiredState,
 	AdminLoadingState,
 	AdminMessage,
 } from '@/features/admin/client/components/feedback';
@@ -19,7 +17,6 @@ import {
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import type { IAdminAuditInitialData } from '@/features/admin/contracts';
@@ -87,43 +84,17 @@ export default function AdminAuditClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink href="/admin">
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="审计日志"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="审计日志"
+			/>
 		);
 	}
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink href="/admin/sso" icon={faPlug}>
-							SSO客户端
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-					</>
-				}
-				icon={faClipboardList}
-				title="审计日志"
-			/>
+		<AdminShell admin={admin} isNavigationVisible>
+			<AdminHeader icon={faClipboardList} title="审计日志" />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
 				<AdminMetric

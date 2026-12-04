@@ -28,9 +28,11 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -121,6 +123,7 @@ export function SsoGrantsPanel({
 		<AdminTableRow key={grant.client.id}>
 			<AdminTableCell>
 				<AdminEntityCell
+					href={`/admin/sso/${encodeURIComponent(grant.client.id)}`}
 					id={grant.client.id}
 					title={grant.client.name}
 				/>
@@ -143,24 +146,27 @@ export function SsoGrantsPanel({
 				/>
 			</AdminTableCell>
 			<AdminTableCell className="text-right">
-				<AdminConfirmButton
-					color="danger"
-					confirmAction={`revoke-sso:${grant.client.id}`}
-					confirmLabel="确认撤销"
-					icon={faUserSlash}
-					isDisabled={
-						isRevokingAllSsoGrants || revokingSsoClientId !== null
-					}
-					isLoading={revokingSsoClientId === grant.client.id}
-					openAction={confirmAction}
-					size="sm"
-					onOpenChange={setConfirmAction}
-					onConfirm={() => {
-						handleRevokeSsoGrant(grant.client.id);
-					}}
-				>
-					撤销
-				</AdminConfirmButton>
+				<AdminTableActionGroup>
+					<AdminConfirmButton
+						color="danger"
+						confirmAction={`revoke-sso:${grant.client.id}`}
+						confirmLabel="确认撤销"
+						icon={faUserSlash}
+						isDisabled={
+							isRevokingAllSsoGrants ||
+							revokingSsoClientId !== null
+						}
+						isLoading={revokingSsoClientId === grant.client.id}
+						openAction={confirmAction}
+						size="sm"
+						onOpenChange={setConfirmAction}
+						onConfirm={() => {
+							handleRevokeSsoGrant(grant.client.id);
+						}}
+					>
+						撤销
+					</AdminConfirmButton>
+				</AdminTableActionGroup>
 			</AdminTableCell>
 		</AdminTableRow>
 	));
@@ -183,7 +189,7 @@ export function SsoGrantsPanel({
 							onValueChange={handleSsoGrantQueryChange}
 						/>
 						<AdminConfirmButton
-							className="h-12 min-h-12"
+							className="h-10 min-h-10 min-w-24"
 							color="danger"
 							confirmAction="revoke-all-sso"
 							confirmLabel="确认撤销"
@@ -210,7 +216,7 @@ export function SsoGrantsPanel({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>客户端</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>授权时间</AdminTableHeadCell>
@@ -218,7 +224,7 @@ export function SsoGrantsPanel({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{ssoGrantRows}</tbody>
 				</AdminTable>

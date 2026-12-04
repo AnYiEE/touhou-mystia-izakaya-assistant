@@ -15,6 +15,7 @@ import {
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 
@@ -37,12 +38,12 @@ export function SyncNamespacesPanel({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>命名空间</AdminTableHeadCell>
 							<AdminTableHeadCell>版本</AdminTableHeadCell>
 							<AdminTableHeadCell>Schema</AdminTableHeadCell>
 							<AdminTableHeadCell>更新时间</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{namespaces.map((namespace) => (

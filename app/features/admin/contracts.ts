@@ -49,6 +49,12 @@ export interface IAdminPageInitialData {
 	users: IAdminUserListData | null;
 }
 
+export interface IAdminDashboardInitialData {
+	admin: IAdminMeData | null;
+	credentialLoginEnabled: boolean;
+	message: string | null;
+}
+
 export interface IAdminEmailVerificationPageInitialData extends Pick<
 	IAdminPageInitialData,
 	'admin' | 'authStatus' | 'credentialLoginEnabled' | 'message' | 'page'
@@ -83,6 +89,7 @@ export interface IAdminUserDetailInitialData {
 	isAuthLoading: boolean;
 	isDetailServerLoaded: boolean;
 	listHref: string;
+	listLabel: string;
 	message: string | null;
 	renderedAt: number;
 	ssoGrants: IAdminSsoUserGrantsData | null;

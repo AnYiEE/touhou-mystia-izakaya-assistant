@@ -1,13 +1,11 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClock,
 	faListCheck,
 	faMagnifyingGlass,
 	faShieldHalved,
 	faUserSlash,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -20,7 +18,6 @@ import {
 	useState,
 } from 'react';
 
-import Input from '@/design/ui/components/input';
 import TimeAgo from '@/design/ui/components/timeAgo';
 
 import { type TUserStatus } from '@/domain/account/contracts';
@@ -39,6 +36,7 @@ import {
 import { fetchAdminMe } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -52,25 +50,27 @@ import {
 	AdminSearchInput,
 	adminAdvancedFilterInputClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import { AdminPagination } from '@/features/admin/client/components/pagination';
 import {
+	AdminActionBar,
 	AdminFilterPanel,
 	AdminMetric,
 	AdminMetricPanel,
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import { AdminStatusBadge } from '@/features/admin/client/components/statusBadges';
 import {
 	AdminEntityCell,
 	AdminTable,
-	AdminTableActionLink,
+	AdminTableActionGroup,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
@@ -91,7 +91,6 @@ import { createAdminHref } from '@/features/admin/navigation';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { listAdminSsoGrants, revokeAdminSsoGrant } from './api/grants';
-import { AdminSsoOperationNav } from './components/operationNav';
 import { AdminSsoClientStatusBadge } from './components/statusBadges';
 
 type TClientStatusFilter = '' | 'active' | 'disabled';
@@ -222,8 +221,17 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 				</AdminTableCell>
 				<AdminTableCell>
 					<AdminEntityCell
+						href={`/admin/sso/${encodeURIComponent(grant.client.id)}`}
 						id={grant.client.id}
 						title={grant.client.name}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'Admin SSO Grant Button',
+								'Open Client',
+								grant.client.id
+							);
+						}}
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
@@ -233,8 +241,17 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 				</AdminTableCell>
 				<AdminTableCell>
 					<AdminEntityCell
+						href={`/admin/users/${encodeURIComponent(grant.user.id)}`}
 						id={grant.user.id}
 						title={createAdminUserDisplayName(grant.user)}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'Admin SSO Grant Button',
+								'Open User',
+								grant.user.id
+							);
+						}}
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
@@ -253,33 +270,7 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap className="text-right">
-					<div className="flex flex-nowrap items-center justify-end gap-2">
-						<AdminTableActionLink
-							href={`/admin/users/${encodeURIComponent(grant.user.id)}`}
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'Admin SSO Grant Button',
-									'Open User',
-									grant.user.id
-								);
-							}}
-						>
-							用户
-						</AdminTableActionLink>
-						<AdminTableActionLink
-							href={`/admin/sso/${encodeURIComponent(grant.client.id)}`}
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'Admin SSO Grant Button',
-									'Open Client',
-									grant.client.id
-								);
-							}}
-						>
-							客户端
-						</AdminTableActionLink>
+					<AdminTableActionGroup>
 						<AdminConfirmButton
 							color="danger"
 							confirmAction={confirmActionKey}
@@ -296,7 +287,7 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 						>
 							撤销
 						</AdminConfirmButton>
-					</div>
+					</AdminTableActionGroup>
 				</AdminTableCell>
 			</AdminTableRow>
 		);
@@ -799,51 +790,19 @@ export default function AdminSsoGrantsClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<>
-							<AdminHeaderActionLink href="/admin" icon={faUsers}>
-								用户管理
-							</AdminHeaderActionLink>
-							<AdminHeaderActionLink
-								href="/admin/announcements"
-								icon={faBullhorn}
-							>
-								站点通知
-							</AdminHeaderActionLink>
-						</>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="SSO授权关系"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="SSO授权关系"
+			/>
 		);
 	}
 
 	const selectedCount = selectedKeys.size;
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-					</>
-				}
-				icon={faListCheck}
-				title="SSO授权关系"
-			/>
-			<AdminSsoOperationNav activeHref="/admin/sso/grants" />
+		<AdminShell admin={admin} isNavigationVisible>
+			<AdminHeader icon={faListCheck} title="SSO授权关系" />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
 				<AdminMetric
@@ -891,7 +850,7 @@ export default function AdminSsoGrantsClient({
 						/>
 					}
 				>
-					<Input
+					<AdminInput
 						aria-label="精确客户端ID"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -899,7 +858,7 @@ export default function AdminSsoGrantsClient({
 						value={clientIdInput}
 						onValueChange={handleClientIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="精确用户ID"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -930,11 +889,8 @@ export default function AdminSsoGrantsClient({
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminMetricPanel className="grid-cols-1">
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<span className="text-small text-foreground-500">
-						批量撤销会删除授权关系并撤销对应未消费的Ticket
-					</span>
+			<AdminActionBar
+				actions={
 					<AdminConfirmButton
 						color="danger"
 						confirmAction="revoke-selected"
@@ -948,8 +904,10 @@ export default function AdminSsoGrantsClient({
 					>
 						撤销所选
 					</AdminConfirmButton>
-				</div>
-			</AdminMetricPanel>
+				}
+			>
+				批量撤销会删除授权关系并撤销对应未消费的Ticket
+			</AdminActionBar>
 
 			{grants === null ? (
 				<AdminEmptyState isLoading icon={faClock}>
@@ -962,7 +920,7 @@ export default function AdminSsoGrantsClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>选择</AdminTableHeadCell>
 							<AdminTableHeadCell>客户端</AdminTableHeadCell>
 							<AdminTableHeadCell>客户端状态</AdminTableHeadCell>
@@ -973,7 +931,7 @@ export default function AdminSsoGrantsClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{rows}</tbody>
 				</AdminTable>

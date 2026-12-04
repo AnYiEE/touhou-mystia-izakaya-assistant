@@ -1,7 +1,6 @@
 'use client';
 
 import {
-	faArrowLeft,
 	faBan,
 	faCircleCheck,
 	faKey,
@@ -18,7 +17,6 @@ import { useRouter } from 'next/navigation';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '@/design/ui/components/button';
-import Input from '@/design/ui/components/input';
 import Switch from '@/design/ui/components/switch';
 import TimeAgo from '@/design/ui/components/timeAgo';
 
@@ -39,12 +37,12 @@ import type {
 } from '@/features/account/sso/admin/contracts';
 import {
 	ADMIN_SSO_CLIENT_SECRET_STATUS_LABEL_MAP,
-	ADMIN_SSO_CLIENT_STATUS_LABEL_MAP,
 	ADMIN_SSO_MESSAGE_MAP,
 } from '@/features/account/sso/admin/copy';
 import { fetchAdminMe } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminCodeBlock,
 	AdminEmptyState,
 	AdminLoadingState,
@@ -54,6 +52,7 @@ import {
 	AdminInputIcon,
 	adminTextareaClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
 	AdminPanel,
 	AdminPanelTitle,
@@ -61,10 +60,11 @@ import {
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
+	AdminHeaderActionButton,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import { AdminBadge } from '@/features/admin/client/components/statusBadges';
+import { createAdminDateTimeText } from '@/features/admin/client/inputValues';
 import {
 	clearAdminSession,
 	isAdminSessionInvalidResult,
@@ -90,10 +90,8 @@ import {
 	updateAdminSsoClient,
 	updateAdminSsoClientSecret,
 } from './api/clients';
+import { AdminSsoClientStatusBadge } from './components/statusBadges';
 
-const SECRET_LABEL_INPUT_CLASS_NAMES = {
-	inputWrapper: 'h-10 min-h-10',
-} as const;
 const SECRET_STATUS_SWITCH_CLASS_NAMES = { base: 'shrink-0' } as const;
 
 function joinLines(values: string[]) {
@@ -1186,9 +1184,8 @@ export default memo<IProps>(function AdminSsoClientForm({
 							</code>
 						</div>
 						<div className="min-w-0 max-w-xl">
-							<Input
+							<AdminInput
 								aria-label={`${createSecretDisplayName(secret)} ${secret.secret_hash_prefix}备注`}
-								classNames={SECRET_LABEL_INPUT_CLASS_NAMES}
 								isDisabled={
 									!canMutateSecrets ||
 									secret.status === 'revoked'
@@ -1291,30 +1288,39 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink href="/admin">
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faServer}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title={title}
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faServer}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title={title}
+			/>
 		);
 	}
 
 	if (isEditMode && isLoading) {
 		return (
-			<AdminShell>
+			<AdminShell admin={admin} isNavigationVisible>
 				<AdminHeader
+					actions={
+						<AdminHeaderActionButton
+							className="min-w-24"
+							color="primary"
+							icon={faRotate}
+							isLoading={isLoading}
+							onPress={refreshClient}
+						>
+							{ADMIN_STATUS_LABEL_MAP.retry}
+						</AdminHeaderActionButton>
+					}
+					backLink={{ href: listHref, label: '返回SSO客户端' }}
+					breadcrumbs={[
+						{ href: listHref, label: 'SSO客户端' },
+						{ label: title },
+					]}
 					icon={faServer}
 					subtitle={ADMIN_SSO_MESSAGE_MAP.clientConfigReading}
 					title={title}
 				/>
-				<AdminEmptyState icon={faRotate}>
+				<AdminEmptyState icon={faRotate} isLoading>
 					{ADMIN_STATUS_LABEL_MAP.reading}
 				</AdminEmptyState>
 			</AdminShell>
@@ -1323,16 +1329,13 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 	if (isEditMode && client === null && loadError !== null) {
 		return (
-			<AdminShell>
+			<AdminShell admin={admin} isNavigationVisible>
 				<AdminHeader
-					actions={
-						<AdminHeaderActionLink
-							href={listHref}
-							icon={faArrowLeft}
-						>
-							返回列表
-						</AdminHeaderActionLink>
-					}
+					backLink={{ href: listHref, label: '返回SSO客户端' }}
+					breadcrumbs={[
+						{ href: listHref, label: 'SSO客户端' },
+						{ label: title },
+					]}
 					icon={faServer}
 					subtitle={loadError}
 					title={title}
@@ -1340,37 +1343,15 @@ export default memo<IProps>(function AdminSsoClientForm({
 				<AdminEmptyState icon={faServer}>
 					{ADMIN_SSO_MESSAGE_MAP.clientReadFailed}
 				</AdminEmptyState>
-				<Button
-					color="primary"
-					isLoading={isLoading}
-					startContent={
-						isLoading ? null : (
-							<FontAwesomeIcon
-								icon={faRotate}
-								className="w-3.5"
-							/>
-						)
-					}
-					variant="flat"
-					onPress={refreshClient}
-				>
-					{ADMIN_STATUS_LABEL_MAP.retry}
-				</Button>
 			</AdminShell>
 		);
 	}
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
 					<>
-						<AdminHeaderActionLink
-							href={listHref}
-							icon={faArrowLeft}
-						>
-							返回列表
-						</AdminHeaderActionLink>
 						{isEditMode && client !== null && (
 							<>
 								<AdminConfirmButton
@@ -1411,26 +1392,35 @@ export default memo<IProps>(function AdminSsoClientForm({
 								</AdminConfirmButton>
 							</>
 						)}
-						<Button
+						<AdminHeaderActionButton
 							color="primary"
 							isDisabled={!canSave}
 							isLoading={isSaving}
-							startContent={
-								isSaving ? null : (
-									<FontAwesomeIcon
-										icon={faSave}
-										className="w-3.5"
-									/>
-								)
-							}
-							variant="flat"
 							onPress={handleSave}
+							icon={faSave}
 						>
 							保存
-						</Button>
+						</AdminHeaderActionButton>
 					</>
 				}
+				backLink={{ href: listHref, label: '返回SSO客户端' }}
+				breadcrumbs={[
+					{ href: listHref, label: 'SSO客户端' },
+					{ label: title },
+				]}
 				icon={faServer}
+				status={
+					isEditMode && client !== null ? (
+						<AdminSsoClientStatusBadge
+							disabledAt={client.disabled_at}
+						/>
+					) : undefined
+				}
+				subtitle={
+					isEditMode && client !== null && client.disabled_at !== null
+						? `禁用时间：${createAdminDateTimeText(client.disabled_at)}`
+						: undefined
+				}
 				title={title}
 			/>
 
@@ -1455,39 +1445,18 @@ export default memo<IProps>(function AdminSsoClientForm({
 			)}
 
 			<div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
-				<AdminPanel className="space-y-4">
-					<AdminPanelTitle icon={faServer}>基础配置</AdminPanelTitle>
-					{isEditMode && client !== null && (
-						<div
-							className={cn(
-								'rounded-small border px-3 py-2 text-small leading-5',
-								isClientDisabled
-									? 'border-warning/30 bg-warning/15 text-warning-700 dark:text-warning-600'
-									: 'border-success/30 bg-success/15 text-success-700 dark:text-success'
-							)}
-						>
-							<div className="font-medium">
-								{isClientDisabled
-									? ADMIN_SSO_CLIENT_STATUS_LABEL_MAP.disabled
-									: ADMIN_SSO_CLIENT_STATUS_LABEL_MAP.active}
-							</div>
-							<div className="text-tiny opacity-80">
-								{isClientDisabled
-									? `禁用时间：${new Date(
-											client.disabled_at ?? 0
-										).toLocaleString('zh-CN')}`
-									: '公开SSO接口可使用该客户端'}
-							</div>
-						</div>
-					)}
-					<Input
+				<AdminPanel className="space-y-3">
+					<AdminPanelTitle className="mb-0" icon={faServer}>
+						基础配置
+					</AdminPanelTitle>
+					<AdminInput
 						isDisabled={isEditMode || isCreatedClient || isSaving}
 						label="客户端ID"
 						startContent={<AdminInputIcon icon={faServer} />}
 						value={id}
 						onValueChange={setId}
 					/>
-					<Input
+					<AdminInput
 						isDisabled={isCreatedClient || isSaving}
 						label="客户端名称"
 						startContent={<AdminInputIcon icon={faServer} />}
@@ -1496,7 +1465,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 					/>
 					{SSO_CLIENT_NAME_TRANSLATION_FIELDS.map(
 						({ label, locale }) => (
-							<Input
+							<AdminInput
 								key={locale}
 								isDisabled={isCreatedClient || isSaving}
 								label={label}
@@ -1514,13 +1483,13 @@ export default memo<IProps>(function AdminSsoClientForm({
 							/>
 						)
 					)}
-					<Input
+					<AdminInput
 						isDisabled={isCreatedClient || isSaving}
 						label="Status Callback URL"
 						value={statusCallbackUrl}
 						onValueChange={setStatusCallbackUrl}
 					/>
-					<Input
+					<AdminInput
 						isDisabled={isCreatedClient || isSaving}
 						label="Cancel Redirect URI"
 						value={cancelRedirectUri}
@@ -1557,19 +1526,16 @@ export default memo<IProps>(function AdminSsoClientForm({
 								icon={faKey}
 								actions={
 									<>
-										<Input
+										<AdminInput
 											aria-label="新SSO客户端Secret备注"
 											className="min-w-0 flex-1"
-											classNames={
-												SECRET_LABEL_INPUT_CLASS_NAMES
-											}
 											isDisabled={!canMutateSecrets}
 											placeholder="备注"
 											value={secretLabel}
 											onValueChange={setSecretLabel}
 										/>
 										<Button
-											className="h-10 min-h-10 shrink-0"
+											className="h-10 min-h-10 min-w-24 shrink-0"
 											color="primary"
 											isDisabled={!canMutateSecrets}
 											isLoading={isSaving}
@@ -1587,7 +1553,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 											生成secret
 										</Button>
 										<Button
-											className="h-10 min-h-10 shrink-0"
+											className="h-10 min-h-10 min-w-24 shrink-0"
 											color="primary"
 											isLoading={isSecretLoading}
 											startContent={

@@ -8,10 +8,11 @@ import { AdminEmptyState } from '@/features/admin/client/components/feedback';
 import { AdminMetadata } from '@/features/admin/client/components/metadata';
 import {
 	AdminTable,
-	AdminTableActionLink,
 	AdminTableCell,
+	AdminTableEntityLink,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminDateTimeText } from '@/features/admin/client/inputValues';
@@ -51,7 +52,7 @@ const AdminAuditIdCell = memo<IAdminAuditIdCellProps>(
 		}
 
 		return (
-			<AdminTableActionLink
+			<AdminTableEntityLink
 				href={createAdminAuditUserHref(id)}
 				onPress={() => {
 					trackEvent(
@@ -63,7 +64,7 @@ const AdminAuditIdCell = memo<IAdminAuditIdCellProps>(
 				}}
 			>
 				{id}
-			</AdminTableActionLink>
+			</AdminTableEntityLink>
 		);
 	}
 );
@@ -146,7 +147,7 @@ export function AdminAuditTable({ logs }: IAdminAuditTableProps) {
 	);
 
 	return logs === null ? (
-		<AdminEmptyState icon={faClock}>
+		<AdminEmptyState icon={faClock} isLoading>
 			{ADMIN_MESSAGE_MAP.auditLogReading}
 		</AdminEmptyState>
 	) : logs.logs.length === 0 ? (
@@ -154,7 +155,7 @@ export function AdminAuditTable({ logs }: IAdminAuditTableProps) {
 	) : (
 		<AdminTable>
 			<AdminTableHeader>
-				<tr>
+				<AdminTableHeaderRow>
 					<AdminTableHeadCell>ID</AdminTableHeadCell>
 					<AdminTableHeadCell>范围</AdminTableHeadCell>
 					<AdminTableHeadCell>动作</AdminTableHeadCell>
@@ -164,7 +165,7 @@ export function AdminAuditTable({ logs }: IAdminAuditTableProps) {
 					<AdminTableHeadCell>目标ID</AdminTableHeadCell>
 					<AdminTableHeadCell>时间</AdminTableHeadCell>
 					<AdminTableHeadCell>元数据</AdminTableHeadCell>
-				</tr>
+				</AdminTableHeaderRow>
 			</AdminTableHeader>
 			<tbody>{rows}</tbody>
 		</AdminTable>

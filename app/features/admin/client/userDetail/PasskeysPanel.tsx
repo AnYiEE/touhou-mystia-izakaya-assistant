@@ -15,6 +15,7 @@ import {
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 
@@ -37,12 +38,12 @@ export function PasskeysPanel({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>名称</AdminTableHeadCell>
 							<AdminTableHeadCell>设备</AdminTableHeadCell>
 							<AdminTableHeadCell>添加时间</AdminTableHeadCell>
 							<AdminTableHeadCell>最近使用</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{passkeys.map((passkey) => (

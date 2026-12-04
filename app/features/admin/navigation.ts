@@ -102,7 +102,7 @@ function createAdminListSearchParams({
 export function getAdminListHref(state: IAdminListLocationState) {
 	const search = createAdminListSearchParams(state).toString();
 
-	return search.length === 0 ? '/admin' : `/admin?${search}`;
+	return search.length === 0 ? '/admin/users' : `/admin/users?${search}`;
 }
 
 export function getAdminUserDetailHref(

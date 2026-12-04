@@ -30,9 +30,11 @@ import Popover, {
 	PopoverTrigger,
 } from '@/design/ui/components/popover';
 
+import { ADMIN_COMPACT_CONTROL_CLASS_NAME } from '@/features/admin/client/components/forms';
+
 export const ADMIN_LIST_DEBOUNCE_MS = 300;
 const ADMIN_SEARCH_INPUT_CLASS_NAMES = {
-	inputWrapper: 'h-12 min-h-12',
+	inputWrapper: ADMIN_COMPACT_CONTROL_CLASS_NAME,
 } as const;
 
 interface IAdminInputIconProps extends Pick<FontAwesomeIconProps, 'icon'> {}
@@ -86,7 +88,7 @@ export const adminFilterInputClassName =
 	'w-full min-w-0 md:min-w-56 md:flex-[1_1_16rem]';
 
 export const adminAdvancedFilterInputClassNames = {
-	inputWrapper: 'h-10 min-h-10',
+	inputWrapper: ADMIN_COMPACT_CONTROL_CLASS_NAME,
 } as const;
 
 interface IAdminFilterActionButtonProps extends PropsWithChildren<object> {
@@ -104,7 +106,7 @@ export const AdminFilterActionButton = memo<IAdminFilterActionButtonProps>(
 	}) {
 		return (
 			<Button
-				className="h-12 min-h-12 w-full shrink-0 px-4 md:w-auto md:flex-none"
+				className="h-10 min-h-10 w-full min-w-24 shrink-0 px-4 md:w-auto md:flex-none"
 				color="primary"
 				isLoading={isLoading}
 				startContent={
@@ -141,7 +143,7 @@ export const AdminAdvancedFilterPopover =
 			<Popover placement="bottom-start" showArrow>
 				<PopoverTrigger>
 					<Button
-						className="h-12 min-h-12 w-full shrink-0 gap-2 px-4 md:w-auto md:min-w-32 md:flex-none"
+						className="h-10 min-h-10 w-full shrink-0 gap-2 px-4 md:w-auto md:min-w-32 md:flex-none"
 						color={hasActiveFilter ? 'primary' : 'default'}
 						startContent={
 							<FontAwesomeIcon
@@ -272,7 +274,7 @@ function AdminDropdownFilterBase<TValue extends string>({
 			<DropdownTrigger>
 				<Button
 					aria-label={ariaLabel}
-					className="h-12 min-h-12 w-full min-w-0 shrink-0 gap-2 px-3 md:w-auto md:flex-none"
+					className="h-10 min-h-10 w-full min-w-0 shrink-0 gap-2 px-3 md:w-auto md:flex-none"
 					endContent={
 						<FontAwesomeIcon
 							icon={faChevronDown}

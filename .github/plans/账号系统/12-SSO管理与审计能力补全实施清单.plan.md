@@ -223,7 +223,7 @@ isProject: false
 步骤：
 
 1. client 列表支持 `page`、`query`、`status`、`callback`、`has_grants` 过滤。
-2. 顶部增加 SSO 运营导航：`客户端`、`授权关系`、`Callback`、`Tickets`、`审计`。
+2. SSO 运营页面由统一后台侧栏进入；客户端、授权关系、Callback投递和Tickets作为独立生命周期页面，不再在标题下方维护局部横栏。
 3. 指标区增加 active clients、disabled clients、active grants、pending callbacks、failed callbacks、pending tickets。
 4. 列表行展示授权用户数、pending callback 数、未消费 ticket 数、最后 validate/status 时间。
 5. 编辑入口保留，新增“查看授权用户”快捷入口。

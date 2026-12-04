@@ -1,14 +1,12 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClock,
 	faKey,
 	faMagnifyingGlass,
 	faShieldHalved,
 	faTrash,
 	faUserSlash,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -20,8 +18,6 @@ import {
 	useRef,
 	useState,
 } from 'react';
-
-import Input from '@/design/ui/components/input';
 
 import type {
 	IAdminMeData,
@@ -38,6 +34,7 @@ import {
 import { fetchAdminMe } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -51,25 +48,26 @@ import {
 	AdminSearchInput,
 	adminAdvancedFilterInputClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import { AdminPagination } from '@/features/admin/client/components/pagination';
 import {
+	AdminActionBar,
 	AdminFilterPanel,
 	AdminMetric,
 	AdminMetricPanel,
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import { AdminStatusBadge } from '@/features/admin/client/components/statusBadges';
 import {
 	AdminEntityCell,
 	AdminTable,
-	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
@@ -96,7 +94,6 @@ import {
 	revokeAdminSsoClientTickets,
 	revokeAdminUserSsoTickets,
 } from './api/tickets';
-import { AdminSsoOperationNav } from './components/operationNav';
 import {
 	AdminSsoClientStatusBadge,
 	AdminSsoTicketStatusBadge,
@@ -135,8 +132,17 @@ const AdminSsoTicketRow = memo<{
 			</AdminTableCell>
 			<AdminTableCell>
 				<AdminEntityCell
+					href={`/admin/sso/${encodeURIComponent(ticket.client.id)}`}
 					id={ticket.client.id}
 					title={ticket.client.name}
+					onPress={() => {
+						trackEvent(
+							trackEvent.category.click,
+							'Admin SSO Ticket Button',
+							'Open Client',
+							ticket.client.id
+						);
+					}}
 				/>
 			</AdminTableCell>
 			<AdminTableCell isNowrap>
@@ -146,8 +152,17 @@ const AdminSsoTicketRow = memo<{
 			</AdminTableCell>
 			<AdminTableCell>
 				<AdminEntityCell
+					href={`/admin/users/${encodeURIComponent(ticket.user.id)}`}
 					id={ticket.user.id}
 					title={createAdminUserDisplayName(ticket.user)}
+					onPress={() => {
+						trackEvent(
+							trackEvent.category.click,
+							'Admin SSO Ticket Button',
+							'Open User',
+							ticket.user.id
+						);
+					}}
 				/>
 			</AdminTableCell>
 			<AdminTableCell isNowrap>
@@ -170,34 +185,6 @@ const AdminSsoTicketRow = memo<{
 				<span className="line-clamp-2 break-words text-foreground-500">
 					{ticket.redirect_uri}
 				</span>
-			</AdminTableCell>
-			<AdminTableCell isNowrap>
-				<AdminTableActionLink
-					href={`/admin/sso/${encodeURIComponent(ticket.client.id)}`}
-					onPress={() => {
-						trackEvent(
-							trackEvent.category.click,
-							'Admin SSO Ticket Button',
-							'Open Client',
-							ticket.client.id
-						);
-					}}
-				>
-					客户端
-				</AdminTableActionLink>
-				<AdminTableActionLink
-					href={`/admin/users/${encodeURIComponent(ticket.user.id)}`}
-					onPress={() => {
-						trackEvent(
-							trackEvent.category.click,
-							'Admin SSO Ticket Button',
-							'Open User',
-							ticket.user.id
-						);
-					}}
-				>
-					用户
-				</AdminTableActionLink>
 			</AdminTableCell>
 		</AdminTableRow>
 	);
@@ -601,26 +588,11 @@ export default function AdminSsoTicketsClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<>
-							<AdminHeaderActionLink href="/admin" icon={faUsers}>
-								用户管理
-							</AdminHeaderActionLink>
-							<AdminHeaderActionLink
-								href="/admin/announcements"
-								icon={faBullhorn}
-							>
-								站点通知
-							</AdminHeaderActionLink>
-						</>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="SSO Tickets"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="SSO Tickets"
+			/>
 		);
 	}
 
@@ -634,25 +606,8 @@ export default function AdminSsoTicketsClient({
 	).length;
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-					</>
-				}
-				icon={faKey}
-				title="SSO Tickets"
-			/>
-			<AdminSsoOperationNav activeHref="/admin/sso/tickets" />
+		<AdminShell admin={admin} isNavigationVisible>
+			<AdminHeader icon={faKey} title="SSO Tickets" />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
 				<AdminMetric
@@ -705,7 +660,7 @@ export default function AdminSsoTicketsClient({
 						/>
 					}
 				>
-					<Input
+					<AdminInput
 						aria-label="按客户端ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -713,7 +668,7 @@ export default function AdminSsoTicketsClient({
 						value={clientIdInput}
 						onValueChange={handleClientIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="按用户ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -738,12 +693,9 @@ export default function AdminSsoTicketsClient({
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminMetricPanel className="grid-cols-1">
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<span className="text-small text-foreground-500">
-						撤销操作只影响未消费Ticket；按客户端/用户撤销会使用筛选条件
-					</span>
-					<div className="flex flex-wrap gap-2">
+			<AdminActionBar
+				actions={
+					<>
 						<AdminConfirmButton
 							color="danger"
 							confirmAction="cleanup"
@@ -789,9 +741,11 @@ export default function AdminSsoTicketsClient({
 						>
 							撤销用户
 						</AdminConfirmButton>
-					</div>
-				</div>
-			</AdminMetricPanel>
+					</>
+				}
+			>
+				撤销操作只影响未消费Ticket；按客户端/用户撤销会使用筛选条件
+			</AdminActionBar>
 
 			{tickets === null ? (
 				<AdminEmptyState isLoading icon={faClock}>
@@ -802,7 +756,7 @@ export default function AdminSsoTicketsClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>Ticket</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>客户端</AdminTableHeadCell>
@@ -815,8 +769,7 @@ export default function AdminSsoTicketsClient({
 							<AdminTableHeadCell>
 								Redirect URI
 							</AdminTableHeadCell>
-							<AdminTableHeadCell>操作</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{rows}</tbody>
 				</AdminTable>
