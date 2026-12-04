@@ -113,7 +113,7 @@ export default memo<IProps>(function AccountConfirmButton({
 				{triggerButton}
 				<AccountCollapseMotion
 					motionKey="account-confirm-inline"
-					className="order-3 sm:col-span-2"
+					className="order-first basis-full"
 				>
 					{isOpen ? (
 						<div
@@ -125,19 +125,8 @@ export default memo<IProps>(function AccountConfirmButton({
 									{description}
 								</p>
 							)}
-							<div className="grid grid-cols-2 gap-2">
+							<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
 								<Button
-									fullWidth
-									color={confirmColor}
-									isDisabled={isDisabled}
-									size="sm"
-									variant="flat"
-									onPress={onConfirm}
-								>
-									{confirmLabel}
-								</Button>
-								<Button
-									fullWidth
 									color="primary"
 									isDisabled={isDisabled || isCancelDisabled}
 									size="sm"
@@ -150,6 +139,15 @@ export default memo<IProps>(function AccountConfirmButton({
 									}}
 								>
 									{t('account.manager.confirm.cancel')}
+								</Button>
+								<Button
+									color={confirmColor}
+									isDisabled={isDisabled}
+									size="sm"
+									variant="flat"
+									onPress={onConfirm}
+								>
+									{confirmLabel}
 								</Button>
 							</div>
 						</div>

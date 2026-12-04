@@ -7,7 +7,6 @@ import {
 	createSsoAppFeatureModuleKey,
 } from '@/domain/featureAccess/contracts';
 
-import { accountMessages } from '@/features/account/client/messages';
 import type {
 	IAccountMeSuccessResponse,
 	IAccountSsoGrantInitialData,
@@ -29,7 +28,6 @@ import { createCurrentRequest } from '@/infrastructure/http/server/currentReques
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 import { type TLocale } from '@/shared/i18n/locale';
-import { translate } from '@/shared/i18n/messages';
 
 interface IMessageInitialData {
 	kind: 'message';
@@ -54,7 +52,8 @@ interface IPasswordChangeRequiredInitialData {
 
 interface IReadyInitialData {
 	account: IAccountMeSuccessResponse;
-	accountLabel: string;
+	accountNickname: string | null;
+	accountUsername: string;
 	clientName: string;
 	kind: 'ready';
 	ssoGrants: IAccountSsoGrantInitialData;
@@ -211,23 +210,8 @@ export async function readSsoAuthorizeInitialData(
 
 		return {
 			account,
-			accountLabel:
-				auth.data.user.nickname === null
-					? translate(
-							accountMessages,
-							locale,
-							'account.sso.accountLabel.user',
-							{ username: auth.data.user.username }
-						)
-					: translate(
-							accountMessages,
-							locale,
-							'account.sso.accountLabel.userNickname',
-							{
-								nickname: auth.data.user.nickname,
-								username: auth.data.user.username,
-							}
-						),
+			accountNickname: auth.data.user.nickname,
+			accountUsername: auth.data.user.username,
 			clientName,
 			kind: 'ready',
 			ssoGrants,

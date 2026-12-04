@@ -6,7 +6,6 @@ import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
 import Loading from '@/design/ui/components/loading';
 
-import { AccountPanel } from '@/features/account/client/components/accountManager/accountPanelLayout';
 import { accountMessages } from '@/features/account/client/messages';
 import { accountStore } from '@/features/account/client/state/accountStore';
 import {
@@ -52,46 +51,40 @@ export default function AccountWorkspaceAdoptionPanel() {
 
 	return (
 		<div className="space-y-4">
-			<Heading
-				as="h2"
-				isFirst
-				subTitle={t(
-					isFailed
-						? 'account.workspace.adoption.failed'
-						: 'account.workspace.adoption.description'
-				)}
-			>
-				{t('account.manager.ui.title')}
-			</Heading>
-			<AccountPanel className="space-y-3">
-				{isFailed ? (
-					<>
-						<Button
-							fullWidth
-							color="primary"
-							variant="flat"
-							onPress={handleRetry}
-						>
-							{t('account.workspace.adoption.retry')}
-						</Button>
-						<Button
-							fullWidth
-							variant="light"
-							onPress={handleCancel}
-						>
-							{t('account.workspace.adoption.cancel')}
-						</Button>
-					</>
-				) : (
-					<div
-						className="flex min-h-24 items-center justify-center"
-						role="status"
-						aria-live="polite"
+			<div>
+				<Heading as="h2" className="mb-0" isFirst>
+					{t('account.manager.ui.title')}
+				</Heading>
+				<p className="mt-1 text-small leading-6 text-foreground-600">
+					{t(
+						isFailed
+							? 'account.workspace.adoption.failed'
+							: 'account.workspace.adoption.description'
+					)}
+				</p>
+			</div>
+			{isFailed ? (
+				<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
+					<Button variant="flat" onPress={handleCancel}>
+						{t('account.workspace.adoption.cancel')}
+					</Button>
+					<Button
+						color="primary"
+						variant="flat"
+						onPress={handleRetry}
 					>
-						<Loading />
-					</div>
-				)}
-			</AccountPanel>
+						{t('account.workspace.adoption.retry')}
+					</Button>
+				</div>
+			) : (
+				<div
+					className="flex min-h-24 items-center justify-center"
+					role="status"
+					aria-live="polite"
+				>
+					<Loading />
+				</div>
+			)}
 		</div>
 	);
 }

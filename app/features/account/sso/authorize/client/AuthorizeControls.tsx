@@ -124,7 +124,19 @@ export default function SsoAuthorizeControls({
 
 	return (
 		<div className="space-y-3 border-t border-default-200/80 pt-4">
-			<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+			<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
+				<Button
+					className="sm:min-w-24"
+					isDisabled={submittingIntent !== null || !canSubmit}
+					isLoading={submittingIntent === 'cancel'}
+					type="button"
+					variant="flat"
+					onPress={() => {
+						submit('cancel');
+					}}
+				>
+					{t('account.sso.cancelAction')}
+				</Button>
 				<Button
 					color="primary"
 					className="sm:min-w-32"
@@ -137,18 +149,6 @@ export default function SsoAuthorizeControls({
 					}}
 				>
 					{t('account.sso.agreeAction')}
-				</Button>
-				<Button
-					className="sm:min-w-24"
-					isDisabled={submittingIntent !== null || !canSubmit}
-					isLoading={submittingIntent === 'cancel'}
-					type="button"
-					variant="flat"
-					onPress={() => {
-						submit('cancel');
-					}}
-				>
-					{t('account.sso.cancelAction')}
 				</Button>
 			</div>
 			{message === null ? null : (

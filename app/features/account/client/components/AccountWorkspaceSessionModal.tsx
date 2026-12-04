@@ -112,19 +112,23 @@ export default function AccountWorkspaceSessionModal({
 				{view === 'choice' ? (
 					<div className="space-y-4">
 						<div>
-							<Heading as="h2" isFirst subTitle={description}>
+							<Heading as="h2" className="mb-0" isFirst>
 								{title}
 							</Heading>
+							<p className="mt-1 text-small leading-6 text-foreground-600">
+								{description}
+							</p>
 						</div>
-						<div className="grid gap-2 sm:grid-cols-2">
+						<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
 							<AccountConfirmButton
 								buttonLabel={exitLabel}
-								className="order-1 justify-center"
+								className="justify-center"
 								color="danger"
 								confirmLabel={t(
 									'account.workspace.session.confirmExit'
 								)}
 								description={exitHint}
+								fullWidth={false}
 								icon={faRightFromBracket}
 								isDisabled={isSubmitting}
 								isInline
@@ -143,8 +147,7 @@ export default function AccountWorkspaceSessionModal({
 								}}
 							/>
 							<Button
-								fullWidth
-								className="order-2 justify-center"
+								className="justify-center"
 								color="primary"
 								isDisabled={isSubmitting}
 								startContent={

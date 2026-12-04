@@ -973,7 +973,7 @@ export default memo(function AccountEmailVerificationModal() {
 					isFirst
 					subTitle={
 						isShowingSuccess
-							? t('emailVerification.success.body')
+							? t('emailVerification.success.subtitle')
 							: t('emailVerification.send.subtitle', {
 									shortName,
 								})
@@ -1041,7 +1041,7 @@ export default memo(function AccountEmailVerificationModal() {
 											</Button>
 										</div>
 									) : isShowingSent ? (
-										<div className="space-y-4">
+										<div className="space-y-3">
 											<div>
 												<p className="text-tiny text-foreground-500">
 													{t(
@@ -1058,7 +1058,7 @@ export default memo(function AccountEmailVerificationModal() {
 													)}
 												</p>
 											</div>
-											<div className="grid gap-2 sm:grid-cols-2">
+											<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
 												<Button
 													color="default"
 													isDisabled={isSubmitting}
@@ -1289,10 +1289,12 @@ export default memo(function AccountEmailVerificationModal() {
 											className="mt-3 flex items-start gap-2 rounded-small bg-danger/10 px-3 py-2 text-small leading-5 text-danger-700 dark:text-danger"
 											role="alert"
 										>
-											<FontAwesomeIcon
-												icon={faTriangleExclamation}
-												className="mt-0.5 w-4 shrink-0"
-											/>
+											<span className="flex h-5 w-4 shrink-0 items-center justify-center">
+												<FontAwesomeIcon
+													icon={faTriangleExclamation}
+													className="w-4"
+												/>
+											</span>
 											{visibleMessage}
 										</p>
 									)}
@@ -1302,7 +1304,7 @@ export default memo(function AccountEmailVerificationModal() {
 					</div>
 
 					{!isShowingSuccess && (
-						<AccountPanel className="flex min-w-0 flex-col gap-4">
+						<AccountPanel className="flex min-w-0 flex-col gap-3">
 							<div className="space-y-3">
 								<AccountPanelTitle
 									className="mb-0"

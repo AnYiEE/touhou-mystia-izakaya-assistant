@@ -12,26 +12,25 @@ import {
 	FontAwesomeIcon,
 	type FontAwesomeIconProps,
 } from '@fortawesome/react-fontawesome';
-import { cn } from '@heroui/theme';
 import { usePathname } from 'next/navigation';
 import {
-	type PropsWithChildren,
 	type SyntheticEvent,
 	memo,
 	useCallback,
 	useEffect,
-	useMemo,
 	useState,
 } from 'react';
 
-import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
-import Card from '@/design/ui/components/card';
 import Heading from '@/design/ui/components/heading';
 import Input from '@/design/ui/components/input';
 
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import { changeAccountPassword } from '@/features/account/client/api';
+import {
+	AccountPanel,
+	AccountPanelTitle,
+} from '@/features/account/client/components/accountManager/accountPanelLayout';
 import { ACCOUNT_CLIENT_MESSAGE_KEYS } from '@/features/account/client/copy';
 import { getAccountClientErrorMessage } from '@/features/account/client/errorMessage';
 import { accountMessages } from '@/features/account/client/messages';
@@ -83,51 +82,6 @@ const ACCOUNT_PASSWORD_MODAL_COORDINATION = {
 const ACCOUNT_PASSWORD_MODAL_HEADING_CLASS_NAMES = {
 	subTitle: '!-mt-3',
 } as const;
-
-interface IPasswordChangePanelProps extends PropsWithChildren<
-	Pick<HTMLDivElementAttributes, 'className'>
-> {}
-
-const PasswordChangePanel = memo<IPasswordChangePanelProps>(
-	function PasswordChangePanel({ children, className }) {
-		const { isHighAppearance } = useDesignPreferences();
-
-		const classNames = useMemo(
-			() => ({
-				base: cn('p-4', className, {
-					'bg-content1/40 backdrop-blur': isHighAppearance,
-				}),
-			}),
-			[className, isHighAppearance]
-		);
-
-		return (
-			<Card as="section" fullWidth shadow="sm" classNames={classNames}>
-				{children}
-			</Card>
-		);
-	}
-);
-
-interface IPasswordChangePanelTitleProps {
-	children: ReactNodeWithoutBoolean;
-	icon: FontAwesomeIconProps['icon'];
-	iconClassName?: string;
-}
-
-const PasswordChangePanelTitle = memo<IPasswordChangePanelTitleProps>(
-	function PasswordChangePanelTitle({ children, icon, iconClassName }) {
-		return (
-			<div className="mb-3 flex items-center gap-2 text-small font-medium text-foreground-700">
-				<FontAwesomeIcon
-					icon={icon}
-					className={cn('w-4 text-primary-600', iconClassName)}
-				/>
-				<span>{children}</span>
-			</div>
-		);
-	}
-);
 
 interface IPasswordChangeInputIconProps {
 	icon: FontAwesomeIconProps['icon'];
@@ -524,14 +478,14 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
 					<div className="space-y-4">
-						<PasswordChangePanel>
-							<PasswordChangePanelTitle icon={faUser}>
+						<AccountPanel>
+							<AccountPanelTitle icon={faUser}>
 								{t(
 									'account.manager.passwordChange.currentAccount'
 								)}
-							</PasswordChangePanelTitle>
+							</AccountPanelTitle>
 							<div className="flex flex-wrap items-center gap-3">
-								<div className="flex h-10 w-10 items-center justify-center rounded-full bg-danger/15 text-danger-600 dark:text-danger">
+								<div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary-600">
 									<FontAwesomeIcon
 										icon={faUser}
 										className="w-4"
@@ -551,16 +505,13 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									</p>
 								</div>
 							</div>
-						</PasswordChangePanel>
+						</AccountPanel>
 
-						<PasswordChangePanel>
-							<PasswordChangePanelTitle icon={faKey}>
+						<AccountPanel>
+							<AccountPanelTitle icon={faKey}>
 								{t('account.manager.passwordChange.setupTitle')}
-							</PasswordChangePanelTitle>
-							<form
-								className="space-y-3"
-								onSubmit={handlePasswordChangeSubmit}
-							>
+							</AccountPanelTitle>
+							<form onSubmit={handlePasswordChangeSubmit}>
 								<input
 									readOnly
 									aria-label={t(
@@ -573,95 +524,102 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									type="text"
 									value={effectiveUser?.username ?? ''}
 								/>
-								<Input
-									autoComplete="current-password"
-									errorMessage={
-										passwordChangeErrorMessage ?? undefined
-									}
-									isInvalid={
-										passwordChangeErrorMessage !== null
-									}
-									label={t(
-										'account.manager.passwordChange.currentPasswordLabel'
-									)}
-									placeholder={t(
-										'account.manager.passwordChange.currentPasswordPlaceholder'
-									)}
-									startContent={
-										<PasswordChangeInputIcon
-											icon={faShieldHalved}
-										/>
-									}
-									type="password"
-									value={currentPassword}
-									onValueChange={handleCurrentPasswordChange}
-								/>
-								<Input
-									autoComplete="new-password"
-									description={t('account.passwordRule', {
-										max: PASSWORD_MAX_LENGTH,
-										min: PASSWORD_MIN_LENGTH,
-									})}
-									errorMessage={
-										isNewPasswordInvalid
-											? t('account.passwordRule', {
-													max: PASSWORD_MAX_LENGTH,
-													min: PASSWORD_MIN_LENGTH,
-												})
-											: undefined
-									}
-									isInvalid={isNewPasswordInvalid}
-									label={t(
-										'account.manager.field.newPassword'
-									)}
-									placeholder={t(
-										'account.manager.passwordChange.newPasswordPlaceholder'
-									)}
-									startContent={
-										<PasswordChangeInputIcon icon={faKey} />
-									}
-									type="password"
-									value={newPassword}
-									onValueChange={setNewPassword}
-								/>
-								{messageText !== null && (
-									<p
-										aria-live="assertive"
-										className="rounded-small bg-danger/10 px-3 py-2 text-small text-danger-700 dark:text-danger"
-										role="alert"
-									>
-										{messageText}
-									</p>
-								)}
-								<Button
-									fullWidth
-									color="danger"
-									isDisabled={
-										isSubmitting || !isPasswordReady
-									}
-									isLoading={isSubmitting}
-									startContent={
-										isSubmitting ? null : (
-											<FontAwesomeIcon
-												icon={faCheck}
-												className="w-4"
+								<div className="space-y-3">
+									<Input
+										autoComplete="current-password"
+										errorMessage={
+											passwordChangeErrorMessage ??
+											undefined
+										}
+										isInvalid={
+											passwordChangeErrorMessage !== null
+										}
+										label={t(
+											'account.manager.passwordChange.currentPasswordLabel'
+										)}
+										placeholder={t(
+											'account.manager.passwordChange.currentPasswordPlaceholder'
+										)}
+										startContent={
+											<PasswordChangeInputIcon
+												icon={faShieldHalved}
 											/>
-										)
-									}
-									type="submit"
-									variant="flat"
-								>
-									{t(
-										'account.manager.passwordChange.updateAndContinue'
+										}
+										type="password"
+										value={currentPassword}
+										onValueChange={
+											handleCurrentPasswordChange
+										}
+									/>
+									<Input
+										autoComplete="new-password"
+										description={t('account.passwordRule', {
+											max: PASSWORD_MAX_LENGTH,
+											min: PASSWORD_MIN_LENGTH,
+										})}
+										errorMessage={
+											isNewPasswordInvalid
+												? t('account.passwordRule', {
+														max: PASSWORD_MAX_LENGTH,
+														min: PASSWORD_MIN_LENGTH,
+													})
+												: undefined
+										}
+										isInvalid={isNewPasswordInvalid}
+										label={t(
+											'account.manager.field.newPassword'
+										)}
+										placeholder={t(
+											'account.manager.passwordChange.newPasswordPlaceholder'
+										)}
+										startContent={
+											<PasswordChangeInputIcon
+												icon={faKey}
+											/>
+										}
+										type="password"
+										value={newPassword}
+										onValueChange={setNewPassword}
+									/>
+									{messageText !== null && (
+										<p
+											aria-live="assertive"
+											className="rounded-small bg-danger/10 px-3 py-2 text-small text-danger-700 dark:text-danger"
+											role="alert"
+										>
+											{messageText}
+										</p>
 									)}
-								</Button>
+									<Button
+										fullWidth
+										color="danger"
+										isDisabled={
+											isSubmitting || !isPasswordReady
+										}
+										isLoading={isSubmitting}
+										startContent={
+											isSubmitting ? null : (
+												<FontAwesomeIcon
+													icon={faCheck}
+													className="w-4"
+												/>
+											)
+										}
+										type="submit"
+										variant="flat"
+									>
+										{t(
+											'account.manager.passwordChange.updateAndContinue'
+										)}
+									</Button>
+								</div>
 							</form>
-						</PasswordChangePanel>
+						</AccountPanel>
 					</div>
 
-					<PasswordChangePanel className="space-y-4">
+					<AccountPanel className="space-y-3">
 						<div>
-							<PasswordChangePanelTitle
+							<AccountPanelTitle
 								icon={faShieldHalved}
 								iconClassName="text-default-500"
 							>
@@ -672,13 +630,15 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									: t(
 											'account.manager.passwordChange.restrictedTitle'
 										)}
-							</PasswordChangePanelTitle>
+							</AccountPanelTitle>
 							<div className="space-y-3 text-small leading-6 text-foreground-600">
 								<div className="flex items-start gap-2 rounded-small bg-warning/10 px-3 py-2 text-warning-700 dark:text-warning-600">
-									<FontAwesomeIcon
-										icon={faTriangleExclamation}
-										className="mt-1 w-4 shrink-0"
-									/>
+									<span className="flex h-6 w-4 shrink-0 items-center justify-center">
+										<FontAwesomeIcon
+											icon={faTriangleExclamation}
+											className="w-4"
+										/>
+									</span>
 									<p>
 										{shouldResumeSso
 											? t(
@@ -722,7 +682,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									)
 								: t('account.manager.ui.logout')}
 						</Button>
-					</PasswordChangePanel>
+					</AccountPanel>
 				</div>
 			</div>
 		</CoordinatedModal>
