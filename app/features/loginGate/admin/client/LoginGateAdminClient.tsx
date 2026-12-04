@@ -8,7 +8,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useCallback, useMemo, useState } from 'react';
 
-import Input from '@/design/ui/components/input';
 import Switch from '@/design/ui/components/switch';
 import TimeAgo from '@/design/ui/components/timeAgo';
 
@@ -24,15 +23,17 @@ import {
 import type { IAdminMeData } from '@/features/account/contracts';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import { AdminMessage } from '@/features/admin/client/components/feedback';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
+	AdminActionBar,
 	AdminPanel,
 	AdminPanelTitle,
+	AdminToggleRow,
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
 import {
 	resetAdminLoginGate,
 	resetAllAdminLoginGate,
@@ -216,50 +217,34 @@ export function LoginGateAdminClient({
 	);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				icon={faShieldHalved}
 				subtitle="控制匿名用户的登录引导，并可统一或逐模块要求登录"
 				title="登录门禁"
 			/>
-			<AccessAdminNavigation />
 			{message !== null && <AdminMessage message={message} />}
-			<AdminPanel className="space-y-4">
-				<AdminPanelTitle icon={faKey}>全局设置</AdminPanelTitle>
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<div>
-						<p className="text-small font-medium text-foreground-800">
-							启用登录门禁
-						</p>
-						<p className="mt-1 text-tiny leading-5 text-foreground-500">
-							关闭后所有模块均直接展示完整内容。策略最多在下一轮站点状态轮询后生效。
-						</p>
-					</div>
-					<Switch
-						isDisabled={isSaving || resettingKey !== null}
-						isSelected={data.enabled}
-						onValueChange={updateGlobalEnabled}
-					>
-						全局启用
-					</Switch>
-				</div>
-				<div className="flex flex-col gap-3 border-t border-default-200/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
-					<div>
-						<p className="text-small font-medium text-foreground-800">
-							全局强制登录
-						</p>
-						<p className="mt-1 text-tiny leading-5 text-foreground-500">
-							开启后，全部已启用模块达到额度时只显示登录入口；关闭后恢复各模块自己的强制登录设置。
-						</p>
-					</div>
-					<Switch
-						isDisabled={isSaving || resettingKey !== null}
-						isSelected={data.force_login}
-						onValueChange={updateGlobalForceLogin}
-					>
-						全局强制登录
-					</Switch>
-				</div>
+			<AdminPanel className="space-y-3">
+				<AdminPanelTitle className="mb-0" icon={faKey}>
+					全局设置
+				</AdminPanelTitle>
+				<AdminToggleRow
+					description="关闭后所有模块均直接展示完整内容。策略最多在下一轮站点状态轮询后生效。"
+					isDisabled={isSaving || resettingKey !== null}
+					isSelected={data.enabled}
+					label="全局启用"
+					title="启用登录门禁"
+					onValueChange={updateGlobalEnabled}
+				/>
+				<AdminToggleRow
+					className="border-t border-default-200/70 pt-4"
+					description="开启后，全部已启用模块达到额度时只显示登录入口；关闭后恢复各模块自己的强制登录设置。"
+					isDisabled={isSaving || resettingKey !== null}
+					isSelected={data.force_login}
+					label="全局强制登录"
+					title="全局强制登录"
+					onValueChange={updateGlobalForceLogin}
+				/>
 				<div className="text-tiny text-foreground-500">
 					<span>
 						最后更新：
@@ -280,14 +265,15 @@ export function LoginGateAdminClient({
 					>
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0">
-								<h2 className="font-medium text-foreground-800">
+								<AdminPanelTitle className="mb-0" icon={faKey}>
 									{module.label}
-								</h2>
+								</AdminPanelTitle>
 								<p className="mt-1 break-all font-mono text-[0.7rem] leading-4 text-foreground-400">
 									{module.gate_key}
 								</p>
 							</div>
 							<Switch
+								className="shrink-0 whitespace-nowrap"
 								isDisabled={isSaving || resettingKey !== null}
 								size="sm"
 								isSelected={module.enabled}
@@ -299,7 +285,7 @@ export function LoginGateAdminClient({
 							</Switch>
 						</div>
 						<div className="grid gap-3 sm:grid-cols-2">
-							<Input
+							<AdminInput
 								type="number"
 								label="窗口内额度"
 								isDisabled={isSaving || resettingKey !== null}
@@ -320,7 +306,7 @@ export function LoginGateAdminClient({
 									});
 								}}
 							/>
-							<Input
+							<AdminInput
 								type="number"
 								label="窗口秒数（0为永久）"
 								isDisabled={isSaving || resettingKey !== null}
@@ -342,28 +328,18 @@ export function LoginGateAdminClient({
 								}}
 							/>
 						</div>
-						<div className="flex items-start justify-between gap-3 rounded-medium border border-default-200/80 bg-default-50/50 p-3 dark:bg-default-100/10">
-							<div className="min-w-0">
-								<p className="text-small font-medium text-foreground-800">
-									达到额度后强制登录
-								</p>
-								<p className="mt-1 text-tiny leading-5 text-foreground-500">
-									开启后不再显示“本次不再提示”，并覆盖该模块已有的本次会话选择。
-								</p>
-							</div>
-							<Switch
-								isDisabled={isSaving || resettingKey !== null}
-								size="sm"
-								isSelected={module.force_login}
-								onValueChange={(force_login) => {
-									updateModule(module.gate_key, {
-										force_login,
-									});
-								}}
-							>
-								强制登录
-							</Switch>
-						</div>
+						<AdminToggleRow
+							className="rounded-medium border border-default-200/80 bg-default-50/50 p-3 dark:bg-default-100/10"
+							description="开启后不再显示“本次不再提示”，并覆盖该模块已有的本次会话选择。"
+							isDisabled={isSaving || resettingKey !== null}
+							isSelected={module.force_login}
+							label="强制登录"
+							size="sm"
+							title="达到额度后强制登录"
+							onValueChange={(force_login) => {
+								updateModule(module.gate_key, { force_login });
+							}}
+						/>
 						<div className="grid gap-1 text-tiny text-foreground-500 sm:grid-cols-2">
 							<span>记录版本：{module.revision}</span>
 							<span>
@@ -399,55 +375,53 @@ export function LoginGateAdminClient({
 				))}
 			</div>
 
-			<AdminPanel className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<p className="text-small font-medium text-foreground-800">
-						保存配置
-					</p>
-					<p className="mt-1 text-tiny leading-5 text-foreground-500">
-						窗口设为 0{' '}
-						时记录永不过期；修改其他窗口或重置会使记录失效，仅修改额度不会清除记录。重置前请先保存当前修改或恢复为已保存配置。
-					</p>
-				</div>
-				<div className="flex flex-wrap justify-end gap-2">
-					<AdminConfirmButton
-						color="warning"
-						confirmAction="reset-all"
-						confirmLabel="确认重置全部"
-						icon={faArrowsRotate}
-						isDisabled={
-							isDirty || resettingKey !== null || isSaving
-						}
-						isLoading={resettingKey === 'all'}
-						openAction={openAction}
-						onConfirm={() => {
-							reset();
-						}}
-						onOpenChange={setOpenAction}
-					>
-						重置全部记录
-					</AdminConfirmButton>
-					<AdminConfirmButton
-						color="primary"
-						confirmAction="save"
-						confirmColor="primary"
-						confirmLabel="确认保存"
-						icon={faFloppyDisk}
-						isDisabled={
-							!isDirty ||
-							isSaving ||
-							resettingKey !== null ||
-							!isValid
-						}
-						isLoading={isSaving}
-						openAction={openAction}
-						onConfirm={save}
-						onOpenChange={setOpenAction}
-					>
-						保存设置
-					</AdminConfirmButton>
-				</div>
-			</AdminPanel>
+			<AdminActionBar
+				actions={
+					<>
+						<AdminConfirmButton
+							className="shrink-0 whitespace-nowrap"
+							color="warning"
+							confirmAction="reset-all"
+							confirmLabel="确认重置全部"
+							icon={faArrowsRotate}
+							isDisabled={
+								isDirty || resettingKey !== null || isSaving
+							}
+							isLoading={resettingKey === 'all'}
+							openAction={openAction}
+							onConfirm={() => {
+								reset();
+							}}
+							onOpenChange={setOpenAction}
+						>
+							重置全部记录
+						</AdminConfirmButton>
+						<AdminConfirmButton
+							className="shrink-0 whitespace-nowrap"
+							color="primary"
+							confirmAction="save"
+							confirmColor="primary"
+							confirmLabel="确认保存"
+							icon={faFloppyDisk}
+							isDisabled={
+								!isDirty ||
+								isSaving ||
+								resettingKey !== null ||
+								!isValid
+							}
+							isLoading={isSaving}
+							openAction={openAction}
+							onConfirm={save}
+							onOpenChange={setOpenAction}
+						>
+							保存设置
+						</AdminConfirmButton>
+					</>
+				}
+				title="保存配置"
+			>
+				窗口设为0时记录永不过期；修改其他窗口或重置会使记录失效，仅修改额度不会清除记录。重置前请先保存当前修改或恢复为已保存配置。
+			</AdminActionBar>
 		</AdminShell>
 	);
 }

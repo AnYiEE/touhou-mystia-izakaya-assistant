@@ -26,6 +26,7 @@ import {
 	getAdminEmailVerificationSendTone,
 } from '@/features/account/emailVerification/admin/client/presentation';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
+import { AdminEmptyState } from '@/features/admin/client/components/feedback';
 import {
 	AdminPanel,
 	AdminPanelTitle,
@@ -40,6 +41,7 @@ import {
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 
@@ -99,7 +101,7 @@ export const EmailVerificationPanel = memo<IProps>(
 		);
 		const hasPendingEmail = state.pending_email !== null;
 		return (
-			<AdminPanel className="space-y-4">
+			<AdminPanel className="space-y-3">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<AdminPanelTitle className="mb-0" icon={faEnvelope}>
 						邮箱验证
@@ -306,13 +308,13 @@ export const EmailVerificationPanel = memo<IProps>(
 				<div className="space-y-2">
 					<p className="text-small font-medium">最近发送记录</p>
 					{sends.length === 0 ? (
-						<p className="text-small text-foreground-500">
+						<AdminEmptyState icon={faEnvelope}>
 							暂无发送记录
-						</p>
+						</AdminEmptyState>
 					) : (
 						<AdminTable>
 							<AdminTableHeader>
-								<tr>
+								<AdminTableHeaderRow>
 									<AdminTableHeadCell>
 										时间
 									</AdminTableHeadCell>
@@ -335,9 +337,9 @@ export const EmailVerificationPanel = memo<IProps>(
 										Request ID
 									</AdminTableHeadCell>
 									<AdminTableHeadCell>
-										事件 ID
+										事件ID
 									</AdminTableHeadCell>
-								</tr>
+								</AdminTableHeaderRow>
 							</AdminTableHeader>
 							<tbody>
 								{sends.map((send) => (

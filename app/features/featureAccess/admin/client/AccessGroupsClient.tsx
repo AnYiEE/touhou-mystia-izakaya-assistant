@@ -9,7 +9,6 @@ import { useRouter } from 'next/navigation';
 import { type SyntheticEvent, useCallback, useState } from 'react';
 
 import Button from '@/design/ui/components/button';
-import Input from '@/design/ui/components/input';
 import TimeAgo from '@/design/ui/components/timeAgo';
 
 import type { IAdminMeData } from '@/features/account/contracts';
@@ -18,6 +17,7 @@ import {
 	AdminEmptyState,
 	AdminMessage,
 } from '@/features/admin/client/components/feedback';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
 	AdminPanel,
 	AdminPanelTitle,
@@ -27,14 +27,16 @@ import {
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import {
+	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
 import {
 	createAdminFeatureGroup,
 	deleteAdminFeatureGroup,
@@ -133,31 +135,32 @@ export function AccessGroupsClient({
 	);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				icon={faLayerGroup}
 				subtitle="将多个功能模块组合为可复用的授权组"
 				title="授权组"
 			/>
-			<AccessAdminNavigation />
 			<AdminPanel>
 				<AdminPanelTitle icon={faPlus}>新建授权组</AdminPanelTitle>
 				<form
-					className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(16rem,2fr)_auto] md:items-end"
+					className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(16rem,2fr)_auto] md:items-center"
 					onSubmit={handleCreate}
 				>
-					<Input
+					<AdminInput
+						aria-label="授权组名称"
 						isDisabled={isCreating}
 						isRequired
-						label="名称"
 						maxLength={FEATURE_ACCESS_GROUP_NAME_MAX_LENGTH}
+						placeholder="名称（必填）"
 						value={name}
 						onValueChange={setName}
 					/>
-					<Input
+					<AdminInput
+						aria-label="授权组说明"
 						isDisabled={isCreating}
-						label="说明"
 						maxLength={FEATURE_ACCESS_GROUP_DESCRIPTION_MAX_LENGTH}
+						placeholder="说明（可选）"
 						value={description}
 						onValueChange={setDescription}
 					/>
@@ -180,7 +183,7 @@ export function AccessGroupsClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<AdminTableRow>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>授权组</AdminTableHeadCell>
 							<AdminTableHeadCell>模块数</AdminTableHeadCell>
 							<AdminTableHeadCell>成员数</AdminTableHeadCell>
@@ -188,20 +191,21 @@ export function AccessGroupsClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</AdminTableRow>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{groups.map((group) => (
 							<AdminTableRow key={group.id}>
 								<AdminTableCell>
-									<div className="min-w-48 max-w-80">
-										<p className="break-words font-medium">
-											{group.name}
-										</p>
-										<p className="break-words text-tiny text-foreground-500">
-											{group.description || '无说明'}
-										</p>
-									</div>
+									<AdminEntityCell
+										className="max-w-80"
+										description={
+											group.description || '无说明'
+										}
+										href={`/admin/access/groups/${encodeURIComponent(group.id)}`}
+										id={group.id}
+										title={group.name}
+									/>
 								</AdminTableCell>
 								<AdminTableCell isNowrap>
 									{group.module_count}
@@ -213,7 +217,7 @@ export function AccessGroupsClient({
 									<TimeAgo timestamp={group.updated_at} />
 								</AdminTableCell>
 								<AdminTableCell isNowrap className="text-right">
-									<div className="flex items-center justify-end gap-2">
+									<AdminTableActionGroup>
 										<AdminTableActionLink
 											href={`/admin/access/groups/${encodeURIComponent(group.id)}`}
 										>
@@ -240,7 +244,7 @@ export function AccessGroupsClient({
 										>
 											删除
 										</AdminConfirmButton>
-									</div>
+									</AdminTableActionGroup>
 								</AdminTableCell>
 							</AdminTableRow>
 						))}

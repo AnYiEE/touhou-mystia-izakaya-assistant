@@ -11,7 +11,7 @@ import { listAdminFeatureAccessUsers } from '@/features/featureAccess/admin/serv
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: '用户访问' };
+export const metadata: Metadata = { title: '用户访问权限' };
 
 const PAGE_SIZE = 20;
 
@@ -30,7 +30,7 @@ export default async function AdminAccessUsersPage({
 		return (
 			<AccessAuthRequired
 				message={getAdminAuthInitialDataMessage(auth)}
-				title="用户访问"
+				title="用户访问权限"
 			/>
 		);
 	}
@@ -43,6 +43,7 @@ export default async function AdminAccessUsersPage({
 
 	return (
 		<AccessUsersClient
+			admin={auth.admin}
 			initialData={await listAdminFeatureAccessUsers({
 				limit: PAGE_SIZE,
 				offset: (page - 1) * PAGE_SIZE,

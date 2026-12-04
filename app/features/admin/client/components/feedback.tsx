@@ -1,6 +1,10 @@
 'use client';
 
-import { faClipboard, faRotate } from '@fortawesome/free-solid-svg-icons';
+import {
+	faArrowLeft,
+	faClipboard,
+	faRotate,
+} from '@fortawesome/free-solid-svg-icons';
 import {
 	FontAwesomeIcon,
 	type FontAwesomeIconProps,
@@ -15,7 +19,12 @@ import Placeholder from '@/design/ui/components/placeholder';
 import { ADMIN_STATUS_LABEL_MAP } from '@/features/admin/copy';
 
 import { AdminPanel } from './panels';
-import { AdminHeader, AdminHeaderActionButton, AdminShell } from './shell';
+import {
+	AdminHeader,
+	AdminHeaderActionButton,
+	AdminHeaderActionLink,
+	AdminShell,
+} from './shell';
 
 interface IAdminMessageProps {
 	message: string;
@@ -113,6 +122,7 @@ export const AdminErrorRetryState = memo<IAdminErrorRetryStateProps>(
 				<AdminHeader
 					actions={
 						<AdminHeaderActionButton
+							className="min-w-24"
 							color="primary"
 							icon={faRotate}
 							onPress={onRetry}
@@ -129,23 +139,62 @@ export const AdminErrorRetryState = memo<IAdminErrorRetryStateProps>(
 		);
 	}
 );
+
+interface IAdminAuthRequiredStateProps {
+	backHref?: string;
+	backLabel?: string;
+	icon: FontAwesomeIconProps['icon'];
+	message: string;
+	title: ReactNodeWithoutBoolean;
+}
+
+export const AdminAuthRequiredState = memo<IAdminAuthRequiredStateProps>(
+	function AdminAuthRequiredState({
+		backHref = '/admin',
+		backLabel = '返回管理后台',
+		icon,
+		message,
+		title,
+	}) {
+		return (
+			<AdminShell>
+				<AdminHeader
+					actions={
+						<AdminHeaderActionLink
+							href={backHref}
+							icon={faArrowLeft}
+						>
+							{backLabel}
+						</AdminHeaderActionLink>
+					}
+					icon={icon}
+					subtitle={message}
+					title={title}
+				/>
+			</AdminShell>
+		);
+	}
+);
+
 interface IAdminEmptyStateProps {
 	children: ReactNodeWithoutBoolean;
+	className?: string;
 	icon: FontAwesomeIconProps['icon'];
 	isLoading?: boolean;
 }
 
 export const AdminEmptyState = memo<IAdminEmptyStateProps>(
-	function AdminEmptyState({ children, icon, isLoading = false }) {
+	function AdminEmptyState({ children, className, icon, isLoading = false }) {
 		const { isHighAppearance } = useDesignPreferences();
 
 		return (
 			<Placeholder
 				className={cn(
-					'min-h-32 gap-2 space-y-0 rounded-small border border-dashed border-default-300/80 px-4 py-8',
+					'flex min-h-32 flex-1 flex-col gap-2 space-y-0 rounded-small border border-dashed border-default-300/80 px-4 py-8',
 					isHighAppearance
 						? 'bg-content1/40 backdrop-blur'
-						: 'bg-default-50/30 dark:bg-default-100/10'
+						: 'bg-default-50/30 dark:bg-default-100/10',
+					className
 				)}
 			>
 				<FontAwesomeIcon

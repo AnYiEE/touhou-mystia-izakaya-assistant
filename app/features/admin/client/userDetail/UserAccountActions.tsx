@@ -11,7 +11,6 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Button from '@/design/ui/components/button';
-import Input from '@/design/ui/components/input';
 
 import {
 	PASSWORD_RULE_DESCRIPTION,
@@ -20,6 +19,7 @@ import {
 import type { IAdminUserDetailData } from '@/features/account/contracts';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import { AdminInputIcon } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
 	AdminPanel,
 	AdminPanelTitle,
@@ -65,9 +65,11 @@ export function UserAccountActions({
 
 	return (
 		<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]">
-			<AdminPanel className="space-y-4">
-				<AdminPanelTitle icon={faKey}>重置登录密码</AdminPanelTitle>
-				<Input
+			<AdminPanel className="space-y-3">
+				<AdminPanelTitle className="mb-0" icon={faKey}>
+					重置登录密码
+				</AdminPanelTitle>
+				<AdminInput
 					description={PASSWORD_RULE_DESCRIPTION}
 					errorMessage={
 						password.length > 0 && !isPasswordValid
@@ -97,8 +99,10 @@ export function UserAccountActions({
 				</Button>
 			</AdminPanel>
 
-			<AdminPanel className="space-y-4">
-				<AdminPanelTitle icon={faUserClock}>账号操作</AdminPanelTitle>
+			<AdminPanel className="space-y-3">
+				<AdminPanelTitle className="mb-0" icon={faUserClock}>
+					账号操作
+				</AdminPanelTitle>
 				<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
 					<Button
 						color="success"

@@ -1,19 +1,15 @@
 'use client';
 
 import {
-	faClockRotateLeft,
 	faEnvelope,
 	faMagnifyingGlass,
 	faPause,
 	faPlay,
 	faShieldHalved,
-	faUsers,
+	faUser,
 } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-import Button from '@/design/ui/components/button';
 
 import { accountStore } from '@/features/account/client/state/accountStore';
 import type {
@@ -28,6 +24,7 @@ import {
 	updateAdminEmailVerificationEnabled,
 } from '@/features/admin/client/api';
 import {
+	AdminEmptyState,
 	AdminErrorRetryState,
 	AdminLoadingState,
 	AdminMessage,
@@ -48,7 +45,7 @@ import {
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
+	AdminHeaderActionButton,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import {
@@ -60,10 +57,12 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
@@ -374,7 +373,10 @@ export default function AdminEmailVerificationClient({
 						onUsernameChange={setUsername}
 					/>
 				) : (
-					<AdminPanel>
+					<AdminPanel className="space-y-3">
+						<AdminPanelTitle className="mb-0" icon={faUser}>
+							管理员用户ID
+						</AdminPanelTitle>
 						<p className="text-small">
 							请先登录已加入管理员用户ID白名单的普通账号，然后重新访问当前页面。
 						</p>
@@ -386,48 +388,43 @@ export default function AdminEmailVerificationClient({
 	}
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<Button
-							color={list?.enabled ? 'danger' : 'primary'}
-							isDisabled={
-								list === null ||
-								isLoading ||
-								(!list.enabled &&
-									!list.mail_configuration_ready)
-							}
-							isLoading={isLoading}
-							startContent={
-								isLoading ? null : (
-									<FontAwesomeIcon
-										icon={list?.enabled ? faPause : faPlay}
-										className="w-3.5"
-									/>
-								)
-							}
-							variant="flat"
-							onPress={handleEnabledChange}
-						>
-							{list?.enabled ? '关闭邮箱验证' : '启用邮箱验证'}
-						</Button>
-					</>
+					<AdminHeaderActionButton
+						color={list?.enabled ? 'danger' : 'primary'}
+						icon={list?.enabled ? faPause : faPlay}
+						isDisabled={
+							list === null ||
+							isLoading ||
+							(!list.enabled && !list.mail_configuration_ready)
+						}
+						isLoading={isLoading}
+						onPress={handleEnabledChange}
+					>
+						{list?.enabled ? '关闭邮箱验证' : '启用邮箱验证'}
+					</AdminHeaderActionButton>
 				}
 				icon={faEnvelope}
+				status={
+					list === null ? (
+						<AdminBadge>读取中</AdminBadge>
+					) : list.enabled ? (
+						<AdminBadge tone="success">已启用</AdminBadge>
+					) : list.mail_configuration_ready ? (
+						<AdminBadge>未启用</AdminBadge>
+					) : (
+						<AdminBadge tone="danger">配置不可用</AdminBadge>
+					)
+				}
 				subtitle="管理邮箱验证状态、发送记录和全局开关"
 				title="邮箱验证"
 			/>
 			{list !== null &&
 				!list.enabled &&
-				(list.mail_configuration_ready ? (
-					<AdminMessage message="邮箱验证当前未启用。未验证用户可正常使用站点功能。" />
-				) : (
+				!list.mail_configuration_ready && (
 					<AdminMessage message="发信服务尚未正确配置，因此暂时不能启用邮箱验证。" />
-				))}
+				)}
 			<AdminMetricPanel className="sm:grid-cols-2 lg:grid-cols-5">
 				<AdminMetric
 					label="未验证"
@@ -483,98 +480,101 @@ export default function AdminEmailVerificationClient({
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminPanel className="space-y-3">
-				<AdminPanelTitle icon={faClockRotateLeft}>
-					用户邮箱验证状态
-				</AdminPanelTitle>
-				{list === null || list.records.length === 0 ? (
-					<p className="text-small text-foreground-500">
-						没有匹配的用户
-					</p>
-				) : (
-					<AdminTable>
-						<AdminTableHeader>
-							<tr>
-								<AdminTableHeadCell>用户名</AdminTableHeadCell>
-								<AdminTableHeadCell>
-									邮箱验证
-								</AdminTableHeadCell>
-								<AdminTableHeadCell>
-									已验证的邮箱
-								</AdminTableHeadCell>
-								<AdminTableHeadCell>
-									待验证的邮箱
-								</AdminTableHeadCell>
-								<AdminTableHeadCell>
-									最近发送
-								</AdminTableHeadCell>
-								<AdminTableHeadCell>
-									最近结果
-								</AdminTableHeadCell>
-								<AdminTableHeadCell className="text-right">
-									操作
-								</AdminTableHeadCell>
-							</tr>
-						</AdminTableHeader>
-						<tbody>
-							{list.records.map((record) => {
-								const status = getAdminEmailVerificationStatus(
-									record.email_verification
-								);
+			{list === null || list.records.length === 0 ? (
+				<AdminEmptyState icon={faEnvelope} isLoading={list === null}>
+					{list === null ? '正在读取邮箱验证记录' : '没有匹配的用户'}
+				</AdminEmptyState>
+			) : (
+				<AdminTable>
+					<AdminTableHeader>
+						<AdminTableHeaderRow>
+							<AdminTableHeadCell>用户名</AdminTableHeadCell>
+							<AdminTableHeadCell>邮箱验证</AdminTableHeadCell>
+							<AdminTableHeadCell>
+								已验证的邮箱
+							</AdminTableHeadCell>
+							<AdminTableHeadCell>
+								待验证的邮箱
+							</AdminTableHeadCell>
+							<AdminTableHeadCell>最近发送</AdminTableHeadCell>
+							<AdminTableHeadCell>最近结果</AdminTableHeadCell>
+							<AdminTableHeadCell className="text-right">
+								操作
+							</AdminTableHeadCell>
+						</AdminTableHeaderRow>
+					</AdminTableHeader>
+					<tbody>
+						{list.records.map((record) => {
+							const status = getAdminEmailVerificationStatus(
+								record.email_verification
+							);
 
-								return (
-									<AdminTableRow key={record.user.id}>
-										<AdminTableCell className="w-72 max-w-72">
-											<AdminEntityCell
-												className="max-w-64"
-												id={record.user.id}
-												title={createAdminUserDisplayName(
-													record.user
-												)}
-											/>
-										</AdminTableCell>
-										<AdminTableCell isNowrap>
-											<AdminEmailVerificationStatusBadge
-												status={status}
-											/>
-										</AdminTableCell>
-										<AdminTableCell className="break-all">
-											{record.email_verification
-												.verified_email ?? '—'}
-										</AdminTableCell>
-										<AdminTableCell className="break-all">
-											{record.email_verification
-												.pending_email ?? '—'}
-										</AdminTableCell>
-										<AdminTableCell isNowrap>
-											{formatAdminEmailVerificationTimestamp(
-												record.latest_send
-													?.requested_at ?? null
+							return (
+								<AdminTableRow key={record.user.id}>
+									<AdminTableCell className="w-72 max-w-72">
+										<AdminEntityCell
+											className="max-w-64"
+											href={getAdminUserDetailHref(
+												record.user.id,
+												{
+													emailVerificationStatus:
+														verificationStatus,
+													page,
+													query,
+													returnTo:
+														'email-verification',
+													sendStatus,
+													status: '',
+												}
 											)}
-										</AdminTableCell>
-										<AdminTableCell isNowrap>
-											{record.latest_send === null ? (
-												'—'
-											) : (
-												<AdminBadge
-													tone={getAdminEmailVerificationSendTone(
+											id={record.user.id}
+											title={createAdminUserDisplayName(
+												record.user
+											)}
+										/>
+									</AdminTableCell>
+									<AdminTableCell isNowrap>
+										<AdminEmailVerificationStatusBadge
+											status={status}
+										/>
+									</AdminTableCell>
+									<AdminTableCell className="break-all">
+										{record.email_verification
+											.verified_email ?? '—'}
+									</AdminTableCell>
+									<AdminTableCell className="break-all">
+										{record.email_verification
+											.pending_email ?? '—'}
+									</AdminTableCell>
+									<AdminTableCell isNowrap>
+										{formatAdminEmailVerificationTimestamp(
+											record.latest_send?.requested_at ??
+												null
+										)}
+									</AdminTableCell>
+									<AdminTableCell isNowrap>
+										{record.latest_send === null ? (
+											'—'
+										) : (
+											<AdminBadge
+												tone={getAdminEmailVerificationSendTone(
+													record.latest_send.status
+												)}
+											>
+												{
+													ADMIN_EMAIL_VERIFICATION_SEND_STATUS_LABEL_MAP[
 														record.latest_send
 															.status
-													)}
-												>
-													{
-														ADMIN_EMAIL_VERIFICATION_SEND_STATUS_LABEL_MAP[
-															record.latest_send
-																.status
-														]
-													}
-												</AdminBadge>
-											)}
-										</AdminTableCell>
-										<AdminTableCell
-											isNowrap
-											className="text-right"
-										>
+													]
+												}
+											</AdminBadge>
+										)}
+									</AdminTableCell>
+									<AdminTableCell
+										isNowrap
+										className="text-right"
+									>
+										<AdminTableActionGroup>
 											<AdminTableActionLink
 												href={getAdminUserDetailHref(
 													record.user.id,
@@ -592,14 +592,14 @@ export default function AdminEmailVerificationClient({
 											>
 												查看用户
 											</AdminTableActionLink>
-										</AdminTableCell>
-									</AdminTableRow>
-								);
-							})}
-						</tbody>
-					</AdminTable>
-				)}
-			</AdminPanel>
+										</AdminTableActionGroup>
+									</AdminTableCell>
+								</AdminTableRow>
+							);
+						})}
+					</tbody>
+				</AdminTable>
+			)}
 
 			<AdminPagination
 				currentPage={list?.page ?? page}

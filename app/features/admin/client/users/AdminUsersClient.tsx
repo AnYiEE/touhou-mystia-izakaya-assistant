@@ -1,19 +1,11 @@
 'use client';
 
 import {
-	faArrowRightFromBracket,
-	faBullhorn,
-	faClipboardList,
-	faEnvelope,
-	faServer,
 	faShieldHalved,
 	faUser,
 	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useMemo } from 'react';
-
-import Button from '@/design/ui/components/button';
 
 import {
 	AdminErrorRetryState,
@@ -27,21 +19,19 @@ import {
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import type { IAdminPageInitialData } from '@/features/admin/contracts';
 import {
+	ADMIN_LOGIN_SUBTITLE,
 	ADMIN_MESSAGE_MAP,
 	ADMIN_STATUS_LABEL_MAP,
 } from '@/features/admin/copy';
-import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { AdminLoginPanel } from './AdminLoginPanel';
 import {
 	AdminUserFilterPanel,
 	getEmailVerificationStatusFilterKey,
-	getEmailVerificationStatusFilterLabel,
 	getFilterStatusLabel,
 	getStatusFilterKey,
 } from './AdminUserFilters';
@@ -60,11 +50,8 @@ export default function AdminUsersClient({
 		checkAdminAuth,
 		emailVerificationStatus,
 		handleEmailVerificationStatusAction,
-		handleLeaveUserList,
 		handleLogin,
-		handleLogout,
 		handleNextPage,
-		handleOpenSsoClientList,
 		handleOpenUserDetail,
 		handlePageInputChange,
 		handlePageJumpSubmit,
@@ -100,7 +87,7 @@ export default function AdminUsersClient({
 					icon={faShieldHalved}
 					label={ADMIN_STATUS_LABEL_MAP.sessionReading}
 					subtitle={ADMIN_MESSAGE_MAP.adminSessionChecking}
-					title="管理员"
+					title="管理后台"
 				/>
 			);
 		}
@@ -111,7 +98,7 @@ export default function AdminUsersClient({
 					icon={faShieldHalved}
 					message={message}
 					subtitle={ADMIN_MESSAGE_MAP.adminSessionCheckFailed}
-					title="管理员"
+					title="管理后台"
 					onRetry={checkAdminAuth}
 				/>
 			);
@@ -121,7 +108,7 @@ export default function AdminUsersClient({
 			<AdminShell>
 				<AdminHeader
 					icon={faShieldHalved}
-					subtitle="账号后台控制台"
+					subtitle={ADMIN_LOGIN_SUBTITLE}
 					title={
 						initialData.credentialLoginEnabled
 							? '管理员登录'
@@ -140,8 +127,8 @@ export default function AdminUsersClient({
 						onUsernameChange={setUsername}
 					/>
 				) : (
-					<AdminPanel>
-						<AdminPanelTitle icon={faUser}>
+					<AdminPanel className="space-y-3">
+						<AdminPanelTitle className="mb-0" icon={faUser}>
 							管理员用户ID
 						</AdminPanelTitle>
 						<p className="text-small">
@@ -162,130 +149,60 @@ export default function AdminUsersClient({
 	const statusFilterLabel = getFilterStatusLabel(status);
 	const emailVerificationStatusFilterKey =
 		getEmailVerificationStatusFilterKey(emailVerificationStatus);
-	const emailVerificationStatusFilterLabel =
-		getEmailVerificationStatusFilterLabel(emailVerificationStatus);
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink
-							href="/admin/access"
-							icon={faShieldHalved}
-							onPress={handleLeaveUserList}
-						>
-							功能访问
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-							onPress={handleLeaveUserList}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/email-verification"
-							icon={faEnvelope}
-							onPress={handleLeaveUserList}
-						>
-							邮箱验证
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/sso"
-							icon={faServer}
-							onPress={handleOpenSsoClientList}
-						>
-							SSO客户端
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/audit?scope=account"
-							icon={faClipboardList}
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'Admin Audit Button',
-									'Open Account Audit'
-								);
-							}}
-						>
-							审计日志
-						</AdminHeaderActionLink>
-						{admin.auth_source === 'credentials' && (
-							<Button
-								isDisabled={isAdminActionLoading}
-								isLoading={isAdminActionLoading}
-								startContent={
-									isAdminActionLoading ? null : (
-										<FontAwesomeIcon
-											icon={faArrowRightFromBracket}
-											className="w-3.5"
-										/>
-									)
-								}
-								variant="flat"
-								onPress={handleLogout}
-							>
-								退出管理员
-							</Button>
-						)}
-					</>
-				}
-				icon={faUsers}
-				title="用户管理"
-			/>
+		<AdminShell admin={admin} isNavigationVisible>
+			<div className="flex min-w-0 flex-1 flex-col gap-5">
+				<AdminHeader icon={faUsers} title="用户管理" />
 
-			<AdminUserMetrics
-				page={page}
-				pageSize={pageSize}
-				statusFilterLabel={statusFilterLabel}
-				totalCount={totalCount}
-				totalPages={totalPages}
-				userCount={userCount}
-				users={users}
-			/>
+				<AdminUserMetrics
+					page={page}
+					pageSize={pageSize}
+					statusFilterLabel={statusFilterLabel}
+					totalCount={totalCount}
+					totalPages={totalPages}
+					userCount={userCount}
+					users={users}
+				/>
 
-			<AdminUserFilterPanel
-				emailVerificationStatusFilterKey={
-					emailVerificationStatusFilterKey
-				}
-				emailVerificationStatusFilterLabel={
-					emailVerificationStatusFilterLabel
-				}
-				isUsersLoading={isUsersLoading}
-				queryInput={queryInput}
-				statusFilterKey={statusFilterKey}
-				statusFilterLabel={statusFilterLabel}
-				onEmailVerificationStatusAction={
-					handleEmailVerificationStatusAction
-				}
-				onQueryInputChange={handleQueryInputChange}
-				onRefresh={handleRefreshPress}
-				onStatusAction={handleStatusAction}
-			/>
+				<AdminUserFilterPanel
+					emailVerificationStatusFilterKey={
+						emailVerificationStatusFilterKey
+					}
+					isUsersLoading={isUsersLoading}
+					queryInput={queryInput}
+					statusFilterKey={statusFilterKey}
+					onEmailVerificationStatusAction={
+						handleEmailVerificationStatusAction
+					}
+					onQueryInputChange={handleQueryInputChange}
+					onRefresh={handleRefreshPress}
+					onStatusAction={handleStatusAction}
+				/>
 
-			{message !== null && <AdminMessage message={message} />}
+				{message !== null && <AdminMessage message={message} />}
 
-			<AdminUserListContent
-				initialNowTimestamp={initialData.renderedAt}
-				listLocationState={listLocationState}
-				onOpenUserDetail={handleOpenUserDetail}
-				users={users}
-			/>
+				<AdminUserListContent
+					initialNowTimestamp={initialData.renderedAt}
+					listLocationState={listLocationState}
+					onOpenUserDetail={handleOpenUserDetail}
+					users={users}
+				/>
 
-			<AdminPagination
-				currentPage={users?.page ?? page}
-				isLoading={isUsersLoading}
-				pageInput={pageInput}
-				pageSize={users?.page_size}
-				totalCount={users?.total_count}
-				totalLabel="个用户"
-				totalPages={Math.max(1, users?.total_pages ?? page)}
-				onNextPage={handleNextPage}
-				onPageInputChange={handlePageInputChange}
-				onPageJumpSubmit={handlePageJumpSubmit}
-				onPreviousPage={handlePreviousPage}
-			/>
+				<AdminPagination
+					currentPage={users?.page ?? page}
+					isLoading={isUsersLoading}
+					pageInput={pageInput}
+					pageSize={users?.page_size}
+					totalCount={users?.total_count}
+					totalLabel="个用户"
+					totalPages={Math.max(1, users?.total_pages ?? page)}
+					onNextPage={handleNextPage}
+					onPageInputChange={handlePageInputChange}
+					onPageJumpSubmit={handlePageJumpSubmit}
+					onPreviousPage={handlePreviousPage}
+				/>
+			</div>
 		</AdminShell>
 	);
 }

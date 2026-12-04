@@ -16,10 +16,12 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
@@ -46,8 +48,13 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 				<AdminTableCell className="w-72 max-w-72">
 					<AdminEntityCell
 						className="max-w-64"
+						href={getAdminUserDetailHref(
+							user.id,
+							listLocationState
+						)}
 						id={user.id}
 						title={createAdminUserDisplayName(user)}
+						onPress={onOpenUserDetail}
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
@@ -77,15 +84,17 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 					)}
 				</AdminTableCell>
 				<AdminTableCell isNowrap className="text-right">
-					<AdminTableActionLink
-						href={getAdminUserDetailHref(
-							user.id,
-							listLocationState
-						)}
-						onPress={onOpenUserDetail}
-					>
-						详情
-					</AdminTableActionLink>
+					<AdminTableActionGroup>
+						<AdminTableActionLink
+							href={getAdminUserDetailHref(
+								user.id,
+								listLocationState
+							)}
+							onPress={onOpenUserDetail}
+						>
+							详情
+						</AdminTableActionLink>
+					</AdminTableActionGroup>
 				</AdminTableCell>
 			</AdminTableRow>
 		);
@@ -108,7 +117,7 @@ const AdminUserTable = memo<IAdminUserTableProps>(function AdminUserTable({
 	return (
 		<AdminTable>
 			<AdminTableHeader>
-				<tr>
+				<AdminTableHeaderRow>
 					<AdminTableHeadCell>用户名</AdminTableHeadCell>
 					<AdminTableHeadCell>状态</AdminTableHeadCell>
 					<AdminTableHeadCell>邮箱验证</AdminTableHeadCell>
@@ -117,7 +126,7 @@ const AdminUserTable = memo<IAdminUserTableProps>(function AdminUserTable({
 					<AdminTableHeadCell className="text-right">
 						操作
 					</AdminTableHeadCell>
-				</tr>
+				</AdminTableHeaderRow>
 			</AdminTableHeader>
 			<tbody>
 				{users.users.map((user) => (
@@ -148,27 +157,41 @@ export const AdminUserListContent = memo<IAdminUserListContentProps>(
 		onOpenUserDetail,
 		users,
 	}) {
+		const contentClassName = 'flex min-h-0 flex-1 flex-col';
+
 		if (users === null) {
 			return (
-				<AdminEmptyState icon={faClock}>
-					{ADMIN_MESSAGE_MAP.userListReading}
-				</AdminEmptyState>
+				<div className={contentClassName}>
+					<AdminEmptyState
+						className="h-full"
+						icon={faClock}
+						isLoading
+					>
+						{ADMIN_MESSAGE_MAP.userListReading}
+					</AdminEmptyState>
+				</div>
 			);
 		}
 
 		if (users.users.length === 0) {
 			return (
-				<AdminEmptyState icon={faUsers}>没有匹配的用户</AdminEmptyState>
+				<div className={contentClassName}>
+					<AdminEmptyState className="h-full" icon={faUsers}>
+						没有匹配的用户
+					</AdminEmptyState>
+				</div>
 			);
 		}
 
 		return (
-			<AdminUserTable
-				initialNowTimestamp={initialNowTimestamp}
-				listLocationState={listLocationState}
-				onOpenUserDetail={onOpenUserDetail}
-				users={users}
-			/>
+			<div className={contentClassName}>
+				<AdminUserTable
+					initialNowTimestamp={initialNowTimestamp}
+					listLocationState={listLocationState}
+					onOpenUserDetail={onOpenUserDetail}
+					users={users}
+				/>
+			</div>
 		);
 	}
 );

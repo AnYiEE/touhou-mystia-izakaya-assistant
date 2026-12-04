@@ -5,7 +5,7 @@ import { AdminSsoCallbackHistoryPageContent } from '@/features/account/sso/admin
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'SSO投递历史' };
+export const metadata: Metadata = { title: '投递历史' };
 
 interface IAdminSsoCallbackHistoryPageProps {
 	searchParams: Promise<IAdminSsoSearchParams>;

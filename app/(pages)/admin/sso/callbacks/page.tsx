@@ -5,7 +5,7 @@ import { AdminSsoCallbacksPageContent } from '@/features/account/sso/admin/serve
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'SSO Callback' };
+export const metadata: Metadata = { title: 'Callback队列' };
 
 interface IAdminSsoCallbacksPageProps {
 	searchParams: Promise<IAdminSsoSearchParams>;

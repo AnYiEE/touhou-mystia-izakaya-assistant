@@ -8,7 +8,6 @@ import {
 	AdminMetricPanel,
 	AdminMutedText,
 } from '@/features/admin/client/components/panels';
-import { AdminStatusBadge } from '@/features/admin/client/components/statusBadges';
 
 interface IUserOverviewMetricsProps {
 	hasPassword: boolean;
@@ -17,7 +16,6 @@ interface IUserOverviewMetricsProps {
 	passkeys: IAdminUserDetailData['passkeys'];
 	sessionCount: number;
 	stateEpoch: number;
-	userStatus: IAdminUserDetailData['user']['status'];
 }
 
 export function UserOverviewMetrics({
@@ -27,7 +25,6 @@ export function UserOverviewMetrics({
 	passkeys,
 	sessionCount,
 	stateEpoch,
-	userStatus,
 }: IUserOverviewMetricsProps) {
 	const latestNamespaceUpdatedAt = namespaces.reduce<number | null>(
 		(latest, namespace) =>
@@ -38,11 +35,7 @@ export function UserOverviewMetrics({
 	);
 
 	return (
-		<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-7">
-			<AdminMetric
-				label="状态"
-				value={<AdminStatusBadge status={userStatus} />}
-			/>
+		<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-6">
 			<AdminMetric
 				label="登录密码"
 				value={hasPassword ? '已设置' : '未设置'}

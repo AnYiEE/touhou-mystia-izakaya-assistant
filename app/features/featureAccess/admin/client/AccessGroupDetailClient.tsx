@@ -14,7 +14,6 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '@/design/ui/components/button';
-import Input from '@/design/ui/components/input';
 
 import { type TFeatureModuleKey } from '@/domain/featureAccess/contracts';
 
@@ -32,6 +31,7 @@ import {
 	ADMIN_LIST_DEBOUNCE_MS,
 	AdminSearchInput,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import {
 	AdminPanel,
 	AdminPanelTitle,
@@ -49,13 +49,14 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
 import {
 	deleteAdminFeatureGroup,
 	updateAdminFeatureGroup,
@@ -367,7 +368,7 @@ export function AccessGroupDetailClient({
 	}, [admin.csrf_token, detail.group.id, isBusy, router]);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
 					<>
@@ -397,11 +398,16 @@ export function AccessGroupDetailClient({
 						</AdminHeaderActionButton>
 					</>
 				}
+				backLink={{ href: '/admin/access/groups', label: '返回授权组' }}
+				breadcrumbs={[
+					{ href: '/admin/access', label: '访问控制总览' },
+					{ href: '/admin/access/groups', label: '授权组' },
+					{ label: '编辑授权组' },
+				]}
 				icon={faLayerGroup}
 				subtitle={detail.group.name}
 				title="编辑授权组"
 			/>
-			<AccessAdminNavigation />
 			{message !== null && <AdminMessage message={message} />}
 			<form
 				className="space-y-5"
@@ -411,11 +417,11 @@ export function AccessGroupDetailClient({
 				}}
 			>
 				<AdminPanel className="space-y-3">
-					<AdminPanelTitle icon={faLayerGroup}>
+					<AdminPanelTitle className="mb-0" icon={faLayerGroup}>
 						基本信息
 					</AdminPanelTitle>
 					<div className="grid gap-3 lg:grid-cols-[minmax(16rem,1fr)_minmax(20rem,2fr)]">
-						<Input
+						<AdminInput
 							isDisabled={isBusy}
 							isRequired
 							label="名称"
@@ -426,7 +432,7 @@ export function AccessGroupDetailClient({
 								setName(value);
 							}}
 						/>
-						<Input
+						<AdminInput
 							isDisabled={isBusy}
 							label="说明"
 							maxLength={
@@ -492,6 +498,7 @@ export function AccessGroupDetailClient({
 
 				<AdminPanel className="space-y-3">
 					<AdminPanelToolbar
+						className="mb-0"
 						icon={faUser}
 						actions={
 							<AdminSearchInput
@@ -533,7 +540,7 @@ export function AccessGroupDetailClient({
 							) : (
 								<AdminTable tableClassName="!w-full !min-w-0 table-fixed">
 									<AdminTableHeader>
-										<AdminTableRow>
+										<AdminTableHeaderRow>
 											<AdminTableHeadCell className="w-[52%]">
 												用户
 											</AdminTableHeadCell>
@@ -543,7 +550,7 @@ export function AccessGroupDetailClient({
 											<AdminTableHeadCell className="w-20 text-right">
 												操作
 											</AdminTableHeadCell>
-										</AdminTableRow>
+										</AdminTableHeaderRow>
 									</AdminTableHeader>
 									<tbody>
 										{visibleMemberResults.map((user) => (
@@ -551,6 +558,9 @@ export function AccessGroupDetailClient({
 												<AdminTableCell>
 													<AdminEntityCell
 														className="max-w-80"
+														href={`/admin/users/${encodeURIComponent(
+															user.id
+														)}`}
 														id={user.id}
 														title={createAdminUserDisplayName(
 															user
@@ -566,21 +576,25 @@ export function AccessGroupDetailClient({
 													isNowrap
 													className="text-right"
 												>
-													<Button
-														isDisabled={
-															isBusy ||
-															user.status ===
-																'deleted'
-														}
-														size="sm"
-														type="button"
-														variant="light"
-														onPress={() => {
-															handleAddUser(user);
-														}}
-													>
-														添加
-													</Button>
+													<AdminTableActionGroup>
+														<Button
+															isDisabled={
+																isBusy ||
+																user.status ===
+																	'deleted'
+															}
+															size="sm"
+															type="button"
+															variant="light"
+															onPress={() => {
+																handleAddUser(
+																	user
+																);
+															}}
+														>
+															添加
+														</Button>
+													</AdminTableActionGroup>
 												</AdminTableCell>
 											</AdminTableRow>
 										))}
@@ -615,7 +629,7 @@ export function AccessGroupDetailClient({
 					) : (
 						<AdminTable tableClassName="!w-full !min-w-0 table-fixed">
 							<AdminTableHeader>
-								<AdminTableRow>
+								<AdminTableHeaderRow>
 									<AdminTableHeadCell className="w-[52%]">
 										用户
 									</AdminTableHeadCell>
@@ -625,7 +639,7 @@ export function AccessGroupDetailClient({
 									<AdminTableHeadCell className="w-20 text-right">
 										操作
 									</AdminTableHeadCell>
-								</AdminTableRow>
+								</AdminTableHeaderRow>
 							</AdminTableHeader>
 							<tbody>
 								{selectedExistingMembers.map((member) => (
@@ -633,6 +647,9 @@ export function AccessGroupDetailClient({
 										<AdminTableCell>
 											<AdminEntityCell
 												className="max-w-80"
+												href={`/admin/users/${encodeURIComponent(
+													member.id
+												)}`}
 												id={member.id}
 												title={createAdminUserDisplayName(
 													member
@@ -648,18 +665,22 @@ export function AccessGroupDetailClient({
 											isNowrap
 											className="text-right"
 										>
-											<Button
-												color="danger"
-												isDisabled={isBusy}
-												size="sm"
-												type="button"
-												variant="light"
-												onPress={() => {
-													handleRemoveUser(member.id);
-												}}
-											>
-												移除
-											</Button>
+											<AdminTableActionGroup>
+												<Button
+													color="danger"
+													isDisabled={isBusy}
+													size="sm"
+													type="button"
+													variant="light"
+													onPress={() => {
+														handleRemoveUser(
+															member.id
+														);
+													}}
+												>
+													移除
+												</Button>
+											</AdminTableActionGroup>
 										</AdminTableCell>
 									</AdminTableRow>
 								))}
@@ -670,6 +691,9 @@ export function AccessGroupDetailClient({
 											<AdminTableCell>
 												<AdminEntityCell
 													className="max-w-80"
+													href={`/admin/users/${encodeURIComponent(
+														userId
+													)}`}
 													id={userId}
 													title={
 														user === undefined
@@ -695,20 +719,22 @@ export function AccessGroupDetailClient({
 												isNowrap
 												className="text-right"
 											>
-												<Button
-													color="danger"
-													isDisabled={isBusy}
-													size="sm"
-													type="button"
-													variant="light"
-													onPress={() => {
-														handleRemoveUser(
-															userId
-														);
-													}}
-												>
-													移除
-												</Button>
+												<AdminTableActionGroup>
+													<Button
+														color="danger"
+														isDisabled={isBusy}
+														size="sm"
+														type="button"
+														variant="light"
+														onPress={() => {
+															handleRemoveUser(
+																userId
+															);
+														}}
+													>
+														移除
+													</Button>
+												</AdminTableActionGroup>
 											</AdminTableCell>
 										</AdminTableRow>
 									);

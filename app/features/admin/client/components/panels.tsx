@@ -9,6 +9,7 @@ import { type PropsWithChildren, memo, useMemo } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Card from '@/design/ui/components/card';
+import Switch from '@/design/ui/components/switch';
 
 interface IAdminPanelProps extends PropsWithChildren<
 	Pick<HTMLDivElementAttributes, 'className'>
@@ -66,13 +67,25 @@ interface IAdminPanelToolbarProps {
 	actionClassName?: string;
 	actions?: ReactNodeWithoutBoolean;
 	children: ReactNodeWithoutBoolean;
+	className?: string;
 	icon: FontAwesomeIconProps['icon'];
 }
 
 export const AdminPanelToolbar = memo<IAdminPanelToolbarProps>(
-	function AdminPanelToolbar({ actionClassName, actions, children, icon }) {
+	function AdminPanelToolbar({
+		actionClassName,
+		actions,
+		children,
+		className,
+		icon,
+	}) {
 		return (
-			<div className="mb-4 flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+			<div
+				className={cn(
+					'mb-3 flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between',
+					className
+				)}
+			>
 				<AdminPanelTitle className="mb-0" icon={icon}>
 					{children}
 				</AdminPanelTitle>
@@ -145,6 +158,89 @@ export const AdminMetricPanel = memo<IAdminMetricPanelProps>(
 			<AdminPanel className={cn('grid gap-4', className)}>
 				{children}
 			</AdminPanel>
+		);
+	}
+);
+
+interface IAdminActionBarProps {
+	actions: ReactNodeWithoutBoolean;
+	children: ReactNodeWithoutBoolean;
+	title?: string;
+}
+
+export const AdminActionBar = memo<IAdminActionBarProps>(
+	function AdminActionBar({ actions, children, title }) {
+		return (
+			<AdminPanel className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				{title === undefined ? (
+					<p className="text-small text-foreground-500">{children}</p>
+				) : (
+					<div className="min-w-0">
+						<p className="text-small font-medium text-foreground-800">
+							{title}
+						</p>
+						<p className="mt-1 text-tiny leading-5 text-foreground-500">
+							{children}
+						</p>
+					</div>
+				)}
+				<div className="flex flex-wrap gap-2 sm:shrink-0 sm:justify-end">
+					{actions}
+				</div>
+			</AdminPanel>
+		);
+	}
+);
+
+interface IAdminToggleRowProps {
+	className?: string;
+	description?: string;
+	isDisabled?: boolean;
+	isSelected: boolean;
+	label: string;
+	size?: 'md' | 'sm';
+	title: string;
+	onValueChange: (isSelected: boolean) => void;
+}
+
+export const AdminToggleRow = memo<IAdminToggleRowProps>(
+	function AdminToggleRow({
+		className,
+		description,
+		isDisabled = false,
+		isSelected,
+		label,
+		onValueChange,
+		size = 'md',
+		title,
+	}) {
+		return (
+			<div
+				className={cn(
+					'flex min-w-0 items-start justify-between gap-3',
+					className
+				)}
+			>
+				<div className="min-w-0">
+					<p className="text-small font-medium text-foreground-800">
+						{title}
+					</p>
+					{description !== undefined && (
+						<p className="mt-1 text-tiny leading-5 text-foreground-500">
+							{description}
+						</p>
+					)}
+				</div>
+				<Switch
+					className="shrink-0 whitespace-nowrap"
+					isDisabled={isDisabled}
+					isSelected={isSelected}
+					size={size}
+					onValueChange={onValueChange}
+				>
+					{label}
+				</Switch>
+			</div>
 		);
 	}
 );

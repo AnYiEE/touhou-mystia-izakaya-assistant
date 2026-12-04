@@ -88,7 +88,7 @@ export async function readAdminUsersInitialData(
 		status,
 		users: null,
 	};
-	const authResult = await readAdminAuthInitialData('/admin');
+	const authResult = await readAdminAuthInitialData('/admin/users');
 
 	if (authResult.error !== null) {
 		const isUnauthenticated =

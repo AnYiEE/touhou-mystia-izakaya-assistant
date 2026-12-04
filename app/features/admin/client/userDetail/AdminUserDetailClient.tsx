@@ -1,18 +1,17 @@
 'use client';
 
 import {
-	faArrowLeft,
 	faClipboardList,
 	faClock,
 	faRotate,
 	faShieldHalved,
 	faUser,
 } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import Button from '@/design/ui/components/button';
 
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -20,9 +19,11 @@ import {
 import { AdminPanel } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
+	AdminHeaderActionButton,
 	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
+import { AdminStatusBadge } from '@/features/admin/client/components/statusBadges';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
 import type { IAdminUserDetailInitialData } from '@/features/admin/contracts';
 import {
@@ -49,6 +50,7 @@ export default function AdminUserDetailClient({
 	const {
 		admin,
 		adminListHref,
+		adminListLabel,
 		confirmAction,
 		detail,
 		emailVerificationLocale,
@@ -90,6 +92,10 @@ export default function AdminUserDetailClient({
 		ssoGrants,
 	} = useAdminUserDetailController(initialData);
 	const emailVerification = detail?.email_verification;
+	const userDetailBackLink = {
+		href: adminListHref,
+		label: adminListLabel === '邮箱验证' ? '返回邮箱验证' : '返回用户列表',
+	};
 
 	if (isAuthLoading) {
 		return (
@@ -104,59 +110,41 @@ export default function AdminUserDetailClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink
-							href={adminListHref}
-							icon={faArrowLeft}
-						>
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="用户详情"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				backHref={adminListHref}
+				backLabel="返回管理后台"
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="用户详情"
+			/>
 		);
 	}
 
 	if (detail === null) {
 		return (
-			<AdminShell>
+			<AdminShell admin={admin} isNavigationVisible>
 				<AdminHeader
 					actions={
-						<>
-							<AdminHeaderActionLink
-								href={adminListHref}
-								icon={faArrowLeft}
-							>
-								返回列表
-							</AdminHeaderActionLink>
-							<Button
-								isLoading={isLoading}
-								startContent={
-									isLoading ? null : (
-										<FontAwesomeIcon
-											icon={faRotate}
-											className="w-3.5"
-										/>
-									)
-								}
-								variant="flat"
-								onPress={handleRefreshDetail}
-							>
-								刷新
-							</Button>
-						</>
+						<AdminHeaderActionButton
+							className="min-w-24"
+							icon={faRotate}
+							isLoading={isLoading}
+							onPress={handleRefreshDetail}
+						>
+							刷新
+						</AdminHeaderActionButton>
 					}
+					backLink={userDetailBackLink}
+					breadcrumbs={[
+						{ href: adminListHref, label: adminListLabel },
+						{ label: '用户详情' },
+					]}
 					icon={faUser}
 					subtitle={ADMIN_MESSAGE_MAP.userDetailReading}
 					title="用户详情"
 				/>
 				{message !== null && <AdminMessage message={message} />}
-				<AdminEmptyState icon={faClock}>
+				<AdminEmptyState icon={faClock} isLoading>
 					{ADMIN_MESSAGE_MAP.userDetailWaiting}
 				</AdminEmptyState>
 			</AdminShell>
@@ -165,8 +153,13 @@ export default function AdminUserDetailClient({
 
 	if (detail.user.id !== id) {
 		return (
-			<AdminShell>
+			<AdminShell admin={admin} isNavigationVisible>
 				<AdminHeader
+					backLink={userDetailBackLink}
+					breadcrumbs={[
+						{ href: adminListHref, label: adminListLabel },
+						{ label: '用户详情' },
+					]}
 					icon={faUser}
 					subtitle={ADMIN_MESSAGE_MAP.userDetailTargetSwitching}
 					title="用户详情"
@@ -200,21 +193,15 @@ export default function AdminUserDetailClient({
 	const userAuditHref = `/admin/audit?scope=account&target_type=user&target_id=${encodeURIComponent(userId)}`;
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
 					<>
 						<AdminHeaderActionLink
-							href={adminListHref}
-							icon={faArrowLeft}
-						>
-							返回列表
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
 							href={`/admin/access/users/${encodeURIComponent(userId)}`}
 							icon={faShieldHalved}
 						>
-							功能访问
+							访问配置
 						</AdminHeaderActionLink>
 						<AdminHeaderActionLink
 							href={userAuditHref}
@@ -230,24 +217,23 @@ export default function AdminUserDetailClient({
 						>
 							审计日志
 						</AdminHeaderActionLink>
-						<Button
+						<AdminHeaderActionButton
+							className="min-w-24"
+							icon={faRotate}
 							isLoading={isLoading}
-							startContent={
-								isLoading ? null : (
-									<FontAwesomeIcon
-										icon={faRotate}
-										className="w-3.5"
-									/>
-								)
-							}
-							variant="flat"
 							onPress={handleRefreshDetail}
 						>
 							刷新
-						</Button>
+						</AdminHeaderActionButton>
 					</>
 				}
+				backLink={userDetailBackLink}
+				breadcrumbs={[
+					{ href: adminListHref, label: adminListLabel },
+					{ label: userDisplayName },
+				]}
 				icon={faUser}
+				status={<AdminStatusBadge status={userStatus} />}
 				title={userDisplayName}
 			/>
 
@@ -258,7 +244,6 @@ export default function AdminUserDetailClient({
 				passkeys={passkeys}
 				sessionCount={sessionCount}
 				stateEpoch={stateEpoch}
-				userStatus={userStatus}
 			/>
 
 			<UserAccountActions

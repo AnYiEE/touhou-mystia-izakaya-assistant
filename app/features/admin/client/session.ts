@@ -5,6 +5,8 @@ type TAdminApiError = Extract<TAdminApiResult, { status: 'error' }>;
 
 export function clearAdminSession() {
 	accountStore.shared.adminCsrfToken.set(null);
+	accountStore.shared.adminNavigationScrollTop.set(0);
+	accountStore.shared.adminSidebarCollapsed.set(false);
 }
 
 export function isAdminSessionInvalidResult(result: TAdminApiError) {

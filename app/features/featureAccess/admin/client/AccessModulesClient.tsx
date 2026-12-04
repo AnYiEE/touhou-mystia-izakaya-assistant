@@ -16,6 +16,7 @@ import {
 
 import type { IAdminMeData } from '@/features/account/contracts';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
+import { AdminContextNav } from '@/features/admin/client/components/contextNav';
 import {
 	AdminEmptyState,
 	AdminMessage,
@@ -27,13 +28,14 @@ import {
 import { AdminBadge } from '@/features/admin/client/components/statusBadges';
 import {
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
-import { AccessAdminNavigation } from '@/features/featureAccess/admin/client/AccessAdminNavigation';
 import { updateAdminFeatureModulePolicy } from '@/features/featureAccess/admin/client/api';
 import {
 	FEATURE_ACCESS_ADMIN_MESSAGE_MAP,
@@ -49,6 +51,11 @@ const ACCESS_LEVELS = [
 	'authenticated',
 	'granted',
 ] as const satisfies ReadonlyArray<TFeatureAccessLevel>;
+
+const ACCESS_POLICY_VIEW_ITEMS = [
+	{ href: '/admin/access/modules', label: '功能模块' },
+	{ href: '/admin/access/apps', label: 'SSO应用' },
+] as const;
 
 function filterModules(
 	modules: ReadonlyArray<IAdminFeatureModuleRecord>,
@@ -137,7 +144,7 @@ export function AccessModulesClient({
 	);
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				icon={mode === 'apps' ? faUserShield : faCubes}
 				subtitle={
@@ -145,9 +152,12 @@ export function AccessModulesClient({
 						? '控制每个SSO外部应用的默认访问级别'
 						: '控制内置功能模块的默认访问级别'
 				}
-				title={mode === 'apps' ? 'SSO应用' : '功能模块'}
+				title="访问策略"
 			/>
-			<AccessAdminNavigation />
+			<AdminContextNav
+				ariaLabel="访问策略类型"
+				items={ACCESS_POLICY_VIEW_ITEMS}
+			/>
 			{message !== null && <AdminMessage message={message} />}
 			{visibleModules.length === 0 ? (
 				<AdminEmptyState icon={faUserShield}>
@@ -156,7 +166,7 @@ export function AccessModulesClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<AdminTableRow>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>模块</AdminTableHeadCell>
 							<AdminTableHeadCell>默认级别</AdminTableHeadCell>
 							<AdminTableHeadCell>当前级别</AdminTableHeadCell>
@@ -164,7 +174,7 @@ export function AccessModulesClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</AdminTableRow>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{visibleModules.map((module) => {
@@ -261,7 +271,7 @@ export function AccessModulesClient({
 										isNowrap
 										className="text-right"
 									>
-										<div className="flex items-center justify-end gap-2">
+										<AdminTableActionGroup>
 											{mode === 'apps' && (
 												<AdminTableActionLink
 													href={`/admin/sso/${encodeURIComponent(module.key.slice('sso.app:'.length))}`}
@@ -292,7 +302,7 @@ export function AccessModulesClient({
 											>
 												{isDirty ? '保存' : '已保存'}
 											</AdminConfirmButton>
-										</div>
+										</AdminTableActionGroup>
 									</AdminTableCell>
 								</AdminTableRow>
 							);

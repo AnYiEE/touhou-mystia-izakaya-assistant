@@ -1,13 +1,11 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClock,
 	faMagnifyingGlass,
 	faPlus,
 	faServer,
 	faShieldHalved,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@heroui/theme';
 import { usePathname, useRouter } from 'next/navigation';
@@ -37,6 +35,7 @@ import {
 } from '@/features/account/sso/admin/copy';
 import { fetchAdminMe } from '@/features/admin/client/api';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -62,10 +61,12 @@ import {
 import {
 	AdminEntityCell,
 	AdminTable,
+	AdminTableActionGroup,
 	AdminTableActionLink,
 	AdminTableCell,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -85,7 +86,6 @@ import { createAdminHref } from '@/features/admin/navigation';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { listAdminSsoClients } from './api/clients';
-import { AdminSsoOperationNav } from './components/operationNav';
 import { AdminSsoClientStatusBadge } from './components/statusBadges';
 import {
 	type IAdminSsoLocationState,
@@ -118,8 +118,20 @@ const AdminSsoClientRow = memo<{
 			<AdminTableCell className="w-80 max-w-80">
 				<AdminEntityCell
 					className="max-w-72"
+					href={createAdminSsoClientDetailHref(
+						client.id,
+						listLocationState
+					)}
 					id={client.id}
 					title={client.name}
+					onPress={() => {
+						trackEvent(
+							trackEvent.category.click,
+							'Admin SSO Client Button',
+							'Edit',
+							client.id
+						);
+					}}
 				/>
 			</AdminTableCell>
 			<AdminTableCell isNowrap>
@@ -158,37 +170,39 @@ const AdminSsoClientRow = memo<{
 				/>
 			</AdminTableCell>
 			<AdminTableCell isNowrap className="text-right">
-				<AdminTableActionLink
-					href={createAdminHref('/admin/sso/grants', {
-						clientId: client.id,
-					})}
-					onPress={() => {
-						trackEvent(
-							trackEvent.category.click,
-							'Admin SSO Client Button',
-							'Open Grants',
-							client.id
-						);
-					}}
-				>
-					授权
-				</AdminTableActionLink>
-				<AdminTableActionLink
-					href={createAdminSsoClientDetailHref(
-						client.id,
-						listLocationState
-					)}
-					onPress={() => {
-						trackEvent(
-							trackEvent.category.click,
-							'Admin SSO Client Button',
-							'Edit',
-							client.id
-						);
-					}}
-				>
-					编辑
-				</AdminTableActionLink>
+				<AdminTableActionGroup>
+					<AdminTableActionLink
+						href={createAdminHref('/admin/sso/grants', {
+							clientId: client.id,
+						})}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'Admin SSO Client Button',
+								'Open Grants',
+								client.id
+							);
+						}}
+					>
+						授权
+					</AdminTableActionLink>
+					<AdminTableActionLink
+						href={createAdminSsoClientDetailHref(
+							client.id,
+							listLocationState
+						)}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'Admin SSO Client Button',
+								'Edit',
+								client.id
+							);
+						}}
+					>
+						编辑
+					</AdminTableActionLink>
+				</AdminTableActionGroup>
 			</AdminTableCell>
 		</AdminTableRow>
 	);
@@ -403,11 +417,6 @@ export default function AdminSsoClientsClient({
 		};
 	}, [listLocationState, pathname, router]);
 
-	const handleLeaveSsoClientList = useCallback(() => {
-		requestIdRef.current += 1;
-		setIsLoading(false);
-	}, []);
-
 	const handleRefreshClients = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
@@ -481,57 +490,32 @@ export default function AdminSsoClientsClient({
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<AdminHeaderActionLink href="/admin">
-							返回管理员页
-						</AdminHeaderActionLink>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="SSO客户端"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="SSO客户端"
+			/>
 		);
 	}
 
 	const initialNowTimestamp = initialData.renderedAt;
 
 	return (
-		<AdminShell>
+		<AdminShell admin={admin} isNavigationVisible>
 			<AdminHeader
 				actions={
-					<>
-						<AdminHeaderActionLink
-							href="/admin"
-							icon={faUsers}
-							onPress={handleLeaveSsoClientList}
-						>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-							onPress={handleLeaveSsoClientList}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							color="primary"
-							href="/admin/sso/new"
-							icon={faPlus}
-							onPress={handleNewSsoClient}
-						>
-							新建
-						</AdminHeaderActionLink>
-					</>
+					<AdminHeaderActionLink
+						color="primary"
+						href="/admin/sso/new"
+						icon={faPlus}
+						onPress={handleNewSsoClient}
+					>
+						新建
+					</AdminHeaderActionLink>
 				}
 				icon={faServer}
 				title="SSO客户端"
 			/>
-
-			<AdminSsoOperationNav activeHref="/admin/sso" />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-6">
 				<AdminMetric
@@ -629,7 +613,7 @@ export default function AdminSsoClientsClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>SSO客户端</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>
@@ -644,7 +628,7 @@ export default function AdminSsoClientsClient({
 							<AdminTableHeadCell className="text-right">
 								操作
 							</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>
 						{clients.clients.map((client) => (

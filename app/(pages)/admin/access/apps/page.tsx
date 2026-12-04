@@ -10,7 +10,7 @@ import { listAdminFeatureModules } from '@/features/featureAccess/admin/server/s
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'SSO应用' };
+export const metadata: Metadata = { title: '访问策略' };
 
 export default async function AdminAccessAppsPage() {
 	const auth = await readAdminAuthInitialData('/admin/access/apps');
@@ -18,7 +18,7 @@ export default async function AdminAccessAppsPage() {
 		return (
 			<AccessAuthRequired
 				message={getAdminAuthInitialDataMessage(auth)}
-				title="SSO应用"
+				title="访问策略"
 			/>
 		);
 	}

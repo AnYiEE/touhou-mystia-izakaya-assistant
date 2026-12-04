@@ -112,28 +112,30 @@ export async function readAdminUserDetailInitialData(
 		resolvedSearchParams.send_status === 'succeeded'
 			? resolvedSearchParams.send_status
 			: '';
-	const listHref =
-		resolvedSearchParams.return_to === 'email-verification'
-			? createAdminHref('/admin/email-verification', {
-					emailVerificationStatus,
-					page,
-					query,
-					sendStatus,
-				})
-			: getAdminListHref({
-					emailVerificationStatus,
-					page,
-					query,
-					status: getAdminListStatusFromSearchValue(
-						resolvedSearchParams.status ?? null
-					),
-				});
+	const isEmailVerificationReturn =
+		resolvedSearchParams.return_to === 'email-verification';
+	const listHref = isEmailVerificationReturn
+		? createAdminHref('/admin/email-verification', {
+				emailVerificationStatus,
+				page,
+				query,
+				sendStatus,
+			})
+		: getAdminListHref({
+				emailVerificationStatus,
+				page,
+				query,
+				status: getAdminListStatusFromSearchValue(
+					resolvedSearchParams.status ?? null
+				),
+			});
 	const initialData: IAdminUserDetailInitialData = {
 		admin: null,
 		detail: null,
 		isAuthLoading: false,
 		isDetailServerLoaded: false,
 		listHref,
+		listLabel: isEmailVerificationReturn ? '邮箱验证' : '用户管理',
 		message: null,
 		renderedAt: Date.now(),
 		ssoGrants: null,

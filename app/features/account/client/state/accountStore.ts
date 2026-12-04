@@ -53,6 +53,8 @@ const state = {
 			isOpen: false,
 		},
 		adminCsrfToken: null as string | null,
+		adminNavigationScrollTop: 0,
+		adminSidebarCollapsed: false,
 		bootstrapStatus: 'unknown' as TAccountBootstrapStatus,
 		csrfToken: null as string | null,
 		emailVerificationEnabled: false,

@@ -2,8 +2,6 @@
 
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 
-import Input from '@/design/ui/components/input';
-
 import {
 	AdminAdvancedFilterPopover,
 	AdminDropdownFilter,
@@ -12,6 +10,7 @@ import {
 	AdminSearchInput,
 	adminAdvancedFilterInputClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import { AdminFilterPanel } from '@/features/admin/client/components/panels';
 
 import {
@@ -97,7 +96,7 @@ export function AdminAuditFilters({
 					/>
 				}
 			>
-				<Input
+				<AdminInput
 					aria-label="按动作过滤"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}
@@ -105,7 +104,7 @@ export function AdminAuditFilters({
 					value={actionInput}
 					onValueChange={handleTextFilterChange(setActionInput)}
 				/>
-				<Input
+				<AdminInput
 					aria-label="按操作者ID过滤"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}
@@ -113,7 +112,7 @@ export function AdminAuditFilters({
 					value={actorIdInput}
 					onValueChange={handleTextFilterChange(setActorIdInput)}
 				/>
-				<Input
+				<AdminInput
 					aria-label="按目标类型过滤"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}
@@ -121,7 +120,7 @@ export function AdminAuditFilters({
 					value={targetTypeInput}
 					onValueChange={handleTextFilterChange(setTargetTypeInput)}
 				/>
-				<Input
+				<AdminInput
 					aria-label="按目标ID过滤"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}
@@ -129,7 +128,7 @@ export function AdminAuditFilters({
 					value={targetIdInput}
 					onValueChange={handleTextFilterChange(setTargetIdInput)}
 				/>
-				<Input
+				<AdminInput
 					aria-label="开始时间"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}
@@ -138,7 +137,7 @@ export function AdminAuditFilters({
 					value={startTimeInput}
 					onValueChange={handleTextFilterChange(setStartTimeInput)}
 				/>
-				<Input
+				<AdminInput
 					aria-label="结束时间"
 					className="w-full"
 					classNames={adminAdvancedFilterInputClassNames}

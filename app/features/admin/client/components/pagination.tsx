@@ -46,7 +46,7 @@ export const AdminPagination = memo<IAdminPaginationProps>(
 		return (
 			<div
 				className={cn(
-					'flex flex-wrap items-center justify-between gap-3 rounded-small border border-default-200/80 px-3 py-2 text-small text-foreground-500',
+					'mt-auto flex flex-wrap items-center justify-between gap-3 rounded-small border border-default-200/80 px-3 py-2 text-small text-foreground-500',
 					isHighAppearance
 						? 'bg-content1/40 backdrop-blur'
 						: 'bg-default-50/50 dark:bg-default-100/10'

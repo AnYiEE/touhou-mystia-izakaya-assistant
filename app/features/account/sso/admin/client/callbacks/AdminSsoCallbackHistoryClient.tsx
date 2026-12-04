@@ -1,13 +1,11 @@
 'use client';
 
 import {
-	faBullhorn,
 	faClock,
 	faClockRotateLeft,
 	faMagnifyingGlass,
 	faShieldHalved,
 	faTrash,
-	faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -20,8 +18,6 @@ import {
 	useState,
 } from 'react';
 
-import Input from '@/design/ui/components/input';
-
 import type {
 	IAdminMeData,
 	IAdminSsoCallbackDeliveryListData,
@@ -32,7 +28,7 @@ import {
 	cleanupAdminSsoCallbackDeliveries,
 	listAdminSsoCallbackDeliveries,
 } from '@/features/account/sso/admin/client/api/callbacks';
-import { AdminSsoOperationNav } from '@/features/account/sso/admin/client/components/operationNav';
+import { AdminSsoCallbackNavigation } from '@/features/account/sso/admin/client/components/callbackNavigation';
 import {
 	AdminSsoCallbackDeliveryStatusBadge,
 	getAdminSsoCallbackEventLabel,
@@ -47,6 +43,7 @@ import {
 import { fetchAdminMe } from '@/features/admin/client/api';
 import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
+	AdminAuthRequiredState,
 	AdminEmptyState,
 	AdminLoadingState,
 	AdminMessage,
@@ -60,24 +57,26 @@ import {
 	AdminSearchInput,
 	adminAdvancedFilterInputClassNames,
 } from '@/features/admin/client/components/filters';
+import { AdminInput } from '@/features/admin/client/components/forms';
 import { AdminMetadata } from '@/features/admin/client/components/metadata';
 import { AdminPagination } from '@/features/admin/client/components/pagination';
 import {
+	AdminActionBar,
 	AdminFilterPanel,
 	AdminMetric,
 	AdminMetricPanel,
 } from '@/features/admin/client/components/panels';
 import {
 	AdminHeader,
-	AdminHeaderActionLink,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
 import {
 	AdminTable,
-	AdminTableActionLink,
 	AdminTableCell,
+	AdminTableEntityLink,
 	AdminTableHeadCell,
 	AdminTableHeader,
+	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import {
@@ -137,7 +136,7 @@ const AdminSsoCallbackDeliveryRow = memo<{
 				{getAdminSsoCallbackEventLabel(delivery.event)}
 			</AdminTableCell>
 			<AdminTableCell>
-				<AdminTableActionLink
+				<AdminTableEntityLink
 					href={`/admin/sso/${encodeURIComponent(delivery.client_id)}`}
 					onPress={() => {
 						trackEvent(
@@ -149,13 +148,13 @@ const AdminSsoCallbackDeliveryRow = memo<{
 					}}
 				>
 					{delivery.client_id}
-				</AdminTableActionLink>
+				</AdminTableEntityLink>
 			</AdminTableCell>
 			<AdminTableCell>
 				{delivery.user_id === null ? (
 					<span className="text-foreground-400">客户端级</span>
 				) : (
-					<AdminTableActionLink
+					<AdminTableEntityLink
 						href={`/admin/users/${encodeURIComponent(delivery.user_id)}`}
 						onPress={() => {
 							trackEvent(
@@ -167,7 +166,7 @@ const AdminSsoCallbackDeliveryRow = memo<{
 						}}
 					>
 						{delivery.user_id}
-					</AdminTableActionLink>
+					</AdminTableEntityLink>
 				)}
 			</AdminTableCell>
 			<AdminTableCell>
@@ -583,33 +582,18 @@ export default function AdminSsoCallbackHistoryClient({
 				icon={faShieldHalved}
 				label={ADMIN_STATUS_LABEL_MAP.sessionReading}
 				subtitle={ADMIN_MESSAGE_MAP.adminSessionChecking}
-				title="SSO投递历史"
+				title="投递历史"
 			/>
 		);
 	}
 
 	if (admin === null) {
 		return (
-			<AdminShell>
-				<AdminHeader
-					actions={
-						<>
-							<AdminHeaderActionLink href="/admin" icon={faUsers}>
-								用户管理
-							</AdminHeaderActionLink>
-							<AdminHeaderActionLink
-								href="/admin/announcements"
-								icon={faBullhorn}
-							>
-								站点通知
-							</AdminHeaderActionLink>
-						</>
-					}
-					icon={faShieldHalved}
-					subtitle={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
-					title="SSO投递历史"
-				/>
-			</AdminShell>
+			<AdminAuthRequiredState
+				icon={faShieldHalved}
+				message={message ?? ADMIN_MESSAGE_MAP.adminSignInRequired}
+				title="投递历史"
+			/>
 		);
 	}
 
@@ -627,25 +611,9 @@ export default function AdminSsoCallbackHistoryClient({
 	].filter((value) => value.trim() !== '').length;
 
 	return (
-		<AdminShell>
-			<AdminHeader
-				actions={
-					<>
-						<AdminHeaderActionLink href="/admin" icon={faUsers}>
-							用户管理
-						</AdminHeaderActionLink>
-						<AdminHeaderActionLink
-							href="/admin/announcements"
-							icon={faBullhorn}
-						>
-							站点通知
-						</AdminHeaderActionLink>
-					</>
-				}
-				icon={faClockRotateLeft}
-				title="SSO投递历史"
-			/>
-			<AdminSsoOperationNav activeHref="/admin/sso/callbacks/history" />
+		<AdminShell admin={admin} isNavigationVisible>
+			<AdminHeader icon={faClockRotateLeft} title="投递历史" />
+			<AdminSsoCallbackNavigation />
 
 			<AdminMetricPanel className="sm:grid-cols-2 xl:grid-cols-4">
 				<AdminMetric
@@ -698,7 +666,7 @@ export default function AdminSsoCallbackHistoryClient({
 						/>
 					}
 				>
-					<Input
+					<AdminInput
 						aria-label="按客户端ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -706,7 +674,7 @@ export default function AdminSsoCallbackHistoryClient({
 						value={clientIdInput}
 						onValueChange={handleClientIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="按用户ID过滤"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -714,7 +682,7 @@ export default function AdminSsoCallbackHistoryClient({
 						value={userIdInput}
 						onValueChange={handleUserIdInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="开始时间"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -723,7 +691,7 @@ export default function AdminSsoCallbackHistoryClient({
 						value={startTimeInput}
 						onValueChange={handleStartTimeInputChange}
 					/>
-					<Input
+					<AdminInput
 						aria-label="结束时间"
 						className="w-full"
 						classNames={adminAdvancedFilterInputClassNames}
@@ -755,11 +723,8 @@ export default function AdminSsoCallbackHistoryClient({
 
 			{message !== null && <AdminMessage message={message} />}
 
-			<AdminMetricPanel className="grid-cols-1">
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<span className="text-small text-foreground-500">
-						清理会应用系统保留期和最大历史行数限制
-					</span>
+			<AdminActionBar
+				actions={
 					<AdminConfirmButton
 						color="danger"
 						confirmAction="cleanup"
@@ -773,8 +738,10 @@ export default function AdminSsoCallbackHistoryClient({
 					>
 						清理历史
 					</AdminConfirmButton>
-				</div>
-			</AdminMetricPanel>
+				}
+			>
+				清理会应用系统保留期和最大历史行数限制
+			</AdminActionBar>
 
 			{deliveries === null ? (
 				<AdminEmptyState isLoading icon={faClock}>
@@ -787,7 +754,7 @@ export default function AdminSsoCallbackHistoryClient({
 			) : (
 				<AdminTable>
 					<AdminTableHeader>
-						<tr>
+						<AdminTableHeaderRow>
 							<AdminTableHeadCell>ID</AdminTableHeadCell>
 							<AdminTableHeadCell>状态</AdminTableHeadCell>
 							<AdminTableHeadCell>事件</AdminTableHeadCell>
@@ -800,7 +767,7 @@ export default function AdminSsoCallbackHistoryClient({
 							<AdminTableHeadCell>队列键</AdminTableHeadCell>
 							<AdminTableHeadCell>创建时间</AdminTableHeadCell>
 							<AdminTableHeadCell>错误</AdminTableHeadCell>
-						</tr>
+						</AdminTableHeaderRow>
 					</AdminTableHeader>
 					<tbody>{rows}</tbody>
 				</AdminTable>
