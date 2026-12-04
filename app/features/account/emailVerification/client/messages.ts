@@ -76,6 +76,7 @@ export type TEmailVerificationMessageKey =
 	| 'emailVerification.status.unverified'
 	| 'emailVerification.success.action'
 	| 'emailVerification.success.body'
+	| 'emailVerification.success.subtitle'
 	| 'emailVerification.success.title';
 
 const zhCN = {
@@ -179,6 +180,7 @@ const zhCN = {
 	'emailVerification.status.unverified': '未验证',
 	'emailVerification.success.action': '继续使用{shortName}',
 	'emailVerification.success.body': '邮箱验证已完成，账号功能现已恢复。',
+	'emailVerification.success.subtitle': '邮箱验证已完成',
 	'emailVerification.success.title': '邮箱验证成功',
 } as const;
 
@@ -300,6 +302,7 @@ export const emailVerificationMessages = {
 		'emailVerification.success.action': 'Continue to {shortName}',
 		'emailVerification.success.body':
 			'Email verification is complete. Account features are available again.',
+		'emailVerification.success.subtitle': 'Email verification is complete',
 		'emailVerification.success.title': 'Email verified',
 	},
 	ja: {
@@ -423,6 +426,8 @@ export const emailVerificationMessages = {
 		'emailVerification.success.action': '{shortName}を使い続ける',
 		'emailVerification.success.body':
 			'メールアドレスの認証が完了しました。アカウント機能を再び利用できます。',
+		'emailVerification.success.subtitle':
+			'メールアドレスの認証が完了しました',
 		'emailVerification.success.title': 'メールアドレスの認証が完了しました',
 	},
 	ko: {
@@ -543,6 +548,7 @@ export const emailVerificationMessages = {
 		'emailVerification.success.action': '{shortName} 계속하기',
 		'emailVerification.success.body':
 			'이메일 인증이 완료되었습니다. 계정 기능을 다시 사용할 수 있습니다.',
+		'emailVerification.success.subtitle': '이메일 인증이 완료되었습니다',
 		'emailVerification.success.title': '이메일 인증 완료',
 	},
 	'zh-CN': zhCN,
@@ -650,6 +656,7 @@ export const emailVerificationMessages = {
 		'emailVerification.success.action': '繼續使用{shortName}',
 		'emailVerification.success.body':
 			'電子郵件驗證已完成，帳號功能現已恢復。',
+		'emailVerification.success.subtitle': '電子郵件驗證已完成',
 		'emailVerification.success.title': '電子郵件驗證成功',
 	},
 } as const satisfies TLocalizedMessageTable<TEmailVerificationMessageKey>;

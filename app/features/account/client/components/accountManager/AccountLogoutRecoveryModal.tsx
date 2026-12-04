@@ -12,7 +12,6 @@ import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
 
 import AccountConfirmButton from '@/features/account/client/components/AccountConfirmButton';
-import { AccountPanel } from '@/features/account/client/components/accountManager/accountPanelLayout';
 import { ACCOUNT_MODAL_CLASS_NAMES } from '@/features/account/client/components/accountModalSpacing';
 import { accountMessages } from '@/features/account/client/messages';
 import { refreshAccountState } from '@/features/account/client/session';
@@ -198,18 +197,19 @@ export default function AccountLogoutRecoveryModal() {
 			onClose={close}
 		>
 			<div ref={setModalContent} className="space-y-4 px-1.5">
-				<Heading
-					as="h2"
-					isFirst
-					subTitle={t(
-						canRetry
-							? 'account.logoutRecovery.description'
-							: 'account.logoutRecovery.descriptionUnavailable'
-					)}
-				>
-					{t('account.logoutRecovery.title')}
-				</Heading>
-				<AccountPanel className="space-y-3">
+				<div>
+					<Heading as="h2" className="mb-0" isFirst>
+						{t('account.logoutRecovery.title')}
+					</Heading>
+					<p className="mt-1 text-small leading-6 text-foreground-600">
+						{t(
+							canRetry
+								? 'account.logoutRecovery.description'
+								: 'account.logoutRecovery.descriptionUnavailable'
+						)}
+					</p>
+				</div>
+				<div className="space-y-3">
 					{isPendingRecovery && (
 						<Button
 							fullWidth
@@ -310,7 +310,7 @@ export default function AccountLogoutRecoveryModal() {
 							{message}
 						</p>
 					)}
-				</AccountPanel>
+				</div>
 			</div>
 		</CoordinatedModal>
 	);

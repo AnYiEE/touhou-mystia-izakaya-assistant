@@ -57,6 +57,7 @@ export const AccountPanel = memo<IAccountPanelProps>(function AccountPanel({
 });
 
 interface IAccountPanelTitleProps {
+	action?: ReactNodeWithoutBoolean;
 	children: ReactNodeWithoutBoolean;
 	className?: string;
 	icon: FontAwesomeIconProps['icon'];
@@ -64,7 +65,13 @@ interface IAccountPanelTitleProps {
 }
 
 export const AccountPanelTitle = memo<IAccountPanelTitleProps>(
-	function AccountPanelTitle({ children, className, icon, iconClassName }) {
+	function AccountPanelTitle({
+		action,
+		children,
+		className,
+		icon,
+		iconClassName,
+	}) {
 		return (
 			<div
 				className={cn(
@@ -76,7 +83,10 @@ export const AccountPanelTitle = memo<IAccountPanelTitleProps>(
 					icon={icon}
 					className={cn('w-4 text-primary-600', iconClassName)}
 				/>
-				<span>{children}</span>
+				<span className="min-w-0">{children}</span>
+				{action === undefined ? null : (
+					<span className="ml-auto shrink-0">{action}</span>
+				)}
 			</div>
 		);
 	}
@@ -168,14 +178,14 @@ export const AccountAnimatedList = memo<IAccountAnimatedListProps>(
 		const isReducedMotion = useReducedMotion();
 
 		if (isReducedMotion) {
-			return <div className={cn('-mt-2', className)}>{children}</div>;
+			return <div className={cn('space-y-2', className)}>{children}</div>;
 		}
 
 		return (
 			<motion.div
 				layout
 				transition={ACCOUNT_COLLAPSE_MOTION_TRANSITION}
-				className={cn('-mt-2', className)}
+				className={cn('space-y-2', className)}
 			>
 				<AnimatePresence initial={false}>{children}</AnimatePresence>
 			</motion.div>
@@ -188,11 +198,7 @@ export const AccountAnimatedListItem = memo<PropsWithChildren<object>>(
 		const isReducedMotion = useReducedMotion();
 
 		if (isReducedMotion) {
-			return (
-				<div>
-					<div className="flow-root pt-2">{children}</div>
-				</div>
-			);
+			return <div className="flow-root">{children}</div>;
 		}
 
 		return (
@@ -204,7 +210,7 @@ export const AccountAnimatedListItem = memo<PropsWithChildren<object>>(
 				style={ACCOUNT_COLLAPSE_MOTION_STYLE}
 				transition={ACCOUNT_COLLAPSE_MOTION_TRANSITION}
 			>
-				<div className="flow-root pt-2">{children}</div>
+				<div className="flow-root">{children}</div>
 			</motion.div>
 		);
 	}

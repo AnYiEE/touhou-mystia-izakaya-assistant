@@ -156,7 +156,7 @@ export const SsoAuthorizeDetailList = memo<{ children: ReactNode }>(
 export const SsoAuthorizeDetailRow = memo<IAuthorizeDetailRowProps>(
 	function SsoAuthorizeDetailRow({ label, value }) {
 		return (
-			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2">
+			<div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 py-2">
 				<span className="text-foreground-500">{label}</span>
 				<span className="min-w-0 break-all text-right font-medium text-foreground-800">
 					{value}

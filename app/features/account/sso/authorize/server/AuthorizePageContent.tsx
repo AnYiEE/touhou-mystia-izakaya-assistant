@@ -24,12 +24,12 @@ import { presentAnonymousFeatureAccess } from '@/features/featureAccess/server/p
 import { readRequestLocale } from '@/features/preferences/server/requestLocale';
 
 import { type TLocale } from '@/shared/i18n/locale';
-import { translate } from '@/shared/i18n/messages';
+import { type TMessageParams, translate } from '@/shared/i18n/messages';
 
 import { readSsoAuthorizeInitialData } from './initialData';
 
-function t(locale: TLocale, key: TAccountMessageKey) {
-	return translate(accountMessages, locale, key);
+function t(locale: TLocale, key: TAccountMessageKey, params?: TMessageParams) {
+	return translate(accountMessages, locale, key, params);
 }
 
 async function createSsoAuthorizeLoggedOutAccountState(locale: TLocale) {
@@ -189,7 +189,32 @@ export default async function SsoAuthorizePageContent({
 					/>
 					<SsoAuthorizeDetailRow
 						label={t(locale, 'account.sso.detail.account')}
-						value={initialData.accountLabel}
+						value={
+							<>
+								<span className="block">
+									{t(
+										locale,
+										'account.sso.accountLabel.user',
+										{
+											username:
+												initialData.accountUsername,
+										}
+									)}
+								</span>
+								{initialData.accountNickname === null ? null : (
+									<span className="block">
+										{t(
+											locale,
+											'account.sso.accountLabel.nickname',
+											{
+												nickname:
+													initialData.accountNickname,
+											}
+										)}
+									</span>
+								)}
+							</>
+						}
 					/>
 				</SsoAuthorizeDetailList>
 				<SsoAuthorizeControls

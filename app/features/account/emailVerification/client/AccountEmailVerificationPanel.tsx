@@ -807,10 +807,32 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 				isRemoving ||
 				state.pending_email === null ? null : (
 					<div className="mt-4">
-						<div className="grid gap-2 sm:grid-cols-2">
+						<div className="flex flex-wrap-reverse gap-2 [&>button]:grow [&>button]:basis-0">
+							<AccountConfirmButton
+								buttonLabel={t(
+									'emailVerification.accountPanel.cancelPending'
+								)}
+								className="justify-center"
+								color="default"
+								confirmLabel={t(
+									'emailVerification.accountPanel.cancelPending'
+								)}
+								fullWidth={false}
+								icon={faXmark}
+								isDisabled={isSubmitting}
+								isLoading={isSubmitting}
+								isOpen={isCancelOpen}
+								onCancel={() => {
+									setIsCancelOpen(false);
+								}}
+								onConfirm={() => {
+									setIsCancelOpen(false);
+									handleCancelPending();
+								}}
+								onOpenChange={setIsCancelOpen}
+							/>
 							<Button
 								color="primary"
-								fullWidth
 								isDisabled={
 									sendCooldownSeconds > 0 || isSubmitting
 								}
@@ -838,28 +860,6 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 											'emailVerification.accountPanel.resend'
 										)}
 							</Button>
-							<AccountConfirmButton
-								buttonLabel={t(
-									'emailVerification.accountPanel.cancelPending'
-								)}
-								className="justify-center"
-								color="default"
-								confirmLabel={t(
-									'emailVerification.accountPanel.cancelPending'
-								)}
-								icon={faXmark}
-								isDisabled={isSubmitting}
-								isLoading={isSubmitting}
-								isOpen={isCancelOpen}
-								onCancel={() => {
-									setIsCancelOpen(false);
-								}}
-								onConfirm={() => {
-									setIsCancelOpen(false);
-									handleCancelPending();
-								}}
-								onOpenChange={setIsCancelOpen}
-							/>
 						</div>
 					</div>
 				)}
@@ -989,12 +989,10 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 						) : null}
 					</AccountCollapseMotion>
 
-					<div className="grid gap-2 sm:grid-cols-2">
+					<div className="flex flex-wrap-reverse gap-2 [&>button]:grow [&>button]:basis-0">
 						{isUnverified || isPendingWithoutActiveLink ? (
 							<Button
-								className="sm:col-span-2"
 								color="primary"
-								fullWidth
 								isDisabled={!canSend || isSubmitting}
 								isLoading={isSubmitting}
 								startContent={
@@ -1023,9 +1021,8 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								<Button
 									key="email-verification-cancel-change"
 									disableRipple
-									fullWidth
 									type="button"
-									variant="light"
+									variant="flat"
 									onPress={() => {
 										setIsChanging(false);
 										hasUserEditedEmailRef.current = false;
@@ -1040,7 +1037,6 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								<Button
 									key="email-verification-send-change"
 									color="primary"
-									fullWidth
 									isDisabled={!canSend || isSubmitting}
 									isLoading={isSubmitting}
 									startContent={
@@ -1072,10 +1068,9 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								<Button
 									key="email-verification-cancel-remove"
 									disableRipple
-									fullWidth
 									isDisabled={isSubmitting}
 									type="button"
-									variant="light"
+									variant="flat"
 									onPress={() => {
 										setIsRemoving(false);
 										setCurrentPassword('');
@@ -1088,7 +1083,6 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								<Button
 									key="email-verification-confirm-remove"
 									color="danger"
-									fullWidth
 									isDisabled={!canRemove || isSubmitting}
 									isLoading={isSubmitting}
 									startContent={
@@ -1112,7 +1106,6 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								<Button
 									key="email-verification-remove"
 									color="danger"
-									fullWidth
 									startContent={
 										<FontAwesomeIcon
 											icon={faTrash}
@@ -1133,7 +1126,6 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								</Button>
 								<Button
 									key="email-verification-change"
-									fullWidth
 									startContent={
 										<FontAwesomeIcon
 											icon={faPen}

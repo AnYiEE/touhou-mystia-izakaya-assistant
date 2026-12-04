@@ -154,7 +154,10 @@ export default memo<IProps>(function LoginGatePrompt({
 	const actionElements = (
 		<div
 			className={cn(
-				'flex flex-wrap items-center gap-x-1 gap-y-1.5',
+				'flex items-center gap-x-1 gap-y-1.5',
+				shouldPlacePrimaryActionLast
+					? 'flex-wrap-reverse'
+					: 'flex-wrap',
 				variant === 'bar'
 					? 'shrink-0 items-center gap-2 self-end'
 					: variant === 'card' || isActionsEndAligned

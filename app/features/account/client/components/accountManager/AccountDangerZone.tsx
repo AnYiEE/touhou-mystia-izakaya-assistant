@@ -51,10 +51,12 @@ export default memo<IAccountDangerZoneProps>(function AccountDangerZone(props) {
 	return (
 		<div className="space-y-3 border-t border-default-200/80 pt-4">
 			<div className="flex items-start gap-2 rounded-medium bg-warning/10 px-3 py-2 text-small leading-5 text-warning-700 dark:text-warning-600">
-				<FontAwesomeIcon
-					icon={faTriangleExclamation}
-					className="mt-1 w-4 shrink-0"
-				/>
+				<span className="flex h-5 w-4 shrink-0 items-center justify-center">
+					<FontAwesomeIcon
+						icon={faTriangleExclamation}
+						className="w-4"
+					/>
+				</span>
 				<p>{t('account.manager.danger.warning')}</p>
 			</div>
 			<div className="flex flex-col gap-2">

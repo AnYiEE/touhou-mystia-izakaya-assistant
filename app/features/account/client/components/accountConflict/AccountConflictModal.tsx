@@ -688,10 +688,12 @@ export default memo<IProps>(function AccountConflictModal() {
 						isHighAppearance && 'backdrop-blur'
 					)}
 				>
-					<FontAwesomeIcon
-						icon={faTriangleExclamation}
-						className="mt-1 w-4 shrink-0"
-					/>
+					<span className="flex h-6 w-4 shrink-0 items-center justify-center">
+						<FontAwesomeIcon
+							icon={faTriangleExclamation}
+							className="w-4"
+						/>
+					</span>
 					<p>{t('account.conflict.syncPausedNote')}</p>
 				</div>
 
@@ -740,7 +742,7 @@ export default memo<IProps>(function AccountConflictModal() {
 								color="primary"
 								isDisabled={isResolving || !isResolutionReady}
 								isLoading={resolvingResolution === 'merged'}
-								variant="solid"
+								variant="flat"
 								onPress={handleUseMerged}
 							>
 								{t('account.conflict.merge.apply')}
@@ -860,13 +862,12 @@ export default memo<IProps>(function AccountConflictModal() {
 							<div className="flex shrink-0 justify-end gap-2">
 								<Button
 									isDisabled={isResolving}
-									variant="light"
+									variant="flat"
 									onPress={handleCancelResolution}
 								>
 									{t('account.conflict.confirm.cancel')}
 								</Button>
 								<Button
-									className="bg-opacity-100 backdrop-blur-none"
 									color="warning"
 									isDisabled={isResolving}
 									isLoading={
@@ -874,7 +875,7 @@ export default memo<IProps>(function AccountConflictModal() {
 										resolvingResolution ===
 											pendingResolution
 									}
-									variant="solid"
+									variant="flat"
 									onPress={handleConfirmResolution}
 								>
 									{t('account.conflict.confirm.confirm')}

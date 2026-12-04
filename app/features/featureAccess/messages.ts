@@ -4,15 +4,15 @@ const FEATURE_ACCESS_MESSAGES_ZH_CN = {
 	'featureAccess.action.donate': '捐赠',
 	'featureAccess.action.login': '登录账号',
 	'featureAccess.action.retry': '重试',
-	'featureAccess.api.denied': '管理员已禁止当前账号使用此功能。',
+	'featureAccess.api.denied': '维护者已禁止当前账号使用此功能。',
 	'featureAccess.api.grantRequired': '当前账号尚未获得此功能的使用权限。',
 	'featureAccess.api.loginRequired':
 		'登录后可确认当前账号是否可以使用此功能。',
 	'featureAccess.api.unavailable': '暂时无法确认此功能的使用权限。',
 	'featureAccess.body.denied':
-		'管理员已禁止当前账号使用{feature}。如需使用，请联系管理员。',
+		'维护者已禁止当前账号使用{feature}。如需使用，请联系维护者。',
 	'featureAccess.body.grantRequired':
-		'当前账号尚未获得{feature}的使用权限。如需使用，请联系管理员。',
+		'当前账号尚未获得{feature}的使用权限。如需使用，请联系维护者。',
 	'featureAccess.body.loginRequired':
 		'登录后可确认当前账号是否可以使用{feature}。',
 	'featureAccess.body.unavailable':
@@ -48,7 +48,7 @@ export const featureAccessMessages = {
 		'featureAccess.action.login': 'Sign in',
 		'featureAccess.action.retry': 'Retry',
 		'featureAccess.api.denied':
-			'An administrator has blocked the current account from using this feature.',
+			'A maintainer has blocked the current account from using this feature.',
 		'featureAccess.api.grantRequired':
 			'The current account does not have permission to use this feature.',
 		'featureAccess.api.loginRequired':
@@ -56,9 +56,9 @@ export const featureAccessMessages = {
 		'featureAccess.api.unavailable':
 			'Access to this feature cannot be verified right now.',
 		'featureAccess.body.denied':
-			'An administrator has blocked the current account from using {feature}. Contact an administrator if you need access.',
+			'A maintainer has blocked the current account from using {feature}. Contact a maintainer if you need access.',
 		'featureAccess.body.grantRequired':
-			'The current account does not have permission to use {feature}. Contact an administrator if you need access.',
+			'The current account does not have permission to use {feature}. Contact a maintainer if you need access.',
 		'featureAccess.body.loginRequired':
 			'Sign in to check whether the current account can use {feature}.',
 		'featureAccess.body.unavailable':
@@ -92,7 +92,7 @@ export const featureAccessMessages = {
 		'featureAccess.action.login': 'ログイン',
 		'featureAccess.action.retry': '再試行',
 		'featureAccess.api.denied':
-			'管理者が現在のアカウントによるこの機能の利用を禁止しています。',
+			'メンテナーが現在のアカウントによるこの機能の利用を禁止しています。',
 		'featureAccess.api.grantRequired':
 			'現在のアカウントにはこの機能の利用権限がありません。',
 		'featureAccess.api.loginRequired':
@@ -100,9 +100,9 @@ export const featureAccessMessages = {
 		'featureAccess.api.unavailable':
 			'現在、この機能の利用権限を確認できません。',
 		'featureAccess.body.denied':
-			'管理者が現在のアカウントによる{feature}の利用を禁止しています。利用が必要な場合は管理者に問い合わせてください。',
+			'メンテナーが現在のアカウントによる{feature}の利用を禁止しています。利用が必要な場合はメンテナーに問い合わせてください。',
 		'featureAccess.body.grantRequired':
-			'現在のアカウントには{feature}の利用権限がありません。利用が必要な場合は管理者に問い合わせてください。',
+			'現在のアカウントには{feature}の利用権限がありません。利用が必要な場合はメンテナーに問い合わせてください。',
 		'featureAccess.body.loginRequired':
 			'ログインすると、{feature}を利用できるか確認できます。',
 		'featureAccess.body.unavailable':
@@ -139,7 +139,7 @@ export const featureAccessMessages = {
 		'featureAccess.action.login': '로그인',
 		'featureAccess.action.retry': '다시 시도',
 		'featureAccess.api.denied':
-			'관리자가 현재 계정의 이 기능 사용을 금지했습니다.',
+			'메인테이너가 현재 계정의 이 기능 사용을 금지했습니다.',
 		'featureAccess.api.grantRequired':
 			'현재 계정에는 이 기능을 사용할 권한이 없습니다.',
 		'featureAccess.api.loginRequired':
@@ -147,9 +147,9 @@ export const featureAccessMessages = {
 		'featureAccess.api.unavailable':
 			'현재 이 기능의 사용 권한을 확인할 수 없습니다.',
 		'featureAccess.body.denied':
-			'관리자가 현재 계정의 {feature} 사용을 금지했습니다. 사용이 필요하면 관리자에게 문의하세요.',
+			'메인테이너가 현재 계정의 {feature} 사용을 금지했습니다. 사용이 필요하면 메인테이너에게 문의하세요.',
 		'featureAccess.body.grantRequired':
-			'현재 계정에는 {feature} 사용 권한이 없습니다. 사용이 필요하면 관리자에게 문의하세요.',
+			'현재 계정에는 {feature} 사용 권한이 없습니다. 사용이 필요하면 메인테이너에게 문의하세요.',
 		'featureAccess.body.loginRequired':
 			'로그인하면 현재 계정에서 {feature} 사용 가능 여부를 확인할 수 있습니다.',
 		'featureAccess.body.unavailable':
@@ -184,15 +184,15 @@ export const featureAccessMessages = {
 		'featureAccess.action.donate': '捐贈',
 		'featureAccess.action.login': '登入帳號',
 		'featureAccess.action.retry': '重試',
-		'featureAccess.api.denied': '管理員已禁止目前帳號使用此功能。',
+		'featureAccess.api.denied': '維護者已禁止目前帳號使用此功能。',
 		'featureAccess.api.grantRequired': '目前帳號尚未取得此功能的使用權限。',
 		'featureAccess.api.loginRequired':
 			'登入後可確認目前帳號是否可以使用此功能。',
 		'featureAccess.api.unavailable': '暫時無法確認此功能的使用權限。',
 		'featureAccess.body.denied':
-			'管理員已禁止目前帳號使用{feature}。如需使用，請聯絡管理員。',
+			'維護者已禁止目前帳號使用{feature}。如需使用，請聯絡維護者。',
 		'featureAccess.body.grantRequired':
-			'目前帳號尚未取得{feature}的使用權限。如需使用，請聯絡管理員。',
+			'目前帳號尚未取得{feature}的使用權限。如需使用，請聯絡維護者。',
 		'featureAccess.body.loginRequired':
 			'登入後可確認目前帳號是否可以使用{feature}。',
 		'featureAccess.body.unavailable':

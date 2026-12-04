@@ -123,7 +123,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.conflict.syncPausedNote':
 		'这部分数据的同步已暂停。完成选择前，两份数据都会保留，不会自动覆盖。',
 	'account.conflict.syncSubtitle':
-		'当前设备和云端都修改过“{namespace}”，请选择要保留的内容。',
+		'当前设备和云端都修改过“{namespace}”，请选择要保留的内容',
 	'account.conflict.technicalDetails': '查看技术详情',
 	'account.conflict.title.crossTab': '跨标签页同步冲突',
 	'account.conflict.title.pendingRemote': '云同步冲突待处理',
@@ -257,16 +257,16 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.passwordChange.currentAccount': '当前账号',
 	'account.manager.passwordChange.currentPasswordLabel': '当前临时密码',
 	'account.manager.passwordChange.currentPasswordPlaceholder':
-		'输入管理员提供或刚登录使用的密码',
+		'输入维护者提供或刚登录使用的密码',
 	'account.manager.passwordChange.newPasswordPlaceholder':
 		'输入之后要长期使用的新密码',
 	'account.manager.passwordChange.restrictedTitle': '受限状态',
 	'account.manager.passwordChange.restrictedTitleSso': 'SSO受限状态',
 	'account.manager.passwordChange.setupTitle': '设置新密码',
 	'account.manager.passwordChange.subtitleAccount':
-		'管理员已重置此账号的登录凭据。完成密码更新后，账号同步和数据操作会恢复可用。',
+		'维护者已重置此账号的登录凭据。完成密码更新后，账号同步和数据操作会恢复可用。',
 	'account.manager.passwordChange.subtitleSso':
-		'管理员已重置此账号的登录凭据。请更新密码后继续授权给外部应用。',
+		'维护者已重置此账号的登录凭据。请更新密码后继续授权给外部应用。',
 	'account.manager.passwordChange.switchAccount': '切换账号',
 	'account.manager.passwordChange.titleSso': 'SSO授权 - 更新账号密码',
 	'account.manager.passwordChange.updateAndContinue': '更新密码后继续',
@@ -281,7 +281,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 		'设置登录密码后，可在不支持通行密钥的设备上使用用户名密码登录。',
 	'account.manager.profile.newPasswordPlaceholder': '输入新密码',
 	'account.manager.profile.passwordMustChangeNotice':
-		'管理员已要求更新密码，完成后才能继续同步。',
+		'维护者已要求更新密码，完成后才能继续同步。',
 	'account.manager.profile.save': '保存资料',
 	'account.manager.profile.titleAccountSettings': '账号设置',
 	'account.manager.profile.titleSetupPassword': '设置登录密码',
@@ -351,9 +351,8 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.sessions.summary.recorded': '已记录来源',
 	'account.sessions.summary.unknownDevice': '未知设备',
 	'account.sessions.summary.unknownSource': '未知来源',
+	'account.sso.accountLabel.nickname': '昵称：{nickname}',
 	'account.sso.accountLabel.user': '用户名：{username}',
-	'account.sso.accountLabel.userNickname':
-		'用户名：{username}，昵称：{nickname}',
 	'account.sso.agreeAction': '同意并继续',
 	'account.sso.cancelAction': '取消',
 	'account.sso.confirmNotice':
@@ -658,7 +657,7 @@ export const accountMessages = {
 		'account.conflict.syncPausedNote':
 			'Sync for this data is paused. Until you choose, both versions are kept and nothing is overwritten automatically.',
 		'account.conflict.syncSubtitle':
-			'Both the current device and the cloud modified “{namespace}”; choose what to keep.',
+			'Both the current device and the cloud modified “{namespace}”; choose what to keep',
 		'account.conflict.technicalDetails': 'View technical details',
 		'account.conflict.title.crossTab': 'Cross-tab sync conflict',
 		'account.conflict.title.pendingRemote': 'Cloud sync conflict pending',
@@ -810,7 +809,7 @@ export const accountMessages = {
 		'account.manager.passwordChange.currentPasswordLabel':
 			'Current temporary password',
 		'account.manager.passwordChange.currentPasswordPlaceholder':
-			'Enter the password provided by the administrator or just used to sign in',
+			'Enter the password provided by the maintainer or just used to sign in',
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'Enter the new password you will use from now on',
 		'account.manager.passwordChange.restrictedTitle': 'Restricted state',
@@ -818,9 +817,9 @@ export const accountMessages = {
 			'SSO restricted state',
 		'account.manager.passwordChange.setupTitle': 'Set a new password',
 		'account.manager.passwordChange.subtitleAccount':
-			"An administrator has reset this account's login credentials. Account sync and data operations will resume after the password is updated.",
+			"A maintainer has reset this account's login credentials. Account sync and data operations will resume after the password is updated.",
 		'account.manager.passwordChange.subtitleSso':
-			"An administrator has reset this account's login credentials. Update the password to continue authorizing the external app.",
+			"A maintainer has reset this account's login credentials. Update the password to continue authorizing the external app.",
 		'account.manager.passwordChange.switchAccount': 'Switch account',
 		'account.manager.passwordChange.titleSso':
 			'SSO authorization - Update account password',
@@ -839,7 +838,7 @@ export const accountMessages = {
 		'account.manager.profile.newPasswordPlaceholder':
 			'Enter a new password',
 		'account.manager.profile.passwordMustChangeNotice':
-			'An administrator requires a password update; syncing continues after it is complete.',
+			'A maintainer requires a password update; syncing continues after it is complete.',
 		'account.manager.profile.save': 'Save profile',
 		'account.manager.profile.titleAccountSettings': 'Account settings',
 		'account.manager.profile.titleSetupPassword': 'Set login password',
@@ -923,9 +922,8 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': 'Recorded source',
 		'account.sessions.summary.unknownDevice': 'Unknown device',
 		'account.sessions.summary.unknownSource': 'Unknown source',
+		'account.sso.accountLabel.nickname': 'Nickname: {nickname}',
 		'account.sso.accountLabel.user': 'Username: {username}',
-		'account.sso.accountLabel.userNickname':
-			'Username: {username}, nickname: {nickname}',
 		'account.sso.agreeAction': 'Agree and continue',
 		'account.sso.cancelAction': 'Cancel',
 		'account.sso.confirmNotice':
@@ -1231,7 +1229,7 @@ export const accountMessages = {
 		'account.conflict.syncPausedNote':
 			'このデータの同期は一時停止中です。選択が完了するまで両方のデータは保持され、自動的に上書きされません。',
 		'account.conflict.syncSubtitle':
-			'現在の端末とクラウドの両方が「{namespace}」を変更しました。保持する内容を選択してください。',
+			'現在の端末とクラウドの両方が「{namespace}」を変更しました。保持する内容を選択してください',
 		'account.conflict.technicalDetails': '技術詳細を表示',
 		'account.conflict.title.crossTab': 'タブ間の同期競合',
 		'account.conflict.title.pendingRemote': 'クラウド同期の競合待ち',
@@ -1385,16 +1383,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.currentPasswordLabel':
 			'現在の一時パスワード',
 		'account.manager.passwordChange.currentPasswordPlaceholder':
-			'管理者から提供された、またはログインに使用したパスワードを入力',
+			'メンテナーから提供された、またはログインに使用したパスワードを入力',
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'今後継続して使用する新しいパスワードを入力',
 		'account.manager.passwordChange.restrictedTitle': '制限状態',
 		'account.manager.passwordChange.restrictedTitleSso': 'SSO制限状態',
 		'account.manager.passwordChange.setupTitle': '新しいパスワードを設定',
 		'account.manager.passwordChange.subtitleAccount':
-			'管理者がこのアカウントのログイン情報をリセットしました。パスワード更新後、アカウント同期とデータ操作が再開します。',
+			'メンテナーがこのアカウントのログイン情報をリセットしました。パスワード更新後、アカウント同期とデータ操作が再開します。',
 		'account.manager.passwordChange.subtitleSso':
-			'管理者がこのアカウントのログイン情報をリセットしました。パスワードを更新して外部アプリへの認証を続けてください。',
+			'メンテナーがこのアカウントのログイン情報をリセットしました。パスワードを更新して外部アプリへの認証を続けてください。',
 		'account.manager.passwordChange.switchAccount': 'アカウントを切り替え',
 		'account.manager.passwordChange.titleSso':
 			'SSO認証 - アカウントのパスワードを更新',
@@ -1413,7 +1411,7 @@ export const accountMessages = {
 		'account.manager.profile.newPasswordPlaceholder':
 			'新しいパスワードを入力',
 		'account.manager.profile.passwordMustChangeNotice':
-			'管理者がパスワードの更新を要求しています。完了すると同期を続行できます。',
+			'メンテナーがパスワードの更新を要求しています。完了すると同期を続行できます。',
 		'account.manager.profile.save': 'プロフィールを保存',
 		'account.manager.profile.titleAccountSettings': 'アカウント設定',
 		'account.manager.profile.titleSetupPassword':
@@ -1500,9 +1498,8 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '記録済みソース',
 		'account.sessions.summary.unknownDevice': '不明なデバイス',
 		'account.sessions.summary.unknownSource': '不明なソース',
+		'account.sso.accountLabel.nickname': 'ニックネーム：{nickname}',
 		'account.sso.accountLabel.user': 'ユーザー名：{username}',
-		'account.sso.accountLabel.userNickname':
-			'ユーザー名：{username}、ニックネーム：{nickname}',
 		'account.sso.agreeAction': '同意して続行',
 		'account.sso.cancelAction': 'キャンセル',
 		'account.sso.confirmNotice':
@@ -1807,7 +1804,7 @@ export const accountMessages = {
 		'account.conflict.syncPausedNote':
 			'이 데이터의 동기화가 일시 중지되었습니다. 선택을 완료할 때까지 양쪽 데이터가 보존되며 자동으로 덮어쓰지 않습니다.',
 		'account.conflict.syncSubtitle':
-			'현재 기기와 클라우드 모두 “{namespace}”을(를) 수정했습니다. 유지할 내용을 선택하세요.',
+			'현재 기기와 클라우드 모두 “{namespace}”을(를) 수정했습니다. 유지할 내용을 선택하세요',
 		'account.conflict.technicalDetails': '기술 상세 보기',
 		'account.conflict.title.crossTab': '탭 간 동기화 충돌',
 		'account.conflict.title.pendingRemote': '클라우드 동기화 충돌 대기',
@@ -1956,16 +1953,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.currentPasswordLabel':
 			'현재 임시 비밀번호',
 		'account.manager.passwordChange.currentPasswordPlaceholder':
-			'관리자가 제공했거나 방금 로그인에 사용한 비밀번호 입력',
+			'메인테이너가 제공했거나 방금 로그인에 사용한 비밀번호 입력',
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'앞으로 사용할 새 비밀번호 입력',
 		'account.manager.passwordChange.restrictedTitle': '제한 상태',
 		'account.manager.passwordChange.restrictedTitleSso': 'SSO 제한 상태',
 		'account.manager.passwordChange.setupTitle': '새 비밀번호 설정',
 		'account.manager.passwordChange.subtitleAccount':
-			'관리자가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트하면 계정 동기화와 데이터 작업이 다시 활성화됩니다.',
+			'메인테이너가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트하면 계정 동기화와 데이터 작업이 다시 활성화됩니다.',
 		'account.manager.passwordChange.subtitleSso':
-			'관리자가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트한 후 외부 앱 승인을 계속하세요.',
+			'메인테이너가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트한 후 외부 앱 승인을 계속하세요.',
 		'account.manager.passwordChange.switchAccount': '계정 전환',
 		'account.manager.passwordChange.titleSso':
 			'SSO 인증 - 계정 비밀번호 업데이트',
@@ -1983,7 +1980,7 @@ export const accountMessages = {
 			'로그인 비밀번호를 설정하면 패스키를 지원하지 않는 기기에서도 사용자 이름과 비밀번호로 로그인할 수 있습니다.',
 		'account.manager.profile.newPasswordPlaceholder': '새 비밀번호 입력',
 		'account.manager.profile.passwordMustChangeNotice':
-			'관리자가 비밀번호 업데이트를 요구했습니다. 완료하면 동기화가 계속됩니다.',
+			'메인테이너가 비밀번호 업데이트를 요구했습니다. 완료하면 동기화가 계속됩니다.',
 		'account.manager.profile.save': '프로필 저장',
 		'account.manager.profile.titleAccountSettings': '계정 설정',
 		'account.manager.profile.titleSetupPassword': '로그인 비밀번호 설정',
@@ -2065,9 +2062,8 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '기록된 소스',
 		'account.sessions.summary.unknownDevice': '알 수 없는 기기',
 		'account.sessions.summary.unknownSource': '알 수 없는 소스',
+		'account.sso.accountLabel.nickname': '닉네임: {nickname}',
 		'account.sso.accountLabel.user': '사용자 이름: {username}',
-		'account.sso.accountLabel.userNickname':
-			'사용자 이름: {username}, 닉네임: {nickname}',
 		'account.sso.agreeAction': '동의하고 계속',
 		'account.sso.cancelAction': '취소',
 		'account.sso.confirmNotice':
@@ -2366,7 +2362,7 @@ export const accountMessages = {
 		'account.conflict.syncPausedNote':
 			'這部分資料的同步已暫停。完成選擇前，兩份資料都會保留，不會自動覆蓋。',
 		'account.conflict.syncSubtitle':
-			'目前裝置和雲端都修改過「{namespace}」，請選擇要保留的內容。',
+			'目前裝置和雲端都修改過「{namespace}」，請選擇要保留的內容',
 		'account.conflict.technicalDetails': '查看技術細節',
 		'account.conflict.title.crossTab': '跨分頁同步衝突',
 		'account.conflict.title.pendingRemote': '雲端同步衝突待處理',
@@ -2504,16 +2500,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.currentAccount': '目前帳號',
 		'account.manager.passwordChange.currentPasswordLabel': '目前臨時密碼',
 		'account.manager.passwordChange.currentPasswordPlaceholder':
-			'輸入管理員提供或剛登入使用的密碼',
+			'輸入維護者提供或剛登入使用的密碼',
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'輸入之後要長期使用的新密碼',
 		'account.manager.passwordChange.restrictedTitle': '受限狀態',
 		'account.manager.passwordChange.restrictedTitleSso': 'SSO受限狀態',
 		'account.manager.passwordChange.setupTitle': '設定新密碼',
 		'account.manager.passwordChange.subtitleAccount':
-			'管理員已重設此帳號的登入憑證。完成密碼更新後，帳號同步和資料操作會恢復可用。',
+			'維護者已重設此帳號的登入憑證。完成密碼更新後，帳號同步和資料操作會恢復可用。',
 		'account.manager.passwordChange.subtitleSso':
-			'管理員已重設此帳號的登入憑證。請更新密碼後繼續授權給外部應用程式。',
+			'維護者已重設此帳號的登入憑證。請更新密碼後繼續授權給外部應用程式。',
 		'account.manager.passwordChange.switchAccount': '切換帳號',
 		'account.manager.passwordChange.titleSso': 'SSO授權 - 更新帳號密碼',
 		'account.manager.passwordChange.updateAndContinue': '更新密碼後繼續',
@@ -2528,7 +2524,7 @@ export const accountMessages = {
 			'設定登入密碼後，可在不支援通行密鑰的裝置上使用使用者名稱密碼登入。',
 		'account.manager.profile.newPasswordPlaceholder': '輸入新密碼',
 		'account.manager.profile.passwordMustChangeNotice':
-			'管理員已要求更新密碼，完成後才能繼續同步。',
+			'維護者已要求更新密碼，完成後才能繼續同步。',
 		'account.manager.profile.save': '儲存資料',
 		'account.manager.profile.titleAccountSettings': '帳號設定',
 		'account.manager.profile.titleSetupPassword': '設定登入密碼',
@@ -2603,9 +2599,8 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '已記錄來源',
 		'account.sessions.summary.unknownDevice': '未知裝置',
 		'account.sessions.summary.unknownSource': '未知來源',
+		'account.sso.accountLabel.nickname': '暱稱：{nickname}',
 		'account.sso.accountLabel.user': '使用者名稱：{username}',
-		'account.sso.accountLabel.userNickname':
-			'使用者名稱：{username}，暱稱：{nickname}',
 		'account.sso.agreeAction': '同意並繼續',
 		'account.sso.cancelAction': '取消',
 		'account.sso.confirmNotice':

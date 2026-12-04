@@ -156,11 +156,11 @@ export default memo<IProps>(function EmailVerificationPageClient({
 					<SsoAuthorizeNotice>
 						{t('emailVerification.confirm.safe')}
 					</SsoAuthorizeNotice>
-					<div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+					<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
 						<Button
 							isDisabled={isSubmitting}
 							type="button"
-							variant="light"
+							variant="flat"
 							onPress={() => {
 								router.push('/');
 							}}
