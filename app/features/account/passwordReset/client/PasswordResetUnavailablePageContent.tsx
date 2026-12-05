@@ -7,6 +7,7 @@ import Link from '@/design/ui/components/link';
 
 import { passwordResetMessages } from '@/features/account/passwordReset/client/messages';
 import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -39,6 +40,13 @@ export default function PasswordResetUnavailablePageContent({
 						href="/"
 						role="link"
 						variant="flat"
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'account.passwordReset.returnHome',
+								isOffline ? 'offline' : 'unavailable'
+							);
+						}}
 					>
 						{t('passwordReset.unavailable.back')}
 					</Button>

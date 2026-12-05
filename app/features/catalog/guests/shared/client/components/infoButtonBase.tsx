@@ -19,6 +19,7 @@ import Tooltip from '@/design/ui/components/tooltip';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { useParams } from '@/features/appShell/client/navigation/useParams';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
 import { GUEST_INFO_QUERY_PARAM } from '@/features/catalog/guests/shared/navigation';
@@ -137,6 +138,11 @@ interface IGuestCardInfoSectionButtonProps {
 const GuestCardInfoSectionButton = memo<IGuestCardInfoSectionButtonProps>(
 	function GuestCardInfoSectionButton({ label, onSectionPress, sectionKey }) {
 		const handlePress = useCallback(() => {
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.guest.infoSection',
+				sectionKey
+			);
 			onSectionPress(sectionKey);
 		}, [onSectionPress, sectionKey]);
 

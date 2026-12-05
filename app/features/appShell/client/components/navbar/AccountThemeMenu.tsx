@@ -154,8 +154,8 @@ export default function AccountThemeMenu({
 				setLocalePreference(nextLocalePreference);
 				trackEvent(
 					trackEvent.category.click,
-					'Language Button',
-					nextLocalePreference
+					'global.language.change',
+					`accountMenu:${nextLocalePreference}`
 				);
 				return;
 			}

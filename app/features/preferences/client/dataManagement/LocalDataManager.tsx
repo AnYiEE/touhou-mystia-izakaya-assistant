@@ -152,8 +152,7 @@ export default memo<IProps>(function LocalDataManager({ isFullWidth = false }) {
 		downloadGuestDataExport();
 		trackEvent(
 			trackEvent.category.click,
-			'Export Button',
-			'Customer Meals and Business Plans'
+			'preferences.data.export.customerMealsAndBusinessPlans'
 		);
 	}, []);
 
@@ -162,29 +161,32 @@ export default memo<IProps>(function LocalDataManager({ isFullWidth = false }) {
 		if (importData !== null) {
 			const { data, eventName } = importData;
 			if (data.customer_normal_meals !== undefined) {
-				normalGuestStore.persistence.meals.set(
+				normalGuestStore.replaceAllGuestSavedMeals(
 					data.customer_normal_meals
 				);
 			}
 			if (data.customer_rare_meals !== undefined) {
-				specialGuestStore.persistence.meals.set(
+				specialGuestStore.replaceAllGuestSavedMeals(
 					data.customer_rare_meals
 				);
 			}
 			if (data.customer_rare_plans !== undefined) {
-				specialGuestPlansStore.persistence.plans.set(
+				specialGuestPlansStore.replaceAllPlans(
 					data.customer_rare_plans
 				);
 			}
-			trackEvent(trackEvent.category.click, 'Import Button', eventName);
+			trackEvent(
+				trackEvent.category.click,
+				'preferences.data.import',
+				eventName
+			);
 		}
 	}, [importData]);
 
 	const handleImportButtonPress = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
-			'Import Button',
-			'Select Guest Data File'
+			'preferences.data.import.selectGuestDataFile'
 		);
 		importInputRef.current?.click();
 	}, []);

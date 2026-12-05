@@ -90,6 +90,11 @@ function NormalGuestCard() {
 	const handleBeverageTagPress = useCallback(
 		(beverageTag: TBeverageTagId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.filter.change',
+				`normalGuest:guestBeverageTag:${beverageTag}`
+			);
 			normalGuestStore.onGuestFilterBeverageTag(beverageTag);
 		},
 		[vibrate]
@@ -98,6 +103,11 @@ function NormalGuestCard() {
 	const handleFoodTagPress = useCallback(
 		(foodTag: TFoodTagId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.filter.change',
+				`normalGuest:guestFoodTag:${foodTag}`
+			);
 			normalGuestStore.onGuestFilterFoodTag(foodTag);
 		},
 		[vibrate]
@@ -105,15 +115,27 @@ function NormalGuestCard() {
 
 	const handleRefreshGuest = useCallback(() => {
 		vibrate();
+		const currentGuest = normalGuestStore.shared.guest.id.get();
+		if (currentGuest !== null) {
+			trackEvent(
+				trackEvent.category.unselect,
+				'catalog.customer.unselect',
+				`normalGuest:${normalGuestCatalog.getPropsById(currentGuest, 'name')}`
+			);
+		}
 		normalGuestStore.onGuestSelectedChange(null);
 		pushState('/normal-guests');
-	}, [pushState, vibrate]);
+	}, [normalGuestCatalog, pushState, vibrate]);
 
 	const handleRefreshSelectedItems = useCallback(
 		(guestName: TNormalGuestName) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.guest.reset',
+				`normalGuest:${guestName}`
+			);
 			normalGuestStore.refreshGuestSelectedItems();
-			trackEvent(trackEvent.category.click, 'Reset Button', guestName);
 		},
 		[vibrate]
 	);

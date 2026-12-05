@@ -72,10 +72,6 @@ const META_MYSTIA_STATS = [
 	value: number;
 }>;
 
-function trackShowcaseLinkClick(href: string) {
-	trackEvent(trackEvent.category.click, 'Link', `meta-mystia:${href}`);
-}
-
 interface IShowcasePanelProps {
 	children: ReactNode;
 	count: number;
@@ -123,7 +119,11 @@ function ShowcasePanel({
 						isExternal
 						href={href}
 						onPress={() => {
-							trackShowcaseLinkClick(trackName);
+							trackEvent(
+								trackEvent.category.click,
+								'global.link.open',
+								`metaMystia:${trackName}`
+							);
 						}}
 						className="rounded-small text-primary"
 					>

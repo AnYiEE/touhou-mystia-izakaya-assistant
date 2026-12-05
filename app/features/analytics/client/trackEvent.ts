@@ -1,71 +1,73 @@
 import {
-	type TActions,
-	type TAdminSelect,
-	type TError,
-	type TItem,
-	type TItemAlone,
-	type TItemCard,
+	type ITrackEvent,
+	type TAnalyticsEventLabel,
 	TRACK_CATEGORY_MAP,
-	type TShow,
-	type TTrackAction,
 	type TTrackCategory,
-	type TTrackEvent,
 } from '@/features/analytics/contracts';
+import type { IEventIdByCategoryMap } from '@/features/analytics/eventIds';
 
 import { incrementTrackedInteractionCount } from './interactionCount';
 import { pushWithAnalyticsUserId } from './matomoQueue';
 import { createTrackedPageUrl } from './trackedPageUrl';
 
-function queueTrackEvent(
-	category: TTrackCategory,
-	action: TTrackAction,
-	name: string,
-	value?: number | string
+function isMultipleLabel(
+	label: TAnalyticsEventLabel | undefined
+): label is ReadonlyArray<number | string> | ReadonlySet<number | string> {
+	return Array.isArray(label) || label instanceof Set;
+}
+
+function queueTrackEvent<TCategory extends TTrackCategory>(
+	category: TCategory,
+	eventId: IEventIdByCategoryMap[TCategory],
+	label?: TAnalyticsEventLabel
 ) {
+	const separatorIndex = eventId.lastIndexOf('.');
+	if (separatorIndex <= 0 || separatorIndex === eventId.length - 1) {
+		console.warn('Ignored invalid analytics event ID.', { eventId });
+		return false;
+	}
+	const action = eventId.slice(0, separatorIndex);
+	const eventName = eventId.slice(separatorIndex + 1);
+	let labelText: string | null;
+	if (label === undefined || label === null) {
+		labelText = null;
+	} else if (isMultipleLabel(label)) {
+		const values = [...label];
+		labelText =
+			values.length === 0 ? 'none' : values.map(String).sort().join(',');
+	} else if (label === '') {
+		labelText = null;
+	} else {
+		labelText = String(label);
+	}
+	const name = labelText === null ? eventName : `${eventName}:${labelText}`;
 	pushWithAnalyticsUserId((tracker) => {
 		tracker.setCustomUrl(createTrackedPageUrl(location.href));
 		tracker.setDocumentTitle(document.title);
-		tracker.trackEvent(category, action, name, value);
+		tracker.trackEvent(category, action, name);
 	});
+	return true;
 }
 
-function trackEventFunction(
-	category: typeof TRACK_CATEGORY_MAP.click,
-	action: TActions | TItemCard,
-	name: string,
-	value?: number | string
-): void;
-function trackEventFunction(
-	category: typeof TRACK_CATEGORY_MAP.error,
-	action: TError,
-	name: string,
-	value?: number | string
-): void;
-function trackEventFunction(
-	category:
-		typeof TRACK_CATEGORY_MAP.select | typeof TRACK_CATEGORY_MAP.unselect,
-	action: TAdminSelect | TItem | TItemAlone,
-	name: string,
-	value?: number | string
-): void;
-function trackEventFunction(
-	category: typeof TRACK_CATEGORY_MAP.show,
-	action: TShow,
-	name: string,
-	value?: number | string
-): void;
-function trackEventFunction(
-	category: TTrackCategory,
-	action: TTrackAction,
-	name: string,
-	value?: number | string
+function trackEventFunction<TCategory extends TTrackCategory>(
+	category: TCategory,
+	eventId: IEventIdByCategoryMap[TCategory],
+	label?: TAnalyticsEventLabel
 ) {
-	queueTrackEvent(category, action, name, value);
-	incrementTrackedInteractionCount();
+	if (queueTrackEvent(category, eventId, label)) {
+		incrementTrackedInteractionCount();
+	}
 }
 
-export const trackEvent = trackEventFunction as TTrackEvent;
-export const trackEventWithoutInteractionCount = queueTrackEvent as TTrackEvent;
+function trackEventWithoutInteractionCount<TCategory extends TTrackCategory>(
+	category: TCategory,
+	eventId: IEventIdByCategoryMap[TCategory],
+	label?: TAnalyticsEventLabel
+) {
+	queueTrackEvent(category, eventId, label);
+}
 
-trackEvent.category = TRACK_CATEGORY_MAP;
-trackEventWithoutInteractionCount.category = TRACK_CATEGORY_MAP;
+export const trackEvent: ITrackEvent = Object.assign(trackEventFunction, {
+	category: TRACK_CATEGORY_MAP,
+	withoutInteractionCount: trackEventWithoutInteractionCount,
+});

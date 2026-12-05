@@ -167,8 +167,7 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Callback Button',
-								'Open Client',
+								'admin.sso.callback.openClient',
 								callback.client_id
 							);
 						}}
@@ -185,9 +184,8 @@ const AdminSsoCallbackRow = memo<IAdminSsoCallbackRowProps>(
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Admin SSO Callback Button',
-									'Open User',
-									callback.user_id ?? ''
+									'admin.sso.callback.openUser',
+									callback.user_id
 								);
 							}}
 						>
@@ -505,11 +503,7 @@ export default function AdminSsoCallbacksClient({
 	]);
 
 	const handleRefresh = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Callback Button',
-			'Refresh'
-		);
+		trackEvent(trackEvent.category.click, 'admin.sso.callback.refresh');
 		refreshCurrentCallbacks();
 	}, [refreshCurrentCallbacks]);
 
@@ -526,9 +520,10 @@ export default function AdminSsoCallbacksClient({
 			}
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Callback Button',
-				action === 'retry' ? 'Retry Callback' : 'Discard Callback',
-				id
+				action === 'retry'
+					? 'admin.sso.callback.retry'
+					: 'admin.sso.callback.discard',
+				String(id)
 			);
 
 			setMutatingId(id);
@@ -598,8 +593,7 @@ export default function AdminSsoCallbacksClient({
 		}
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Callback Button',
-			'Dispatch Callbacks'
+			'admin.sso.callback.dispatchCallbacks'
 		);
 
 		setIsDispatching(true);
@@ -659,12 +653,22 @@ export default function AdminSsoCallbacksClient({
 	}, []);
 
 	const handleEventAction = useCallback((value: TCallbackEventFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.callback.filterEvent',
+			value
+		);
 		setPage(1);
 		setEventFilter(value);
 	}, []);
 
 	const handleStatusAction = useCallback(
 		(value: TCallbackQueueStatusFilter) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.sso.callback.filterStatus',
+				value
+			);
 			setPage(1);
 			setStatusFilter(value);
 		},
@@ -818,11 +822,13 @@ export default function AdminSsoCallbacksClient({
 					ariaLabel="搜索Callback队列"
 					icon={faMagnifyingGlass}
 					placeholder="Callback ID、客户端ID、用户ID、昵称、错误"
+					trackingEventId="admin.sso.callback.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
 				<AdminAdvancedFilterPopover
 					activeCount={advancedFilterCount}
+					trackingEventId="admin.sso.callback.openAdvancedFilters"
 					reference={
 						<AdminFilterReferencePanel
 							groups={callbackFilterReferenceGroups}
@@ -946,6 +952,11 @@ export default function AdminSsoCallbacksClient({
 				totalCount={callbacks?.total_count}
 				totalLabel="条Callback"
 				totalPages={Math.max(1, callbacks?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.sso.callback.pageJump',
+					next: 'admin.sso.callback.pageNext',
+					previous: 'admin.sso.callback.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

@@ -79,8 +79,8 @@ export default memo<IProps>(function CurrencyItemsCatalog({ data }) {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Currency Card',
-								name
+								'catalog.currencyCard.open',
+								`catalog:${name}`
 							);
 						}}
 					/>

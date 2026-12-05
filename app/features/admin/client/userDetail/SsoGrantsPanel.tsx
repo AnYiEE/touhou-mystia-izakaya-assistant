@@ -185,6 +185,7 @@ export function SsoGrantsPanel({
 							ariaLabel="搜索SSO客户端"
 							icon={faSearch}
 							placeholder="客户端名称或客户端ID"
+							trackingEventId="admin.user.action.searchGrantUser"
 							value={ssoGrantQuery}
 							onValueChange={handleSsoGrantQueryChange}
 						/>
@@ -235,6 +236,11 @@ export function SsoGrantsPanel({
 				pageInput={ssoGrantPageInput}
 				totalLabel="个SSO授权"
 				totalPages={ssoGrantTotalPages}
+				trackingEventIds={{
+					jump: 'admin.user.action.grantPageJump',
+					next: 'admin.user.action.grantPageNext',
+					previous: 'admin.user.action.grantPagePrevious',
+				}}
 				{...(ssoGrantPageSize === undefined
 					? {}
 					: { pageSize: ssoGrantPageSize })}

@@ -35,8 +35,7 @@ export function requestDonationModalOpen(source: TDonationModalSource) {
 
 				trackEvent(
 					trackEvent.category.show,
-					'Popover',
-					'Donation Modal',
+					'donation.modal.shown',
 					source
 				);
 

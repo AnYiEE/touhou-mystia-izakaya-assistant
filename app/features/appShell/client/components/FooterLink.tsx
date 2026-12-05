@@ -61,7 +61,11 @@ export const FooterLinkWithTooltip = memo<
 	const handleOpenChange = useCallback(
 		(isOpen: boolean) => {
 			if (isOpen && event?.show) {
-				trackEvent(trackEvent.category.show, 'Tooltip', event.click);
+				trackEvent(
+					trackEvent.category.show,
+					'global.tooltip.shown',
+					event.click
+				);
 			}
 		},
 		[event]
@@ -69,7 +73,11 @@ export const FooterLinkWithTooltip = memo<
 
 	const handlePress = useCallback(() => {
 		if (event?.click !== undefined) {
-			trackEvent(trackEvent.category.click, 'Link', event.click);
+			trackEvent(
+				trackEvent.category.click,
+				'global.link.open',
+				event.click
+			);
 		}
 	}, [event]);
 

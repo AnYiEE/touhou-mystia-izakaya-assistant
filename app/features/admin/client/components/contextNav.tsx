@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { memo } from 'react';
 
 import AdminLink from '@/features/admin/client/components/link';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 export interface IAdminContextNavItem {
 	href: string;
@@ -41,6 +42,13 @@ export const AdminContextNav = memo<IAdminContextNavProps>(
 							)}
 							color="foreground"
 							href={item.href}
+							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.navigation.openContext',
+									item.href
+								);
+							}}
 						>
 							{item.label}
 						</AdminLink>

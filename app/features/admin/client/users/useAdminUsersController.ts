@@ -205,7 +205,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 			return;
 		}
 
-		trackEvent(trackEvent.category.click, 'Admin Auth Button', 'Login');
+		trackEvent(trackEvent.category.click, 'admin.auth.login', 'users');
 
 		const requestId = adminAuthRequestIdRef.current + 1;
 		adminAuthRequestIdRef.current = requestId;
@@ -253,12 +253,18 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 	}, []);
 
 	const handleStatusAction = useCallback((value: TUserStatus | '') => {
+		trackEvent(trackEvent.category.click, 'admin.user.filterStatus', value);
 		setPage(1);
 		setStatus(value);
 	}, []);
 
 	const handleEmailVerificationStatusAction = useCallback(
 		(value: TAdminEmailVerificationStatus | '') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.user.filterEmailVerification',
+				value
+			);
 			setPage(1);
 			setEmailVerificationStatus(value);
 		},
@@ -266,6 +272,7 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 	);
 
 	const handleRefreshPress = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'admin.user.refresh');
 		const nextQuery = queryInput;
 
 		cancelPendingQuerySync();
@@ -275,12 +282,8 @@ export function useAdminUsersController(initialData: IAdminPageInitialData) {
 		refreshUsers(nextQuery, 1);
 	}, [cancelPendingQuerySync, page, query, queryInput, refreshUsers]);
 
-	const handleOpenUserDetail = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin User Detail Button',
-			'Open Detail'
-		);
+	const handleOpenUserDetail = useCallback((userId: string) => {
+		trackEvent(trackEvent.category.click, 'admin.user.openUser', userId);
 	}, []);
 
 	const handlePreviousPage = useCallback(() => {

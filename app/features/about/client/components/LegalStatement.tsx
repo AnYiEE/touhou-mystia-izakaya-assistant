@@ -61,8 +61,8 @@ export default function LegalStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'about:GitHub'
+								'global.link.open',
+								'legal:gitHub'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -127,8 +127,8 @@ export default function LegalStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'about:Steam'
+								'global.link.open',
+								'legal:steam'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -153,8 +153,8 @@ export default function LegalStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'License'
+								'global.link.open',
+								'legal:license'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -170,8 +170,8 @@ export default function LegalStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'about:GitHub'
+								'global.link.open',
+								'legal:source:gitHub'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -190,8 +190,8 @@ export default function LegalStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'about:DerivativeProjects'
+								'global.link.open',
+								'legal:derivativeProjects'
 							);
 						}}
 						className="rounded-small indent-0"

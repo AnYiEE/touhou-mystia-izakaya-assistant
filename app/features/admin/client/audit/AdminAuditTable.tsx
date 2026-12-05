@@ -18,6 +18,7 @@ import {
 import { createAdminDateTimeText } from '@/features/admin/client/inputValues';
 import { ADMIN_MESSAGE_MAP } from '@/features/admin/copy';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import type { TClickEventId } from '@/features/analytics/eventIds';
 
 import {
 	createAdminAuditUserHref,
@@ -30,11 +31,11 @@ import {
 interface IAdminAuditIdCellProps {
 	id: string | null;
 	isUserId: boolean;
-	trackingAction: string;
+	trackingEventId: TClickEventId;
 }
 
 const AdminAuditIdCell = memo<IAdminAuditIdCellProps>(
-	function AdminAuditIdCell({ id, isUserId, trackingAction }) {
+	function AdminAuditIdCell({ id, isUserId, trackingEventId }) {
 		if (id === null) {
 			return (
 				<span className="break-all font-mono text-tiny text-foreground-500">
@@ -55,12 +56,7 @@ const AdminAuditIdCell = memo<IAdminAuditIdCellProps>(
 			<AdminTableEntityLink
 				href={createAdminAuditUserHref(id)}
 				onPress={() => {
-					trackEvent(
-						trackEvent.category.click,
-						'Admin Audit Button',
-						trackingAction,
-						id
-					);
+					trackEvent(trackEvent.category.click, trackingEventId, id);
 				}}
 			>
 				{id}
@@ -107,7 +103,7 @@ const AdminAuditRow = memo<{ log: IAdminAuditLogListData['logs'][number] }>(
 					<AdminAuditIdCell
 						id={log.actor_id}
 						isUserId={log.actor_type === 'user'}
-						trackingAction="Open Actor User"
+						trackingEventId="admin.audit.openActorUser"
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
@@ -117,7 +113,7 @@ const AdminAuditRow = memo<{ log: IAdminAuditLogListData['logs'][number] }>(
 					<AdminAuditIdCell
 						id={log.target_id}
 						isUserId={log.target_type === 'user'}
-						trackingAction="Open Target User"
+						trackingEventId="admin.audit.openTargetUser"
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>

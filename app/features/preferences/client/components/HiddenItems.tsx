@@ -18,6 +18,7 @@ import { type IModalProps } from '@/design/ui/components/modal';
 import { filterAvailableItemsByHiddenDlcs } from '@/domain/availability';
 import { getDlcLabel } from '@/domain/availability/localizedLabels';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { beveragesStore } from '@/features/catalog/items/beverages/client/state/store';
 import { foodsStore } from '@/features/catalog/items/foods/client/state/store';
 import { ingredientsStore } from '@/features/catalog/items/ingredients/client/state/store';
@@ -325,16 +326,22 @@ const SettingsPanel = memo(function SettingsPanel<
 	const handleValueChange = useCallback(
 		(id: U['id']) => {
 			const newHiddenItems = new Set(hiddenItems);
+			const isHidden = newHiddenItems.has(id);
 
-			if (newHiddenItems.has(id)) {
+			if (isHidden) {
 				newHiddenItems.delete(id);
 			} else {
 				newHiddenItems.add(id);
 			}
 
+			trackEvent(
+				trackEvent.category.click,
+				'preferences.hiddenItems.toggleItem',
+				`${isHidden ? 'show' : 'hide'}:${target}:${String(id)}`
+			);
 			setHiddenItems(newHiddenItems);
 		},
-		[hiddenItems, setHiddenItems]
+		[hiddenItems, setHiddenItems, target]
 	);
 
 	const handleDlcToggle = useCallback(
@@ -344,6 +351,12 @@ const SettingsPanel = memo(function SettingsPanel<
 
 			const isAllHidden = dlcItems.every((item) =>
 				hiddenItems.has(item.id)
+			);
+
+			trackEvent(
+				trackEvent.category.click,
+				'preferences.hiddenItems.toggleDlc',
+				`${isAllHidden ? 'show' : 'hide'}:${target}:${String(dlc)}`
 			);
 
 			if (isAllHidden) {
@@ -358,7 +371,7 @@ const SettingsPanel = memo(function SettingsPanel<
 
 			setHiddenItems(newHiddenItems);
 		},
-		[dataGroupByDlcMap, hiddenItems, setHiddenItems]
+		[dataGroupByDlcMap, hiddenItems, setHiddenItems, target]
 	);
 
 	const getDlcToggleState = useCallback(
@@ -536,18 +549,27 @@ export default memo<IProps>(function HiddenItems({ onModalClose }) {
 	);
 
 	const handleBeveragesSettingsButtonClick = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.openHiddenBeverages'
+		);
 		openSettingsPanel('preferences.hidden-beverages', () => {
 			setBeveragesSettingsPanelOpen(true);
 		});
 	}, [openSettingsPanel]);
 
 	const handleIngredientsSettingsButtonClick = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.openHiddenIngredients'
+		);
 		openSettingsPanel('preferences.hidden-ingredients', () => {
 			setIngredientsSettingsPanelOpen(true);
 		});
 	}, [openSettingsPanel]);
 
 	const handleFoodsSettingsButtonClick = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'preferences.openHiddenFoods');
 		openSettingsPanel('preferences.hidden-foods', () => {
 			setFoodsSettingsPanelOpen(true);
 		});

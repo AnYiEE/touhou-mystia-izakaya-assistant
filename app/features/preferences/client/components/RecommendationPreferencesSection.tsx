@@ -11,6 +11,7 @@ import { GUEST_RATING_KEY } from '@/domain/evaluation/labels';
 import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 import { getRecommendationSortProfileLabel } from '@/domain/recommendations/localizedLabels';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
@@ -164,6 +165,11 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 					isSelected={isSuggestEnabled}
 					onValueChange={(enabled) => {
 						if (enabled !== isSuggestEnabled) {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.toggleRecommendation',
+								enabled ? 'enabled' : 'disabled'
+							);
 							markSuggestedMealUserRequest();
 							globalStore.persistence.suggestMeals.enabled.set(
 								enabled
@@ -196,6 +202,11 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						size="sm"
 						variant="flat"
 						onSelectionChange={(selection) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.changeRecommendationSortProfile',
+								`preferences:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+							);
 							setUserSelection(
 								selection,
 								suggestSortProfile,
@@ -235,6 +246,11 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						size="sm"
 						variant="flat"
 						onSelectionChange={(selection) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.changeRecommendationMaxResults',
+								`preferences:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+							);
 							setUserSelection(
 								selection,
 								suggestMaxResults,
@@ -272,6 +288,11 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						size="sm"
 						variant="flat"
 						onSelectionChange={(selection) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.changeRecommendationMaxRating',
+								`preferences:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+							);
 							setUserSelection(
 								selection,
 								suggestMaxRating,
@@ -315,6 +336,11 @@ export default memo<IProps>(function RecommendationPreferencesSection({
 						size="sm"
 						variant="flat"
 						onSelectionChange={(selection) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.changeRecommendationMaxExtraIngredients',
+								`preferences:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+							);
 							setUserSelection(
 								selection,
 								suggestMaxExtraIngredients,

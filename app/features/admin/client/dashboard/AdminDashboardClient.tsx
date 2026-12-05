@@ -42,7 +42,7 @@ export default function AdminDashboardClient({
 			return;
 		}
 
-		trackEvent(trackEvent.category.click, 'Admin Auth Button', 'Login');
+		trackEvent(trackEvent.category.click, 'admin.auth.login', 'dashboard');
 		setIsLoggingIn(true);
 		setMessage(null);
 		void loginAdmin({ password, username: username.trim() })

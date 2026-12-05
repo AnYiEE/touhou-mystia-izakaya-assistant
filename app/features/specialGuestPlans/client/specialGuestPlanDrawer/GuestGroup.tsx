@@ -40,6 +40,7 @@ import type { TBeverageTagId, TFoodTagId } from '@/domain/data/tags/types';
 import { getMapLabel } from '@/domain/places/localizedLabels';
 import { type TRecommendationSortProfile } from '@/domain/recommendations/sortProfiles';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { specialGuestPlanCatalogPort } from '@/features/catalog/guests/special/client/state/specialGuestPlanCatalogPort';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
@@ -652,6 +653,11 @@ export default memo(function GuestGroup({
 				recommendedFoodTagByKey
 			);
 			if (values !== null) {
+				trackEvent(
+					trackEvent.category.click,
+					'specialGuestPlans.resultFilter.change',
+					`foodTag:${values[0] ?? 'all'}`
+				);
 				setRecommendedRenderCount(0);
 				setSelectedRecommendedFoodTag(values[0] ?? null);
 			}
@@ -666,6 +672,11 @@ export default memo(function GuestGroup({
 				recommendedBeverageTagByKey
 			);
 			if (values !== null) {
+				trackEvent(
+					trackEvent.category.click,
+					'specialGuestPlans.resultFilter.change',
+					`beverageTag:${values[0] ?? 'all'}`
+				);
 				setRecommendedRenderCount(0);
 				setSelectedRecommendedBeverageTag(values[0] ?? null);
 			}
@@ -681,6 +692,11 @@ export default memo(function GuestGroup({
 				return;
 			}
 
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.resultFilter.change',
+				`set:${value}`
+			);
 			setRecommendedRenderCount(0);
 			setActiveRecommendedSetIndex(value);
 		},

@@ -25,7 +25,11 @@ export default function SupportActionButton({
 
 	const handlePress = useCallback(() => {
 		vibrate();
-		trackEvent(trackEvent.category.click, 'Link', eventLabel);
+		trackEvent(
+			trackEvent.category.click,
+			'donation.modal.request',
+			eventLabel
+		);
 		void requestDonationModalOpen('manual');
 	}, [eventLabel, vibrate]);
 

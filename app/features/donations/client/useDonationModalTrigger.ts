@@ -125,11 +125,10 @@ export function useDonationModalTrigger() {
 						return;
 					}
 
-					trackEvent(
+					trackEvent.withoutInteractionCount(
 						trackEvent.category.show,
-						'Popover',
-						'Donation Modal',
-						currentMilestone
+						'donation.modal.shown',
+						String(currentMilestone)
 					);
 					await waitForDonationModalCloseOrAbort(
 						ownership,

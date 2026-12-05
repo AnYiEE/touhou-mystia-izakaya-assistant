@@ -105,8 +105,8 @@ export default function DerivativeProjectsStatement() {
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Link',
-									'derivativeProjects:OriginalPost'
+									'global.link.open',
+									'derivativeProjects:originalPost'
 								);
 							}}
 							className="inline-link-underline rounded-small text-small"
@@ -152,8 +152,8 @@ export default function DerivativeProjectsStatement() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'derivativeProjects:Legal'
+								'global.link.open',
+								'derivativeProjects:legal'
 							);
 						}}
 						className="rounded-small indent-0"

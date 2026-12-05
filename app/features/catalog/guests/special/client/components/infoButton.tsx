@@ -208,8 +208,8 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 
 		trackEvent(
 			trackEvent.category.click,
-			'Info Button',
-			specialGuestCatalog.getDisplayPropsById(currentSpecialGuest, 'name')
+			'catalog.guest.info',
+			`specialGuest:${specialGuestCatalog.getDisplayPropsById(currentSpecialGuest, 'name')}`
 		);
 	}, [currentSpecialGuest, specialGuestCatalog]);
 

@@ -276,11 +276,7 @@ export function useAccountSsoGrants(
 
 	const handleRefreshSsoGrants = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account SSO Button',
-			'Refresh Grants'
-		);
+		trackEvent(trackEvent.category.click, 'account.sso.refresh');
 		void refreshAccountSsoGrantsForCurrentUser();
 	}, [refreshAccountSsoGrantsForCurrentUser, vibrate]);
 
@@ -306,12 +302,7 @@ export function useAccountSsoGrants(
 
 		const clientId = revokeTargetClientId;
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account SSO Button',
-			'Revoke Grant',
-			clientId
-		);
+		trackEvent(trackEvent.category.click, 'account.sso.revoke', clientId);
 
 		const expectedAuthContext = {
 			expectedCsrfToken: csrfToken,

@@ -13,6 +13,7 @@ import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog
 import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import { DYNAMIC_FOOD_TAG_MAP } from '@/domain/data/tags/tagFacts';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import {
@@ -117,6 +118,10 @@ export default memo<IProps>(function GlobalPreferencesSection({
 
 	const onClearPopularTrendButtonPress = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.clearPopularTrendTags'
+		);
 		globalStore.persistence.popularTrend.isNegative.set(false);
 		globalStore.selectedPopularTag.set(new Set());
 	}, [vibrate]);
@@ -158,6 +163,11 @@ export default memo<IProps>(function GlobalPreferencesSection({
 							isDisabled={dlc === 0}
 							isSelected={!isHidden}
 							onValueChange={(value) => {
+								trackEvent(
+									trackEvent.category.click,
+									'preferences.catalog.toggleDlc',
+									`${value ? 'show' : 'hide'}:${dlc}`
+								);
 								const newHiddenDlcs = new Set(hiddenDlcs);
 								if (value) {
 									newHiddenDlcs.delete(dlc);
@@ -204,9 +214,16 @@ export default memo<IProps>(function GlobalPreferencesSection({
 					<Switch
 						isSelected={isPopularTrendNegative}
 						size="sm"
-						onValueChange={
-							globalStore.persistence.popularTrend.isNegative.set
-						}
+						onValueChange={(value) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.changePopularTrendCategory',
+								value ? 'negative' : 'positive'
+							);
+							globalStore.persistence.popularTrend.isNegative.set(
+								value
+							);
+						}}
 						aria-label={t(
 							'preferences.global.popularTrend.switchAria',
 							{
@@ -239,9 +256,14 @@ export default memo<IProps>(function GlobalPreferencesSection({
 							selectedKeys={selectedPopularTag}
 							size="sm"
 							variant="flat"
-							onSelectionChange={
-								globalStore.selectedPopularTag.set
-							}
+							onSelectionChange={(selection) => {
+								trackEvent(
+									trackEvent.category.click,
+									'preferences.selectPopularTrendTag',
+									selection
+								);
+								globalStore.selectedPopularTag.set(selection);
+							}}
 							aria-label={t(
 								'preferences.global.popularTrend.selectAria'
 							)}
@@ -270,7 +292,14 @@ export default memo<IProps>(function GlobalPreferencesSection({
 				</div>
 				<SwitchItem
 					isSelected={isFamousShop}
-					onValueChange={globalStore.persistence.famousShop.set}
+					onValueChange={(value) => {
+						trackEvent(
+							trackEvent.category.click,
+							'preferences.toggleFamousShop',
+							value ? 'enabled' : 'disabled'
+						);
+						globalStore.persistence.famousShop.set(value);
+					}}
 					aria-label={t(
 						isFamousShop
 							? 'preferences.global.famousShop.disableAria'

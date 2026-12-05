@@ -227,8 +227,7 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Grant Button',
-								'Open Client',
+								'admin.sso.grant.openClient',
 								grant.client.id
 							);
 						}}
@@ -247,8 +246,7 @@ const AdminSsoGrantRow = memo<IAdminSsoGrantRowProps>(
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Grant Button',
-								'Open User',
+								'admin.sso.grant.openUser',
 								grant.user.id
 							);
 						}}
@@ -526,11 +524,7 @@ export default function AdminSsoGrantsClient({
 	]);
 
 	const handleRefresh = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Grant Button',
-			'Refresh'
-		);
+		trackEvent(trackEvent.category.click, 'admin.sso.grant.refresh');
 		refreshCurrentGrants();
 	}, [refreshCurrentGrants]);
 
@@ -549,8 +543,7 @@ export default function AdminSsoGrantsClient({
 			const key = createGrantSelectionKey(clientId, userId);
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Grant Button',
-				'Revoke Grant',
+				'admin.sso.grant.revokeGrant',
 				key
 			);
 			setRevokingKey(key);
@@ -607,9 +600,8 @@ export default function AdminSsoGrantsClient({
 		}
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Grant Button',
-			'Revoke Selected Grants',
-			keys.length
+			'admin.sso.grant.revokeSelectedGrants',
+			String(keys.length)
 		);
 
 		setIsRevokingSelected(true);
@@ -704,6 +696,11 @@ export default function AdminSsoGrantsClient({
 
 	const handleClientStatusAction = useCallback(
 		(value: TClientStatusFilter) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.sso.grant.filterClientStatus',
+				value
+			);
 			setPage(1);
 			setClientStatus(value);
 		},
@@ -711,6 +708,11 @@ export default function AdminSsoGrantsClient({
 	);
 
 	const handleUserStatusAction = useCallback((value: TUserStatusFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.grant.filterUserStatus',
+			value
+		);
 		setPage(1);
 		setUserStatus(value);
 	}, []);
@@ -837,6 +839,7 @@ export default function AdminSsoGrantsClient({
 					ariaLabel="搜索授权关系"
 					icon={faMagnifyingGlass}
 					placeholder="客户端ID、客户端名称、用户ID、用户名、昵称"
+					trackingEventId="admin.sso.grant.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
@@ -844,6 +847,7 @@ export default function AdminSsoGrantsClient({
 					activeCount={
 						[clientIdFilter, userIdFilter].filter(Boolean).length
 					}
+					trackingEventId="admin.sso.grant.openAdvancedFilters"
 					reference={
 						<AdminFilterReferencePanel
 							groups={grantFilterReferenceGroups}
@@ -945,6 +949,11 @@ export default function AdminSsoGrantsClient({
 				totalCount={grants?.total_count}
 				totalLabel="条授权"
 				totalPages={Math.max(1, grants?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.sso.grant.pageJump',
+					next: 'admin.sso.grant.pageNext',
+					previous: 'admin.sso.grant.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

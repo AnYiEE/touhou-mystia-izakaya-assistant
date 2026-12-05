@@ -9,6 +9,7 @@ import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 import { BeverageCatalog } from '@/domain/catalog/food/BeverageCatalog';
 import { FoodCatalog } from '@/domain/catalog/food/FoodCatalog';
 import { IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
+import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { CookerCatalog } from '@/domain/catalog/items/CookerCatalog';
 import type { TBeverageId } from '@/domain/data/beverages/types';
 import type { TCookerId } from '@/domain/data/cookers/types';
@@ -16,6 +17,7 @@ import type { TFoodId } from '@/domain/data/foods/types';
 import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { specialGuestPlanCatalogPort } from '@/features/catalog/guests/special/client/state/specialGuestPlanCatalogPort';
 import { trackSupportPlanDetail } from '@/features/donations/client/state/supportNudgeStore';
@@ -38,6 +40,7 @@ const beverageCatalog = BeverageCatalog.getInstance();
 const cookerCatalog = CookerCatalog.getInstance();
 const foodCatalog = FoodCatalog.getInstance();
 const ingredientCatalog = IngredientCatalog.getInstance();
+const specialGuestCatalog = SpecialGuestCatalog.getInstance();
 const RESULTS_MOTION_ANIMATE = { opacity: 1, y: 0 } as const;
 
 export default function SpecialGuestPlanResults({
@@ -198,12 +201,13 @@ export default function SpecialGuestPlanResults({
 	const handleOpenGuest = useCallback(
 		(specialGuest: TSpecialGuestId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.navigation.open',
+				`Open Customer:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+			);
 			specialGuestPlanCatalogPort.openGuest(specialGuest);
 			specialGuestPlansStore.closeDrawerForNavigation();
-			specialGuestPlansStore.trackSpecialGuestNavigation(
-				specialGuest,
-				'Open Customer'
-			);
 			pushState('/special-guests', specialGuest.toString());
 		},
 		[pushState, vibrate]
@@ -212,12 +216,13 @@ export default function SpecialGuestPlanResults({
 	const handleCreateMeal = useCallback(
 		(specialGuest: TSpecialGuestId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.navigation.open',
+				`Create Meal:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+			);
 			specialGuestPlanCatalogPort.openGuest(specialGuest);
 			specialGuestPlansStore.closeDrawerForNavigation();
-			specialGuestPlansStore.trackSpecialGuestNavigation(
-				specialGuest,
-				'Create Meal'
-			);
 			pushState('/special-guests', specialGuest.toString());
 		},
 		[pushState, vibrate]
@@ -255,6 +260,12 @@ export default function SpecialGuestPlanResults({
 					: null;
 
 			vibrate();
+			const wasExpanded = expandedSpecialGuests.has(specialGuest);
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.group.toggle',
+				`${wasExpanded ? 'collapse' : 'expand'}:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+			);
 			specialGuestPlansStore.toggleSpecialGuestExpanded(specialGuest);
 
 			if (scrollTargetTop !== null) {

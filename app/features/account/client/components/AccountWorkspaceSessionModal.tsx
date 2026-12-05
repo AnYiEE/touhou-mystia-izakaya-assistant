@@ -24,6 +24,7 @@ import {
 	workspaceStore,
 } from '@/features/account/client/workspace/workspaceStore';
 import { workspaceUiStore } from '@/features/account/client/workspace/workspaceUiStore';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { CoordinatedModal } from '@/features/overlays/client';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -60,6 +61,11 @@ export default function AccountWorkspaceSessionModal({
 		if (isSubmitting || blocker === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.exitAndReset',
+			blocker
+		);
 		setIsSubmitting(true);
 		setMessage(null);
 		const expected = captureAccountWorkspace();
@@ -70,11 +76,23 @@ export default function AccountWorkspaceSessionModal({
 		void operation
 			.then((result) => {
 				if (result !== 'guest') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.workspace.sessionLogoutFailed',
+						typeof result === 'string'
+							? result
+							: `${result.status}:${result.message}`
+					);
 					setIsConfirmOpen(false);
 					setMessage(t('account.client.logoutFailed'));
 				}
 			})
 			.catch(() => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.workspace.sessionLogoutFailed',
+					'exception'
+				);
 				setIsConfirmOpen(false);
 				setMessage(t('account.client.logoutFailed'));
 			})
@@ -83,9 +101,32 @@ export default function AccountWorkspaceSessionModal({
 			});
 	}, [blocker, isSubmitting, t]);
 
+	const handleRelogin = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.workspace.relogin');
+		setMessage(null);
+		setView('relogin');
+	}, []);
+
+	const handleBack = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.workspace.back');
+		setMessage(null);
+		setView('choice');
+	}, []);
+
 	const isOpen =
 		blocker !== null && !isReady && phase !== 'password-required';
 	const isMismatch = blocker === 'account-mismatch';
+
+	useEffect(() => {
+		if (isOpen) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'account.workspace.sessionModalShown',
+				isMismatch ? 'mismatch' : 'session'
+			);
+		}
+	}, [isMismatch, isOpen]);
+
 	const title = isMismatch
 		? t('account.workspace.session.mismatchTitle')
 		: t('account.workspace.session.sessionTitle');
@@ -157,10 +198,7 @@ export default function AccountWorkspaceSessionModal({
 									/>
 								}
 								variant="flat"
-								onPress={() => {
-									setMessage(null);
-									setView('relogin');
-								}}
+								onPress={handleRelogin}
 							>
 								{reloginLabel}
 							</Button>
@@ -187,10 +225,7 @@ export default function AccountWorkspaceSessionModal({
 								}
 								size="sm"
 								variant="light"
-								onPress={() => {
-									setMessage(null);
-									setView('choice');
-								}}
+								onPress={handleBack}
 							>
 								{t('account.workspace.session.back')}
 							</Button>
@@ -209,6 +244,15 @@ export default function AccountWorkspaceSessionModal({
 export function AccountWorkspaceLegalRequiredModal() {
 	const blocker = workspaceStore.blocker.use();
 	const isOpen = workspaceUiStore.isLegalRequiredOpen.use();
+
+	useEffect(() => {
+		if (isOpen) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'account.legalRequiredShown'
+			);
+		}
+	}, [isOpen]);
 
 	useEffect(() => {
 		if (blocker === null) {

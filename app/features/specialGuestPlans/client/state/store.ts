@@ -15,6 +15,7 @@ export const specialGuestPlansStore = {
 	deletePlan: specialGuestPersistenceStore.deletePlan,
 	openDrawer: specialGuestPersistenceStore.openDrawer,
 	renamePlan: specialGuestPersistenceStore.renamePlan,
+	replaceAllPlans: specialGuestPersistenceStore.replaceAllPlans,
 	setActivePlan: specialGuestPersistenceStore.setActivePlan,
 	setExcludes: specialGuestPersistenceStore.setExcludes,
 	setGuestSort: specialGuestPersistenceStore.setGuestSort,
@@ -27,6 +28,4 @@ export const specialGuestPlansStore = {
 		specialGuestPersistenceStore.toggleControlsCollapsed,
 	toggleSpecialGuestExpanded:
 		specialGuestPersistenceStore.toggleSpecialGuestExpanded,
-	trackSpecialGuestNavigation:
-		specialGuestPersistenceStore.trackSpecialGuestNavigation,
 };

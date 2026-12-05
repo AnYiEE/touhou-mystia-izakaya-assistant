@@ -9,6 +9,8 @@ import FontAwesomeIconButton, {
 } from '@/design/ui/components/fontAwesomeIconButton';
 import Tooltip from '@/design/ui/components/tooltip';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
+import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { catalogSharedMessages } from '@/features/catalog/shared/client/messages';
 import {
 	type IPinyinSortConfig,
@@ -37,11 +39,18 @@ export default memo<IProps>(function SidePinyinSortIconButton({
 }) {
 	const { t } = useI18n(catalogSharedMessages);
 	const vibrate = useVibrate();
+	const { pathname } = usePathname();
 
 	const handlePress = useCallback(() => {
+		const nextState = getNextPinyinSortState(pinyinSortState);
 		vibrate();
-		setPinyinSortState(getNextPinyinSortState(pinyinSortState));
-	}, [pinyinSortState, setPinyinSortState, vibrate]);
+		trackEvent(
+			trackEvent.category.click,
+			'catalog.sort.change',
+			`${pathname}:${nextState}`
+		);
+		setPinyinSortState(nextState);
+	}, [pathname, pinyinSortState, setPinyinSortState, vibrate]);
 
 	const label = t(
 		pinyinSortState === PINYIN_SORT_STATE_MAP.none

@@ -7,7 +7,6 @@ import {
 	type IAccountWorkspaceSnapshot,
 	type TAccountWorkspaceBlocker,
 	type TAccountWorkspaceOwner,
-	type TAccountWorkspacePhase,
 	type TAccountWorkspaceReadinessError,
 	type TAccountWorkspaceTransitionStatus,
 	type TInitialAccountWorkspaceAuth,
@@ -38,15 +37,6 @@ export const workspaceStore = store(initialRuntimeState).actions(
 		setError(error: TAccountWorkspaceReadinessError) {
 			currentStore.error.set(error);
 		},
-		setOwner(owner: TAccountWorkspaceOwner | null) {
-			currentStore.owner.set(owner);
-		},
-		setPhase(phase: TAccountWorkspacePhase) {
-			currentStore.phase.set(phase);
-			if (phase !== 'ready') {
-				currentStore.isReady.set(false);
-			}
-		},
 		setSnapshot({
 			isReady,
 			snapshot,
@@ -66,13 +56,6 @@ export const workspaceStore = store(initialRuntimeState).actions(
 				phase: snapshot.phase,
 				transitionStatus,
 			});
-		},
-		setTransitionStatus(status: TAccountWorkspaceTransitionStatus) {
-			currentStore.transitionStatus.set(status);
-			if (status !== 'none') {
-				currentStore.isReady.set(false);
-				currentStore.phase.set('transitioning');
-			}
 		},
 	})
 );

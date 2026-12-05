@@ -121,6 +121,13 @@ const AdminNavigationLink = memo<IAdminNavigationLinkProps>(
 				)}
 				color="foreground"
 				href={item.href}
+				onPress={() => {
+					trackEvent(
+						trackEvent.category.click,
+						'admin.navigation.open',
+						item.id
+					);
+				}}
 				{...(isCollapsed ? { 'aria-label': item.label } : {})}
 			>
 				<FontAwesomeIcon icon={item.icon} className="w-3.5 shrink-0" />
@@ -194,6 +201,11 @@ const AdminNavigationContent = memo<IAdminNavigationContentProps>(
 											'aria-expanded': isOpen,
 										})}
 								onPress={() => {
+									trackEvent(
+										trackEvent.category.click,
+										'admin.navigation.toggleGroup',
+										`${isOpen ? 'closed' : 'open'}:${group.id}`
+									);
 									if (isCollapsed) {
 										setOpenGroupIds((current) => {
 											if (current.has(group.id)) {
@@ -302,11 +314,7 @@ const AdminNavigationSession = memo<IAdminNavigationSessionProps>(
 			}
 
 			setOpenAction(null);
-			trackEvent(
-				trackEvent.category.click,
-				'Admin Auth Button',
-				'Logout'
-			);
+			trackEvent(trackEvent.category.click, 'admin.auth.logout');
 			setIsLoggingOut(true);
 			setMessage(null);
 
@@ -442,6 +450,13 @@ export const AdminSidebarNavigation = memo<IAdminSidebarNavigationProps>(
 									)}
 									color="foreground"
 									href="/admin"
+									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'admin.navigation.dashboard',
+											'collapsed'
+										);
+									}}
 								>
 									<FontAwesomeIcon
 										icon={faHouse}
@@ -462,6 +477,13 @@ export const AdminSidebarNavigation = memo<IAdminSidebarNavigationProps>(
 									)}
 									color="foreground"
 									href="/admin"
+									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'admin.navigation.dashboard',
+											'expanded'
+										);
+									}}
 								>
 									<FontAwesomeIcon
 										icon={faHouse}
@@ -479,7 +501,14 @@ export const AdminSidebarNavigation = memo<IAdminSidebarNavigationProps>(
 								}
 								size="sm"
 								variant="light"
-								onPress={onToggle}
+								onPress={() => {
+									trackEvent(
+										trackEvent.category.click,
+										'admin.navigation.toggleSidebar',
+										isCollapsed ? 'expand' : 'collapse'
+									);
+									onToggle();
+								}}
 							>
 								<FontAwesomeIcon
 									icon={
@@ -555,6 +584,13 @@ export const AdminMobileNavigation = memo<IAdminMobileNavigationProps>(
 						)}
 						color="foreground"
 						href="/admin"
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'admin.navigation.dashboard',
+								'mobile'
+							);
+						}}
 					>
 						<FontAwesomeIcon icon={faHouse} className="w-3.5" />
 					</AdminLink>
@@ -577,6 +613,11 @@ export const AdminMobileNavigation = memo<IAdminMobileNavigationProps>(
 						}
 						variant="flat"
 						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'admin.navigation.toggleMobile',
+								isOpen ? 'close' : 'open'
+							);
 							setIsOpen((current) => !current);
 						}}
 					>

@@ -69,6 +69,7 @@ import {
 	ADMIN_MESSAGE_MAP,
 	ADMIN_STATUS_LABEL_MAP,
 } from '@/features/admin/copy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import type { IAdminAnnouncementsInitialData } from '@/features/announcements/admin/contracts';
 import {
 	ADMIN_ANNOUNCEMENT_MESSAGE_MAP,
@@ -117,6 +118,13 @@ const AdminAnnouncementRow = memo<IAdminAnnouncementRowProps>(
 							announcement.id
 						)}`}
 						id={announcement.id}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'admin.announcement.edit',
+								announcement.id
+							);
+						}}
 						title={announcement.title}
 					/>
 				</AdminTableCell>
@@ -159,6 +167,13 @@ const AdminAnnouncementRow = memo<IAdminAnnouncementRowProps>(
 							href={`/admin/announcements/${encodeURIComponent(
 								announcement.id
 							)}`}
+							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.announcement.editAnnouncement',
+									announcement.id
+								);
+							}}
 						>
 							编辑
 						</AdminTableActionLink>
@@ -309,6 +324,11 @@ export default function AdminAnnouncementsClient({
 
 	const handleStatusFilterAction = useCallback(
 		(value: TAnnouncementComputedStatus | '') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.announcement.filterStatus',
+				value
+			);
 			setPage(1);
 			setStatusFilter(value);
 		},
@@ -317,6 +337,11 @@ export default function AdminAnnouncementsClient({
 
 	const handleLevelFilterAction = useCallback(
 		(value: TAnnouncementLevel | '') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.announcement.filterLevel',
+				value
+			);
 			setPage(1);
 			setLevelFilter(value);
 		},
@@ -325,6 +350,11 @@ export default function AdminAnnouncementsClient({
 
 	const handleAudienceFilterAction = useCallback(
 		(value: TAnnouncementAudience | '') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.announcement.filterAudience',
+				value
+			);
 			setPage(1);
 			setAudienceFilter(value);
 		},
@@ -332,6 +362,7 @@ export default function AdminAnnouncementsClient({
 	);
 
 	const handleRefreshPress = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'admin.announcement.refresh');
 		const nextQuery = queryInput;
 
 		skipNextAutoRefreshRef.current = nextQuery !== query || page !== 1;
@@ -476,6 +507,12 @@ export default function AdminAnnouncementsClient({
 						color="primary"
 						href="/admin/announcements/new"
 						icon={faPlus}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'admin.announcement.openCreate'
+							);
+						}}
 					>
 						新建
 					</AdminHeaderActionLink>
@@ -516,6 +553,7 @@ export default function AdminAnnouncementsClient({
 					ariaLabel="搜索通知标题或ID"
 					icon={faSearch}
 					placeholder="搜索通知标题或ID"
+					trackingEventId="admin.announcement.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
@@ -523,6 +561,11 @@ export default function AdminAnnouncementsClient({
 					className="shrink-0 whitespace-nowrap"
 					isSelected={includeArchived}
 					onValueChange={(value) => {
+						trackEvent(
+							trackEvent.category.click,
+							'admin.announcement.toggleArchived',
+							value ? 'include' : 'exclude'
+						);
 						setPage(1);
 						setIncludeArchived(value);
 					}}
@@ -602,6 +645,11 @@ export default function AdminAnnouncementsClient({
 				totalCount={filteredCount ?? totalCount ?? undefined}
 				totalLabel="条通知"
 				totalPages={totalPages}
+				trackingEventIds={{
+					jump: 'admin.announcement.pageJump',
+					next: 'admin.announcement.pageNext',
+					previous: 'admin.announcement.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

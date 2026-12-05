@@ -35,9 +35,9 @@ import { DAY_MAP_EXTRA_FACTS } from '@/domain/data/maps/dayMapExtraFacts';
 import type { TDayMapLabel } from '@/domain/data/maps/types';
 import { ALL_MAP_LABELS } from '@/domain/data/places/placeFacts';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import { mapsMessages } from '@/features/maps/client/messages';
-import { trackMapEvent } from '@/features/maps/client/model/analytics';
 import { getDayMapPreviewUrl } from '@/features/maps/client/model/assets';
 import {
 	DAY_MAP_LAYERS,
@@ -365,9 +365,10 @@ const MapPanel = memo(function MapPanel({
 
 	const handleToggleExpanded = useCallback(
 		(layer: TDayMapLayer) => {
-			trackMapEvent(
-				'Map Layer Button',
-				`${collapsedLayers.has(layer) ? 'Expand' : 'Collapse'} Group:${layer}`
+			trackEvent(
+				trackEvent.category.click,
+				'map.layerGroup.toggle',
+				`${collapsedLayers.has(layer) ? 'expand' : 'collapse'}:${layer}`
 			);
 			mapViewStore.toggleLayerGroup(layer);
 		},

@@ -104,7 +104,7 @@ export default memo<IProps>(function ClothesCatalog({ data }) {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Clothes Card',
+								'catalog.clothesCard.open',
 								name
 							);
 						}}

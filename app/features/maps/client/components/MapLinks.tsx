@@ -29,12 +29,12 @@ import type {
 	TMerchantReference,
 } from '@/domain/data/places/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { useParams } from '@/features/appShell/client/navigation/useParams';
 import { rememberOpenedItemPopover } from '@/features/catalog/shared/client/hooks/useOpenedItemPopover';
 import { trackSupportMapDetail } from '@/features/donations/client/state/supportNudgeStore';
 import { ITEM_PREVIEW_PARAM_NAME } from '@/features/itemSharing/contracts';
 import { mapsMessages } from '@/features/maps/client/messages';
-import { trackMapEvent } from '@/features/maps/client/model/analytics';
 import { findDayMapMerchantEntityId } from '@/features/maps/client/model/dayMapEntities';
 import { prepareMapsNavigation } from '@/features/maps/client/model/mapsHistory';
 import { useDayMapVisibility } from '@/features/maps/client/model/useDayMapVisibility';
@@ -84,7 +84,11 @@ const MapIconLink = memo(function MapIconLink({
 	const text = t('maps.link.viewOnMap');
 	const href = getMapsPageHref(map, entityId);
 	const handlePress = useCallback(() => {
-		trackMapEvent('Map Link Button', trackName);
+		trackEvent(
+			trackEvent.category.click,
+			'map.link.open',
+			`map:${trackName}`
+		);
 		trackSupportMapDetail(map, entityId);
 		onLeave(itemId);
 		prepareMapsNavigation(href);

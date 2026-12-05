@@ -16,6 +16,7 @@ import type { TIngredientId } from '@/domain/data/ingredients/types';
 import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 import { getMealCookerSeries } from '@/domain/meals/getMealCookerSeries';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import CurrentMealIngredientsList from '@/features/catalog/guests/shared/client/components/currentMealIngredientsList';
 import {
 	Plus,
@@ -73,6 +74,8 @@ function ResultCard() {
 	const beverageCatalog = specialGuestStore.instances.beverage.get();
 	const cookerCatalog = specialGuestStore.instances.cooker.get();
 	const foodCatalog = specialGuestStore.instances.recipe.get();
+	const ingredientCatalog = specialGuestStore.instances.ingredient.get();
+	const specialGuestCatalog = specialGuestStore.instances.guest.get();
 	const currentBeverageName =
 		currentBeverage === null
 			? null
@@ -88,6 +91,24 @@ function ResultCard() {
 		currentRecipeOwner?.recipe.ingredients ?? EMPTY_INGREDIENT_IDS;
 	const extraIngredients =
 		currentMealFood?.extraIngredients ?? EMPTY_INGREDIENT_IDS;
+	const currentSaveTrackLabel = useMemo(
+		() =>
+			[
+				currentRecipeOwner?.food.name,
+				currentBeverageName,
+				...extraIngredients.map((ingredient) =>
+					ingredientCatalog.getDisplayPropsById(ingredient, 'name')
+				),
+			]
+				.filter((part) => part !== null && part !== undefined)
+				.join(' - '),
+		[
+			currentBeverageName,
+			currentRecipeOwner,
+			extraIngredients,
+			ingredientCatalog,
+		]
+	);
 
 	const isSaveButtonDisabled =
 		currentSpecialGuest === null ||
@@ -104,23 +125,46 @@ function ResultCard() {
 			return;
 		}
 		vibrate();
+		const isSelected = specialGuestStore.shared.guest.hasMystiaCooker.get();
+		const currentGuest = specialGuestStore.shared.guest.id.get();
+		trackEvent(
+			isSelected
+				? trackEvent.category.unselect
+				: trackEvent.category.select,
+			isSelected
+				? 'catalog.mystiaCooker.unselect'
+				: 'catalog.mystiaCooker.select',
+			currentGuest === null
+				? null
+				: specialGuestCatalog.getPropsById(currentGuest, 'name')
+		);
 		specialGuestStore.toggleMystiaCooker();
-	}, [isDarkMatter, vibrate]);
+	}, [isDarkMatter, specialGuestCatalog, vibrate]);
 
 	const handleRemoveIngredient = useCallback(
 		(ingredient: TIngredientId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.unselect,
+				'catalog.ingredient.unselect',
+				`specialGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+			);
 			specialGuestStore.removeMealIngredient(ingredient);
 		},
-		[vibrate]
+		[ingredientCatalog, vibrate]
 	);
 
 	const [isSaveGateOpen, setIsSaveGateOpen] = useState(false);
 
 	const executeSave = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'catalog.meal.save',
+			`specialGuest:${currentSaveTrackLabel}`
+		);
 		specialGuestStore.saveMealResult();
-	}, [vibrate]);
+	}, [currentSaveTrackLabel, vibrate]);
 
 	const handleSaveButtonPress = useCallback(() => {
 		if (isSaveButtonDisabled) {

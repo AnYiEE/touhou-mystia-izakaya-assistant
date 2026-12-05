@@ -209,8 +209,7 @@ export default function AdminUserDetailClient({
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Admin Audit Button',
-									'Open User Audit',
+									'admin.audit.openUserAudit',
 									userId
 								);
 							}}

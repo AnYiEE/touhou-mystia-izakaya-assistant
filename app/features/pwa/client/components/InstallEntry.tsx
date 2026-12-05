@@ -48,10 +48,9 @@ export default function InstallEntry() {
 		}
 
 		hasTrackedShownRef.current = true;
-		trackEvent(
+		trackEvent.withoutInteractionCount(
 			trackEvent.category.show,
-			'Banner',
-			'PWA Install Entry',
+			'pwa.install.entryShown',
 			mode
 		);
 	}, [isHidden, mode, ready]);
@@ -72,12 +71,7 @@ export default function InstallEntry() {
 
 		vibrate();
 		pwaInstallStore.markNudgeEngaged();
-		trackEvent(
-			trackEvent.category.click,
-			'PWA Install Button',
-			'PWA Install Entry',
-			mode
-		);
+		trackEvent(trackEvent.category.click, 'pwa.install.entryClick', mode);
 
 		const outcome = pwaInstallStore.attemptPrompt();
 		if (outcome === null) {
@@ -86,11 +80,10 @@ export default function InstallEntry() {
 		}
 
 		void outcome.then((result) => {
-			trackEvent(
-				trackEvent.category.click,
-				'PWA Install Button',
-				'PWA Install Prompt Result',
-				result
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.result,
+				'pwa.install.promptResult',
+				`entry:${result}`
 			);
 			if (result !== 'timeout') {
 				return;

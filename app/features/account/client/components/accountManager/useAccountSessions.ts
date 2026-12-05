@@ -244,11 +244,7 @@ export function useAccountSessions(
 
 	const handleRefreshSessions = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Refresh Sessions'
-		);
+		trackEvent(trackEvent.category.click, 'account.session.refresh');
 		void refreshAccountSessionsForCurrentUser();
 	}, [refreshAccountSessionsForCurrentUser, vibrate]);
 
@@ -274,11 +270,7 @@ export function useAccountSessions(
 
 		const sessionId = revokeTargetSessionId;
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Revoke Session'
-		);
+		trackEvent(trackEvent.category.click, 'account.session.revoke');
 
 		const expectedAuthContext = {
 			expectedCsrfToken: csrfToken,

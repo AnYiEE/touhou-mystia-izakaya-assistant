@@ -32,6 +32,7 @@ import { MERCHANT_STOCK_FACTS } from '@/domain/data/places/merchantStockFacts';
 import { DYNAMIC_FOOD_TAG_MAP } from '@/domain/data/tags/tagFacts';
 import { getCollaborationLabel } from '@/domain/labels/localizedCollaborationLabels';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	APP_SHELL_NAV_LABEL_KEYS,
 	appShellMessages,
@@ -49,10 +50,6 @@ import {
 import { catalogSharedMessages } from '@/features/catalog/shared/client/messages';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
 import { mapsMessages } from '@/features/maps/client/messages';
-import {
-	getMapEntityTrackName,
-	trackMapEvent,
-} from '@/features/maps/client/model/analytics';
 import {
 	type TMapCatalogItem,
 	getCollaborationRewardGroups,
@@ -474,9 +471,10 @@ const InteractionDetail = memo<
 					size="sm"
 					variant="flat"
 					onPress={() => {
-						trackMapEvent(
-							'Map Entity Button',
-							`View Catalog Page:${kind}`
+						trackEvent(
+							trackEvent.category.click,
+							'map.entity.viewCatalog',
+							kind
 						);
 					}}
 				>
@@ -591,7 +589,7 @@ const SpecialGuestDetail = memo(function SpecialGuestDetail({
 	guest: TSpecialGuestId;
 }) {
 	const handleViewGuest = useCallback(() => {
-		trackMapEvent('Map Entity Button', `View Guest:${guest}`);
+		trackEvent(trackEvent.category.click, 'map.entity.viewGuest', guest);
 	}, [guest]);
 
 	const localizationRevision = useCatalogLocalizationRevision();
@@ -828,9 +826,10 @@ const CharacterDetail = memo(function CharacterDetail({
 									/>
 								}
 								onPress={() => {
-									trackMapEvent(
-										'Map Entity Button',
-										`Spot ${index + 1}:${getMapEntityTrackName(map, id)}`
+									trackEvent(
+										trackEvent.category.click,
+										'map.entity.focusSpot',
+										`${index + 1}:${map}/${id}`
 									);
 									onFocusPoint(spot);
 								}}
@@ -1119,9 +1118,10 @@ export default memo<IProps>(function MapDetailCard({
 	const name = getName(entity);
 
 	const handleLocate = useCallback(() => {
-		trackMapEvent(
-			'Map Entity Button',
-			`Locate:${getMapEntityTrackName(map, entity.id)}`
+		trackEvent(
+			trackEvent.category.click,
+			'map.entity.locate',
+			`${map}/${entity.id}`
 		);
 		onFocusPoint(entity.position);
 	}, [entity.id, entity.position, map, onFocusPoint]);

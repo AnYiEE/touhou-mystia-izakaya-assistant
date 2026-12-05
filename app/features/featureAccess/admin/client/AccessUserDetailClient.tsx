@@ -44,6 +44,7 @@ import {
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { updateAdminFeatureAccessUser } from '@/features/featureAccess/admin/client/api';
 import {
 	FEATURE_ACCESS_ADMIN_MESSAGE_MAP,
@@ -155,6 +156,11 @@ export function AccessUserDetailClient({
 			if (isSaving) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.toggleUserGroup',
+				groupId
+			);
 			setMessage(null);
 			setGroupIds((current) => {
 				const next = new Set(current);
@@ -174,6 +180,11 @@ export function AccessUserDetailClient({
 			if (isSaving) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.changeUserModuleOverride',
+				`${moduleKey}:${value}`
+			);
 			setMessage(null);
 			setOverrides((current) => ({ ...current, [moduleKey]: value }));
 		},
@@ -184,6 +195,11 @@ export function AccessUserDetailClient({
 		if (isSaving || !isDirty || !isEditable) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.access.saveUserAccess',
+			data.user.id
+		);
 		const moduleOverrides = Object.fromEntries(
 			modules.modules.flatMap(({ key }) => {
 				const effect = overrides[key] ?? 'inherit';

@@ -15,7 +15,9 @@ import {
 	type PropsWithChildren,
 	memo,
 	useCallback,
+	useEffect,
 	useMemo,
+	useRef,
 } from 'react';
 
 import Button, { type IButtonProps } from '@/design/ui/components/button';
@@ -31,6 +33,8 @@ import Popover, {
 } from '@/design/ui/components/popover';
 
 import { ADMIN_COMPACT_CONTROL_CLASS_NAME } from '@/features/admin/client/components/forms';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
+import type { TClickEventId } from '@/features/analytics/eventIds';
 
 export const ADMIN_LIST_DEBOUNCE_MS = 300;
 const ADMIN_SEARCH_INPUT_CLASS_NAMES = {
@@ -55,6 +59,7 @@ interface IAdminSearchInputProps {
 	icon: FontAwesomeIconProps['icon'];
 	onValueChange: (value: string) => void;
 	placeholder: string;
+	trackingEventId: TClickEventId;
 	value: string;
 }
 
@@ -65,8 +70,43 @@ export const AdminSearchInput = memo<IAdminSearchInputProps>(
 		icon,
 		onValueChange,
 		placeholder,
+		trackingEventId,
 		value,
 	}) {
+		const hasUserEditedRef = useRef(false);
+		const trackedValueRef = useRef(value);
+		const handleValueChange = useCallback(
+			(nextValue: string) => {
+				hasUserEditedRef.current = true;
+				onValueChange(nextValue);
+			},
+			[onValueChange]
+		);
+
+		useEffect(() => {
+			if (
+				!hasUserEditedRef.current ||
+				value === trackedValueRef.current
+			) {
+				return;
+			}
+
+			const timeoutId = setTimeout(() => {
+				hasUserEditedRef.current = false;
+				trackedValueRef.current = value;
+				const query = value.trim();
+				trackEvent(
+					trackEvent.category.click,
+					trackingEventId,
+					query === '' ? 'clear' : query
+				);
+			}, ADMIN_LIST_DEBOUNCE_MS);
+
+			return () => {
+				clearTimeout(timeoutId);
+			};
+		}, [trackingEventId, value]);
+
 		return (
 			<Input
 				aria-label={ariaLabel}
@@ -78,7 +118,7 @@ export const AdminSearchInput = memo<IAdminSearchInputProps>(
 				placeholder={placeholder}
 				startContent={<AdminInputIcon icon={icon} />}
 				value={value}
-				onValueChange={onValueChange}
+				onValueChange={handleValueChange}
 			/>
 		);
 	}
@@ -128,6 +168,7 @@ interface IAdminAdvancedFilterPopoverProps {
 	children: ReactNodeWithoutBoolean;
 	label?: ReactNodeWithoutBoolean;
 	reference?: ReactNodeWithoutBoolean;
+	trackingEventId: TClickEventId;
 }
 
 export const AdminAdvancedFilterPopover =
@@ -136,11 +177,28 @@ export const AdminAdvancedFilterPopover =
 		children,
 		label = '更多筛选',
 		reference,
+		trackingEventId,
 	}) {
 		const hasActiveFilter = activeCount > 0;
+		const handleOpenChange = useCallback(
+			(isOpen: boolean) => {
+				if (isOpen) {
+					trackEvent(
+						trackEvent.category.click,
+						trackingEventId,
+						String(activeCount)
+					);
+				}
+			},
+			[activeCount, trackingEventId]
+		);
 
 		return (
-			<Popover placement="bottom-start" showArrow>
+			<Popover
+				placement="bottom-start"
+				showArrow
+				onOpenChange={handleOpenChange}
+			>
 				<PopoverTrigger>
 					<Button
 						className="h-10 min-h-10 w-full shrink-0 gap-2 px-4 md:w-auto md:min-w-32 md:flex-none"

@@ -21,9 +21,8 @@ export function useViewInNewWindow() {
 		) => {
 			trackEvent(
 				trackEvent.category.click,
-				'OpenWindow Button',
-				path,
-				name
+				'catalog.item.openWindow',
+				`${path}:${name}`
 			);
 			windowObjectRef.current?.close();
 			windowObjectRef.current = null;

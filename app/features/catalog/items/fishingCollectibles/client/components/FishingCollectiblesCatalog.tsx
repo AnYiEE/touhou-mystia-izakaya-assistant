@@ -42,7 +42,7 @@ export default memo<IProps>(function FishingCollectiblesCatalog({ data }) {
 		<CollectibleCatalog
 			data={data}
 			target="trophy"
-			trackingLabel="Fishing Collectible Card"
+			trackingEventId="catalog.fishingCollectibleCard.open"
 			summaryDetails={renderSummaryDetails}
 		/>
 	);

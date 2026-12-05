@@ -6,7 +6,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Autocomplete, AutocompleteItem } from '@heroui/autocomplete';
 import { Select, SelectItem } from '@heroui/select';
-import { type SortDescriptor } from '@heroui/table';
+import { type Selection, type SortDescriptor } from '@heroui/table';
 import { cn } from '@heroui/theme';
 import { memo, useCallback, useMemo } from 'react';
 
@@ -34,6 +34,7 @@ import { getCookerTypeLabel } from '@/domain/catalog/localizedCategoryLabels';
 import { DYNAMIC_FOOD_TAG_MAP } from '@/domain/data/tags/tagFacts';
 import type { TFoodTagId } from '@/domain/data/tags/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
 import FoodTableActionButton from '@/features/catalog/guests/shared/client/components/foodTableActionButton';
 import FoodTableShell from '@/features/catalog/guests/shared/client/components/foodTableShell';
@@ -51,6 +52,7 @@ import { NORMAL_GUEST_TAG_STYLE } from '@/features/catalog/presentation/tagStyle
 import Price from '@/features/catalog/shared/client/components/Price';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import Tags from '@/features/catalog/shared/client/components/Tags';
+import { useTrackedSearchChange } from '@/features/catalog/shared/client/hooks/useTrackedSearchChange';
 import {
 	compareFoodTagLabels,
 	getFoodTagLabel,
@@ -116,6 +118,14 @@ function FoodTabContent() {
 	const availableFoodTags = normalGuestStore.availableFoodTags.use();
 
 	const searchValue = normalGuestStore.shared.recipe.searchValue.use();
+	const handleSearchValueChange = useTrackedSearchChange(
+		'catalog.search.food',
+		(value) => {
+			vibrate(!value);
+			normalGuestStore.onFoodTableSearchValueChange(value);
+		},
+		searchValue
+	);
 
 	const tableCurrentPage = normalGuestStore.shared.recipe.table.page.use();
 	const tableRowsPerPage = normalGuestStore.shared.recipe.table.rows.use();
@@ -447,10 +457,12 @@ function FoodTabContent() {
 							ingredients={ingredients}
 							onSelect={() => {
 								vibrate();
-								normalGuestStore.onFoodTableAction(
-									food,
-									recipeId
+								trackEvent(
+									trackEvent.category.select,
+									'catalog.recipe.select',
+									`normalGuest:${name}`
 								);
+								normalGuestStore.onFoodTableAction(recipeId);
 							}}
 						/>
 					);
@@ -501,12 +513,7 @@ function FoodTabContent() {
 								/>
 							}
 							variant="flat"
-							onInputChange={(value) => {
-								vibrate(!value);
-								normalGuestStore.onFoodTableSearchValueChange(
-									value
-								);
-							}}
+							onInputChange={handleSearchValueChange}
 							aria-label={t('guests.foodSearch.nameAria')}
 							title={t('guests.foodSearch.nameAria')}
 							popoverProps={{
@@ -554,9 +561,16 @@ function FoodTabContent() {
 							size="sm"
 							startContent={<FontAwesomeIcon icon={faTags} />}
 							variant="flat"
-							onSelectionChange={
-								normalGuestStore.onFoodTableSelectedPositiveTagsChange
-							}
+							onSelectionChange={(selection) => {
+								trackEvent(
+									trackEvent.category.click,
+									'catalog.filter.foodTags',
+									`normalGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+								);
+								normalGuestStore.onFoodTableSelectedPositiveTagsChange(
+									selection
+								);
+							}}
 							aria-label={t('guests.foodSearch.tagAria')}
 							title={t('guests.foodSearch.tagAria')}
 							popoverProps={{
@@ -619,9 +633,16 @@ function FoodTabContent() {
 								selectedKeys={selectedCookerTypes}
 								selectionMode="multiple"
 								variant="flat"
-								onSelectionChange={
-									normalGuestStore.onFoodTableSelectedCookerTypesChange
-								}
+								onSelectionChange={(selection) => {
+									trackEvent(
+										trackEvent.category.click,
+										'catalog.filter.foodCookerTypes',
+										`normalGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+									);
+									normalGuestStore.onFoodTableSelectedCookerTypesChange(
+										selection
+									);
+								}}
 								aria-label={t('guests.foodSearch.cookerAria')}
 								itemClasses={TABLE_DROPDOWN_ITEM_CLASSES}
 							>
@@ -674,9 +695,16 @@ function FoodTabContent() {
 									selectedKeys={selectedAvailabilityDlcs}
 									selectionMode="multiple"
 									variant="flat"
-									onSelectionChange={
-										normalGuestStore.onFoodTableSelectedAvailabilityDlcsChange
-									}
+									onSelectionChange={(selection) => {
+										trackEvent(
+											trackEvent.category.click,
+											'catalog.filter.foodDlc',
+											`normalGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+										);
+										normalGuestStore.onFoodTableSelectedAvailabilityDlcsChange(
+											selection
+										);
+									}}
 									aria-label={t(
 										'guests.foodSearch.acquirableAria'
 									)}
@@ -721,9 +749,16 @@ function FoodTabContent() {
 								selectedKeys={tableVisibleColumns}
 								selectionMode="multiple"
 								variant="flat"
-								onSelectionChange={
-									globalStore.foodTableColumns.set
-								}
+								onSelectionChange={(selection) => {
+									trackEvent(
+										trackEvent.category.click,
+										'catalog.table.changeFoodColumns',
+										`normalGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+									);
+									globalStore.onFoodTableColumnsChange(
+										selection
+									);
+								}}
 								aria-label={t('guests.table.columnsAria')}
 								itemClasses={TABLE_DROPDOWN_ITEM_CLASSES}
 							>
@@ -754,9 +789,14 @@ function FoodTabContent() {
 							selectedKeys={tableRowsPerPage}
 							size="sm"
 							variant="flat"
-							onSelectionChange={
-								globalStore.onTableRowsPerPageChange
-							}
+							onSelectionChange={(selection: Selection) => {
+								trackEvent(
+									trackEvent.category.click,
+									'catalog.table.changeRows',
+									`normalGuest:food:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+								);
+								globalStore.onTableRowsPerPageChange(selection);
+							}}
 							aria-label={t('guests.table.rowsAria')}
 							title={t('guests.table.rowsAria')}
 							popoverProps={{
@@ -799,6 +839,7 @@ function FoodTabContent() {
 			isEnglish,
 			isHighAppearance,
 			isReducedMotion,
+			handleSearchValueChange,
 			selectMotionProps,
 			searchValue,
 			selectedAvailabilityDlcs,
@@ -809,12 +850,16 @@ function FoodTabContent() {
 			tableRowsPerPage,
 			tableSelectableRows,
 			tableVisibleColumns,
-			vibrate,
 		]
 	);
 	const handleTablePageChange = useCallback(
 		(page: number) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.table.changeFoodPage',
+				`normalGuest:${page}`
+			);
 			normalGuestStore.onFoodTablePageChange(page);
 		},
 		[vibrate]
@@ -822,6 +867,11 @@ function FoodTabContent() {
 	const handleTableSortChange = useCallback(
 		(config: SortDescriptor) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.table.sortFood',
+				`normalGuest:${JSON.stringify(config)}`
+			);
 			normalGuestStore.onFoodTableSortChange(
 				config as ITableSortDescriptor<TFoodTableSortKey>
 			);

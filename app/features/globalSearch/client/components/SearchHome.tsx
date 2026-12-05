@@ -159,7 +159,7 @@ export const SearchHome = memo(function SearchHome({
 							size="sm"
 							variant="light"
 							onPress={() => {
-								onApplyQuery(query, 'Use Example Query');
+								onApplyQuery(query, 'example');
 							}}
 							className="h-auto min-h-14 !items-start justify-start gap-2.5 rounded-small border border-default-200/55 bg-background/45 px-2.5 py-2 text-left backdrop-blur data-[hover=true]:border-primary/25 data-[hover=true]:bg-primary/10 dark:bg-content1/30"
 						>
@@ -262,7 +262,7 @@ export const SearchHome = memo(function SearchHome({
 														onPress={() => {
 															onApplyQuery(
 																recentQuery,
-																'Use Recent Query'
+																'recent'
 															);
 														}}
 														className="h-8 rounded-small border border-default-200/55 bg-background/45 px-2 text-foreground-600 backdrop-blur data-[hover=true]:border-primary/25 data-[hover=true]:bg-primary/10 data-[hover=true]:text-primary-700 dark:bg-content1/30"

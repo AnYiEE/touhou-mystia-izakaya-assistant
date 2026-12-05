@@ -23,6 +23,7 @@ import PasswordResetSupport from '@/features/account/passwordReset/client/Passwo
 import PasswordResetUnavailablePageContent from '@/features/account/passwordReset/client/PasswordResetUnavailablePageContent';
 import { passwordResetMessages } from '@/features/account/passwordReset/client/messages';
 import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -45,20 +46,38 @@ export default memo(function PasswordResetPageClient({
 			if (trimmedIdentifier === '' || isSubmittingRef.current) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'account.passwordReset.request'
+			);
 			isSubmittingRef.current = true;
 			setIsSubmitting(true);
 			setErrorMessage(null);
 			void requestAccountPasswordReset({ identifier: trimmedIdentifier })
 				.then((result) => {
 					if (result.status === 'error') {
+						trackEvent.withoutInteractionCount(
+							trackEvent.category.error,
+							'account.passwordReset.requestFailed',
+							result.message
+						);
 						setErrorMessage(
 							t('passwordReset.request.unknownError')
 						);
 						return;
 					}
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.result,
+						'account.passwordReset.requestSucceeded'
+					);
 					setIsSent(true);
 				})
 				.catch(() => {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.passwordReset.requestFailed',
+						'unknown'
+					);
 					setErrorMessage(t('passwordReset.request.unknownError'));
 				})
 				.finally(() => {
@@ -145,6 +164,13 @@ export default memo(function PasswordResetPageClient({
 						href="/"
 						role="link"
 						variant="flat"
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'account.passwordReset.returnHome',
+								'request'
+							);
+						}}
 					>
 						{t('passwordReset.unavailable.back')}
 					</Button>

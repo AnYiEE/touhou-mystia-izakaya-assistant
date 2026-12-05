@@ -330,8 +330,8 @@ export default function MobileNavigationMenu({
 					setLocalePreference(preference);
 					trackEvent(
 						trackEvent.category.click,
-						'Language Button',
-						preference
+						'global.language.change',
+						`mobileMenu:${preference}`
 					);
 				}}
 				className={cn(

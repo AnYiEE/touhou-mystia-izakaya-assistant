@@ -42,6 +42,7 @@ import {
 	SsoAuthorizePanel,
 	authorizePanelIcons,
 } from '@/features/account/sso/authorize/client';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -57,7 +58,10 @@ function getErrorCopy(
 				body: (
 					<>
 						{t('passwordReset.status.accountDisabledBodyPrefix')}
-						<AccountSupportLink className="text-small leading-5" />
+						<AccountSupportLink
+							className="text-small leading-5"
+							eventContext="password-reset"
+						/>
 					</>
 				),
 				title: t('passwordReset.status.accountDisabledTitle'),
@@ -72,7 +76,10 @@ function getErrorCopy(
 				body: (
 					<>
 						{t('passwordReset.status.passwordNotSetBodyPrefix')}
-						<AccountSupportLink className="text-small leading-5" />
+						<AccountSupportLink
+							className="text-small leading-5"
+							eventContext="password-reset"
+						/>
 					</>
 				),
 				title: t('passwordReset.status.passwordNotSetTitle'),
@@ -125,6 +132,10 @@ export default memo(function PasswordResetConfirmPageClient({
 			) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'account.passwordReset.update'
+			);
 			isSubmittingRef.current = true;
 			setIsSubmitting(true);
 			setNewPasswordError(null);
@@ -135,9 +146,18 @@ export default memo(function PasswordResetConfirmPageClient({
 			})
 				.then((result) => {
 					if (result.status === 'ok') {
+						trackEvent.withoutInteractionCount(
+							trackEvent.category.result,
+							'account.passwordReset.updateSucceeded'
+						);
 						setViewState({ kind: 'success' });
 						return;
 					}
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.passwordReset.updateFailed',
+						result.message
+					);
 					switch (result.message) {
 						case 'password-reset-account-disabled':
 							setViewState({ kind: 'account-disabled' });
@@ -171,6 +191,11 @@ export default memo(function PasswordResetConfirmPageClient({
 					}
 				})
 				.catch(() => {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.passwordReset.updateFailed',
+						'exception'
+					);
 					setPasswordError(t('passwordReset.confirm.unknownError'));
 				})
 				.finally(() => {
@@ -182,6 +207,10 @@ export default memo(function PasswordResetConfirmPageClient({
 	);
 
 	const handleReturnToLogin = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'account.passwordReset.returnLogin'
+		);
 		accountStore.openAccountModal();
 		router.push('/');
 	}, [router]);
@@ -243,6 +272,10 @@ export default memo(function PasswordResetConfirmPageClient({
 								type="button"
 								variant="flat"
 								onPress={() => {
+									trackEvent(
+										trackEvent.category.click,
+										'account.passwordReset.retry'
+									);
 									globalThis.location.reload();
 								}}
 							>
@@ -256,6 +289,12 @@ export default memo(function PasswordResetConfirmPageClient({
 								href="/account/password-reset"
 								role="link"
 								variant="flat"
+								onPress={() => {
+									trackEvent(
+										trackEvent.category.click,
+										'account.passwordReset.requestAgain'
+									);
+								}}
 							>
 								{t('passwordReset.status.requestAgain')}
 							</Button>

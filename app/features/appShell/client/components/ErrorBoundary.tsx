@@ -9,10 +9,7 @@ import {
 	useMemo,
 } from 'react';
 
-import {
-	trackEvent,
-	trackEventWithoutInteractionCount,
-} from '@/features/analytics/client/trackEvent';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	type TAppShellMessageKey,
 	appShellMessages,
@@ -60,12 +57,12 @@ export const ErrorFallback = memo<IErrorFallbackProps>(function ErrorFallback({
 			await clearSavedLocalDataBeforeReload();
 		}
 		const trackRetryEvent = shouldClear
-			? trackEventWithoutInteractionCount
+			? trackEvent.withoutInteractionCount
 			: trackEvent;
 		trackRetryEvent(
-			trackRetryEvent.category.click,
-			'Error Button',
-			shouldClear ? 'Retry and clear' : 'Retry'
+			trackEvent.category.click,
+			'global.error.retry',
+			shouldClear ? 'clear' : 'retry'
 		);
 		location.reload();
 	}, []);
@@ -88,7 +85,11 @@ export const ErrorFallback = memo<IErrorFallbackProps>(function ErrorFallback({
 	);
 
 	const handleLinkPress = useCallback((target: string) => {
-		trackEvent(trackEvent.category.click, 'Link', `error:${target}`);
+		trackEvent(
+			trackEvent.category.click,
+			'global.link.open',
+			`errorBoundary:${target}`
+		);
 	}, []);
 
 	return (
@@ -169,9 +170,13 @@ export default class ErrorBoundary extends Component<IProps, IStates> {
 		return { error, hasError: true };
 	}
 
-	public override componentDidCatch({ message }: Error, info: ErrorInfo) {
+	public override componentDidCatch(error: Error, info: ErrorInfo) {
 		this.setState({ info });
-		trackEvent(trackEvent.category.error, 'Global', message);
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.error,
+			'global.error.boundary',
+			`${error.name}: ${error.message}`
+		);
 	}
 
 	public override render() {

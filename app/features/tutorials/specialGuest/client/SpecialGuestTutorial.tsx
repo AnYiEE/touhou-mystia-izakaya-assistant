@@ -332,7 +332,11 @@ export default function SpecialGuestTutorial() {
 			SPECIAL_GUEST_TUTORIAL_STEP_INDEX.foodTab,
 			SPECIAL_GUEST_TUTORIAL_FOOD_TAB_POSITION
 		);
-		trackEvent(trackEvent.category.click, 'Tutorial Button', 'Next');
+		trackEvent(
+			trackEvent.category.click,
+			'tutorial.specialGuest.next',
+			'chapterIntro'
+		);
 	}, [moveToStep]);
 
 	const createDriver = useCallback(() => {
@@ -433,8 +437,7 @@ export default function SpecialGuestTutorial() {
 									driverRef.current?.destroy();
 									trackEvent(
 										trackEvent.category.click,
-										'Tutorial Button',
-										'Skip'
+										'tutorial.specialGuest.skip'
 									);
 								}
 							);
@@ -446,8 +449,8 @@ export default function SpecialGuestTutorial() {
 								);
 								trackEvent(
 									trackEvent.category.click,
-									'Tutorial Button',
-									'Next'
+									'tutorial.specialGuest.next',
+									'intro'
 								);
 							});
 						},
@@ -592,8 +595,8 @@ export default function SpecialGuestTutorial() {
 								);
 								trackEvent(
 									trackEvent.category.click,
-									'Tutorial Button',
-									'Next'
+									'tutorial.specialGuest.next',
+									'rating'
 								);
 							});
 						},
@@ -613,8 +616,8 @@ export default function SpecialGuestTutorial() {
 								);
 								trackEvent(
 									trackEvent.category.click,
-									'Tutorial Button',
-									'Next'
+									'tutorial.specialGuest.next',
+									'cooker'
 								);
 							});
 						},
@@ -634,8 +637,8 @@ export default function SpecialGuestTutorial() {
 								);
 								trackEvent(
 									trackEvent.category.click,
-									'Tutorial Button',
-									'Next'
+									'tutorial.specialGuest.next',
+									'save'
 								);
 							});
 						},
@@ -655,8 +658,7 @@ export default function SpecialGuestTutorial() {
 									driverRef.current?.destroy();
 									trackEvent(
 										trackEvent.category.click,
-										'Tutorial Button',
-										'Complete'
+										'tutorial.specialGuest.complete'
 									);
 								}
 							);
@@ -910,8 +912,7 @@ export default function SpecialGuestTutorial() {
 					}
 					trackEvent(
 						trackEvent.category.click,
-						'Tutorial Button',
-						'Start'
+						'tutorial.specialGuest.start'
 					);
 				}, SPECIAL_GUEST_TUTORIAL_START_DELAY_MS);
 			} else if (

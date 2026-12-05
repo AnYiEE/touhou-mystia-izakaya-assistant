@@ -9,5 +9,5 @@ export function readSpecialGuestPlansPersistenceSnapshot(): ISpecialGuestPlansSt
 export function replaceSpecialGuestPlansPersistenceSnapshot(
 	snapshot: ISpecialGuestPlansState
 ): void {
-	specialGuestPlansStore.persistence.plans.set(snapshot);
+	specialGuestPlansStore.replaceAllPlans(snapshot);
 }

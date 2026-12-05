@@ -22,6 +22,7 @@ import {
 	ADMIN_CLIENT_REQUEST_FALLBACK_MESSAGE_MAP,
 	createAdminRateLimitErrorMessage,
 } from '@/features/admin/copy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { createJsonRequestInit } from '@/infrastructure/http/client/createJsonRequestInit';
 import { fetchServiceApi } from '@/infrastructure/http/client/fetchServiceApi';
@@ -68,6 +69,17 @@ export async function fetchAdminApiResult<TData>(
 	try {
 		return { data: await fetchServiceApi<TData>(path, init), status: 'ok' };
 	} catch (error) {
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.error,
+			'admin.api.requestFailed',
+			`${path}: ${
+				error instanceof ServiceApiError
+					? `${error.status}: ${error.message}`
+					: Error.isError(error)
+						? error.message
+						: String(error)
+			}`
+		);
 		if (error instanceof ServiceApiError) {
 			const data = readServiceApiErrorData(error);
 			const displayMessage = getAdminClientErrorMessage(error);

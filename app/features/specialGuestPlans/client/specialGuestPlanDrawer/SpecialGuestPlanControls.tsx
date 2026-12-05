@@ -48,6 +48,7 @@ import {
 	type TRecommendationSortProfile,
 } from '@/domain/recommendations/sortProfiles';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { specialGuestPlanCatalogPort } from '@/features/catalog/guests/special/client/state/specialGuestPlanCatalogPort';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import { recommendationPreferencesFacade } from '@/features/preferences/client/recommendationPreferencesFacade';
@@ -329,6 +330,11 @@ export default function SpecialGuestPlanControls({
 			}
 
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.plan.switch',
+				planId
+			);
 			specialGuestPlansStore.setActivePlan(planId);
 		},
 		[activePlan.id, isVirtualPlans, planIdByKey, vibrate]
@@ -336,6 +342,7 @@ export default function SpecialGuestPlanControls({
 
 	const handleCreatePlan = useCallback(() => {
 		vibrate();
+		trackEvent(trackEvent.category.click, 'specialGuestPlans.plan.create');
 		specialGuestPlansStore.createPlan();
 	}, [vibrate]);
 
@@ -345,6 +352,7 @@ export default function SpecialGuestPlanControls({
 		}
 
 		vibrate();
+		trackEvent(trackEvent.category.click, 'specialGuestPlans.plan.copy');
 		specialGuestPlansStore.copyPlan(activePlan.id);
 	}, [activePlan, isVirtualPlans, vibrate]);
 
@@ -354,6 +362,7 @@ export default function SpecialGuestPlanControls({
 		}
 
 		vibrate();
+		trackEvent(trackEvent.category.click, 'specialGuestPlans.plan.delete');
 		specialGuestPlansStore.deletePlan(activePlan.id);
 	}, [activePlan, isVirtualPlans, vibrate]);
 
@@ -379,6 +388,12 @@ export default function SpecialGuestPlanControls({
 
 	const handleRenamePlan = useCallback(() => {
 		vibrate();
+		if (activePlan.name !== normalizedDraftName) {
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.plan.rename'
+			);
+		}
 		specialGuestPlansStore.renamePlan(activePlan.id, normalizedDraftName);
 	}, [activePlan, normalizedDraftName, vibrate]);
 
@@ -389,6 +404,11 @@ export default function SpecialGuestPlanControls({
 			}
 
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.mealSource.change',
+				source
+			);
 			specialGuestPlansStore.setMealSource(source);
 		},
 		[activePlan, vibrate]
@@ -401,6 +421,11 @@ export default function SpecialGuestPlanControls({
 			}
 
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.mode.change',
+				mode
+			);
 			specialGuestPlansStore.setMode(mode);
 		},
 		[activePlan, vibrate]
@@ -424,6 +449,11 @@ export default function SpecialGuestPlanControls({
 				return;
 			}
 
+			trackEvent(
+				trackEvent.category.click,
+				'specialGuestPlans.sort.change',
+				guestSort
+			);
 			specialGuestPlansStore.setGuestSort(guestSort);
 		},
 		[activePlan]
@@ -447,6 +477,10 @@ export default function SpecialGuestPlanControls({
 	const handleToggleControls = useCallback(() => {
 		guardGuestGroupToggleDuringControlsAnimation();
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'specialGuestPlans.drawer.controlsToggle'
+		);
 		specialGuestPlansStore.toggleControlsCollapsed();
 	}, [vibrate]);
 
@@ -905,6 +939,11 @@ export default function SpecialGuestPlanControls({
 											compareSpecialGuests
 										);
 										if (values !== null) {
+											trackEvent(
+												trackEvent.category.click,
+												'specialGuestPlans.filter.change',
+												`manualCustomers:${values.length}`
+											);
 											specialGuestPlansStore.setManualGuests(
 												values
 											);
@@ -946,6 +985,11 @@ export default function SpecialGuestPlanControls({
 											compareGuestMaps
 										);
 										if (values !== null) {
+											trackEvent(
+												trackEvent.category.click,
+												'specialGuestPlans.filter.change',
+												`places:${values.length}`
+											);
 											specialGuestPlansStore.setMaps(
 												values
 											);
@@ -978,6 +1022,11 @@ export default function SpecialGuestPlanControls({
 											compareSpecialGuests
 										);
 										if (values !== null) {
+											trackEvent(
+												trackEvent.category.click,
+												'specialGuestPlans.filter.change',
+												`includes:${values.length}`
+											);
 											specialGuestPlansStore.setIncludes(
 												values
 											);
@@ -1003,6 +1052,11 @@ export default function SpecialGuestPlanControls({
 											compareSpecialGuests
 										);
 										if (values !== null) {
+											trackEvent(
+												trackEvent.category.click,
+												'specialGuestPlans.filter.change',
+												`excludes:${values.length}`
+											);
 											specialGuestPlansStore.setExcludes(
 												values
 											);

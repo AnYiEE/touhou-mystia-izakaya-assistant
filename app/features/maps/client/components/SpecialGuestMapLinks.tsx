@@ -9,11 +9,11 @@ import Link from '@/design/ui/components/link';
 import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import { DAY_MAP_SPECIAL_GUEST_MAPS } from '@/domain/data/maps/dayMapSpecialGuestMaps';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { catalogItemsMessages } from '@/features/catalog/items/shared/messages';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import { trackSupportMapDetail } from '@/features/donations/client/state/supportNudgeStore';
 import { mapsMessages } from '@/features/maps/client/messages';
-import { trackMapEvent } from '@/features/maps/client/model/analytics';
 import { getDayMapLabel } from '@/features/maps/client/model/dayMapLabels';
 import { prepareMapsNavigation } from '@/features/maps/client/model/mapsHistory';
 import { useDayMapVisibility } from '@/features/maps/client/model/useDayMapVisibility';
@@ -76,9 +76,10 @@ export default memo<IProps>(function SpecialGuestMapLinks({
 								getCharacterEntityId(`special-${guest}`)
 							);
 							prepareMapsNavigation(href);
-							trackMapEvent(
-								'Map Link Button',
-								`Special Guest:${guest}/${map}`
+							trackEvent(
+								trackEvent.category.click,
+								'map.link.open',
+								`specialGuest:${guest}/${map}`
 							);
 						}}
 						// Same color as the text around it, like the portrait link beside it.

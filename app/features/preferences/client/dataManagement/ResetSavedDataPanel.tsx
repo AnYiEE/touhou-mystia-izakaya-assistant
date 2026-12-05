@@ -39,23 +39,19 @@ export default memo<IProps>(function ResetSavedDataPanel({
 	const startProgress = useProgress();
 
 	const handleResetMealData = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.data.resetGuestData'
+		);
 		setResetTarget(null);
-		normalGuestStore.persistence.meals.set({});
-		specialGuestStore.persistence.meals.set({});
-		trackEvent(trackEvent.category.click, 'Reset Button', 'Guest Data');
+		normalGuestStore.replaceAllGuestSavedMeals({});
+		specialGuestStore.replaceAllGuestSavedMeals({});
 	}, [setResetTarget]);
 
 	const handleResetPlanData = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'preferences.data.resetPlans');
 		setResetTarget(null);
-		specialGuestPlansStore.persistence.plans.set({
-			activeId: null,
-			items: [],
-		});
-		trackEvent(
-			trackEvent.category.click,
-			'Reset Button',
-			'Special Guest Plans'
-		);
+		specialGuestPlansStore.replaceAllPlans({ activeId: null, items: [] });
 	}, [setResetTarget]);
 
 	return (
@@ -175,8 +171,7 @@ export default memo<IProps>(function ResetSavedDataPanel({
 					);
 					trackEvent(
 						trackEvent.category.click,
-						'Reset Button',
-						'Special Guest Tutorial'
+						'preferences.data.resetTutorial'
 					);
 				}}
 			>

@@ -37,6 +37,7 @@ import {
 	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	createAdminFeatureGroup,
 	deleteAdminFeatureGroup,
@@ -73,6 +74,7 @@ export function AccessGroupsClient({
 			if (isCreating || name.trim() === '') {
 				return;
 			}
+			trackEvent(trackEvent.category.click, 'admin.access.createGroup');
 			setIsCreating(true);
 			setMessage(null);
 			void createAdminFeatureGroup(
@@ -108,6 +110,11 @@ export function AccessGroupsClient({
 			if (deletingId !== null) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.deleteGroup',
+				`list:${group.id}`
+			);
 			setDeletingId(group.id);
 			setMessage(null);
 			void deleteAdminFeatureGroup(group.id, admin.csrf_token)
@@ -204,6 +211,13 @@ export function AccessGroupsClient({
 										}
 										href={`/admin/access/groups/${encodeURIComponent(group.id)}`}
 										id={group.id}
+										onPress={() => {
+											trackEvent(
+												trackEvent.category.click,
+												'admin.access.openGroup',
+												group.id
+											);
+										}}
 										title={group.name}
 									/>
 								</AdminTableCell>
@@ -220,6 +234,13 @@ export function AccessGroupsClient({
 									<AdminTableActionGroup>
 										<AdminTableActionLink
 											href={`/admin/access/groups/${encodeURIComponent(group.id)}`}
+											onPress={() => {
+												trackEvent(
+													trackEvent.category.click,
+													'admin.access.editGroup',
+													group.id
+												);
+											}}
 										>
 											编辑
 										</AdminTableActionLink>

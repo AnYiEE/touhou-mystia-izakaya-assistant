@@ -209,6 +209,11 @@ export default function Navbar() {
 						href === '/preferences' &&
 						basePathname !== '/preferences'
 					) {
+						trackEvent(
+							trackEvent.category.click,
+							'preferences.openFromNavbar',
+							isInNavbarMenu ? 'mobile-menu' : 'navbar'
+						);
 						openPreferencesModal();
 					} else {
 						showProgress(startProgress);
@@ -247,8 +252,8 @@ export default function Navbar() {
 			vibrate();
 			trackEvent(
 				trackEvent.category.click,
-				'Account Button',
-				isInNavbarMenu ? 'Open Modal From Menu' : 'Open Modal'
+				'global.account.open',
+				isInNavbarMenu ? 'mobile-menu' : 'navbar'
 			);
 			const openModal = () => {
 				accountStore.openAccountModal();
@@ -268,8 +273,8 @@ export default function Navbar() {
 			vibrate();
 			trackEvent(
 				trackEvent.category.click,
-				'Global Search Button',
-				isInNavbarMenu ? 'Open From Navbar Menu' : 'Open From Navbar'
+				'global.search.open',
+				isInNavbarMenu ? 'mobile-menu' : 'navbar'
 			);
 			const openSearch = () => {
 				openGlobalSearch();
@@ -327,8 +332,8 @@ export default function Navbar() {
 				setTheme(themeItem.theme);
 				trackEvent(
 					trackEvent.category.click,
-					'Theme Button',
-					themeItem.theme
+					'global.theme.change',
+					`${isInNavbarMenu === true ? 'mobileMenu' : 'desktopMenu'}:theme:${themeItem.theme}`
 				);
 				return;
 			}
@@ -339,8 +344,8 @@ export default function Navbar() {
 				setDarkPalette(darkPaletteItem.palette);
 				trackEvent(
 					trackEvent.category.click,
-					'Theme Button',
-					`dark-palette:${darkPaletteItem.palette}`
+					'global.theme.change',
+					`${isInNavbarMenu === true ? 'mobileMenu' : 'desktopMenu'}:darkPalette:${darkPaletteItem.palette}`
 				);
 				return;
 			}
@@ -353,8 +358,8 @@ export default function Navbar() {
 			setLightPalette(lightPaletteItem.palette);
 			trackEvent(
 				trackEvent.category.click,
-				'Theme Button',
-				`light-palette:${lightPaletteItem.palette}`
+				'global.theme.change',
+				`${isInNavbarMenu === true ? 'mobileMenu' : 'desktopMenu'}:lightPalette:${lightPaletteItem.palette}`
 			);
 		},
 		[handleAccountMenuClick, setDarkPalette, setLightPalette, setTheme]

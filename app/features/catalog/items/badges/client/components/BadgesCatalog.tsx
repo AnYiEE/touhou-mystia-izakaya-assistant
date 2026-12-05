@@ -32,7 +32,7 @@ export default function BadgesCatalog({
 		<CollectibleCatalog
 			data={data}
 			target="badge"
-			trackingLabel="Badge Card"
+			trackingEventId="catalog.badgeCard.open"
 			descriptionLabel={t('items.source.obtainConditions')}
 		>
 			{({ id, name }) => (

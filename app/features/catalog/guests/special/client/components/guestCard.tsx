@@ -107,6 +107,17 @@ function GuestCard() {
 	const handleBeverageTagPress = useCallback(
 		(tag: TBeverageTagId) => {
 			vibrate();
+			const isUnselect =
+				specialGuestStore.shared.guest.order.beverageTag.get() === tag;
+			trackEvent(
+				isUnselect
+					? trackEvent.category.unselect
+					: trackEvent.category.select,
+				isUnselect
+					? 'catalog.customerTag.unselect'
+					: 'catalog.customerTag.select',
+				`beverage:${getBeverageTagLabel(tag)}`
+			);
 			specialGuestStore.onGuestOrderBeverageTag(tag);
 			if (isOrderLinkedFilter) {
 				specialGuestStore.onGuestFilterBeverageTag(
@@ -127,6 +138,17 @@ function GuestCard() {
 	const handleFoodTagPress = useCallback(
 		(tag: TFoodTagId) => {
 			vibrate();
+			const isUnselect =
+				specialGuestStore.shared.guest.order.foodTag.get() === tag;
+			trackEvent(
+				isUnselect
+					? trackEvent.category.unselect
+					: trackEvent.category.select,
+				isUnselect
+					? 'catalog.customerTag.unselect'
+					: 'catalog.customerTag.select',
+				`food:${getFoodTagLabel(tag)}`
+			);
 			specialGuestStore.onGuestOrderFoodTag(tag);
 			if (isOrderLinkedFilter) {
 				specialGuestStore.onGuestFilterFoodTag(
@@ -146,15 +168,27 @@ function GuestCard() {
 
 	const handleRefreshGuest = useCallback(() => {
 		vibrate();
+		const currentGuest = specialGuestStore.shared.guest.id.get();
+		if (currentGuest !== null) {
+			trackEvent(
+				trackEvent.category.unselect,
+				'catalog.customer.unselect',
+				`specialGuest:${specialGuestCatalog.getPropsById(currentGuest, 'name')}`
+			);
+		}
 		specialGuestStore.onGuestSelectedChange(null);
 		pushState('/special-guests');
-	}, [pushState, vibrate]);
+	}, [pushState, specialGuestCatalog, vibrate]);
 
 	const handleRefreshSelectedItems = useCallback(
 		(guestName: TSpecialGuestName) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.guest.reset',
+				`specialGuest:${guestName}`
+			);
 			specialGuestStore.refreshGuestSelectedItems();
-			trackEvent(trackEvent.category.click, 'Reset Button', guestName);
 		},
 		[vibrate]
 	);

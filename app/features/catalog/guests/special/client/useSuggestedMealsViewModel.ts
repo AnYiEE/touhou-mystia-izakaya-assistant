@@ -39,6 +39,7 @@ import {
 import type { ISuggestParams } from '@/domain/recommendations/types';
 import type { IPopularTrend } from '@/domain/trends/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { type TCatalogGuestsMessageKey } from '@/features/catalog/guests/shared/messages';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import { recommendationPreferencesFacade } from '@/features/preferences/client/recommendationPreferencesFacade';
@@ -352,6 +353,11 @@ export function useSuggestedMealsViewModel() {
 				availableFoodCookerByKey
 			);
 			if (values !== null) {
+				trackEvent(
+					trackEvent.category.click,
+					'catalog.recommendation.changeCooker',
+					values[0] ?? 'all'
+				);
 				markSuggestedMealUserRequest();
 				suggestedMealsUiStore.cooker.set(values[0] ?? null);
 			}
@@ -366,6 +372,11 @@ export function useSuggestedMealsViewModel() {
 				selectableMaxExtraIngredientByKey
 			);
 			if (values !== null) {
+				trackEvent(
+					trackEvent.category.click,
+					'preferences.changeRecommendationMaxExtraIngredients',
+					`suggestedMenu:${values[0] ?? 'unlimited'}`
+				);
 				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxExtraIngredients.set(
 					values[0] ?? null
@@ -380,6 +391,11 @@ export function useSuggestedMealsViewModel() {
 			const [value] =
 				selectionToKnownValues(keys, selectableMaxRatingByKey) ?? [];
 			if (value !== undefined) {
+				trackEvent(
+					trackEvent.category.click,
+					'preferences.changeRecommendationMaxRating',
+					`suggestedMenu:${value}`
+				);
 				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxRating.set(value);
 			}
@@ -392,6 +408,11 @@ export function useSuggestedMealsViewModel() {
 			const [value] =
 				selectionToKnownValues(keys, selectableMaxResultByKey) ?? [];
 			if (value !== undefined) {
+				trackEvent(
+					trackEvent.category.click,
+					'preferences.changeRecommendationMaxResults',
+					`suggestedMenu:${value}`
+				);
 				markSuggestedMealUserRequest();
 				recommendationPreferencesFacade.maxResults.set(value);
 			}
@@ -408,6 +429,11 @@ export function useSuggestedMealsViewModel() {
 			if (values === null) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'preferences.changeRecommendationSortProfile',
+				`suggestedMenu:${values[0] ?? 'followSettings'}`
+			);
 			const nextSortProfileOverride = values[0] ?? null;
 			const nextSortProfile =
 				nextSortProfileOverride ?? suggestSortProfile;

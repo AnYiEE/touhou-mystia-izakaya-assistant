@@ -61,8 +61,8 @@ export default function Home() {
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Link',
-									'index:QQ group 1'
+									'global.link.open',
+									'index:qqGroup1'
 								);
 							}}
 							classNames={QQ_GROUP_LINK_CLASS_NAMES}
@@ -81,8 +81,8 @@ export default function Home() {
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Link',
-									'index:QQ group 2'
+									'global.link.open',
+									'index:qqGroup2'
 								);
 							}}
 							classNames={QQ_GROUP_LINK_CLASS_NAMES}
@@ -107,7 +107,11 @@ export default function Home() {
 			role="link"
 			startContent={<FontAwesomeIcon icon={faGithub} size="lg" />}
 			onPress={() => {
-				trackEvent(trackEvent.category.click, 'Link', 'GitHub');
+				trackEvent(
+					trackEvent.category.click,
+					'global.link.open',
+					'index:gitHub'
+				);
 			}}
 			className="h-auto w-auto min-w-0 gap-0.5 px-0 text-base text-foreground-500 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
 		>
@@ -179,8 +183,7 @@ export default function Home() {
 									if (isOpen) {
 										trackEvent(
 											trackEvent.category.show,
-											'Popover',
-											'QQ groups'
+											'global.qqGroups.shown'
 										);
 									}
 								}}
@@ -193,8 +196,7 @@ export default function Home() {
 										if (isOpen) {
 											trackEvent(
 												trackEvent.category.show,
-												'Tooltip',
-												'QQ groups'
+												'global.qqGroups.tooltipShown'
 											);
 										}
 									}}

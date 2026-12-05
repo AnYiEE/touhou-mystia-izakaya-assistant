@@ -17,6 +17,7 @@ import Button, { type IButtonProps } from '@/design/ui/components/button';
 import Placeholder from '@/design/ui/components/placeholder';
 
 import { ADMIN_STATUS_LABEL_MAP } from '@/features/admin/copy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { AdminPanel } from './panels';
 import {
@@ -163,6 +164,13 @@ export const AdminAuthRequiredState = memo<IAdminAuthRequiredStateProps>(
 						<AdminHeaderActionLink
 							href={backHref}
 							icon={faArrowLeft}
+							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.auth.openAdmin',
+									backHref
+								);
+							}}
 						>
 							{backLabel}
 						</AdminHeaderActionLink>

@@ -178,7 +178,7 @@ export default memo<IProps>(function RecordsCatalog({ data }) {
 		<CollectibleCatalog
 			data={data}
 			target="record"
-			trackingLabel="Record Card"
+			trackingEventId="catalog.recordCard.open"
 		>
 			{renderRecordDetails}
 		</CollectibleCatalog>

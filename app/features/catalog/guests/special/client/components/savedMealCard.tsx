@@ -160,9 +160,15 @@ function SavedMealCard() {
 				return;
 			}
 
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.meal.move',
+				`specialGuest:${direction === MoveButton.direction.down ? 'down' : 'up'}`
+			);
 			animateSavedMealSwap(currentEntry.dataIndex, nextEntry.dataIndex);
 
-			specialGuestStore.persistence.meals[currentSpecialGuest]?.set(
+			specialGuestStore.replaceGuestSavedMeals(
+				currentSpecialGuest,
 				newData
 			);
 		};
@@ -214,7 +220,8 @@ function SavedMealCard() {
 					},
 					latestGuestMeals
 				);
-				specialGuestStore.persistence.meals[currentSpecialGuest]?.set(
+				specialGuestStore.replaceGuestSavedMeals(
+					currentSpecialGuest,
 					newData
 				);
 			}
@@ -228,8 +235,8 @@ function SavedMealCard() {
 			);
 			trackEvent(
 				trackEvent.category.click,
-				'Remove Button',
-				`${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+				'catalog.meal.remove',
+				`savedMeal:specialGuest:${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
 			);
 		};
 
@@ -612,18 +619,12 @@ function SavedMealCard() {
 										}}
 										onSelect={() => {
 											vibrate();
-											specialGuestStore.shared.guest.hasMystiaCooker.set(
-												hasMystiaCooker
-											);
-											specialGuestStore.shared.guest.order.set(
-												guestOrder
-											);
-											specialGuestStore.shared.beverage.id.set(
-												beverage
-											);
-											specialGuestStore.shared.recipe.data.set(
-												mealFood
-											);
+											specialGuestStore.selectSavedMeal({
+												beverage,
+												food: mealFood,
+												hasMystiaCooker,
+												order: guestOrder,
+											});
 											const { food } =
 												foodCatalog.getRecipeOwnerById(
 													mealFood.recipeId
@@ -643,8 +644,8 @@ function SavedMealCard() {
 												);
 											trackEvent(
 												trackEvent.category.click,
-												'Select Button',
-												`${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+												'catalog.meal.select',
+												`savedMeal:specialGuest:${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
 											);
 										}}
 										removeButtonClassName="xl:h-6"
@@ -682,8 +683,8 @@ function SavedMealCard() {
 						}
 						trackEvent(
 							trackEvent.category.click,
-							'PIP Button',
-							`${currentGuestName}`
+							'catalog.meal.pictureInPicture',
+							`specialGuest:${currentGuestName}`
 						);
 						trackSupportPictureInPicture(
 							'special',

@@ -1,9 +1,17 @@
 import { Tab, Tabs } from '@heroui/tabs';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import {
+	type Key,
+	memo,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from 'react';
 
 import Heading from '@/design/ui/components/heading';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -53,7 +61,12 @@ export default memo<IProps>(function DataManager({ onModalClose }) {
 		};
 	}, [isResetPopoverOpened]);
 
-	const handleSelectionChange = useCallback(() => {
+	const handleSelectionChange = useCallback((key: Key) => {
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.changeDataManagerTab',
+			String(key)
+		);
 		setLocalDataManagerKey((currentKey) => currentKey + 1);
 	}, []);
 

@@ -449,6 +449,14 @@ export const globalStore = store(state, {
 		onTableRowsPerPageChange(rows: Selection) {
 			currentStore.tableRows.set(rows);
 		},
+
+		onBeverageTableColumnsChange(columns: Selection) {
+			currentStore.beverageTableColumns.set(columns);
+		},
+
+		onFoodTableColumnsChange(columns: Selection) {
+			currentStore.foodTableColumns.set(columns);
+		},
 	}));
 
 export const globalSettingKeyIsHighAppearance = 'setting-high_appearance';

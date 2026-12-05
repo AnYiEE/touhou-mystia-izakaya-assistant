@@ -4,6 +4,7 @@ import { memo, useCallback } from 'react';
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Heading from '@/design/ui/components/heading';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
 import type { TPreferenceTargetKey } from '@/features/preferences/contracts';
@@ -40,6 +41,11 @@ export default memo<IProps>(function AppearancePreferencesSection({
 
 	const handleIsHighAppearanceChange = useCallback(
 		(value: boolean) => {
+			trackEvent(
+				trackEvent.category.click,
+				'preferences.toggleHighAppearance',
+				value ? 'enabled' : 'disabled'
+			);
 			globalStore.persistence.highAppearance.set(value);
 			// Wait for the appearance switch animation to settle before closing.
 			setTimeout(
@@ -115,7 +121,14 @@ export default memo<IProps>(function AppearancePreferencesSection({
 				>
 					<SwitchItem
 						isSelected={isShowTachie}
-						onValueChange={globalStore.persistence.tachie.set}
+						onValueChange={(value) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.toggleTachie',
+								value ? 'enabled' : 'disabled'
+							);
+							globalStore.persistence.tachie.set(value);
+						}}
 						aria-label={t(
 							isShowTachie
 								? 'preferences.appearance.tachie.hideAria'

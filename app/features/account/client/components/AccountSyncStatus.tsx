@@ -177,12 +177,13 @@ export default memo<IProps>(function AccountSyncStatus() {
 
 	const handleManualSyncPress = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Sync Button',
-			'Manual Sync'
-		);
+		trackEvent(trackEvent.category.click, 'account.sync.manual');
 		void retryAccountSyncQueue().catch((error: unknown) => {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.error,
+				'account.sync.manualFailed',
+				Error.isError(error) ? error.message : String(error)
+			);
 			console.warn('Manual account sync failed.', {
 				errorCode: getLogSafeErrorCode(error),
 			});
@@ -190,14 +191,20 @@ export default memo<IProps>(function AccountSyncStatus() {
 	}, [vibrate]);
 
 	const handleDetailToggle = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'account.sync.toggleDetails',
+			isDetailOpen ? 'closed' : 'open'
+		);
 		setIsDetailOpen((value) => !value);
-	}, []);
+	}, [isDetailOpen]);
 
 	const handleRebuild = useCallback(() => {
 		if (isRebuilding) {
 			return;
 		}
 		vibrate();
+		trackEvent(trackEvent.category.click, 'account.sync.restore');
 		setIsRebuilding(true);
 		setRebuildError(null);
 		void rebuildAccountSyncCloudFromLocal()
@@ -205,9 +212,18 @@ export default memo<IProps>(function AccountSyncStatus() {
 				if (!didRebuild) {
 					throw new Error('sync-rebuild-failed');
 				}
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.result,
+					'account.sync.restoreSucceeded'
+				);
 				setIsRebuildConfirmOpen(false);
 			})
 			.catch((error: unknown) => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.sync.restoreFailed',
+					Error.isError(error) ? error.message : String(error)
+				);
 				setRebuildError(
 					getAccountClientErrorMessage(
 						Error.isError(error)

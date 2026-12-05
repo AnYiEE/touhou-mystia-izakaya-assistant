@@ -55,6 +55,7 @@ export const specialGuestStore = {
 	unsatisfiedSelectionTip:
 		specialGuestPersistenceStore.unsatisfiedSelectionTip,
 
+	applySuggestedMeal: specialGuestPersistenceStore.applySuggestedMeal,
 	evaluateMealResult: specialGuestPersistenceStore.evaluateMealResult,
 	onBeverageTableAction: specialGuestPersistenceStore.onBeverageTableAction,
 	onBeverageTablePageChange:
@@ -88,11 +89,16 @@ export const specialGuestStore = {
 	onIngredientSelectedChange:
 		specialGuestPersistenceStore.onIngredientSelectedChange,
 	onTabSelectionChange: specialGuestPersistenceStore.onTabSelectionChange,
+	openGuest: specialGuestPersistenceStore.openGuest,
 	refreshGuest: specialGuestPersistenceStore.refreshGuest,
 	refreshGuestSelectedItems:
 		specialGuestPersistenceStore.refreshGuestSelectedItems,
 	removeMealIngredient: specialGuestPersistenceStore.removeMealIngredient,
+	replaceAllGuestSavedMeals:
+		specialGuestPersistenceStore.replaceAllGuestSavedMeals,
+	replaceGuestSavedMeals: specialGuestPersistenceStore.replaceGuestSavedMeals,
 	saveMealResult: specialGuestPersistenceStore.saveMealResult,
+	selectSavedMeal: specialGuestPersistenceStore.selectSavedMeal,
 	toggleGuestTabVisibilityState:
 		specialGuestPersistenceStore.toggleGuestTabVisibilityState,
 	toggleIngredientTabVisibilityState:

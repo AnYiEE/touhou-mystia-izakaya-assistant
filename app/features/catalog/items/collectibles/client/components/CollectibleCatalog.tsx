@@ -4,7 +4,7 @@ import type { TDlc } from '@/domain/data/shared/types';
 import type { TSpriteId, TSpriteTarget } from '@/domain/data/sprites/types';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
-import { type TItemCard } from '@/features/analytics/contracts';
+import type { TClickEventId } from '@/features/analytics/eventIds';
 import ItemCard from '@/features/catalog/shared/client/components/ItemCard';
 import {
 	ItemPopover,
@@ -41,7 +41,7 @@ interface IProps<
 	details?: (item: TItem) => ReactNodeWithoutBoolean;
 	summaryDetails?: (item: TItem) => ReactNodeWithoutBoolean;
 	target: TTarget;
-	trackingLabel: TItemCard;
+	trackingEventId: TClickEventId;
 }
 
 function CollectibleCatalog<
@@ -55,7 +55,7 @@ function CollectibleCatalog<
 	details,
 	summaryDetails,
 	target,
-	trackingLabel,
+	trackingEventId,
 }: IProps<TTarget, TItem>) {
 	const popoverCardRef = useRef<HTMLDivElement | null>(null);
 	const { defaultOpenedPopover, getPopoverOpenChangeProps } =
@@ -97,7 +97,7 @@ function CollectibleCatalog<
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									trackingLabel,
+									trackingEventId,
 									name
 								);
 							}}

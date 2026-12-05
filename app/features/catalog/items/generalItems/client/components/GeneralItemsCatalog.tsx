@@ -19,7 +19,11 @@ export default function GeneralItemsCatalog({
 	const openWindow = useViewInNewWindow();
 
 	return (
-		<CollectibleCatalog data={data} target="item" trackingLabel="Item Card">
+		<CollectibleCatalog
+			data={data}
+			target="item"
+			trackingEventId="catalog.itemCard.open"
+		>
 			{({ effects, from, id }) => (
 				<>
 					<GeneralItemSourceDetails

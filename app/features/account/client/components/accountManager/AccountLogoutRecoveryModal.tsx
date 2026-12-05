@@ -22,6 +22,7 @@ import {
 	captureAccountWorkspace,
 	workspaceStore,
 } from '@/features/account/client/workspace/workspaceStore';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	CoordinatedModal,
 	requestOverlayClose,
@@ -50,6 +51,16 @@ export default function AccountLogoutRecoveryModal() {
 	const canClose = !isSubmitting && !isPendingRecovery;
 
 	useEffect(() => {
+		if (operation !== null) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'account.workspace.logoutRecoveryShown',
+				operation
+			);
+		}
+	}, [operation]);
+
+	useEffect(() => {
 		setIsSubmitting(false);
 		setIsDiscardOpen(false);
 		setIsPendingRecovery(false);
@@ -68,6 +79,10 @@ export default function AccountLogoutRecoveryModal() {
 		if (!canClose) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.cancelLogoutRecovery'
+		);
 		logoutRecoveryStore.set({ operation: null, reason: null });
 		setIsDiscardOpen(false);
 		setMessage(null);
@@ -121,10 +136,18 @@ export default function AccountLogoutRecoveryModal() {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.retryLogoutRecovery'
+		);
 		setIsSubmitting(true);
 		setMessage(null);
 		void performLogout(false)
 			.catch(() => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.workspace.logoutRecoveryRetryFailed'
+				);
 				setMessage(t('account.logoutRecovery.error'));
 			})
 			.finally(() => {
@@ -136,10 +159,15 @@ export default function AccountLogoutRecoveryModal() {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(trackEvent.category.click, 'account.workspace.discard');
 		setIsSubmitting(true);
 		setMessage(null);
 		void performLogout(true)
 			.catch(() => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.workspace.logoutRecoveryDiscardFailed'
+				);
 				setMessage(t('account.logoutRecovery.error'));
 			})
 			.finally(() => {
@@ -148,6 +176,7 @@ export default function AccountLogoutRecoveryModal() {
 	}, [isSubmitting, performLogout, t]);
 
 	const handleExport = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.workspace.exportData');
 		downloadGuestDataExport();
 		setMessage(
 			t(
@@ -162,6 +191,10 @@ export default function AccountLogoutRecoveryModal() {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.recheckLogoutRecovery'
+		);
 		setIsSubmitting(true);
 		setMessage(null);
 		void refreshAccountState()

@@ -430,11 +430,7 @@ export function useAccountPasskeys({
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Add Passkey'
-		);
+		trackEvent(trackEvent.category.click, 'account.passkey.add');
 
 		setIsAddingPasskey(true);
 		setMessage(null);
@@ -499,21 +495,25 @@ export function useAccountPasskeys({
 	]);
 
 	const handleOpenAddPasskeyForm = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.passkey.openAddForm');
 		setNewPasskeyName('');
 		setIsAddPasskeyFormOpen(true);
 		setMessage(null);
 	}, [setMessage]);
 
 	const handleCancelAddPasskey = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.passkey.cancelAdd');
 		setNewPasskeyName('');
 		setIsAddPasskeyFormOpen(false);
 	}, []);
 
 	const handleDeletePasskeyOpen = useCallback((id: string) => {
+		trackEvent(trackEvent.category.click, 'account.passkey.openDelete');
 		setDeleteTargetPasskeyId(id);
 	}, []);
 
 	const handleDeletePasskeyCancel = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.passkey.cancelDelete');
 		setDeleteTargetPasskeyId(null);
 	}, []);
 
@@ -530,11 +530,7 @@ export function useAccountPasskeys({
 
 		const id = deleteTargetPasskeyId;
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Delete Passkey'
-		);
+		trackEvent(trackEvent.category.click, 'account.passkey.delete');
 
 		const expectedAuthContext = {
 			expectedCsrfToken: currentCsrfToken,
@@ -597,6 +593,7 @@ export function useAccountPasskeys({
 
 	const handleRenamePasskeyOpen = useCallback(
 		(id: string, currentName: string | null) => {
+			trackEvent(trackEvent.category.click, 'account.passkey.openRename');
 			setEditingPasskeyId(id);
 			setEditingPasskeyName(currentName ?? '');
 			setMessage(null);
@@ -605,6 +602,7 @@ export function useAccountPasskeys({
 	);
 
 	const handleRenamePasskeyCancel = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'account.passkey.cancelRename');
 		setEditingPasskeyId(null);
 		setEditingPasskeyName('');
 	}, []);
@@ -629,11 +627,7 @@ export function useAccountPasskeys({
 
 		const id = editingPasskeyId;
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Rename Passkey'
-		);
+		trackEvent(trackEvent.category.click, 'account.passkey.rename');
 
 		const expectedAuthContext = {
 			expectedCsrfToken: currentCsrfToken,

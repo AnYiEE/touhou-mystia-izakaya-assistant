@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import Heading from '@/design/ui/components/heading';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { specialGuestStore } from '@/features/catalog/guests/special/client/state/store';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import type { TPreferenceTargetKey } from '@/features/preferences/contracts';
@@ -69,10 +70,16 @@ export default memo<IProps>(function CatalogPreferencesSection({
 				>
 					<SwitchItem
 						isSelected={isOrderLinkedFilter}
-						onValueChange={
-							specialGuestStore.persistence.guest
-								.orderLinkedFilter.set
-						}
+						onValueChange={(value) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.toggleOrderLinkedFilter',
+								value ? 'enabled' : 'disabled'
+							);
+							specialGuestStore.persistence.guest.orderLinkedFilter.set(
+								value
+							);
+						}}
 						aria-label={t(
 							isOrderLinkedFilter
 								? 'preferences.catalog.orderLinked.enabledAria'
@@ -94,10 +101,16 @@ export default memo<IProps>(function CatalogPreferencesSection({
 					>
 						<SwitchItem
 							isSelected={isShowTagDescription}
-							onValueChange={
-								specialGuestStore.persistence.guest
-									.showTagDescription.set
-							}
+							onValueChange={(value) => {
+								trackEvent(
+									trackEvent.category.click,
+									'preferences.toggleTagDescription',
+									value ? 'enabled' : 'disabled'
+								);
+								specialGuestStore.persistence.guest.showTagDescription.set(
+									value
+								);
+							}}
 							aria-label={t(
 								isShowTagDescription
 									? 'preferences.catalog.tagDescription.hideAria'

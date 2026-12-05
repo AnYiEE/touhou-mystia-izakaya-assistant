@@ -282,8 +282,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 	const handleRefreshGrants = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Refresh Grants And Summary',
+			'admin.sso.client.refreshGrantsAndSummary',
 			clientId
 		);
 		refreshGrants(1);
@@ -323,8 +322,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 		(userId: string) => {
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Client Button',
-				'Revoke User Grant',
+				'admin.sso.client.revokeUserGrant',
 				`${clientId}:${userId}`
 			);
 
@@ -371,8 +369,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 	const handleRevokeClientGrants = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Revoke Client Grants',
+			'admin.sso.client.revokeClientGrants',
 			clientId
 		);
 
@@ -532,6 +529,7 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 							ariaLabel="搜索授权用户"
 							icon={faSearch}
 							placeholder="用户名、昵称或用户ID"
+							trackingEventId="admin.sso.client.searchGrantUser"
 							value={grantQuery}
 							onValueChange={setGrantQuery}
 						/>
@@ -629,6 +627,11 @@ export default memo<IProps>(function AdminSsoClientGrantPanel({
 				pageInput={grantPageInput}
 				totalLabel="个授权用户"
 				totalPages={grantTotalPages}
+				trackingEventIds={{
+					jump: 'admin.sso.client.grantUserPageJump',
+					next: 'admin.sso.client.grantUserPageNext',
+					previous: 'admin.sso.client.grantUserPagePrevious',
+				}}
 				{...(grantPageSize === undefined
 					? {}
 					: { pageSize: grantPageSize })}

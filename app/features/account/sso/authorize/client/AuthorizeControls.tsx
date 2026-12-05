@@ -81,8 +81,9 @@ export default function SsoAuthorizeControls({
 
 			trackEvent(
 				trackEvent.category.click,
-				'SSO Authorize Button',
-				intent === 'agree' ? 'Agree' : 'Cancel'
+				intent === 'agree'
+					? 'sso.authorize.agree'
+					: 'sso.authorize.cancel'
 			);
 
 			setMessage(null);
@@ -104,13 +105,14 @@ export default function SsoAuthorizeControls({
 					location.assign(result.redirect_url);
 				})
 				.catch((error: unknown) => {
-					trackEvent(
+					trackEvent.withoutInteractionCount(
 						trackEvent.category.error,
-						'SSO',
-						'Authorize Submit',
-						error instanceof ServiceApiError
-							? error.status
-							: undefined
+						'sso.authorize.submitFailed',
+						String(
+							error instanceof ServiceApiError
+								? error.status
+								: 'unknown'
+						)
 					);
 					setMessage(createSubmitErrorMessage(error, t));
 				})

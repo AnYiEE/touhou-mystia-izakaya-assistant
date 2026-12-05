@@ -57,6 +57,7 @@ import {
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	deleteAdminFeatureGroup,
 	updateAdminFeatureGroup,
@@ -177,6 +178,11 @@ export function AccessGroupDetailClient({
 			if (isBusy) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.toggleGroupModule',
+				moduleKey
+			);
 			setMessage(null);
 			setModuleKeys((current) => {
 				const next = new Set(current);
@@ -193,6 +199,11 @@ export function AccessGroupDetailClient({
 
 	const handleAddUser = useCallback(
 		(user: TAdminUser) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.addGroupMember',
+				user.id
+			);
 			setMessage(null);
 			setUserIds((current) => new Set(current).add(user.id));
 			if (!existingMemberIds.has(user.id)) {
@@ -215,6 +226,11 @@ export function AccessGroupDetailClient({
 	}, []);
 
 	const handleRemoveUser = useCallback((userId: string) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.access.removeGroupMember',
+			userId
+		);
 		setMessage(null);
 		setUserIds((current) => {
 			const next = new Set(current);
@@ -300,6 +316,11 @@ export function AccessGroupDetailClient({
 		if (isBusy || !isNameValid || !isDirty) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.access.saveGroup',
+			detail.group.id
+		);
 		setIsSaving(true);
 		setMessage(null);
 		void updateAdminFeatureGroup(
@@ -349,6 +370,11 @@ export function AccessGroupDetailClient({
 		if (isBusy) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.access.deleteGroup',
+			`detail:${detail.group.id}`
+		);
 		setIsDeleting(true);
 		setMessage(null);
 		void deleteAdminFeatureGroup(detail.group.id, admin.csrf_token)
@@ -505,6 +531,7 @@ export function AccessGroupDetailClient({
 								ariaLabel="搜索要添加的用户"
 								icon={faMagnifyingGlass}
 								placeholder="搜索用户名、昵称或用户ID"
+								trackingEventId="admin.access.searchGroupMember"
 								value={memberQuery}
 								onValueChange={handleMemberQueryChange}
 							/>

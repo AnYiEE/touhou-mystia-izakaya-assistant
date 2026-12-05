@@ -3,12 +3,13 @@
 import { faRightToBracket } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
-import { memo, useId } from 'react';
+import { memo, useCallback, useEffect, useId } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import { getBottomNudgeSurfaceClassName } from '@/design/ui/components/bottomNudgeStyles';
 import Button from '@/design/ui/components/button';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	useLoginGate,
 	useLoginGateDisplayMode,
@@ -81,8 +82,29 @@ export default memo<IProps>(function LoginGatePrompt({
 
 	const generatedHeadingId = useId();
 	const headingId = providedHeadingId ?? generatedHeadingId;
+	const isPromptVisible = displayMode !== 'full' || shouldIgnoreMode;
 
-	if (displayMode === 'full' && !shouldIgnoreMode) {
+	useEffect(() => {
+		if (isPromptVisible) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'loginGate.promptShown',
+				`${moduleKey}:${variant}`
+			);
+		}
+	}, [isPromptVisible, moduleKey, variant]);
+
+	const handleLogin = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'loginGate.login', moduleKey);
+		onLogin();
+	}, [moduleKey, onLogin]);
+
+	const handleSuppress = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'loginGate.suppress', moduleKey);
+		onSuppress();
+	}, [moduleKey, onSuppress]);
+
+	if (!isPromptVisible) {
 		return null;
 	}
 
@@ -134,7 +156,7 @@ export default memo<IProps>(function LoginGatePrompt({
 				)
 			}
 			variant="flat"
-			onPress={onLogin}
+			onPress={handleLogin}
 		>
 			{t('loginGate.action.login')}
 		</Button>
@@ -143,7 +165,7 @@ export default memo<IProps>(function LoginGatePrompt({
 		<Button
 			size="sm"
 			variant="light"
-			onPress={onSuppress}
+			onPress={handleSuppress}
 			className="px-2 text-default-700 data-[hover=true]:text-foreground"
 		>
 			{t('loginGate.action.suppress')}

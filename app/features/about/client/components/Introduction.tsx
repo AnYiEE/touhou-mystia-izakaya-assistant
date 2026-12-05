@@ -46,8 +46,8 @@ export default function Introduction() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Link',
-								'about:GitHub'
+								'global.link.open',
+								'about:gitHub'
 							);
 						}}
 						className="rounded-small indent-0"

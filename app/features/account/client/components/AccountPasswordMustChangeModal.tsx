@@ -157,10 +157,9 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 
 	useEffect(() => {
 		if (isOpen) {
-			trackEvent(
+			trackEvent.withoutInteractionCount(
 				trackEvent.category.show,
-				'Modal',
-				'Account Password Must Change'
+				'account.passwordMustChangeShown'
 			);
 		}
 	}, [isOpen]);
@@ -187,17 +186,17 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 
 		vibrate();
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Password Button',
-			'Force Change'
-		);
-
 		if (!checkPasswordPolicy(newPassword)) {
 			setPasswordChangeError(null);
 			setMessage('invalid-password-rule');
 			return;
 		}
+
+		trackEvent(
+			trackEvent.category.click,
+			'account.password.forceChange',
+			'blocking-modal'
+		);
 
 		setIsSubmitting(true);
 		setMessage(null);
@@ -378,11 +377,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 
 		vibrate();
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Force Logout'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.forceLogout');
 
 		setIsSubmitting(true);
 		setMessage(null);

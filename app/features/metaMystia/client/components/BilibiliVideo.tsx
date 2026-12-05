@@ -41,8 +41,8 @@ export default memo<IProps>(function BilibiliVideo({ aid, title }) {
 					onPress={() => {
 						trackEvent(
 							trackEvent.category.click,
-							'Link',
-							`meta-mystia:Video av${aid}`
+							'global.link.open',
+							`metaMystiaVideo:${aid}`
 						);
 					}}
 					className="rounded-small text-small"

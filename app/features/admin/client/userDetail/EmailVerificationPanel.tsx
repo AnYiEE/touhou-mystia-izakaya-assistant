@@ -44,6 +44,7 @@ import {
 	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { SUPPORTED_LOCALES, type TLocale } from '@/shared/i18n/locale';
 
@@ -94,6 +95,11 @@ export const EmailVerificationPanel = memo<IProps>(
 			(key: Key) => {
 				const nextLocale = LOCALE_BY_KEY.get(key);
 				if (nextLocale !== undefined) {
+					trackEvent(
+						trackEvent.category.click,
+						'admin.emailVerification.changeResendLocale',
+						nextLocale
+					);
 					onLocaleChange(nextLocale);
 				}
 			},

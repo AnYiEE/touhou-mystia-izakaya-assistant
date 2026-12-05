@@ -50,7 +50,6 @@ import {
 	accountStore,
 	checkAccountEmailVerificationGateAcknowledged,
 	shouldBypassAccountEmailVerificationGateForPath,
-	syncEmailVerificationGate,
 } from '@/features/account/client/state/accountStore';
 import {
 	executeAccountLogoutWorkspace,
@@ -78,6 +77,7 @@ import {
 	checkEmailVerificationSendRequiresReauthentication,
 	checkEmailVerificationTargetIsVerifiedEmail,
 } from '@/features/account/emailVerification/sendPolicy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { CoordinatedModal } from '@/features/overlays/client';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -194,8 +194,17 @@ export default memo(function AccountEmailVerificationModal() {
 	const shouldPollStatus =
 		shouldMonitor && !isShowingSuccess && hasPendingEmail && hasActiveLink;
 	useEffect(() => {
-		syncEmailVerificationGate();
+		accountStore.syncEmailVerificationGate();
 	}, [pathname]);
+
+	useEffect(() => {
+		if (isOpen) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'account.emailVerification.modalShown'
+			);
+		}
+	}, [isOpen]);
 
 	const extendCooldown = useCallback((seconds: number) => {
 		if (seconds <= 0) {
@@ -501,6 +510,13 @@ export default memo(function AccountEmailVerificationModal() {
 		if (isSubmitDisabled || user === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			isShowingSent
+				? 'account.emailVerification.resend'
+				: 'account.emailVerification.send',
+			'blocking-modal'
+		);
 		const expectedRevision = user.email_verification.revision;
 		const wasShowingSent = isShowingSent;
 		statusRequestIdRef.current += 1;
@@ -519,6 +535,13 @@ export default memo(function AccountEmailVerificationModal() {
 		)
 			.then((result) => {
 				if (result.status === 'error') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						wasShowingSent
+							? 'account.emailVerification.resendFailed'
+							: 'account.emailVerification.sendFailed',
+						`blocking-modal:${result.message}`
+					);
 					if (result.message === 'invalid-password') {
 						if (
 							checkCurrentAccountEmailVerificationAction({
@@ -636,6 +659,13 @@ export default memo(function AccountEmailVerificationModal() {
 				setTargetCooldown(null);
 				setCooldownErrorSurface(null);
 				applyState(result.data.email_verification);
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.result,
+					wasShowingSent
+						? 'account.emailVerification.resendSucceeded'
+						: 'account.emailVerification.sendSucceeded',
+					'blocking-modal'
+				);
 				setIsShowingSent(true);
 				setEmailInputError(null);
 				setMessage(null);
@@ -647,6 +677,13 @@ export default memo(function AccountEmailVerificationModal() {
 				void refreshAccountStateFromInvalidation().catch(() => {});
 			})
 			.catch(() => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					wasShowingSent
+						? 'account.emailVerification.resendFailed'
+						: 'account.emailVerification.sendFailed',
+					'blocking-modal'
+				);
 				if (
 					checkCurrentAccountEmailVerificationAction({
 						csrfToken,
@@ -697,6 +734,11 @@ export default memo(function AccountEmailVerificationModal() {
 		if (csrfToken === null || user === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.reauthenticate',
+			'blocking-modal'
+		);
 		const expectedRevision = user.email_verification.revision;
 		setCurrentPasswordError(null);
 		void reauthenticateWithPasskey()
@@ -743,6 +785,13 @@ export default memo(function AccountEmailVerificationModal() {
 		if (isSubmitting || user === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			pendingEmail === null
+				? 'account.emailVerification.openChange'
+				: 'account.emailVerification.cancelPending',
+			'blocking-modal'
+		);
 		if (pendingEmail === null) {
 			isEditingEmailRef.current = true;
 			hasUserEditedFormRef.current = true;
@@ -831,6 +880,11 @@ export default memo(function AccountEmailVerificationModal() {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.continue',
+			'blocking-modal'
+		);
 		statusRequestIdRef.current += 1;
 		setIsSubmitting(true);
 		void refreshAccountStateFromInvalidation()
@@ -870,6 +924,11 @@ export default memo(function AccountEmailVerificationModal() {
 	}, [isSubmitting, t, user]);
 
 	const handleLogout = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.logout',
+			'blocking-modal'
+		);
 		setIsSubmitting(true);
 		void executeAccountLogoutWorkspace({
 			action: 'current',
@@ -893,11 +952,16 @@ export default memo(function AccountEmailVerificationModal() {
 	}, [t]);
 
 	const handleDeleteAccount = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.deleteAccount',
+			'blocking-modal'
+		);
 		setIsSubmitting(true);
 		void executeActiveAccountDeletionWorkspace(captureAccountWorkspace())
 			.then((completion) => {
 				if (completion === 'guest') {
-					syncEmailVerificationGate();
+					accountStore.syncEmailVerificationGate();
 				}
 			})
 			.catch(() => {
@@ -1321,7 +1385,10 @@ export default memo(function AccountEmailVerificationModal() {
 										? ' '
 										: ''}
 									{t('emailVerification.send.contact')}
-									<AccountSupportLink className="text-tiny leading-4" />
+									<AccountSupportLink
+										className="text-tiny leading-4"
+										eventContext="email-verification"
+									/>
 								</p>
 							</div>
 
