@@ -203,13 +203,7 @@ export default memo<IAccountPasskeysPanelProps>(
 						) : (
 							visiblePasskeys.map((passkey) => (
 								<AccountAnimatedListItem key={passkey.id}>
-									<div
-										className={
-											editingPasskeyId === passkey.id
-												? 'rounded-medium border border-default-200 bg-default-50/40 p-3'
-												: 'rounded-medium border border-default-200 bg-default-50/40 px-3 py-2'
-										}
-									>
+									<div className="rounded-medium border border-default-200 bg-default-50/40 p-3">
 										<div className="space-y-1">
 											<div className="flex items-center justify-between gap-3">
 												{editingPasskeyId ===
