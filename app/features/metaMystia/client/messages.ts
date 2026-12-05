@@ -20,7 +20,7 @@ const META_MYSTIA_MESSAGES_ZH_CN = {
 	'metaMystia.features.solo.title': '单人也能玩',
 	'metaMystia.features.subTitle': '安装之后，你可以这样玩',
 	'metaMystia.features.title': '玩法亮点',
-	'metaMystia.hero.kicker': '《东方夜雀食堂》非官方Mod',
+	'metaMystia.hero.kicker': '《东方夜雀食堂》非官方模组（Mod）',
 	'metaMystia.hero.note':
 		'和朋友一起经营食堂，或单人体验全新的稀客、料理与剧情',
 	'metaMystia.hero.tag.content': '内容扩展',
@@ -236,7 +236,7 @@ export const metaMystiaMessages = {
 		'metaMystia.features.solo.title': '單人也能玩',
 		'metaMystia.features.subTitle': '安裝之後，你可以這樣玩',
 		'metaMystia.features.title': '玩法亮點',
-		'metaMystia.hero.kicker': '《東方夜雀食堂》非官方Mod',
+		'metaMystia.hero.kicker': '《東方夜雀食堂》非官方模組（Mod）',
 		'metaMystia.hero.note':
 			'和朋友一起經營食堂，或單人體驗全新的稀客、料理與劇情',
 		'metaMystia.hero.tag.content': '內容擴充',

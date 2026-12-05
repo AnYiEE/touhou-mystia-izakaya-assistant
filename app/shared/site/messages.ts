@@ -32,8 +32,8 @@ const SITE_MESSAGES_ZH_CN = {
 		'本页面可以为{items}等{name}搭配料理套餐或查询羁绊奖励和符卡效果。{description}',
 	'site.seo.itemSeparator': '、',
 	'site.seo.metaMystia.description':
-		'MetaMystia是为《东方夜雀食堂》制作的非官方Mod，支持多人联机共同经营食堂；示例资源包新增{guests}位稀客、{foods}道料理、{ingredients}种食材、{beverages}款酒水和{clothes}套服装，并提供皮肤系统与一键安装工具。',
-	'site.seo.metaMystia.title': 'MetaMystia - 东方夜雀食堂联机Mod',
+		'MetaMystia是为《东方夜雀食堂》制作的非官方模组（Mod），支持多人联机共同经营食堂；示例资源包新增{guests}位稀客、{foods}道料理、{ingredients}种食材、{beverages}款酒水和{clothes}套服装，并提供皮肤系统与一键安装工具。',
+	'site.seo.metaMystia.title': 'MetaMystia - 东方夜雀食堂联机模组（Mod）',
 	'site.shortName': '夜雀助手',
 	'site.tagline': '《东方夜雀食堂》的资料查询与套餐搭配助手',
 } as const;
@@ -180,8 +180,8 @@ export const siteMessages = {
 			'本頁面可以為{items}等{name}搭配料理套餐或查詢羈絆獎勵和符卡效果。{description}',
 		'site.seo.itemSeparator': '、',
 		'site.seo.metaMystia.description':
-			'MetaMystia是為《東方夜雀食堂》製作的非官方Mod，支援多人連線共同經營食堂；示例資源包新增{guests}位稀客、{foods}道料理、{ingredients}種食材、{beverages}款酒水和{clothes}套服裝，並提供皮膚系統與一鍵安裝工具。',
-		'site.seo.metaMystia.title': 'MetaMystia - 東方夜雀食堂連線Mod',
+			'MetaMystia是為《東方夜雀食堂》製作的非官方模組（Mod），支援多人連線共同經營食堂；示例資源包新增{guests}位稀客、{foods}道料理、{ingredients}種食材、{beverages}款酒水和{clothes}套服裝，並提供皮膚系統與一鍵安裝工具。',
+		'site.seo.metaMystia.title': 'MetaMystia - 東方夜雀食堂連線模組（Mod）',
 		'site.shortName': '夜雀助手',
 		'site.tagline': '《東方夜雀食堂》的資料查詢與套餐搭配助手',
 	},

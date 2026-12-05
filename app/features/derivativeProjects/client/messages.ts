@@ -100,7 +100,7 @@ export const derivativeProjectsMessages = {
 		'derivativeProjects.ai.p3':
 			'No matter who or what ultimately generates the code, the project maintainer remains responsible for license compliance, copyright compliance, and the related legal obligations.',
 		'derivativeProjects.ai.p4':
-			'Technology changes how we develop; it does not change the rules themselves.',
+			'Technology changes development practices; it does not change the rules themselves.',
 		'derivativeProjects.ai.title': 'AI and developer responsibility',
 		'derivativeProjects.assets.notice':
 			"The developer of Touhou Mystia's Izakaya Assistant has obtained non-commercial use authorization from the relevant copyright holders; these assets are used for identification, display, and explanation purposes only.",

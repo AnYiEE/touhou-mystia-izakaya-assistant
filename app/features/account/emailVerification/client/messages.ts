@@ -231,7 +231,7 @@ export const emailVerificationMessages = {
 		'emailVerification.confirm.successBody': 'You can close this page now',
 		'emailVerification.confirm.successTitle': 'Email verified',
 		'emailVerification.confirm.temporaryBody':
-			'We could not read the verification result. Try again later.',
+			'The verification result could not be read. Try again later.',
 		'emailVerification.confirm.temporaryTitle':
 			'Unable to complete verification right now',
 		'emailVerification.confirm.title': 'Verify your email',
@@ -267,9 +267,9 @@ export const emailVerificationMessages = {
 		'emailVerification.error.sendInProgress':
 			'The verification email is being sent. Please wait',
 		'emailVerification.error.sendTemporary':
-			'We could not confirm whether the email was sent. Check your inbox first; if it is not there, try again later or contact the maintainer',
+			'Email delivery could not be confirmed. Check your inbox first; if it is not there, try again later or contact the maintainer',
 		'emailVerification.error.sendUnknown':
-			'We could not confirm whether the email was sent. Check your inbox first; if it is still missing, contact the maintainer',
+			'Email delivery could not be confirmed. Check your inbox first; if it is still missing, contact the maintainer',
 		'emailVerification.error.targetCooldown':
 			'This email recently received a verification message. Try again in {seconds} seconds, or use another email.',
 		'emailVerification.error.unknown':
