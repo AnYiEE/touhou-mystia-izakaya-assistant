@@ -93,7 +93,7 @@ export const appShellMessages = {
 		'appShell.footer.legalSuffix': '.',
 		'appShell.footer.support': 'Support {name}',
 		'appShell.footer.viewCommit': 'View this commit on GitHub',
-		'appShell.home.githubStar': 'Star us on GitHub',
+		'appShell.home.githubStar': 'Star this project on GitHub',
 		'appShell.home.hintMenuPrefix': 'Tap the',
 		'appShell.home.hintMenuSuffix':
 			'button in the top-right corner to access the features',

@@ -692,7 +692,7 @@ export const accountMessages = {
 		'account.logoutRecovery.discardConfirm':
 			'The account data on this device will be restored to defaults, and changes that have not been uploaded will be lost, including saved guest meals, business plans, preferences, and other data.',
 		'account.logoutRecovery.error':
-			'We could not complete that action. Please try again later.',
+			'The action could not be completed. Please try again later.',
 		'account.logoutRecovery.export':
 			'Export saved guest meals and business plans',
 		'account.logoutRecovery.exportComplete':

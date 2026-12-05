@@ -10,11 +10,11 @@ const zhCN = {
 	'passwordReset.confirm.subtitle': '请为账号设置新密码',
 	'passwordReset.confirm.title': '设置新密码',
 	'passwordReset.confirm.unknownError': '暂时无法更新密码，请稍后重试',
-	'passwordReset.request.action': '发送重置邮件',
+	'passwordReset.request.action': '发送找回密码邮件',
 	'passwordReset.request.identifierLabel': '用户名或已完成验证的邮箱地址',
 	'passwordReset.request.identifierPlaceholder': 'name@example.com',
 	'passwordReset.request.sentBody':
-		'如果账号已设置密码，且账号邮箱已完成验证，密码重置邮件将发送至该邮箱。',
+		'如果账号已设置密码，且账号邮箱已完成验证，找回密码邮件将发送至该邮箱。',
 	'passwordReset.request.sentTitle': '请检查邮箱',
 	'passwordReset.request.subtitle': '请输入要找回密码的账号',
 	'passwordReset.request.title': '找回密码',
@@ -22,13 +22,13 @@ const zhCN = {
 	'passwordReset.status.accountDisabledBodyPrefix':
 		'该账号当前不可用，无法完成密码找回。请',
 	'passwordReset.status.accountDisabledTitle': '账号不可用',
-	'passwordReset.status.expiredBody': '请重新申请密码重置。',
-	'passwordReset.status.expiredTitle': '重置链接已过期',
+	'passwordReset.status.expiredBody': '请重新申请找回密码。',
+	'passwordReset.status.expiredTitle': '找回密码链接已过期',
 	'passwordReset.status.invalidBody':
-		'该重置链接无效、已被替换，或账号状态已发生变化。',
+		'该找回密码链接无效、已被替换，或账号状态已发生变化。',
 	'passwordReset.status.invalidTitle': '无法找回密码',
 	'passwordReset.status.passwordNotSetBodyPrefix':
-		'请使用通行密钥登录；如无法登录，请',
+		'请使用通行密钥登录。如无法登录，请',
 	'passwordReset.status.passwordNotSetTitle': '该账号未设置密码',
 	'passwordReset.status.requestAgain': '重新申请',
 	'passwordReset.status.retry': '重试',
@@ -239,26 +239,26 @@ export const passwordResetMessages = {
 		'passwordReset.confirm.subtitle': '請為帳號設定新密碼',
 		'passwordReset.confirm.title': '設定新密碼',
 		'passwordReset.confirm.unknownError': '目前無法更新密碼，請稍後重試',
-		'passwordReset.request.action': '傳送重設郵件',
+		'passwordReset.request.action': '傳送重設密碼郵件',
 		'passwordReset.request.identifierLabel':
 			'使用者名稱或已完成驗證的電子郵件地址',
 		'passwordReset.request.identifierPlaceholder': 'name@example.com',
 		'passwordReset.request.sentBody':
-			'如果帳號已設定密碼，且帳號電子郵件已完成驗證，密碼重設郵件將傳送至該電子郵件。',
+			'如果帳號已設定密碼，且帳號電子郵件已完成驗證，重設密碼郵件將傳送至該電子郵件。',
 		'passwordReset.request.sentTitle': '請檢查電子郵件',
-		'passwordReset.request.subtitle': '請輸入需要重設密碼的帳號',
+		'passwordReset.request.subtitle': '請輸入要重設密碼的帳號',
 		'passwordReset.request.title': '重設密碼',
 		'passwordReset.request.unknownError': '目前無法處理請求，請稍後重試',
 		'passwordReset.status.accountDisabledBodyPrefix':
 			'此帳號目前無法使用，因此無法重設密碼。',
 		'passwordReset.status.accountDisabledTitle': '帳號無法使用',
-		'passwordReset.status.expiredBody': '請重新申請密碼重設郵件。',
-		'passwordReset.status.expiredTitle': '重設連結已過期',
+		'passwordReset.status.expiredBody': '請重新申請重設密碼郵件。',
+		'passwordReset.status.expiredTitle': '重設密碼連結已過期',
 		'passwordReset.status.invalidBody':
-			'此重設連結無效、已被取代，或帳號狀態已改變。',
+			'此重設密碼連結無效、已被取代，或帳號狀態已改變。',
 		'passwordReset.status.invalidTitle': '無法重設密碼',
 		'passwordReset.status.passwordNotSetBodyPrefix':
-			'請改用通行密鑰登入；如仍無法登入，請',
+			'請改用通行密鑰登入。如仍無法登入，請',
 		'passwordReset.status.passwordNotSetTitle': '此帳號尚未設定密碼',
 		'passwordReset.status.requestAgain': '重新申請',
 		'passwordReset.status.retry': '重試',
@@ -271,8 +271,8 @@ export const passwordResetMessages = {
 		'passwordReset.support.prefix':
 			'僅使用通行密鑰登入的帳號，請直接使用該通行密鑰。如果帳號尚未設定密碼、尚未完成電子郵件驗證，或者無法使用通行密鑰，請',
 		'passwordReset.unavailable.back': '返回首頁',
-		'passwordReset.unavailable.offlineBody': '離線版不提供密碼重設功能',
-		'passwordReset.unavailable.onlineBody': '目前部署未提供密碼重設功能',
+		'passwordReset.unavailable.offlineBody': '離線版不提供重設密碼功能',
+		'passwordReset.unavailable.onlineBody': '目前部署未提供重設密碼功能',
 		'passwordReset.unavailable.title': '帳號功能無法使用',
 	},
 } as const satisfies TLocalizedMessageTable<TPasswordResetMessageKey>;
