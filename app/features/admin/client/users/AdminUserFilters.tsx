@@ -79,6 +79,7 @@ export const AdminUserFilterPanel = memo<IAdminUserFilterPanelProps>(
 					ariaLabel="搜索用户名、昵称、邮箱或用户ID"
 					icon={faMagnifyingGlass}
 					placeholder="搜索用户名、昵称、邮箱或用户ID"
+					trackingEventId="admin.user.search"
 					value={queryInput}
 					onValueChange={onQueryInputChange}
 				/>

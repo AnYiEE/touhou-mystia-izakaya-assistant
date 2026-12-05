@@ -45,7 +45,11 @@ export default function GlobalError({ error }: IProps) {
 	}, []);
 
 	useEffect(() => {
-		trackEvent(trackEvent.category.error, 'Global', error.message);
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.error,
+			'global.error.unhandled',
+			error.message
+		);
 	}, [error.message]);
 
 	return (

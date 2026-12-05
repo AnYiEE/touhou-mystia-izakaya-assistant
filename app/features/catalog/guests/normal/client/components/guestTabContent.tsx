@@ -9,6 +9,7 @@ import type {
 	TNormalGuestName,
 } from '@/domain/data/guests/normal/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
 import GuestTabShell from '@/features/catalog/guests/shared/client/components/guestTabShell';
@@ -76,6 +77,7 @@ export default memo<IProps>(
 		const vibrate = useVibrate();
 
 		const currentNormalGuest = normalGuestStore.shared.guest.id.use();
+		const normalGuestCatalog = normalGuestStore.instances.guest.get();
 
 		const handleButtonPress = useCallback(() => {
 			vibrate();
@@ -85,10 +87,23 @@ export default memo<IProps>(
 		const handleGuestSelect = useCallback(
 			(id: TNormalGuestId) => {
 				vibrate();
+				const previousGuest = normalGuestStore.shared.guest.id.get();
+				if (previousGuest !== null && previousGuest !== id) {
+					trackEvent(
+						trackEvent.category.unselect,
+						'catalog.customer.unselect',
+						`normalGuest:${normalGuestCatalog.getPropsById(previousGuest, 'name')}`
+					);
+				}
+				trackEvent(
+					trackEvent.category.select,
+					'catalog.customer.select',
+					`normalGuest:${normalGuestCatalog.getPropsById(id, 'name')}`
+				);
 				normalGuestStore.onGuestSelectedChange(id);
 				pushState('/normal-guests', id.toString());
 			},
-			[pushState, vibrate]
+			[normalGuestCatalog, pushState, vibrate]
 		);
 		const renderAvatar = useCallback(
 			(id: TNormalGuestId, name: TNormalGuestName) => (

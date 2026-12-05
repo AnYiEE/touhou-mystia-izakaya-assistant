@@ -66,10 +66,9 @@ export default function PwaInstallClient() {
 
 			// Broadcast the completed install so other tabs hide their entries.
 			pwaInstallStore.persistence.installedAt.set(Date.now());
-			trackEvent(
-				trackEvent.category.click,
-				'PWA Install Button',
-				'Install Completed'
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.result,
+				'pwa.install.completed'
 			);
 			showInstalledNotice();
 		};

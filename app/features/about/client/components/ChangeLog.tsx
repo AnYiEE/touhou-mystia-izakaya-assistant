@@ -317,8 +317,8 @@ export default function ChangeLog() {
 							onPress={() => {
 								trackEvent(
 									trackEvent.category.click,
-									'Link',
-									'about:GitHub'
+									'global.link.open',
+									'changeLog:gitHub'
 								);
 							}}
 							className="rounded-small"

@@ -16,6 +16,7 @@ import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog'
 import { type SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { compareMapCanonicalOrder } from '@/domain/places/mapOrdering';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { appShellMessages } from '@/features/appShell/client/messages';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import GuestTabSlider from '@/features/catalog/guests/shared/client/components/guestTabSlider';
@@ -182,6 +183,13 @@ const SpecialGuestTabContent = memo<ISpecialGuestTabContentProps>(
 					return;
 				}
 				vibrate(nextTabKey !== selectedTabKey);
+				if (nextTabKey !== selectedTabKey) {
+					trackEvent(
+						trackEvent.category.click,
+						'catalog.tab.change',
+						`special:${nextTabKey}`
+					);
+				}
 				specialGuestStore.onTabSelectionChange(nextTabKey);
 			},
 			[selectedTabKey, vibrate]

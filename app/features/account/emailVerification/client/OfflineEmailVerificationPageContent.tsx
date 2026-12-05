@@ -5,6 +5,7 @@ import Link from '@/design/ui/components/link';
 
 import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
 import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -27,6 +28,13 @@ export default function OfflineEmailVerificationPageContent() {
 						href="/"
 						role="link"
 						variant="flat"
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'account.emailVerification.returnHome',
+								'offline'
+							);
+						}}
 					>
 						{t('emailVerification.offline.back')}
 					</Button>

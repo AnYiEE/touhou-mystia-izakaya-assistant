@@ -45,7 +45,6 @@ import {
 import FeatureAccessNotice from '@/features/featureAccess/client/components/FeatureAccessNotice';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
 import { mapsMessages } from '@/features/maps/client/messages';
-import { trackMapEvent } from '@/features/maps/client/model/analytics';
 import {
 	checkBeverageId,
 	checkIngredientId,
@@ -315,29 +314,29 @@ export default memo<IProps>(function MapItemPopover({
 				if (productType === 1 && checkIngredientId(productId)) {
 					trackEvent(
 						trackEvent.category.click,
-						'Ingredient Card',
-						ingredientCatalog.getPropsById(productId, 'name')
+						'catalog.ingredientCard.open',
+						`map:${ingredientCatalog.getPropsById(productId, 'name')}`
 					);
 				} else if (productType === 2 && checkBeverageId(productId)) {
 					trackEvent(
 						trackEvent.category.click,
-						'Beverage Card',
-						beverageCatalog.getPropsById(productId, 'name')
+						'catalog.beverageCard.open',
+						`map:${beverageCatalog.getPropsById(productId, 'name')}`
 					);
 				} else if (productType === 'currency') {
 					trackEvent(
 						trackEvent.category.click,
-						'Currency Card',
-						currencyItemCatalog.getPropsById(productId, 'name')
+						'catalog.currencyCard.open',
+						`map:${currencyItemCatalog.getPropsById(productId, 'name')}`
 					);
 				} else if (productType === 'trophy') {
 					trackEvent(
 						trackEvent.category.click,
-						'Fishing Collectible Card',
-						fishingCollectibleCatalog.getPropsById(
+						'catalog.fishingCollectibleCard.open',
+						`map:${fishingCollectibleCatalog.getPropsById(
 							productId,
 							'name'
-						)
+						)}`
 					);
 				}
 			}
@@ -346,9 +345,10 @@ export default memo<IProps>(function MapItemPopover({
 					cancelAccessRequest();
 				}
 				clearOpenedMapItem();
-				trackMapEvent(
-					'Map Entity Button',
-					`Close Item:${entityId}/${itemKey}`
+				trackEvent(
+					trackEvent.category.click,
+					'map.itemPopover.close',
+					`${entityId}/${itemKey}`
 				);
 			}
 			onOpenChange(isOpen);

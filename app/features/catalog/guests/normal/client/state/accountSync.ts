@@ -14,5 +14,5 @@ export function readNormalGuestMealsPersistenceSnapshot(): TNormalGuestMealsPers
 export function replaceNormalGuestMealsPersistenceSnapshot(
 	snapshot: TNormalGuestMealsPersistenceSnapshot
 ): void {
-	normalGuestStore.persistence.meals.set(snapshot);
+	normalGuestStore.replaceAllGuestSavedMeals(snapshot);
 }

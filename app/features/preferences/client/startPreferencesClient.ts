@@ -28,10 +28,9 @@ function applyHighAppearance(isEnabled: boolean) {
 
 function handleVersionChange(version: string | null) {
 	if (version && compareVersions(version, appVersion) === 1) {
-		trackEvent(
+		trackEvent.withoutInteractionCount(
 			trackEvent.category.error,
-			'Update',
-			'Outdated version detected in multiple tabs',
+			'global.version.outdated',
 			`${appVersion}, ${version}`
 		);
 		setTimeout(() => {

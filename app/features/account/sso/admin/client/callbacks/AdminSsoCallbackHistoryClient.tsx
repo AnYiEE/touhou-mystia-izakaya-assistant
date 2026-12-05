@@ -141,8 +141,7 @@ const AdminSsoCallbackDeliveryRow = memo<{
 					onPress={() => {
 						trackEvent(
 							trackEvent.category.click,
-							'Admin SSO Callback History Button',
-							'Open Client',
+							'admin.sso.callbackHistory.openClient',
 							delivery.client_id
 						);
 					}}
@@ -159,9 +158,8 @@ const AdminSsoCallbackDeliveryRow = memo<{
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Callback History Button',
-								'Open User',
-								delivery.user_id ?? ''
+								'admin.sso.callbackHistory.openUser',
+								delivery.user_id
 							);
 						}}
 					>
@@ -449,8 +447,7 @@ export default function AdminSsoCallbackHistoryClient({
 	const handleRefresh = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Callback History Button',
-			'Refresh'
+			'admin.sso.callbackHistory.refresh'
 		);
 		refreshCurrentDeliveries();
 	}, [refreshCurrentDeliveries]);
@@ -463,8 +460,7 @@ export default function AdminSsoCallbackHistoryClient({
 		}
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Callback History Button',
-			'Cleanup History'
+			'admin.sso.callbackHistory.cleanupHistory'
 		);
 
 		setIsCleaning(true);
@@ -514,12 +510,22 @@ export default function AdminSsoCallbackHistoryClient({
 	}, []);
 
 	const handleEventAction = useCallback((value: TCallbackEventFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.callbackHistory.filterEvent',
+			value
+		);
 		setPage(1);
 		setEventFilter(value);
 	}, []);
 
 	const handleStatusAction = useCallback(
 		(value: TCallbackDeliveryStatusFilter) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.sso.callbackHistory.filterStatus',
+				value
+			);
 			setPage(1);
 			setStatusFilter(value);
 		},
@@ -655,11 +661,13 @@ export default function AdminSsoCallbackHistoryClient({
 					ariaLabel="搜索投递历史"
 					icon={faMagnifyingGlass}
 					placeholder="Delivery ID、Queue Key、客户端ID、用户ID、昵称、错误"
+					trackingEventId="admin.sso.callbackHistory.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
 				<AdminAdvancedFilterPopover
 					activeCount={advancedFilterCount}
+					trackingEventId="admin.sso.callbackHistory.openAdvancedFilters"
 					reference={
 						<AdminFilterReferencePanel
 							groups={callbackHistoryFilterReferenceGroups}
@@ -781,6 +789,11 @@ export default function AdminSsoCallbackHistoryClient({
 				totalCount={deliveries?.total_count}
 				totalLabel="条投递历史"
 				totalPages={Math.max(1, deliveries?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.sso.callbackHistory.pageJump',
+					next: 'admin.sso.callbackHistory.pageNext',
+					previous: 'admin.sso.callbackHistory.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

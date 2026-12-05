@@ -118,11 +118,7 @@ export default memo<IProps>(function AccountManager({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const handleOpenLegalModal = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Open Legal Statement'
-		);
+		trackEvent(trackEvent.category.click, 'account.legal.open');
 		if (authPurpose === 'required-account') {
 			workspaceUiStore.isLegalRequiredOpen.set(true);
 			return;
@@ -144,11 +140,7 @@ export default memo<IProps>(function AccountManager({
 
 	const handleOpenDataManagerModal = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Button',
-			'Open Data Manager'
-		);
+		trackEvent(trackEvent.category.click, 'account.dataManager.open');
 		pushOverlayChild({
 			childId: 'account.data-manager',
 			onOpenChild: () => {
@@ -281,7 +273,10 @@ export default memo<IProps>(function AccountManager({
 					lastError === 'server-misconfigured' ? (
 						<>
 							{t('account.manager.bootstrapSupportPrefix')}
-							<AccountSupportLink className="text-small leading-5" />
+							<AccountSupportLink
+								className="text-small leading-5"
+								eventContext="login"
+							/>
 						</>
 					) : null}
 				</p>

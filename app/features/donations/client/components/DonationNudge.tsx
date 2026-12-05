@@ -7,10 +7,7 @@ import BottomNudge from '@/design/ui/components/bottomNudge';
 import Button from '@/design/ui/components/button';
 
 import { useTrackedInteractionCount } from '@/features/analytics/client/interactionCount';
-import {
-	trackEvent,
-	trackEventWithoutInteractionCount,
-} from '@/features/analytics/client/trackEvent';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { donationMessages } from '@/features/donations/client/messages';
 import { checkDonationModalRequestValid } from '@/features/donations/client/milestones';
 import { requestDonationModalOpen } from '@/features/donations/client/requestDonationModalOpen';
@@ -143,21 +140,13 @@ export default function DonationNudge() {
 
 	const handleDismiss = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Donation Nudge Button',
-			'Dismiss'
-		);
+		trackEvent(trackEvent.category.click, 'donation.nudge.dismiss');
 		hideCurrentNudge();
 	}, [hideCurrentNudge, vibrate]);
 
 	const handleSupport = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Donation Nudge Button',
-			'Support'
-		);
+		trackEvent(trackEvent.category.click, 'donation.nudge.support');
 		hideCurrentNudge();
 		void requestDonationModalOpen('nudge');
 	}, [hideCurrentNudge, vibrate]);
@@ -166,10 +155,9 @@ export default function DonationNudge() {
 		if (!supportNudgeStore.visible.get()) {
 			return;
 		}
-		trackEventWithoutInteractionCount(
-			trackEventWithoutInteractionCount.category.click,
-			'Donation Nudge Button',
-			'Timeout'
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.result,
+			'donation.nudge.timeout'
 		);
 		hideCurrentNudge();
 	}, [hideCurrentNudge]);

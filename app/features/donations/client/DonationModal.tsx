@@ -93,8 +93,7 @@ export default function DonationModal() {
 		vibrate();
 		trackEvent(
 			trackEvent.category.click,
-			'Donation Modal Button',
-			'Close Without Action',
+			'donation.modal.close',
 			source ?? 'unknown'
 		);
 		closeDonationModal();
@@ -104,8 +103,7 @@ export default function DonationModal() {
 		vibrate();
 		trackEvent(
 			trackEvent.category.click,
-			'Donation Modal Button',
-			'Remind Later',
+			'donation.modal.remindLater',
 			source ?? 'unknown'
 		);
 		remindDonationModalLater();
@@ -185,8 +183,7 @@ export default function DonationModal() {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Donation Modal Button',
-								'GitHub Star'
+								'donation.modal.openGitHub'
 							);
 						}}
 						role="link"
@@ -233,8 +230,8 @@ export default function DonationModal() {
 													trackEvent(
 														trackEvent.category
 															.click,
-														'Donation Modal Button',
-														'QQ Group 1'
+														'donation.modal.openQqGroup',
+														'1'
 													);
 												}}
 												classNames={
@@ -263,8 +260,8 @@ export default function DonationModal() {
 													trackEvent(
 														trackEvent.category
 															.click,
-														'Donation Modal Button',
-														'QQ Group 2'
+														'donation.modal.openQqGroup',
+														'2'
 													);
 												}}
 												classNames={

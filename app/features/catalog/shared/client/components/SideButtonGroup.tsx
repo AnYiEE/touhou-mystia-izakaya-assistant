@@ -7,7 +7,9 @@ import { type PropsWithChildren, memo, useCallback } from 'react';
 import FontAwesomeIconButton from '@/design/ui/components/fontAwesomeIconButton';
 import Tooltip from '@/design/ui/components/tooltip';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { appShellMessages } from '@/features/appShell/client/messages';
+import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { openPreferencesModal } from '@/features/preferences/client/overlayCommands';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 
@@ -21,11 +23,17 @@ export default memo<PropsWithChildren<IProps>>(function SideButtonGroup({
 }) {
 	const { t } = useI18n(appShellMessages);
 	const vibrate = useVibrate();
+	const { pathname } = usePathname();
 
 	const handleClick = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.openFromCatalogSide',
+			pathname
+		);
 		openPreferencesModal({ openSource: 'sideButton' });
-	}, [vibrate]);
+	}, [pathname, vibrate]);
 
 	const preferencesLabel = t('appShell.nav.preferences');
 

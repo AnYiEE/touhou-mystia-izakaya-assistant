@@ -8,12 +8,20 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
 import { AnimatePresence, motion } from 'framer-motion';
-import { type CSSProperties, memo, useEffect, useMemo, useState } from 'react';
+import {
+	type CSSProperties,
+	memo,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { announcementClientMessages } from '@/features/announcements/client/messages';
 import { ANNOUNCEMENT_LEVEL_PRESENTATION } from '@/features/announcements/client/presentation';
 import { useAnnouncementCarouselController } from '@/features/announcements/client/useAnnouncementCarouselController';
@@ -174,6 +182,44 @@ export default memo<IProps>(function AnnouncementCarousel({
 			: ANNOUNCEMENT_LEVEL_PRESENTATION[visualItem.level];
 	const hasVisibleAnnouncement =
 		displayedItem !== null && visualItem !== null && levelMeta !== null;
+	const displayedItemId = displayedItem?.id;
+
+	useEffect(() => {
+		if (displayedItemId !== undefined) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'announcement.carousel.shown',
+				displayedItemId
+			);
+		}
+	}, [displayedItemId]);
+
+	const handlePreviousPress = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'announcement.carousel.previous',
+			displayedItemId
+		);
+		handlePrevious();
+	}, [displayedItemId, handlePrevious]);
+
+	const handleNextPress = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'announcement.carousel.next',
+			displayedItemId
+		);
+		handleNext();
+	}, [displayedItemId, handleNext]);
+
+	const handleDismissPress = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'announcement.carousel.close',
+			displayedItemId
+		);
+		handleDismiss();
+	}, [displayedItemId, handleDismiss]);
 
 	useEffect(() => {
 		if (!hasVisibleAnnouncement) {
@@ -340,7 +386,7 @@ export default memo<IProps>(function AnnouncementCarousel({
 										radius="sm"
 										size="sm"
 										variant="light"
-										onPress={handlePrevious}
+										onPress={handlePreviousPress}
 									>
 										<FontAwesomeIcon
 											icon={faChevronLeft}
@@ -388,7 +434,7 @@ export default memo<IProps>(function AnnouncementCarousel({
 										radius="sm"
 										size="sm"
 										variant="light"
-										onPress={handleNext}
+										onPress={handleNextPress}
 									>
 										<FontAwesomeIcon
 											icon={faChevronRight}
@@ -408,7 +454,7 @@ export default memo<IProps>(function AnnouncementCarousel({
 									radius="sm"
 									size="sm"
 									variant="light"
-									onPress={handleDismiss}
+									onPress={handleDismissPress}
 								>
 									<FontAwesomeIcon
 										icon={faXmark}

@@ -16,7 +16,7 @@ export function readSpecialGuestMealsPersistenceSnapshot(): TSpecialGuestMealsPe
 export function replaceSpecialGuestMealsPersistenceSnapshot(
 	snapshot: TSpecialGuestMealsPersistenceSnapshot
 ): void {
-	specialGuestStore.persistence.meals.set(snapshot);
+	specialGuestStore.replaceAllGuestSavedMeals(snapshot);
 }
 
 export function readSpecialGuestSettingsPersistenceSnapshot(): ISpecialGuestSettingsPersistenceSnapshot {

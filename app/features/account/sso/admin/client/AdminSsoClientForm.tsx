@@ -648,8 +648,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			isEditMode ? 'Save' : 'Create',
+			isEditMode ? 'admin.sso.client.save' : 'admin.sso.client.create',
 			id.trim()
 		);
 		formMutationInFlightRef.current = true;
@@ -782,8 +781,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Continue Edit',
+			'admin.sso.client.continueEdit',
 			client.id
 		);
 
@@ -807,8 +805,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Generate Secret',
+			'admin.sso.client.generateSecret',
 			client.id
 		);
 
@@ -859,11 +856,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 	]);
 
 	const handleCopySecret = useCallback(async (secret: string) => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Copy Secret'
-		);
+		trackEvent(trackEvent.category.click, 'admin.sso.client.copySecret');
 
 		try {
 			// eslint-disable-next-line compat/compat -- Prefer the modern Clipboard API and keep execCommand as a fallback.
@@ -901,9 +894,8 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Client Button',
-				disabled ? 'Disable Secret' : 'Enable Secret',
-				`${client.id}:${secret.id}`
+				'admin.sso.client.toggleSecret',
+				`${disabled ? 'disabled' : 'enabled'}:${client.id}:${secret.id}`
 			);
 
 			setMessage(null);
@@ -966,8 +958,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Client Button',
-				'Revoke Secret',
+				'admin.sso.client.revokeSecret',
 				`${client.id}:${secret.id}`
 			);
 
@@ -1029,9 +1020,8 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			shouldDisableClient ? 'Disable' : 'Enable',
-			client.id
+			'admin.sso.client.toggle',
+			`${shouldDisableClient ? 'disabled' : 'enabled'}:${client.id}`
 		);
 
 		setConfirmAction(null);
@@ -1087,8 +1077,7 @@ export default memo<IProps>(function AdminSsoClientForm({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Delete',
+			'admin.sso.client.delete',
 			client.id
 		);
 
@@ -1306,7 +1295,13 @@ export default memo<IProps>(function AdminSsoClientForm({
 							color="primary"
 							icon={faRotate}
 							isLoading={isLoading}
-							onPress={refreshClient}
+							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.sso.client.refreshClient'
+								);
+								refreshClient();
+							}}
 						>
 							{ADMIN_STATUS_LABEL_MAP.retry}
 						</AdminHeaderActionButton>
@@ -1565,7 +1560,14 @@ export default memo<IProps>(function AdminSsoClientForm({
 												)
 											}
 											variant="flat"
-											onPress={refreshSecrets}
+											onPress={() => {
+												trackEvent(
+													trackEvent.category.click,
+													'admin.sso.client.refreshSecrets',
+													clientId
+												);
+												refreshSecrets();
+											}}
 										>
 											刷新
 										</Button>

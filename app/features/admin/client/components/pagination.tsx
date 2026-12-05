@@ -7,6 +7,9 @@ import { useDesignPreferences } from '@/design/preferences/DesignPreferencesCont
 import Button from '@/design/ui/components/button';
 import Input from '@/design/ui/components/input';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
+import type { TClickEventId } from '@/features/analytics/eventIds';
+
 const ADMIN_PAGE_INPUT_CLASS_NAMES = {
 	input: 'text-center',
 	inputWrapper: 'h-8 min-h-8',
@@ -24,6 +27,11 @@ interface IAdminPaginationProps {
 	totalCount?: number | undefined;
 	totalLabel: string;
 	totalPages: number;
+	trackingEventIds: {
+		jump: TClickEventId;
+		next: TClickEventId;
+		previous: TClickEventId;
+	};
 }
 
 export const AdminPagination = memo<IAdminPaginationProps>(
@@ -39,6 +47,7 @@ export const AdminPagination = memo<IAdminPaginationProps>(
 		totalCount,
 		totalLabel,
 		totalPages,
+		trackingEventIds,
 	}) {
 		const { isHighAppearance } = useDesignPreferences();
 		const safeTotalPages = Math.max(1, totalPages);
@@ -63,7 +72,14 @@ export const AdminPagination = memo<IAdminPaginationProps>(
 						isDisabled={currentPage <= 1 || isLoading}
 						size="sm"
 						variant="flat"
-						onPress={onPreviousPage}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								trackingEventIds.previous,
+								String(currentPage)
+							);
+							onPreviousPage();
+						}}
 					>
 						上一页
 					</Button>
@@ -71,13 +87,27 @@ export const AdminPagination = memo<IAdminPaginationProps>(
 						isDisabled={isLoading || currentPage >= safeTotalPages}
 						size="sm"
 						variant="flat"
-						onPress={onNextPage}
+						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								trackingEventIds.next,
+								String(currentPage)
+							);
+							onNextPage();
+						}}
 					>
 						下一页
 					</Button>
 					<form
 						className="flex items-center gap-2"
-						onSubmit={onPageJumpSubmit}
+						onSubmit={(event) => {
+							trackEvent(
+								trackEvent.category.click,
+								trackingEventIds.jump,
+								pageInput
+							);
+							onPageJumpSubmit(event);
+						}}
 					>
 						<Input
 							aria-label="跳转页码"

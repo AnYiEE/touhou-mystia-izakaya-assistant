@@ -8,9 +8,9 @@ import SideBookmarkButton, {
 	type TSideBookmarkExpandWidth,
 } from '@/design/ui/components/SideBookmarkButton';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { mapsMessages } from '@/features/maps/client/messages';
-import { trackMapEvent } from '@/features/maps/client/model/analytics';
 import { prepareMapsNavigation } from '@/features/maps/client/model/mapsHistory';
 import { MAPS_PAGE_PATH } from '@/features/maps/links';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
@@ -34,7 +34,11 @@ export default memo(function WorldMapButton({
 
 	const handlePress = useCallback(() => {
 		vibrate();
-		trackMapEvent('Map Link Button', `World:${pathname}`);
+		trackEvent(
+			trackEvent.category.click,
+			'map.link.open',
+			`world:${pathname}`
+		);
 		prepareMapsNavigation(MAPS_PAGE_PATH);
 		router.push(MAPS_PAGE_PATH);
 	}, [pathname, router, vibrate]);

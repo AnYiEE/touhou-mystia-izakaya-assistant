@@ -36,6 +36,7 @@ import {
 	AdminTableHeaderRow,
 	AdminTableRow,
 } from '@/features/admin/client/components/table';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { updateAdminFeatureModulePolicy } from '@/features/featureAccess/admin/client/api';
 import {
 	FEATURE_ACCESS_ADMIN_MESSAGE_MAP,
@@ -91,6 +92,11 @@ export function AccessModulesClient({
 
 	const handleLevelChange = useCallback(
 		(moduleKey: TFeatureModuleKey, accessLevel: TFeatureAccessLevel) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.changeModuleAccess',
+				`${moduleKey}:${accessLevel}`
+			);
 			setSelectedLevels((current) => ({
 				...current,
 				[moduleKey]: accessLevel,
@@ -105,6 +111,11 @@ export function AccessModulesClient({
 			if (savingKey !== null) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.access.saveModuleAccess',
+				module.key
+			);
 			const accessLevel =
 				selectedLevels[module.key] ?? module.access_level;
 			setSavingKey(module.key);

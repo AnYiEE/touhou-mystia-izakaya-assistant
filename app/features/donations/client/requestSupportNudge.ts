@@ -5,7 +5,7 @@ import {
 } from '@/design/ui/bottomNudgeCoordinator';
 
 import { readTrackedInteractionCount } from '@/features/analytics/client/interactionCount';
-import { trackEventWithoutInteractionCount } from '@/features/analytics/client/trackEvent';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { isOverlayIdleForTutorial } from '@/features/overlays/client/store';
 
 import { withCrossTabLock } from '@/infrastructure/browser/crossTab/withCrossTabLock';
@@ -96,10 +96,9 @@ export async function requestSupportNudge() {
 		return false;
 	}
 
-	trackEventWithoutInteractionCount(
-		trackEventWithoutInteractionCount.category.show,
-		'Banner',
-		'Donation Nudge'
+	trackEvent.withoutInteractionCount(
+		trackEvent.category.show,
+		'donation.nudge.shown'
 	);
 
 	return true;

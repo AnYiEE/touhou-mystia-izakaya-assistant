@@ -9,6 +9,7 @@ import { groupItemsByContentDlc } from '@/domain/availability/contentDlc';
 import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
 import IngredientTabContentSkeleton from '@/features/catalog/guests/shared/client/components/ingredientTabContentSkeleton';
 import IngredientTabItemPresenter from '@/features/catalog/guests/shared/client/components/ingredientTabItemPresenter';
@@ -37,6 +38,7 @@ export default memo<IProps>(function IngredientTabContent({
 		normalGuestStore.ingredientScoreChanges.use();
 
 	const foodCatalog = normalGuestStore.instances.recipe.get();
+	const ingredientCatalog = normalGuestStore.instances.ingredient.get();
 
 	const currentRecipe = useMemo(
 		() =>
@@ -75,9 +77,14 @@ export default memo<IProps>(function IngredientTabContent({
 	const handleSelect = useCallback(
 		(ingredient: TIngredientId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.select,
+				'catalog.ingredient.select',
+				`normalGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+			);
 			normalGuestStore.onIngredientSelectedChange(ingredient);
 		},
-		[vibrate]
+		[ingredientCatalog, vibrate]
 	);
 
 	if (

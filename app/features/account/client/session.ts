@@ -10,7 +10,7 @@ import {
 	fetchAccountMe,
 	invalidateEmailVerificationStatusRequest,
 } from './api';
-import { accountStore, syncEmailVerificationGate } from './state/accountStore';
+import { accountStore } from './state/accountStore';
 import { readAccountSyncResetGeneration } from './sync/resetGeneration';
 import { registerAccountSessionRefreshPort } from './sync/sessionRefreshPort';
 import { readAccountSyncMeta } from './sync/snapshot';
@@ -112,7 +112,7 @@ export function resetAccountState() {
 	clearAccountSessionInitialData();
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
-	syncEmailVerificationGate();
+	accountStore.syncEmailVerificationGate();
 }
 
 export function checkCurrentAccountAuthContext({
@@ -195,7 +195,7 @@ export function applyAccountAuthSuccessResponse(
 	accountStore.shared.sync.meta.set(readAccountSyncMeta(data.user.id));
 	accountStore.shared.user.set(data.user);
 	accountStore.setPasswordMustChange(data.password_must_change);
-	syncEmailVerificationGate();
+	accountStore.syncEmailVerificationGate();
 	syncLifecyclePort.restoreRuntimeState(data.user.id);
 	if (!canUseAccountSync) {
 		accountStore.shared.sync.lastError.set(

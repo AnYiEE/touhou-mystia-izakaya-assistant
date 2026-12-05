@@ -85,11 +85,13 @@ export function AdminAuditFilters({
 				ariaLabel="搜索审计日志"
 				icon={faMagnifyingGlass}
 				placeholder="范围、动作、操作者、目标"
+				trackingEventId="admin.audit.search"
 				value={queryInput}
 				onValueChange={handleTextFilterChange(setQueryInput)}
 			/>
 			<AdminAdvancedFilterPopover
 				activeCount={advancedFilterCount}
+				trackingEventId="admin.audit.openAdvancedFilters"
 				reference={
 					<AdminFilterReferencePanel
 						groups={auditFilterReferenceGroups}

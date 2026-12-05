@@ -82,7 +82,7 @@ export function useAccountDestructiveActions(
 		useState(false);
 
 	const logoutAfterFlush = useCallback(
-		(operation: 'all' | 'current', trackName: string) => {
+		(operation: 'all' | 'current') => {
 			if (csrfToken === null || isSubmitting || user === null) {
 				return;
 			}
@@ -91,8 +91,7 @@ export function useAccountDestructiveActions(
 
 			trackEvent(
 				trackEvent.category.click,
-				'Account Auth Button',
-				trackName
+				operation === 'all' ? 'account.logoutAll' : 'account.logout'
 			);
 
 			setIsSubmitting(true);
@@ -191,11 +190,11 @@ export function useAccountDestructiveActions(
 	);
 
 	const handleLogout = useCallback(() => {
-		logoutAfterFlush('current', 'Logout');
+		logoutAfterFlush('current');
 	}, [logoutAfterFlush]);
 
 	const handleLogoutAll = useCallback(() => {
-		logoutAfterFlush('all', 'Logout All');
+		logoutAfterFlush('all');
 	}, [logoutAfterFlush]);
 
 	const handleDeleteData = useCallback(() => {
@@ -210,11 +209,7 @@ export function useAccountDestructiveActions(
 
 		vibrate();
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Sync Button',
-			'Delete Data'
-		);
+		trackEvent(trackEvent.category.click, 'account.sync.deleteData');
 
 		setIsDeleteDataPopoverOpen(false);
 		setIsSubmitting(true);
@@ -396,11 +391,7 @@ export function useAccountDestructiveActions(
 
 		vibrate();
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Delete Account'
-		);
+		trackEvent(trackEvent.category.click, 'account.delete');
 
 		setIsDeleteAccountPopoverOpen(false);
 		setIsSubmitting(true);

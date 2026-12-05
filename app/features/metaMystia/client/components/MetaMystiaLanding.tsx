@@ -125,10 +125,6 @@ const COMMUNITY_LINKS = [
 	},
 ] as const satisfies ReadonlyArray<ICommunityLink>;
 
-function trackLinkClick(name: string) {
-	trackEvent(trackEvent.category.click, 'Link', `meta-mystia:${name}`);
-}
-
 function LandingActions() {
 	const { t } = useI18n(metaMystiaMessages);
 
@@ -146,7 +142,11 @@ function LandingActions() {
 				startContent={<FontAwesomeIcon icon={faDownload} />}
 				title={t('metaMystia.links.download')}
 				onPress={() => {
-					trackLinkClick('Download');
+					trackEvent(
+						trackEvent.category.click,
+						'global.link.open',
+						'metaMystia:Download'
+					);
 				}}
 			>
 				{t('metaMystia.actions.download')}
@@ -163,7 +163,11 @@ function LandingActions() {
 				startContent={<FontAwesomeIcon icon={faBookOpen} />}
 				title={t('metaMystia.links.docs')}
 				onPress={() => {
-					trackLinkClick('Docs');
+					trackEvent(
+						trackEvent.category.click,
+						'global.link.open',
+						'metaMystia:Docs'
+					);
 				}}
 			>
 				{t('metaMystia.actions.docs')}
@@ -356,7 +360,11 @@ export default function MetaMystiaLanding() {
 									href={href}
 									title={t(labelKey, params)}
 									onPress={() => {
-										trackLinkClick(trackName);
+										trackEvent(
+											trackEvent.category.click,
+											'global.link.open',
+											`metaMystia:${trackName}`
+										);
 									}}
 									className="flex items-center gap-2 rounded-full border border-default-100 bg-content1 px-4 py-2 text-small hover:border-primary/40"
 								>

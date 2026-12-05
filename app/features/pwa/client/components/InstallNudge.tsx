@@ -40,7 +40,10 @@ export default function InstallNudge() {
 		}
 
 		hasTrackedShownRef.current = true;
-		trackEvent(trackEvent.category.show, 'Banner', 'PWA Install Nudge');
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.show,
+			'pwa.install.nudgeShown'
+		);
 	}, [isVisible]);
 
 	useEffect(() => {
@@ -57,11 +60,7 @@ export default function InstallNudge() {
 
 	const handleDismiss = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'PWA Install Button',
-			'Dismiss PWA Install Nudge'
-		);
+		trackEvent(trackEvent.category.click, 'pwa.install.nudgeDismiss');
 		pwaInstallStore.markNudgeClosed();
 	}, [vibrate]);
 
@@ -72,12 +71,7 @@ export default function InstallNudge() {
 
 		vibrate();
 		pwaInstallStore.markNudgeEngaged();
-		trackEvent(
-			trackEvent.category.click,
-			'PWA Install Button',
-			'PWA Install Nudge',
-			mode
-		);
+		trackEvent(trackEvent.category.click, 'pwa.install.nudgeClick', mode);
 
 		const outcome = pwaInstallStore.attemptPrompt();
 		if (outcome === null) {
@@ -86,11 +80,10 @@ export default function InstallNudge() {
 		}
 
 		void outcome.then((result) => {
-			trackEvent(
-				trackEvent.category.click,
-				'PWA Install Button',
-				'PWA Install Prompt Result',
-				result
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.result,
+				'pwa.install.promptResult',
+				`nudge:${result}`
 			);
 			if (result === 'timeout') {
 				pwaInstallStore.guideOpenSource.set('nudge');

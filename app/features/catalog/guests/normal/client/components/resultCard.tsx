@@ -15,6 +15,7 @@ import { CookerCatalog } from '@/domain/catalog/items/CookerCatalog';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
 import CurrentMealIngredientsList from '@/features/catalog/guests/shared/client/components/currentMealIngredientsList';
 import {
@@ -61,6 +62,7 @@ function NormalGuestResultCard() {
 
 	const foodCatalog = normalGuestStore.instances.recipe.get();
 	const beverageCatalog = normalGuestStore.instances.beverage.get();
+	const ingredientCatalog = normalGuestStore.instances.ingredient.get();
 	const currentBeverageName =
 		currentBeverage === null
 			? null
@@ -78,6 +80,24 @@ function NormalGuestResultCard() {
 	const currentExtraIngredients = useMemo(
 		() => currentMealFoodData?.extraIngredients ?? [],
 		[currentMealFoodData]
+	);
+	const currentSaveTrackLabel = useMemo(
+		() =>
+			[
+				currentFood?.name,
+				currentBeverageName,
+				...currentExtraIngredients.map((ingredient) =>
+					ingredientCatalog.getDisplayPropsById(ingredient, 'name')
+				),
+			]
+				.filter((part) => part !== null && part !== undefined)
+				.join(' - '),
+		[
+			currentBeverageName,
+			currentExtraIngredients,
+			currentFood,
+			ingredientCatalog,
+		]
 	);
 	const currentCookerLabel =
 		currentRecipe === null
@@ -98,15 +118,25 @@ function NormalGuestResultCard() {
 	const handleRemoveIngredient = useCallback(
 		(ingredient: TIngredientId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.unselect,
+				'catalog.ingredient.unselect',
+				`normalGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+			);
 			normalGuestStore.removeMealIngredient(ingredient);
 		},
-		[vibrate]
+		[ingredientCatalog, vibrate]
 	);
 
 	const executeSave = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'catalog.meal.save',
+			`normalGuest:${currentSaveTrackLabel}`
+		);
 		normalGuestStore.saveMealResult();
-	}, [vibrate]);
+	}, [currentSaveTrackLabel, vibrate]);
 
 	const handleSaveButtonPress = useCallback(() => {
 		if (isSaveButtonDisabled) {

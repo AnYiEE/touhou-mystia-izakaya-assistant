@@ -295,8 +295,9 @@ export function useAccountAuthentication({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Account Auth Button',
-			authMode === 'login' ? 'Login' : 'Register'
+			authMode === 'login'
+				? 'account.auth.login'
+				: 'account.auth.register'
 		);
 
 		setIsSubmitting(true);
@@ -319,10 +320,23 @@ export function useAccountAuthentication({
 		void request
 			.then(async (result) => {
 				if (result.status === 'error') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						authMode === 'login'
+							? 'account.auth.loginFailed'
+							: 'account.auth.registerFailed',
+						result.message
+					);
 					setMessage(result.message);
 					return;
 				}
 
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.result,
+					authMode === 'login'
+						? 'account.auth.loginSucceeded'
+						: 'account.auth.registerSucceeded'
+				);
 				const { redirect_to: redirectTo, ...data } = result.data;
 				stabilizeFocusBeforeAuthStateChange(expectedAuthContext);
 				const completion = await completeAccountAuthenticationSuccess(
@@ -379,6 +393,13 @@ export function useAccountAuthentication({
 				});
 			})
 			.catch((error: unknown) => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					authMode === 'login'
+						? 'account.auth.loginFailed'
+						: 'account.auth.registerFailed',
+					Error.isError(error) ? error.message : String(error)
+				);
 				setMessage(
 					Error.isError(error)
 						? error.message
@@ -416,11 +437,7 @@ export function useAccountAuthentication({
 
 	const handleLoginModePress = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Switch Login'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.switchLogin');
 		setAuthMode('login');
 		setUsername('');
 		setPassword('');
@@ -435,11 +452,7 @@ export function useAccountAuthentication({
 			return;
 		}
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Switch Register'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.switchRegister');
 		setAuthMode('register');
 		setUsername('');
 		setPassword('');
@@ -458,11 +471,7 @@ export function useAccountAuthentication({
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Switch Password Auth'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.switchPassword');
 		setAuthEntryMode('password');
 		setIsPasskeyRegistrationPromptVisible(false);
 		setMessage(null);
@@ -471,11 +480,7 @@ export function useAccountAuthentication({
 
 	const handlePasskeyAuthEntryPress = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Switch Passkey Auth'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.switchPasskey');
 		setAuthEntryMode('passkey');
 		setIsPasskeyRegistrationPromptVisible(false);
 		setMessage(null);
@@ -545,13 +550,19 @@ export function useAccountAuthentication({
 	const handleWebAuthnLoginResult = useCallback(
 		async (
 			result: TAccountApiResult<TAuthLoginSuccessData>,
-			expectedAuthContext: TAccountAuthContext
+			expectedAuthContext: TAccountAuthContext,
+			source: 'autofill' | 'manual'
 		) => {
 			if (result.status === 'error') {
 				if (!checkCurrentAccountAuthContext(expectedAuthContext)) {
 					return;
 				}
 				if (result.message !== 'webauthn-canceled') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.auth.passkeyLoginFailed',
+						`${source}:${result.message}`
+					);
 					setMessage(result.message);
 				}
 				return;
@@ -559,13 +570,38 @@ export function useAccountAuthentication({
 
 			const { redirect_to: redirectTo, ...data } = result.data;
 			stabilizeFocusBeforeAuthStateChange(expectedAuthContext);
-			const completion = await completeAccountAuthenticationSuccess(
-				data,
-				expectedAuthContext
-			);
+			let completion: Awaited<
+				ReturnType<typeof completeAccountAuthenticationSuccess>
+			>;
+			try {
+				completion = await completeAccountAuthenticationSuccess(
+					data,
+					expectedAuthContext
+				);
+			} catch (error) {
+				if (checkCurrentAccountAuthContext(expectedAuthContext)) {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.auth.passkeyLoginFailed',
+						`${source}:${Error.isError(error) ? error.message : String(error)}`
+					);
+					setMessage(
+						Error.isError(error)
+							? error.message
+							: ACCOUNT_MANAGER_MESSAGE_KEYS.authenticationFailed
+					);
+				}
+				return;
+			}
 			if (completion === 'stale') {
 				return;
 			}
+
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.result,
+				'account.auth.passkeyLoginSucceeded',
+				`${source}:${completion}`
+			);
 
 			if (completion !== 'ready') {
 				setMessage(null);
@@ -644,12 +680,15 @@ export function useAccountAuthentication({
 				if (result.status !== 'error') {
 					trackEvent(
 						trackEvent.category.click,
-						'Account Auth Button',
-						'WebAuthn Autofill Login'
+						'account.auth.passkeyAutofill'
 					);
 				}
 
-				void handleWebAuthnLoginResult(result, expectedAuthContext);
+				void handleWebAuthnLoginResult(
+					result,
+					expectedAuthContext,
+					'autofill'
+				);
 			})
 			.catch((error: unknown) => {
 				if (webauthnAutofillRequestIdRef.current !== requestId) {
@@ -660,6 +699,11 @@ export function useAccountAuthentication({
 					return;
 				}
 
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.auth.passkeyLoginFailed',
+					`autofill:${Error.isError(error) ? error.message : String(error)}`
+				);
 				setMessage(
 					Error.isError(error)
 						? error.message
@@ -719,11 +763,7 @@ export function useAccountAuthentication({
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'WebAuthn Login'
-		);
+		trackEvent(trackEvent.category.click, 'account.auth.passkeyLogin');
 
 		cancelWebAuthnAutofillLogin();
 		setIsWebauthnLoginPending(true);
@@ -750,18 +790,32 @@ export function useAccountAuthentication({
 
 					setIsPasskeyRegistrationPromptVisible(true);
 					if (result.message !== 'webauthn-canceled') {
+						trackEvent.withoutInteractionCount(
+							trackEvent.category.error,
+							'account.auth.passkeyLoginFailed',
+							`manual:${result.message}`
+						);
 						setMessage(result.message);
 					}
 					return;
 				}
 
-				void handleWebAuthnLoginResult(result, expectedAuthContext);
+				void handleWebAuthnLoginResult(
+					result,
+					expectedAuthContext,
+					'manual'
+				);
 			})
 			.catch((error: unknown) => {
 				if (!checkCurrentAccountAuthContext(expectedAuthContext)) {
 					return;
 				}
 
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.auth.passkeyLoginFailed',
+					`manual:${Error.isError(error) ? error.message : String(error)}`
+				);
 				setMessage(
 					Error.isError(error)
 						? error.message
@@ -802,8 +856,7 @@ export function useAccountAuthentication({
 
 		trackEvent(
 			trackEvent.category.click,
-			'Account Auth Button',
-			'WebAuthn Account Registration'
+			'account.auth.passkeyRegistration'
 		);
 
 		cancelWebAuthnAutofillLogin();
@@ -829,6 +882,11 @@ export function useAccountAuthentication({
 					}
 
 					if (result.message !== 'webauthn-canceled') {
+						trackEvent.withoutInteractionCount(
+							trackEvent.category.error,
+							'account.auth.passkeyRegistrationFailed',
+							result.message
+						);
 						setMessage(result.message);
 					}
 					return;
@@ -843,6 +901,12 @@ export function useAccountAuthentication({
 				if (completion === 'stale') {
 					return;
 				}
+
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.result,
+					'account.auth.passkeyRegistrationSucceeded',
+					completion
+				);
 
 				setPassword('');
 				setIsPasskeyRegistrationPromptVisible(false);
@@ -892,6 +956,11 @@ export function useAccountAuthentication({
 					return;
 				}
 
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.auth.passkeyRegistrationFailed',
+					Error.isError(error) ? error.message : String(error)
+				);
 				setMessage(
 					Error.isError(error)
 						? error.message

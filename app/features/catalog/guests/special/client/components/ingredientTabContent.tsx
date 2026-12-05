@@ -6,6 +6,7 @@ import { groupItemsByContentDlc } from '@/domain/availability/contentDlc';
 import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import IngredientTabContentSkeleton from '@/features/catalog/guests/shared/client/components/ingredientTabContentSkeleton';
 import IngredientTabItemPresenter from '@/features/catalog/guests/shared/client/components/ingredientTabItemPresenter';
 import type { IIngredientTabContentProps } from '@/features/catalog/guests/shared/ingredientTabContracts';
@@ -33,6 +34,7 @@ export default memo<IProps>(function IngredientTabContent({
 	const { changesById } = specialGuestStore.ingredientScoreChanges.use();
 
 	const foodCatalog = specialGuestStore.instances.recipe.get();
+	const ingredientCatalog = specialGuestStore.instances.ingredient.get();
 
 	const { mainItems, modSections } = useMemo(
 		() => groupItemsByContentDlc(sortedData, ({ dlc }) => dlc),
@@ -56,9 +58,14 @@ export default memo<IProps>(function IngredientTabContent({
 	const handleSelect = useCallback(
 		(ingredient: TIngredientId) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.select,
+				'catalog.ingredient.select',
+				`specialGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+			);
 			specialGuestStore.onIngredientSelectedChange(ingredient);
 		},
-		[vibrate]
+		[ingredientCatalog, vibrate]
 	);
 
 	if (

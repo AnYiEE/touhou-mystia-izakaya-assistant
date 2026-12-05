@@ -300,7 +300,7 @@ export function SearchResults({
 										onPress={() => {
 											onApplyQuery(
 												model.relaxedQuery,
-												'Relax Query'
+												'relaxed'
 											);
 										}}
 									>

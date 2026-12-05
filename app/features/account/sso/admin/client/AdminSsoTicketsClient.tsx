@@ -138,8 +138,7 @@ const AdminSsoTicketRow = memo<{
 					onPress={() => {
 						trackEvent(
 							trackEvent.category.click,
-							'Admin SSO Ticket Button',
-							'Open Client',
+							'admin.sso.ticket.openClient',
 							ticket.client.id
 						);
 					}}
@@ -158,8 +157,7 @@ const AdminSsoTicketRow = memo<{
 					onPress={() => {
 						trackEvent(
 							trackEvent.category.click,
-							'Admin SSO Ticket Button',
-							'Open User',
+							'admin.sso.ticket.openUser',
 							ticket.user.id
 						);
 					}}
@@ -414,11 +412,7 @@ export default function AdminSsoTicketsClient({
 	]);
 
 	const handleRefresh = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Ticket Button',
-			'Refresh'
-		);
+		trackEvent(trackEvent.category.click, 'admin.sso.ticket.refresh');
 		refreshCurrentTickets();
 	}, [refreshCurrentTickets]);
 
@@ -468,9 +462,8 @@ export default function AdminSsoTicketsClient({
 
 			trackEvent(
 				trackEvent.category.click,
-				'Admin SSO Ticket Button',
-				eventName,
-				eventValue
+				'admin.sso.ticket.action',
+				`${eventName}:${eventValue}`
 			);
 
 			setIsMutating(true);
@@ -533,6 +526,11 @@ export default function AdminSsoTicketsClient({
 	}, []);
 
 	const handleStatusAction = useCallback((value: TTicketStatusFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.ticket.filterStatus',
+			value
+		);
 		setPage(1);
 		setStatusFilter(value);
 	}, []);
@@ -649,11 +647,13 @@ export default function AdminSsoTicketsClient({
 					ariaLabel="搜索Ticket"
 					icon={faMagnifyingGlass}
 					placeholder="Ticket前缀、客户端ID、用户ID、用户名、昵称、Redirect URI"
+					trackingEventId="admin.sso.ticket.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
 				<AdminAdvancedFilterPopover
 					activeCount={advancedFilterCount}
+					trackingEventId="admin.sso.ticket.openAdvancedFilters"
 					reference={
 						<AdminFilterReferencePanel
 							groups={ticketFilterReferenceGroups}
@@ -783,6 +783,11 @@ export default function AdminSsoTicketsClient({
 				totalCount={tickets?.total_count}
 				totalLabel="条Tickets"
 				totalPages={Math.max(1, tickets?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.sso.ticket.pageJump',
+					next: 'admin.sso.ticket.pageNext',
+					previous: 'admin.sso.ticket.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

@@ -16,6 +16,7 @@ import SiteInfo from '@/design/ui/components/siteInfo';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { appShellMessages } from '@/features/appShell/client/messages';
 import { SITE_LINKS } from '@/features/appShell/links';
 import WorldMapButton from '@/features/maps/client/components/WorldMapButton';
@@ -89,6 +90,7 @@ export default function SpecialGuestPlanDrawer() {
 
 	const handleClose = useCallback(() => {
 		vibrate();
+		trackEvent(trackEvent.category.click, 'specialGuestPlans.drawer.close');
 		requestDrawerBusinessClose();
 	}, [requestDrawerBusinessClose, vibrate]);
 	const getDrawerRootElement = useCallback(() => drawerPanelRef.current, []);
@@ -281,6 +283,7 @@ export default function SpecialGuestPlanDrawer() {
 
 	const handleOpen = useCallback(() => {
 		vibrate();
+		trackEvent(trackEvent.category.click, 'specialGuestPlans.drawer.open');
 		specialGuestPlansStore.openDrawer();
 	}, [vibrate]);
 
@@ -299,6 +302,11 @@ export default function SpecialGuestPlanDrawer() {
 
 	const handleOpenHiddenItemsSettings = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.openFromSpecialGuestPlan',
+			'hiddenItems'
+		);
 		helpPopoverDismissLockedRef.current = true;
 		setIsHelpPopoverOpen(true);
 		openPreferencesModal({
@@ -310,6 +318,11 @@ export default function SpecialGuestPlanDrawer() {
 
 	const handleOpenRatingSettings = useCallback(() => {
 		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.openFromSpecialGuestPlan',
+			'popularTrend'
+		);
 		helpPopoverDismissLockedRef.current = true;
 		setIsHelpPopoverOpen(true);
 		openPreferencesModal({

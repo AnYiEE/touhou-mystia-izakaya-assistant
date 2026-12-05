@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
@@ -26,6 +26,7 @@ import {
 	checkInitialWorkspaceAuthCompatible,
 	workspaceStore,
 } from '@/features/account/client/workspace/workspaceStore';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -69,6 +70,24 @@ export default function AccountWorkspaceReadiness({
 		pathname,
 		transitionStatus,
 	]);
+
+	useEffect(() => {
+		if (error !== null) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.error,
+				'account.workspace.readyCheckFailed',
+				error
+			);
+		}
+	}, [error]);
+
+	const handleRetry = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.retryReadiness'
+		);
+		void retryAccountWorkspaceLifecycle();
+	}, []);
 
 	if (shouldBypassAccountWorkspaceBlockerForPath(pathname)) {
 		return null;
@@ -143,9 +162,7 @@ export default function AccountWorkspaceReadiness({
 					<Button
 						color="primary"
 						variant="flat"
-						onPress={() => {
-							void retryAccountWorkspaceLifecycle();
-						}}
+						onPress={handleRetry}
 					>
 						{t('account.workspace.readiness.retry')}
 					</Button>

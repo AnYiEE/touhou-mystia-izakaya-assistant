@@ -127,9 +127,8 @@ const AdminSsoClientRow = memo<{
 					onPress={() => {
 						trackEvent(
 							trackEvent.category.click,
-							'Admin SSO Client Button',
-							'Edit',
-							client.id
+							'admin.sso.client.edit',
+							`name:${client.id}`
 						);
 					}}
 				/>
@@ -178,8 +177,7 @@ const AdminSsoClientRow = memo<{
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Client Button',
-								'Open Grants',
+								'admin.sso.client.openGrants',
 								client.id
 							);
 						}}
@@ -194,9 +192,8 @@ const AdminSsoClientRow = memo<{
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Admin SSO Client Button',
-								'Edit',
-								client.id
+								'admin.sso.client.edit',
+								`action:${client.id}`
 							);
 						}}
 					>
@@ -418,16 +415,12 @@ export default function AdminSsoClientsClient({
 	}, [listLocationState, pathname, router]);
 
 	const handleRefreshClients = useCallback(() => {
-		trackEvent(
-			trackEvent.category.click,
-			'Admin SSO Client Button',
-			'Refresh'
-		);
+		trackEvent(trackEvent.category.click, 'admin.sso.client.refresh');
 		refreshClients(page);
 	}, [page, refreshClients]);
 
 	const handleNewSsoClient = useCallback(() => {
-		trackEvent(trackEvent.category.click, 'Admin SSO Client Button', 'New');
+		trackEvent(trackEvent.category.click, 'admin.sso.client.openCreate');
 	}, []);
 
 	const handleQueryInputChange = useCallback((value: string) => {
@@ -436,16 +429,31 @@ export default function AdminSsoClientsClient({
 	}, []);
 
 	const handleStatusAction = useCallback((value: TClientStatusFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.client.filterClientStatus',
+			value
+		);
 		setPage(1);
 		setStatusFilter(value);
 	}, []);
 
 	const handleCallbackAction = useCallback((value: TCallbackFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.client.filterCallback',
+			value
+		);
 		setPage(1);
 		setCallbackFilter(value);
 	}, []);
 
 	const handleGrantAction = useCallback((value: TGrantFilter) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.sso.client.filterGrant',
+			value
+		);
 		setPage(1);
 		setGrantFilter(value);
 	}, []);
@@ -573,6 +581,7 @@ export default function AdminSsoClientsClient({
 					ariaLabel="搜索SSO客户端"
 					icon={faMagnifyingGlass}
 					placeholder="搜索客户端名称或ID"
+					trackingEventId="admin.sso.client.search"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
@@ -651,6 +660,11 @@ export default function AdminSsoClientsClient({
 				totalCount={clients?.total_count}
 				totalLabel="个客户端"
 				totalPages={Math.max(1, clients?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.sso.client.pageJump',
+					next: 'admin.sso.client.pageNext',
+					previous: 'admin.sso.client.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

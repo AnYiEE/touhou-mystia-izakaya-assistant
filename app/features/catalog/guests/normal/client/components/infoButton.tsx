@@ -50,8 +50,8 @@ export default function InfoButton() {
 
 		trackEvent(
 			trackEvent.category.click,
-			'Info Button',
-			normalGuestCatalog.getDisplayPropsById(currentNormalGuest, 'name')
+			'catalog.guest.info',
+			`normalGuest:${normalGuestCatalog.getDisplayPropsById(currentNormalGuest, 'name')}`
 		);
 	}, [currentNormalGuest, normalGuestCatalog]);
 

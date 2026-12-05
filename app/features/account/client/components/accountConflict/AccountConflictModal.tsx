@@ -48,7 +48,7 @@ import {
 } from '@/features/account/client/sync/conflictCopy';
 import { setAccountSyncConflictResolutionReadiness } from '@/features/account/client/sync/syncRuntimeState';
 import type { ISyncConflictItem } from '@/features/account/sync/types';
-import { trackEventWithoutInteractionCount } from '@/features/analytics/client/trackEvent';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { CoordinatedModal } from '@/features/overlays/client';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 
@@ -203,10 +203,9 @@ export default memo<IProps>(function AccountConflictModal() {
 
 	useEffect(() => {
 		if (isModalOpen && visibleConflictKey !== null) {
-			trackEventWithoutInteractionCount(
-				trackEventWithoutInteractionCount.category.show,
-				'Modal',
-				'Account Conflict'
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'account.conflict.modalShown'
 			);
 		}
 	}, [isModalOpen, visibleConflictKey]);
@@ -220,6 +219,13 @@ export default memo<IProps>(function AccountConflictModal() {
 			) {
 				return;
 			}
+			const resolutionTrackName =
+				getConflictResolutionTrackName(resolution);
+			trackEvent(
+				trackEvent.category.click,
+				'account.conflict.resolve',
+				resolutionTrackName
+			);
 
 			const resolvingToken = Symbol('conflict-resolution');
 			const resolutionAttempt =
@@ -293,10 +299,10 @@ export default memo<IProps>(function AccountConflictModal() {
 					result.status === 'resolved-elsewhere'
 				) {
 					resolutionIntentSnapshotKeyRef.current = null;
-					trackEventWithoutInteractionCount(
-						trackEventWithoutInteractionCount.category.click,
-						'Account Conflict Button',
-						getConflictResolutionTrackName(resolution)
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.result,
+						'account.conflict.resolveSucceeded',
+						resolutionTrackName
 					);
 					setResolutionIntent(null);
 					return;

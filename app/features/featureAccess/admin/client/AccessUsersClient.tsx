@@ -39,6 +39,7 @@ import {
 } from '@/features/admin/client/components/table';
 import { createAdminUserDisplayName } from '@/features/admin/client/components/userPresentation';
 import { createAdminHref } from '@/features/admin/navigation';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { fetchAdminFeatureAccessUsers } from '@/features/featureAccess/admin/client/api';
 import { FEATURE_ACCESS_ADMIN_MESSAGE_MAP } from '@/features/featureAccess/admin/client/copy';
 
@@ -151,6 +152,7 @@ export function AccessUsersClient({
 					icon={faMagnifyingGlass}
 					ariaLabel="搜索用户"
 					placeholder="用户名、昵称或用户ID"
+					trackingEventId="admin.access.searchUser"
 					value={queryInput}
 					onValueChange={handleQueryInputChange}
 				/>
@@ -179,6 +181,13 @@ export function AccessUsersClient({
 											user.id
 										)}`}
 										id={user.id}
+										onPress={() => {
+											trackEvent(
+												trackEvent.category.click,
+												'admin.access.openUser',
+												user.id
+											);
+										}}
 										title={createAdminUserDisplayName(user)}
 									/>
 								</AdminTableCell>
@@ -192,6 +201,13 @@ export function AccessUsersClient({
 												`/admin/access/users/${encodeURIComponent(user.id)}`,
 												{ page: users.page, query }
 											)}
+											onPress={() => {
+												trackEvent(
+													trackEvent.category.click,
+													'admin.access.manageUserAccess',
+													user.id
+												);
+											}}
 										>
 											管理访问
 										</AdminTableActionLink>
@@ -210,6 +226,11 @@ export function AccessUsersClient({
 				totalCount={users.total_count}
 				totalLabel="个用户"
 				totalPages={Math.max(1, users.total_pages)}
+				trackingEventIds={{
+					jump: 'admin.access.userPageJump',
+					next: 'admin.access.userPageNext',
+					previous: 'admin.access.userPagePrevious',
+				}}
 				onNextPage={() => {
 					loadPage(Math.min(users.total_pages, users.page + 1));
 				}}

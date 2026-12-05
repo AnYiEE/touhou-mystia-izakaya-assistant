@@ -141,21 +141,21 @@ export function useAccountProfile({
 
 		vibrate();
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Password Button',
-			isInitialPasswordSetup
-				? 'Initial Set'
-				: passwordMustChange
-					? 'Force Change'
-					: 'Change'
-		);
-
 		if (!checkPasswordPolicy(newPassword)) {
 			setPasswordChangeError(null);
 			setMessage('invalid-password-rule');
 			return;
 		}
+
+		trackEvent(
+			trackEvent.category.click,
+			isInitialPasswordSetup
+				? 'account.password.initialSet'
+				: passwordMustChange
+					? 'account.password.forceChange'
+					: 'account.password.change',
+			'accountManager'
+		);
 
 		setIsSubmitting(true);
 		setMessage(null);
@@ -347,12 +347,6 @@ export function useAccountProfile({
 			setProfileUsername(usernameNext);
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Account Auth Button',
-			'Change Profile'
-		);
-
 		if (!checkUsernamePolicy(usernameNext)) {
 			setProfileError('invalid-username');
 			setMessage(null);
@@ -376,6 +370,8 @@ export function useAccountProfile({
 			setMessage(null);
 			return;
 		}
+
+		trackEvent(trackEvent.category.click, 'account.profile.change');
 
 		setIsSubmitting(true);
 		setMessage(null);

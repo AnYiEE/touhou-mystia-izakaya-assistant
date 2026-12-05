@@ -3,7 +3,7 @@
 import { faHeart, faRightToBracket } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect } from 'react';
 
 import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
@@ -15,6 +15,7 @@ import {
 } from '@/domain/featureAccess/contracts';
 
 import { useAccountLoginRequiredAction } from '@/features/account/client/hooks/useAccountLoginRequiredAction';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { requestDonationModalOpen } from '@/features/donations/client/requestDonationModalOpen';
 import { useFeatureModuleAccess } from '@/features/featureAccess/client/useFeatureModuleAccess';
 import {
@@ -83,23 +84,46 @@ export default memo<IProps>(function FeatureAccessNotice({
 	const { allowed, isLoading, reason, refresh } = access;
 	const displayReason = reasonOverride ?? reason;
 
+	useEffect(() => {
+		if (
+			displayReason !== 'allowed' &&
+			!(
+				reasonOverride === undefined &&
+				(isLoading || displayReason === null)
+			)
+		) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.show,
+				'featureAccess.noticeShown',
+				`${moduleKey}:${displayReason}`
+			);
+		}
+	}, [displayReason, isLoading, moduleKey, reasonOverride]);
+
 	const handleRefresh = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'featureAccess.retry', moduleKey);
 		void refresh().catch(() => {});
-	}, [refresh]);
+	}, [moduleKey, refresh]);
 
 	const handleLogin = useAccountLoginRequiredAction();
 	const vibrate = useVibrate();
 
 	const handlePromptLogin = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'featureAccess.login', moduleKey);
 		onLoginPress?.();
 		handleLogin();
-	}, [handleLogin, onLoginPress]);
+	}, [handleLogin, moduleKey, onLoginPress]);
 
 	const handleDonate = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'featureAccess.donate',
+			moduleKey
+		);
 		onDonatePress?.();
 		vibrate();
 		void requestDonationModalOpen('manual');
-	}, [onDonatePress, vibrate]);
+	}, [moduleKey, onDonatePress, vibrate]);
 
 	if (
 		(reasonOverride === undefined && (isLoading || allowed)) ||

@@ -2,6 +2,7 @@ import { memo } from 'react';
 
 import Heading from '@/design/ui/components/heading';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { preferencesMessages } from '@/features/preferences/client/messages';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
 import type { TPreferenceTargetKey } from '@/features/preferences/contracts';
@@ -40,7 +41,14 @@ export default memo<IProps>(function ExperiencePreferencesSection({
 				>
 					<SwitchItem
 						isSelected={isVibrateEnabled}
-						onValueChange={globalStore.persistence.vibrate.set}
+						onValueChange={(value) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.toggleVibration',
+								value ? 'enabled' : 'disabled'
+							);
+							globalStore.persistence.vibrate.set(value);
+						}}
 						aria-label={t(
 							isVibrateEnabled
 								? 'preferences.experience.vibrate.disableAria'
@@ -62,9 +70,16 @@ export default memo<IProps>(function ExperiencePreferencesSection({
 				>
 					<SwitchItem
 						isSelected={isShowTagsTooltip}
-						onValueChange={
-							globalStore.persistence.guestCardTagsTooltip.set
-						}
+						onValueChange={(value) => {
+							trackEvent(
+								trackEvent.category.click,
+								'preferences.toggleGuestTagTooltip',
+								value ? 'enabled' : 'disabled'
+							);
+							globalStore.persistence.guestCardTagsTooltip.set(
+								value
+							);
+						}}
 						aria-label={t(
 							isShowTagsTooltip
 								? 'preferences.experience.tagsTooltip.hideAria'

@@ -148,9 +148,15 @@ function NormalGuestSavedMealCard() {
 				return;
 			}
 
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.meal.move',
+				`normalGuest:${direction === MoveButton.direction.down ? 'down' : 'up'}`
+			);
 			animateSavedMealSwap(currentEntry.dataIndex, nextEntry.dataIndex);
 
-			normalGuestStore.persistence.meals[currentNormalGuest]?.set(
+			normalGuestStore.replaceGuestSavedMeals(
+				currentNormalGuest,
 				newData
 			);
 		};
@@ -195,7 +201,8 @@ function NormalGuestSavedMealCard() {
 					},
 					latestGuestMeals
 				);
-				normalGuestStore.persistence.meals[currentNormalGuest]?.set(
+				normalGuestStore.replaceGuestSavedMeals(
+					currentNormalGuest,
 					newData
 				);
 			}
@@ -211,8 +218,8 @@ function NormalGuestSavedMealCard() {
 			);
 			trackEvent(
 				trackEvent.category.click,
-				'Remove Button',
-				`${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+				'catalog.meal.remove',
+				`savedMeal:normalGuest:${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
 			);
 		};
 
@@ -502,12 +509,10 @@ function NormalGuestSavedMealCard() {
 										}}
 										onSelect={() => {
 											vibrate();
-											normalGuestStore.shared.beverage.id.set(
-												beverage
-											);
-											normalGuestStore.shared.recipe.data.set(
-												foodData
-											);
+											normalGuestStore.selectSavedMeal({
+												beverage,
+												food: foodData,
+											});
 											const foodName =
 												foodCatalog.getRecipeOwnerById(
 													foodData.recipeId
@@ -529,8 +534,8 @@ function NormalGuestSavedMealCard() {
 												);
 											trackEvent(
 												trackEvent.category.click,
-												'Select Button',
-												`${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+												'catalog.meal.select',
+												`savedMeal:normalGuest:${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
 											);
 										}}
 										reorderButtonsClassName="md:right-0.5 md:top-[unset] md:gap-5 xl:gap-4"
@@ -569,8 +574,8 @@ function NormalGuestSavedMealCard() {
 						}
 						trackEvent(
 							trackEvent.category.click,
-							'PIP Button',
-							currentGuestName
+							'catalog.meal.pictureInPicture',
+							`normalGuest:${currentGuestName}`
 						);
 						trackSupportPictureInPicture(
 							'normal',

@@ -155,7 +155,7 @@ export default memo<IProps>(function DecorationCatalog({ data }) {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Ornament Card',
+								'catalog.ornamentCard.open',
 								name
 							);
 						}}

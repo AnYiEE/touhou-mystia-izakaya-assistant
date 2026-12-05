@@ -90,6 +90,7 @@ import {
 	ADMIN_MESSAGE_MAP,
 	ADMIN_STATUS_LABEL_MAP,
 } from '@/features/admin/copy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import type { IAdminAnnouncementFormInitialData } from '@/features/announcements/admin/contracts';
 import {
 	ADMIN_ANNOUNCEMENT_MESSAGE_MAP,
@@ -978,11 +979,17 @@ export default function AdminAnnouncementForm({
 	);
 
 	const handlePreview = useCallback(() => {
+		trackEvent(trackEvent.category.click, 'admin.announcement.preview');
 		runPreview(previewLocale);
 	}, [previewLocale, runPreview]);
 
 	const handlePreviewLocaleChange = useCallback(
 		(locale: TLocale) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.announcement.changePreviewLocale',
+				locale
+			);
 			setPreviewLocale(locale);
 			if (preview !== null) {
 				runPreview(locale);
@@ -999,6 +1006,13 @@ export default function AdminAnnouncementForm({
 			setMessage('invalid-object-structure');
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			isEditMode
+				? 'admin.announcement.save'
+				: 'admin.announcement.create',
+			formBody.id
+		);
 
 		setIsSaving(true);
 		setMessage(null);
@@ -1056,6 +1070,11 @@ export default function AdminAnnouncementForm({
 		if (targetId === undefined || csrfToken === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.announcement.archiveAnnouncement',
+			targetId
+		);
 
 		setIsSaving(true);
 		setMessage(null);
@@ -1096,6 +1115,11 @@ export default function AdminAnnouncementForm({
 		if (targetId === undefined || csrfToken === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.announcement.restoreAnnouncement',
+			targetId
+		);
 
 		setIsSaving(true);
 		setMessage(null);
@@ -1142,6 +1166,11 @@ export default function AdminAnnouncementForm({
 			if (selectedUser === undefined) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.announcement.addTargetUser',
+				selectedUser.id
+			);
 
 			const targetUser = createTargetUserFromProfile(selectedUser);
 			setTargetUsers((current) =>
@@ -1156,6 +1185,11 @@ export default function AdminAnnouncementForm({
 	);
 
 	const handleRemoveTargetUser = useCallback((id: string) => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.announcement.removeTargetUser',
+			id
+		);
 		setTargetUsers((current) => current.filter((user) => user.id !== id));
 	}, []);
 
@@ -1339,7 +1373,14 @@ export default function AdminAnnouncementForm({
 							className="min-w-24"
 							icon={faRotate}
 							isLoading={isLoading}
-							onPress={refreshAnnouncement}
+							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.announcement.refreshAnnouncement',
+									'loadError'
+								);
+								refreshAnnouncement();
+							}}
 						>
 							{ADMIN_STATUS_LABEL_MAP.retry}
 						</AdminHeaderActionButton>
@@ -1379,7 +1420,14 @@ export default function AdminAnnouncementForm({
 								color="primary"
 								icon={faRotate}
 								isLoading={isLoading}
-								onPress={refreshAnnouncement}
+								onPress={() => {
+									trackEvent(
+										trackEvent.category.click,
+										'admin.announcement.refreshAnnouncement',
+										'conflict'
+									);
+									refreshAnnouncement();
+								}}
 							>
 								刷新通知
 							</AdminHeaderActionButton>

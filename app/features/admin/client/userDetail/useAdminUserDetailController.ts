@@ -299,8 +299,7 @@ export function useAdminUserDetailController(
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin User Action Button',
-			'Reset Password'
+			'admin.user.action.resetPassword'
 		);
 
 		runAction(
@@ -317,11 +316,7 @@ export function useAdminUserDetailController(
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Admin User Action Button',
-			'Enable User'
-		);
+		trackEvent(trackEvent.category.click, 'admin.user.action.enableUser');
 
 		runAction(() => enableAdminUser(id, adminCsrfToken), '用户已启用');
 	}, [adminCsrfToken, id, runAction]);
@@ -331,11 +326,7 @@ export function useAdminUserDetailController(
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Admin User Action Button',
-			'Restore User'
-		);
+		trackEvent(trackEvent.category.click, 'admin.user.action.restoreUser');
 
 		runAction(
 			() => restoreAdminUser(id, adminCsrfToken),
@@ -348,11 +339,7 @@ export function useAdminUserDetailController(
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Admin User Action Button',
-			'Disable User'
-		);
+		trackEvent(trackEvent.category.click, 'admin.user.action.disableUser');
 
 		runAction(() => disableAdminUser(id, adminCsrfToken), '用户已禁用');
 	}, [adminCsrfToken, id, runAction]);
@@ -364,8 +351,7 @@ export function useAdminUserDetailController(
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin User Action Button',
-			'Delete Sessions'
+			'admin.user.action.deleteSessions'
 		);
 
 		runAction(
@@ -379,11 +365,7 @@ export function useAdminUserDetailController(
 			return;
 		}
 
-		trackEvent(
-			trackEvent.category.click,
-			'Admin User Action Button',
-			'Clear Data'
-		);
+		trackEvent(trackEvent.category.click, 'admin.user.action.clearData');
 
 		runAction(
 			() => clearAdminUserData(id, adminCsrfToken),
@@ -395,6 +377,11 @@ export function useAdminUserDetailController(
 		if (adminCsrfToken === undefined) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.user.action.resendEmailVerification',
+			id
+		);
 		runAction(
 			() =>
 				resendAdminUserEmailVerification(
@@ -410,6 +397,11 @@ export function useAdminUserDetailController(
 		if (adminCsrfToken === undefined) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.user.action.validatePendingEmail',
+			id
+		);
 		runAction(
 			() => validateAdminPendingEmail(id, adminCsrfToken),
 			'待验证的邮箱已标记为已验证'
@@ -420,6 +412,11 @@ export function useAdminUserDetailController(
 		if (adminCsrfToken === undefined) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.user.action.revokeEmailVerification',
+			id
+		);
 		runAction(
 			() => revokeAdminEmailVerification(id, adminCsrfToken),
 			'邮箱验证已撤销'
@@ -431,6 +428,11 @@ export function useAdminUserDetailController(
 			if (adminCsrfToken === undefined) {
 				return;
 			}
+			trackEvent(
+				trackEvent.category.click,
+				'admin.user.action.toggleEmailVerificationBypass',
+				`${enabled ? 'enabled' : 'disabled'}:${id}`
+			);
 			runAction(
 				() =>
 					updateAdminEmailVerificationBypass(
@@ -543,8 +545,7 @@ export function useAdminUserDetailController(
 
 		trackEvent(
 			trackEvent.category.click,
-			'Admin User Action Button',
-			'Revoke All Grants',
+			'admin.user.action.revokeAllGrants',
 			id
 		);
 
@@ -605,8 +606,7 @@ export function useAdminUserDetailController(
 	const handleRefreshDetail = useCallback(() => {
 		trackEvent(
 			trackEvent.category.click,
-			'Admin User Action Button',
-			'Refresh Detail'
+			'admin.user.action.refreshDetail'
 		);
 		void refreshDetail().then((shouldRefreshSsoGrants) => {
 			if (shouldRefreshSsoGrants) {
@@ -655,8 +655,7 @@ export function useAdminUserDetailController(
 
 			trackEvent(
 				trackEvent.category.click,
-				'Admin User Action Button',
-				'Revoke Grant',
+				'admin.user.action.revokeGrant',
 				`${id}:${clientId}`
 			);
 

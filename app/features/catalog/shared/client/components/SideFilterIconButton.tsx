@@ -37,6 +37,8 @@ import type { TSpriteTarget } from '@/domain/data/sprites/types';
 import type { TBeverageTagId, TFoodTagId } from '@/domain/data/tags/types';
 import { getMapLabel } from '@/domain/places/localizedLabels';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
+import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client/localization/catalogLocalizationRevision';
 import {
 	getBeverageTagLabel,
@@ -103,12 +105,12 @@ const RECORD_SELECT_ITEM_CLASS_NAMES = {
 
 function writeSelectedKeys(
 	config: ISelectConfigItem,
-	values: number[] | string[]
+	values: ReadonlyArray<number | string>
 ) {
 	// The discriminated config couples each concrete store setter to its own
 	// option values; TypeScript cannot express that existential relationship.
 	const write = config.setSelectedKeys as unknown as (
-		selectedKeys: number[] | string[]
+		selectedKeys: ReadonlyArray<number | string>
 	) => void;
 	write(values);
 }
@@ -220,6 +222,7 @@ export default memo<IProps>(function SideFilterIconButton({
 	const selectMotionProps = useMotionProps('select');
 	const isReducedMotion = useReducedMotion();
 	const vibrate = useVibrate();
+	const { pathname } = usePathname();
 
 	const filteredSelectConfig = useMemo(
 		() =>
@@ -265,6 +268,27 @@ export default memo<IProps>(function SideFilterIconButton({
 		[isHighAppearance]
 	);
 
+	const commitSelection = useCallback(
+		(config: ISelectConfigItem, values: ReadonlyArray<number | string>) => {
+			const sortedValues = sortValuesByConfigItems<number | string>(
+				config,
+				values
+			);
+			writeSelectedKeys(config, sortedValues);
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.filter.change',
+				JSON.stringify({
+					filter:
+						config.spriteTarget ?? config.valueType ?? 'selection',
+					path: pathname,
+					values: sortedValues,
+				})
+			);
+		},
+		[pathname]
+	);
+
 	const handleSelectionChange = useCallback(
 		(config: ISelectConfigItem) => (key: Selection) => {
 			if (config.spriteTarget !== undefined) {
@@ -280,10 +304,7 @@ export default memo<IProps>(function SideFilterIconButton({
 				if (values === null) {
 					return;
 				}
-				writeSelectedKeys(
-					config,
-					sortValuesByConfigItems(config, values)
-				);
+				commitSelection(config, values);
 				return;
 			}
 			if (NUMERIC_SELECT_VALUE_TYPES.includes(config.valueType ?? '')) {
@@ -299,10 +320,7 @@ export default memo<IProps>(function SideFilterIconButton({
 				if (values === null) {
 					return;
 				}
-				writeSelectedKeys(
-					config,
-					sortValuesByConfigItems(config, values)
-				);
+				commitSelection(config, values);
 				return;
 			}
 			const values = selectionToKnownValues(
@@ -315,13 +333,10 @@ export default memo<IProps>(function SideFilterIconButton({
 				)
 			);
 			if (values !== null) {
-				writeSelectedKeys(
-					config,
-					sortValuesByConfigItems(config, values)
-				);
+				commitSelection(config, values);
 			}
 		},
-		[]
+		[commitSelection]
 	);
 
 	const filteredSelectEntries = useMemo(
@@ -341,12 +356,13 @@ export default memo<IProps>(function SideFilterIconButton({
 
 	const handleResetFilters = useCallback(() => {
 		vibrate();
+		trackEvent(trackEvent.category.click, 'catalog.filter.reset', pathname);
 		filteredSelectConfig.forEach((config) => {
 			if (config.selectedKeys.length > 0) {
 				writeSelectedKeys(config, []);
 			}
 		});
-	}, [filteredSelectConfig, vibrate]);
+	}, [filteredSelectConfig, pathname, vibrate]);
 
 	if (checkLengthEmpty(filteredSelectConfig)) {
 		return null;

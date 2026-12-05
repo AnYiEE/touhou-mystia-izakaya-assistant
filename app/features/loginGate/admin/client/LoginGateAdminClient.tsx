@@ -34,6 +34,7 @@ import {
 	AdminHeader,
 	AdminShell,
 } from '@/features/admin/client/components/shell';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
 	resetAdminLoginGate,
 	resetAllAdminLoginGate,
@@ -103,6 +104,13 @@ export function LoginGateAdminClient({
 		(
 			patch: Partial<Pick<IAdminLoginGateData, 'enabled' | 'force_login'>>
 		) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.loginGate.changeGlobalSetting',
+				Object.entries(patch)
+					.map(([key, value]) => `${key}:${String(value)}`)
+					.join(',')
+			);
 			setData((current) => ({ ...current, ...patch }));
 			setMessage(null);
 		},
@@ -150,6 +158,7 @@ export function LoginGateAdminClient({
 		if (isSaving) {
 			return;
 		}
+		trackEvent(trackEvent.category.click, 'admin.loginGate.save');
 		setIsSaving(true);
 		setMessage(null);
 		void updateAdminLoginGate(patchBody, admin.csrf_token)
@@ -182,6 +191,11 @@ export function LoginGateAdminClient({
 				return;
 			}
 			const actionKey = gateKey ?? 'all';
+			trackEvent(
+				trackEvent.category.click,
+				'admin.loginGate.resetUsage',
+				actionKey
+			);
 			setResettingKey(actionKey);
 			setMessage(null);
 			const operation =
@@ -278,6 +292,11 @@ export function LoginGateAdminClient({
 								size="sm"
 								isSelected={module.enabled}
 								onValueChange={(enabled) => {
+									trackEvent(
+										trackEvent.category.click,
+										'admin.loginGate.toggleModule',
+										`${module.gate_key}:${enabled ? 'enabled' : 'disabled'}`
+									);
 									updateModule(module.gate_key, { enabled });
 								}}
 							>
@@ -337,6 +356,11 @@ export function LoginGateAdminClient({
 							size="sm"
 							title="达到额度后强制登录"
 							onValueChange={(force_login) => {
+								trackEvent(
+									trackEvent.category.click,
+									'admin.loginGate.toggleModuleForceLogin',
+									`${module.gate_key}:${force_login ? 'enabled' : 'disabled'}`
+								);
 								updateModule(module.gate_key, { force_login });
 							}}
 						/>

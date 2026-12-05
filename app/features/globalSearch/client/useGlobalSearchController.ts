@@ -48,7 +48,6 @@ import {
 import { globalSearchStore } from './state/store';
 import { useGlobalSearchModel } from './useGlobalSearchModel';
 
-const GLOBAL_SEARCH_TRACK_ACTION = 'Global Search Button';
 const SPOTLIGHT_CLOSE_RESET_DELAY_MS = 140;
 
 function isTextEntryElement(target: EventTarget | null) {
@@ -108,34 +107,16 @@ export function useGlobalSearchController() {
 		setIsInputFocused(false);
 	}, []);
 
-	const trackGlobalSearchAction = useCallback(
-		(name: string, value?: number | string) => {
-			trackEvent(
-				trackEvent.category.click,
-				GLOBAL_SEARCH_TRACK_ACTION,
-				name,
-				value
-			);
-		},
-		[]
-	);
-
 	const open = useCallback(() => {
 		if (isOpen) {
 			return;
 		}
 		vibrate();
-		trackGlobalSearchAction('Open From Shortcut');
+		trackEvent(trackEvent.category.click, 'globalSearch.open', 'shortcut');
 		clearCloseResetTimer();
 		resetSearchState();
 		openGlobalSearch();
-	}, [
-		clearCloseResetTimer,
-		isOpen,
-		resetSearchState,
-		trackGlobalSearchAction,
-		vibrate,
-	]);
+	}, [clearCloseResetTimer, isOpen, resetSearchState, vibrate]);
 
 	const shortcuts = useMemo<ReadonlyArray<IOverlayShortcutDefinition>>(
 		() => [
@@ -171,9 +152,9 @@ export function useGlobalSearchController() {
 
 	const handleCloseRequest = useCallback(() => {
 		vibrate();
-		trackGlobalSearchAction('Close');
+		trackEvent(trackEvent.category.click, 'globalSearch.close');
 		closeGlobalSearch();
-	}, [trackGlobalSearchAction, vibrate]);
+	}, [vibrate]);
 
 	const updateRecentState = useCallback(
 		(nextState: IGlobalSearchRecentState) => {
@@ -199,45 +180,43 @@ export function useGlobalSearchController() {
 	const handleOpenItem = useCallback(
 		(item: IGlobalSearchIndexItem, match?: IGlobalSearchMatchedField) => {
 			vibrate();
-			trackGlobalSearchAction(
+			trackEvent(
+				trackEvent.category.click,
 				item.section === 'preferences'
-					? 'Open Preference'
-					: 'Open Item',
+					? 'globalSearch.openPreference'
+					: 'globalSearch.openItem',
 				`${item.section}:${item.name}`
 			);
 			addOpenedItemToRecentState(item);
 			navigation.openItem(item, match);
 		},
-		[
-			addOpenedItemToRecentState,
-			navigation,
-			trackGlobalSearchAction,
-			vibrate,
-		]
+		[addOpenedItemToRecentState, navigation, vibrate]
 	);
 
 	const handleShareItem = useCallback(
 		(item: IGlobalSearchIndexItem) => {
 			vibrate();
-			trackGlobalSearchAction(
-				'Share Item',
+			trackEvent(
+				trackEvent.category.click,
+				'globalSearch.shareItem',
 				`${item.section}:${item.name}`
 			);
 			navigation.shareSearchItem(item);
 		},
-		[navigation, trackGlobalSearchAction, vibrate]
+		[navigation, vibrate]
 	);
 
 	const handleOpenNewWindow = useCallback(
 		(item: IGlobalSearchIndexItem, match?: IGlobalSearchMatchedField) => {
 			vibrate();
-			trackGlobalSearchAction(
-				'Open Item In New Tab',
+			trackEvent(
+				trackEvent.category.click,
+				'globalSearch.openItemInNewTab',
 				`${item.section}:${item.name}`
 			);
 			navigation.openSearchItemInNewTab(item, match);
 		},
-		[navigation, trackGlobalSearchAction, vibrate]
+		[navigation, vibrate]
 	);
 
 	const handleApplyFilter = useCallback(() => {
@@ -245,47 +224,56 @@ export function useGlobalSearchController() {
 			return;
 		}
 		vibrate();
-		trackGlobalSearchAction(
-			'Apply Filter',
+		trackEvent(
+			trackEvent.category.click,
+			'globalSearch.applyFilter',
 			model.filterAction.targetSection
 		);
 		navigation.applyFilter(model.filterAction);
-	}, [model.filterAction, navigation, trackGlobalSearchAction, vibrate]);
+	}, [model.filterAction, navigation, vibrate]);
 
 	const clearRecentItems = useCallback(() => {
 		vibrate();
-		trackGlobalSearchAction('Clear Recent Items');
+		trackEvent(trackEvent.category.click, 'globalSearch.clearRecentItems');
 		updateRecentState(clearGlobalSearchRecentItems(recentState));
-	}, [recentState, trackGlobalSearchAction, updateRecentState, vibrate]);
+	}, [recentState, updateRecentState, vibrate]);
 
 	const clearRecentQueries = useCallback(() => {
 		vibrate();
-		trackGlobalSearchAction('Clear Recent Queries');
+		trackEvent(
+			trackEvent.category.click,
+			'globalSearch.clearRecentQueries'
+		);
 		updateRecentState(clearGlobalSearchRecentQueries(recentState));
-	}, [recentState, trackGlobalSearchAction, updateRecentState, vibrate]);
+	}, [recentState, updateRecentState, vibrate]);
 
 	const applyQueryPreset = useCallback(
 		(nextQuery: string, source: string) => {
 			vibrate();
-			trackGlobalSearchAction(source);
+			trackEvent(
+				trackEvent.category.click,
+				'globalSearch.applyQuery',
+				source
+			);
 			setQuery(nextQuery);
 			inputRef.current?.focus();
 		},
-		[trackGlobalSearchAction, vibrate]
+		[vibrate]
 	);
 
 	const handleBackToEmptyQuery = useCallback(() => {
 		vibrate();
-		trackGlobalSearchAction('Back To Search Home');
+		trackEvent(trackEvent.category.click, 'globalSearch.backToHome');
 		setQuery('');
 		inputRef.current?.focus();
-	}, [trackGlobalSearchAction, vibrate]);
+	}, [vibrate]);
 
 	const handlePrefixSuggestionPress = useCallback(
 		(suggestion: IGlobalSearchPrefixSuggestion) => {
 			vibrate();
-			trackGlobalSearchAction(
-				'Select Prefix Suggestion',
+			trackEvent(
+				trackEvent.category.click,
+				'globalSearch.selectPrefixSuggestion',
 				`${suggestion.kind}:${suggestion.key}`
 			);
 			setQuery((value) =>
@@ -293,7 +281,7 @@ export function useGlobalSearchController() {
 			);
 			inputRef.current?.focus();
 		},
-		[model.locale, trackGlobalSearchAction, vibrate]
+		[model.locale, vibrate]
 	);
 
 	const handleFieldValueSuggestionPress = useCallback(
@@ -303,8 +291,9 @@ export function useGlobalSearchController() {
 				return;
 			}
 			vibrate();
-			trackGlobalSearchAction(
-				'Select Field Value Suggestion',
+			trackEvent(
+				trackEvent.category.click,
+				'globalSearch.selectFieldValueSuggestion',
 				fieldCondition.fieldType
 			);
 			setQuery((value) =>
@@ -319,7 +308,7 @@ export function useGlobalSearchController() {
 			);
 			inputRef.current?.focus();
 		},
-		[model.activeFieldCondition, trackGlobalSearchAction, vibrate]
+		[model.activeFieldCondition, vibrate]
 	);
 
 	const handleInputBlur = useCallback(() => {

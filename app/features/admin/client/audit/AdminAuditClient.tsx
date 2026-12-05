@@ -160,6 +160,11 @@ export default function AdminAuditClient({
 				totalCount={logs?.total_count}
 				totalLabel="条审计日志"
 				totalPages={Math.max(1, logs?.total_pages ?? page)}
+				trackingEventIds={{
+					jump: 'admin.audit.pageJump',
+					next: 'admin.audit.pageNext',
+					previous: 'admin.audit.pagePrevious',
+				}}
 				onNextPage={handleNextPage}
 				onPageInputChange={handlePageInputChange}
 				onPageJumpSubmit={handlePageJumpSubmit}

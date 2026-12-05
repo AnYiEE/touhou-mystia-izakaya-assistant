@@ -79,11 +79,7 @@ export default memo<IProps>(function Content({ onModalClose }) {
 
 	const handleAccountButtonPress = useCallback(() => {
 		vibrate();
-		trackEvent(
-			trackEvent.category.click,
-			'Account Button',
-			'Open Modal From Preferences Modal'
-		);
+		trackEvent(trackEvent.category.click, 'account.openFromPreferences');
 		accountStore.openAccountModal('preferences');
 	}, [vibrate]);
 

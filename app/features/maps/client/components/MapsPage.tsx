@@ -30,6 +30,7 @@ import { DAY_MAP_LAYOUTS } from '@/domain/data/maps/dayMapLayouts';
 import type { TDayMapLabel, TDayMapPoint } from '@/domain/data/maps/types';
 import { WORLD_MAP_FACTS } from '@/domain/data/maps/worldMapFacts';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { appShellMessages } from '@/features/appShell/client/messages';
 import { replaceHistoryEntryUrl } from '@/features/appShell/client/navigation/historyEntryState';
 import { useParams } from '@/features/appShell/client/navigation/useParams';
@@ -39,10 +40,6 @@ import { useCatalogLocalizationReady } from '@/features/catalog/shared/client/lo
 import { trackSupportMapDetail } from '@/features/donations/client/state/supportNudgeStore';
 import FeatureAccessNotice from '@/features/featureAccess/client/components/FeatureAccessNotice';
 import { mapsMessages } from '@/features/maps/client/messages';
-import {
-	getMapEntityTrackName,
-	trackMapEvent,
-} from '@/features/maps/client/model/analytics';
 import {
 	type TDayMapEntity,
 	type TDayMapLayer,
@@ -516,9 +513,10 @@ export default function MapsPage() {
 	const enterMap = useCallback(
 		(nextMap: TDayMapLabel, source: 'List' | 'World Map') => {
 			vibrate();
-			trackMapEvent(
-				'Map Navigation Button',
-				`Enter:${nextMap}:${source}`
+			trackEvent(
+				trackEvent.category.click,
+				'map.navigation.enter',
+				`${nextMap}:${source}`
 			);
 			navigateMap(nextMap);
 			mapViewStore.resetQuery();
@@ -545,7 +543,11 @@ export default function MapsPage() {
 	const openWorldMap = useCallback(
 		(source: 'Header' | 'Teleport') => {
 			vibrate();
-			trackMapEvent('Map Navigation Button', `World:${source}`);
+			trackEvent(
+				trackEvent.category.click,
+				'map.navigation.openWorldMap',
+				source
+			);
 			navigateMap(null);
 			mapViewStore.resetQuery();
 			setArrival(null);
@@ -565,10 +567,18 @@ export default function MapsPage() {
 	const completeClose = useCallback(() => {
 		const currentVisit = readMapsVisit();
 		if (currentVisit?.hasOrigin === true) {
-			trackMapEvent('Map Navigation Button', 'Close:Origin');
+			trackEvent(
+				trackEvent.category.click,
+				'map.navigation.close',
+				'origin'
+			);
 			globalThis.history.go(-(currentVisit.depth + 1));
 		} else {
-			trackMapEvent('Map Navigation Button', 'Close:Home');
+			trackEvent(
+				trackEvent.category.click,
+				'map.navigation.close',
+				'home'
+			);
 			router.push(SITE_LINKS.index.href);
 		}
 	}, [router]);
@@ -597,22 +607,23 @@ export default function MapsPage() {
 	const handleBack = useCallback(() => {
 		if ((readMapsVisit()?.depth ?? 0) > 0) {
 			vibrate();
-			trackMapEvent('Map Navigation Button', 'Back:Map');
+			trackEvent(trackEvent.category.click, 'map.navigation.back', 'map');
 			router.back();
 		}
 	}, [router, vibrate]);
 
 	const handleLogoPress = useCallback(() => {
-		trackMapEvent('Map Navigation Button', 'Logo');
+		trackEvent(trackEvent.category.click, 'map.navigation.logo');
 	}, []);
 
 	const handleGoTo = useCallback(
 		(targetMap: TDayMapLabel, point: TDayMapPoint | null) => {
 			vibrate();
 			if (map !== null) {
-				trackMapEvent(
-					'Map Navigation Button',
-					`Go:${map}->${targetMap}`
+				trackEvent(
+					trackEvent.category.click,
+					'map.navigation.goTo',
+					`${map}->${targetMap}`
 				);
 			}
 			navigateMap(targetMap);
@@ -631,9 +642,10 @@ export default function MapsPage() {
 			setTransitionAccessPrompt(null);
 			vibrate();
 			if (map !== null) {
-				trackMapEvent(
-					'Map Entity Button',
-					`Select:${getMapEntityTrackName(map, id)}:Marker`
+				trackEvent(
+					trackEvent.category.click,
+					'map.entity.select',
+					`${map}/${id}:marker`
 				);
 				trackSupportMapDetail(map, id);
 			}
@@ -651,9 +663,10 @@ export default function MapsPage() {
 			setIsPreviewHintVisible(false);
 			setTransitionAccessPrompt(null);
 			vibrate();
-			trackMapEvent(
-				'Map Entity Button',
-				`Select:${getMapEntityTrackName(map, id)}:${query.trim() === '' ? 'List' : 'Search'}`
+			trackEvent(
+				trackEvent.category.click,
+				'map.entity.select',
+				`${map}/${id}:${query.trim() === '' ? 'list' : 'search'}`
 			);
 			trackSupportMapDetail(map, id);
 			selectEntity(id);
@@ -714,9 +727,10 @@ export default function MapsPage() {
 	const handleShowCharacter = useCallback(
 		(targetMap: TDayMapLabel, entityId: string, point: TDayMapPoint) => {
 			vibrate();
-			trackMapEvent(
-				'Map Navigation Button',
-				`Character:${getMapEntityTrackName(targetMap, entityId)}`
+			trackEvent(
+				trackEvent.category.click,
+				'map.navigation.character',
+				`${targetMap}/${entityId}`
 			);
 			trackSupportMapDetail(targetMap, entityId);
 			navigateMap(targetMap, entityId);
@@ -730,9 +744,10 @@ export default function MapsPage() {
 	const handleCloseDetail = useCallback(() => {
 		setTransitionAccessPrompt(null);
 		if (map !== null && selectedId !== null) {
-			trackMapEvent(
-				'Map Entity Button',
-				`Close:${getMapEntityTrackName(map, selectedId)}:Button`
+			trackEvent(
+				trackEvent.category.click,
+				'map.entity.close',
+				`${map}/${selectedId}:button`
 			);
 		}
 		selectEntity(null);
@@ -745,9 +760,10 @@ export default function MapsPage() {
 			return;
 		}
 		if (map !== null) {
-			trackMapEvent(
-				'Map Entity Button',
-				`Close:${getMapEntityTrackName(map, selectedId)}:Background`
+			trackEvent(
+				trackEvent.category.click,
+				'map.entity.close',
+				`${map}/${selectedId}:background`
 			);
 		}
 		selectEntity(null);
@@ -777,7 +793,11 @@ export default function MapsPage() {
 	const handleQueryChange = useCallback(
 		(value: string) => {
 			if (value === '' && query !== '') {
-				trackMapEvent('Map Search Button', `Clear:${map}`);
+				trackEvent(
+					trackEvent.category.click,
+					'map.search.clear',
+					String(map)
+				);
 			}
 			mapViewStore.setQuery(value);
 		},
@@ -789,7 +809,7 @@ export default function MapsPage() {
 			return;
 		}
 		const timer = setTimeout(() => {
-			trackMapEvent('Map Search Button', `Search:${map}`);
+			trackEvent(trackEvent.category.click, 'map.search.apply', map);
 		}, 500);
 		return () => {
 			clearTimeout(timer);
@@ -798,9 +818,10 @@ export default function MapsPage() {
 
 	const handleToggleSidebar = useCallback(() => {
 		vibrate();
-		trackMapEvent(
-			'Map Sidebar Button',
-			isSidebarCollapsed ? 'Expand' : 'Collapse'
+		trackEvent(
+			trackEvent.category.click,
+			'map.sidebar.toggle',
+			isSidebarCollapsed ? 'expand' : 'collapse'
 		);
 		mapViewStore.toggleSidebar();
 	}, [isSidebarCollapsed, vibrate]);
@@ -808,9 +829,10 @@ export default function MapsPage() {
 	const handleToggleLayer = useCallback(
 		(layer: TDayMapLayer) => {
 			vibrate();
-			trackMapEvent(
-				'Map Layer Button',
-				`${hiddenLayers.has(layer) ? 'Show' : 'Hide'}:${layer}`
+			trackEvent(
+				trackEvent.category.click,
+				'map.layer.toggle',
+				`${hiddenLayers.has(layer) ? 'show' : 'hide'}:${layer}`
 			);
 			if (shouldIgnorePreferences) {
 				mapViewStore.commitIgnoredPreferences();

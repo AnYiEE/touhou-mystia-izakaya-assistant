@@ -63,10 +63,9 @@ function InstallGuideContent() {
 		}
 
 		hasTrackedOpenRef.current = true;
-		trackEvent(
+		trackEvent.withoutInteractionCount(
 			trackEvent.category.show,
-			'Popover',
-			'PWA Install Guide',
+			'pwa.install.guideShown',
 			mode
 		);
 	}, [mode]);
@@ -94,7 +93,11 @@ function InstallGuideContent() {
 					href={links.appQA.href}
 					title={tAppShell('appShell.links.appQA')}
 					onPress={() => {
-						trackEvent(trackEvent.category.click, 'Link', 'APP QA');
+						trackEvent(
+							trackEvent.category.click,
+							'global.link.open',
+							'pwaGuide:appQa'
+						);
 					}}
 					className="inline-link-underline w-fit text-tiny"
 				>

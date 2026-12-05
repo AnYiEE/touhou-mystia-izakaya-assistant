@@ -25,6 +25,7 @@ import {
 	SsoAuthorizePanel,
 	authorizePanelIcons,
 } from '@/features/account/sso/authorize/client';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 import { siteMessages } from '@/shared/site/messages';
@@ -57,11 +58,21 @@ export default memo<IProps>(function EmailVerificationPageClient({
 		if (isSubmittingRef.current) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.confirm',
+			'standalone-page'
+		);
 		isSubmittingRef.current = true;
 		setViewState({ kind: 'submitting' });
 		void confirmEmailVerification(token)
 			.then((result) => {
 				if (result.status === 'ok') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.result,
+						'account.emailVerification.confirmSucceeded',
+						'standalone-page'
+					);
 					setViewState({
 						kind: 'success',
 						username: result.data.username,
@@ -75,24 +86,54 @@ export default memo<IProps>(function EmailVerificationPageClient({
 					return;
 				}
 				if (result.message === 'email-verification-token-used') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.emailVerification.confirmFailed',
+						result.message
+					);
 					setViewState({ kind: 'used', username: '' });
 					return;
 				}
 				if (result.message === 'account-disabled') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.emailVerification.confirmFailed',
+						result.message
+					);
 					setViewState({ kind: 'account-disabled' });
 					return;
 				}
 				if (result.message === 'email-verification-email-conflict') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.emailVerification.confirmFailed',
+						result.message
+					);
 					setViewState({ kind: 'email-conflict' });
 					return;
 				}
 				if (result.message === 'email-verification-invalid-token') {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						'account.emailVerification.confirmFailed',
+						result.message
+					);
 					setViewState({ kind: 'invalid' });
 					return;
 				}
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.emailVerification.confirmFailed',
+					result.message
+				);
 				setViewState({ kind: 'temporary' });
 			})
 			.catch(() => {
+				trackEvent.withoutInteractionCount(
+					trackEvent.category.error,
+					'account.emailVerification.confirmFailed',
+					'unknown'
+				);
 				setViewState({ kind: 'temporary' });
 			});
 	}, [token]);
@@ -118,6 +159,11 @@ export default memo<IProps>(function EmailVerificationPageClient({
 							type="button"
 							variant="flat"
 							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'account.emailVerification.continue',
+									'standalone-page'
+								);
 								router.push('/');
 							}}
 						>
@@ -162,6 +208,11 @@ export default memo<IProps>(function EmailVerificationPageClient({
 							type="button"
 							variant="flat"
 							onPress={() => {
+								trackEvent(
+									trackEvent.category.click,
+									'account.emailVerification.cancel',
+									'standalone-page'
+								);
 								router.push('/');
 							}}
 						>
@@ -195,7 +246,10 @@ export default memo<IProps>(function EmailVerificationPageClient({
 								{t(
 									'emailVerification.confirm.accountDisabledBodyPrefix'
 								)}
-								<AccountSupportLink className="text-small leading-5" />
+								<AccountSupportLink
+									className="text-small leading-5"
+									eventContext="email-verification"
+								/>
 							</>
 						),
 						title: t(
@@ -272,6 +326,11 @@ export default memo<IProps>(function EmailVerificationPageClient({
 						type="button"
 						variant="flat"
 						onPress={() => {
+							trackEvent(
+								trackEvent.category.click,
+								'account.emailVerification.retry',
+								'standalone-page'
+							);
 							globalThis.location.reload();
 						}}
 					>

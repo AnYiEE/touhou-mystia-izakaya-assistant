@@ -16,6 +16,7 @@ import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog'
 import { type NormalGuestCatalog } from '@/domain/catalog/guests/NormalGuestCatalog';
 import { compareMapCanonicalOrder } from '@/domain/places/mapOrdering';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { appShellMessages } from '@/features/appShell/client/messages';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
@@ -176,6 +177,13 @@ const NormalGuestTabContent = memo<INormalGuestTabContentProps>(
 					return;
 				}
 				vibrate(nextTabKey !== selectedTabKey);
+				if (nextTabKey !== selectedTabKey) {
+					trackEvent(
+						trackEvent.category.click,
+						'catalog.tab.change',
+						`normal:${nextTabKey}`
+					);
+				}
 				normalGuestStore.onTabSelectionChange(nextTabKey);
 			},
 			[selectedTabKey, vibrate]

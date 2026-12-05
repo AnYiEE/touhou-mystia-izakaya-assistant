@@ -28,6 +28,7 @@ import {
 	USERNAME_MAX_LENGTH,
 	USERNAME_MIN_LENGTH,
 } from '@/features/account/constants';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -181,7 +182,10 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 	) : (
 		<>
 			{accountLoginSupportMessage.messagePrefix}
-			<AccountSupportLink className="text-tiny leading-4" />
+			<AccountSupportLink
+				className="text-tiny leading-4"
+				eventContext="login"
+			/>
 		</>
 	);
 	const passwordResetLink =
@@ -194,6 +198,10 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 					? { rel: 'noopener noreferrer', target: '_blank' }
 					: {})}
 				onPress={() => {
+					trackEvent(
+						trackEvent.category.click,
+						'account.passwordReset.open'
+					);
 					if (!openPasswordResetInNewTab) {
 						accountStore.closeAccountModal();
 					}

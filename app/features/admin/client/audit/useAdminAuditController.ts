@@ -300,7 +300,7 @@ export function useAdminAuditController(initialData: IAdminAuditInitialData) {
 	]);
 
 	const handleRefresh = useCallback(() => {
-		trackEvent(trackEvent.category.click, 'Admin Audit Button', 'Refresh');
+		trackEvent(trackEvent.category.click, 'admin.audit.refresh');
 		refreshLogs(page);
 	}, [page, refreshLogs]);
 
@@ -314,6 +314,11 @@ export function useAdminAuditController(initialData: IAdminAuditInitialData) {
 
 	const handleScopeAction = useCallback(
 		(value: IAdminAuditInitialData['scope']) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.audit.filterScope',
+				value
+			);
 			setPage(1);
 			setScope(value);
 		},
@@ -322,6 +327,11 @@ export function useAdminAuditController(initialData: IAdminAuditInitialData) {
 
 	const handleActorTypeAction = useCallback(
 		(value: IAdminAuditInitialData['actorType']) => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.audit.filterActorType',
+				value
+			);
 			setPage(1);
 			setActorType(value);
 		},

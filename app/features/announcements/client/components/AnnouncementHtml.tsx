@@ -3,6 +3,7 @@
 import { cn } from '@heroui/theme';
 import {
 	type CSSProperties,
+	type MouseEvent as ReactMouseEvent,
 	memo,
 	useCallback,
 	useEffect,
@@ -11,6 +12,7 @@ import {
 	useState,
 } from 'react';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { ANNOUNCEMENT_HTML_CLASS_NAME } from '@/features/announcements/client/presentation';
 
 const ANNOUNCEMENT_MARQUEE_DELAY_MS = 180;
@@ -214,6 +216,35 @@ export const AnnouncementHtml = memo<IAnnouncementHtmlProps>(
 			]
 		);
 		const sanitizedHtml = useMemo(() => ({ __html: html }), [html]);
+		const handleContentClick = useCallback(
+			(event: ReactMouseEvent<HTMLDivElement>) => {
+				const target =
+					event.target instanceof Element
+						? event.target.closest('a')
+						: null;
+				if (!(target instanceof HTMLAnchorElement)) {
+					return;
+				}
+
+				try {
+					const url = new URL(target.href, location.href);
+					trackEvent(
+						trackEvent.category.click,
+						'announcement.link.open',
+						url.origin === location.origin
+							? url.pathname
+							: `${url.host}${url.pathname}`
+					);
+				} catch {
+					trackEvent(
+						trackEvent.category.click,
+						'announcement.link.open',
+						'invalid'
+					);
+				}
+			},
+			[]
+		);
 
 		return (
 			<div
@@ -244,6 +275,7 @@ export const AnnouncementHtml = memo<IAnnouncementHtmlProps>(
 						ref={contentRef}
 						className={cn(ANNOUNCEMENT_HTML_CLASS_NAME, 'shrink-0')}
 						dangerouslySetInnerHTML={sanitizedHtml}
+						onClick={handleContentClick}
 					/>
 					{metrics.isOverflowing && isLooping ? (
 						<div

@@ -32,7 +32,7 @@ import { getAdminUserDetailHref } from '@/features/admin/navigation';
 interface IAdminUserListRowProps {
 	initialNowTimestamp: number;
 	listLocationState: IAdminListLocationState;
-	onOpenUserDetail: () => void;
+	onOpenUserDetail: (userId: string) => void;
 	user: IAdminUserListData['users'][number];
 }
 
@@ -54,7 +54,9 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 						)}
 						id={user.id}
 						title={createAdminUserDisplayName(user)}
-						onPress={onOpenUserDetail}
+						onPress={() => {
+							onOpenUserDetail(user.id);
+						}}
 					/>
 				</AdminTableCell>
 				<AdminTableCell isNowrap>
@@ -90,7 +92,9 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 								user.id,
 								listLocationState
 							)}
-							onPress={onOpenUserDetail}
+							onPress={() => {
+								onOpenUserDetail(user.id);
+							}}
 						>
 							详情
 						</AdminTableActionLink>
@@ -104,7 +108,7 @@ const AdminUserListRow = memo<IAdminUserListRowProps>(
 interface IAdminUserTableProps {
 	initialNowTimestamp: number;
 	listLocationState: IAdminListLocationState;
-	onOpenUserDetail: () => void;
+	onOpenUserDetail: (userId: string) => void;
 	users: IAdminUserListData;
 }
 
@@ -146,7 +150,7 @@ const AdminUserTable = memo<IAdminUserTableProps>(function AdminUserTable({
 interface IAdminUserListContentProps {
 	initialNowTimestamp: number;
 	listLocationState: IAdminListLocationState;
-	onOpenUserDetail: () => void;
+	onOpenUserDetail: (userId: string) => void;
 	users: IAdminUserListData | null;
 }
 

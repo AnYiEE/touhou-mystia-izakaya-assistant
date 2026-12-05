@@ -19,10 +19,7 @@ import {
 	clearAccountSessionInitialData,
 	resetAccountSyncRuntime,
 } from '@/features/account/client/session';
-import {
-	accountStore,
-	syncEmailVerificationGate,
-} from '@/features/account/client/state/accountStore';
+import { accountStore } from '@/features/account/client/state/accountStore';
 import {
 	readDirtyQueueEntries,
 	readIsolatedDirtyQueueNamespaces,
@@ -146,7 +143,7 @@ function applyGuestProjection(featureAccess: IFeatureAccessResponse | null) {
 	accountStore.setPasswordMustChange(false);
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
-	syncEmailVerificationGate();
+	accountStore.syncEmailVerificationGate();
 }
 
 function applyAuthenticatedProjection(
@@ -174,7 +171,7 @@ function applyAuthenticatedProjection(
 	accountStore.shared.sync.meta.set(readAccountSyncMeta(user.id) ?? syncMeta);
 	accountStore.shared.user.set(user);
 	accountStore.setPasswordMustChange(passwordMustChange);
-	syncEmailVerificationGate();
+	accountStore.syncEmailVerificationGate();
 	restoreAccountSyncRuntimeState(user.id);
 }
 
@@ -194,7 +191,7 @@ function applyLockedProjection() {
 	accountStore.setPasswordMustChange(false);
 	accountStore.shared.sync.meta.set(null);
 	accountStore.shared.user.set(null);
-	syncEmailVerificationGate();
+	accountStore.syncEmailVerificationGate();
 }
 
 async function readCurrentAccountWorkspaceAuthOutcome(): Promise<TAccountWorkspaceAuthOutcome> {

@@ -162,7 +162,7 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Partner Card',
+								'catalog.partnerCard.open',
 								name
 							);
 						}}

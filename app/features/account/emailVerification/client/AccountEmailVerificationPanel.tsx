@@ -58,6 +58,7 @@ import {
 	checkEmailVerificationSendRequiresReauthentication,
 	checkEmailVerificationTargetIsVerifiedEmail,
 } from '@/features/account/emailVerification/sendPolicy';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -295,7 +296,7 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 	}, [applyState, user.id]);
 
 	const submitEmail = useCallback(
-		(emailValue: string) => {
+		(emailValue: string, wasResend = false) => {
 			const normalizedEmail = emailValue.trim();
 			if (csrfToken === null || isSubmitting || normalizedEmail === '') {
 				return;
@@ -332,6 +333,13 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 			)
 				.then((result) => {
 					if (result.status === 'error') {
+						trackEvent.withoutInteractionCount(
+							trackEvent.category.error,
+							wasResend
+								? 'account.emailVerification.resendFailed'
+								: 'account.emailVerification.sendFailed',
+							`account-panel:${result.message}`
+						);
 						if (result.message === 'invalid-password') {
 							if (
 								checkCurrentAccountEmailVerificationAction({
@@ -431,6 +439,13 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 						return;
 					}
 					applyState(result.data.email_verification);
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.result,
+						wasResend
+							? 'account.emailVerification.resendSucceeded'
+							: 'account.emailVerification.sendSucceeded',
+						'account-panel'
+					);
 					setIsChanging(false);
 					setEmailInputError(null);
 					setMessage(null);
@@ -442,6 +457,13 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 					void refresh().catch(() => {});
 				})
 				.catch(() => {
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.error,
+						wasResend
+							? 'account.emailVerification.resendFailed'
+							: 'account.emailVerification.sendFailed',
+						'account-panel'
+					);
 					if (
 						checkCurrentAccountEmailVerificationAction({
 							csrfToken,
@@ -476,8 +498,15 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 	);
 
 	const handleSend = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			isChanging
+				? 'account.emailVerification.openChange'
+				: 'account.emailVerification.send',
+			'account-panel'
+		);
 		submitEmail(email);
-	}, [email, submitEmail]);
+	}, [email, isChanging, submitEmail]);
 
 	const handleSubmit = useCallback(
 		(event: SyntheticEvent<HTMLFormElement>) => {
@@ -489,7 +518,12 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 
 	const handleResend = useCallback(() => {
 		if (state.pending_email !== null) {
-			submitEmail(state.pending_email);
+			trackEvent(
+				trackEvent.category.click,
+				'account.emailVerification.resend',
+				'account-panel'
+			);
+			submitEmail(state.pending_email, true);
 		}
 	}, [state.pending_email, submitEmail]);
 
@@ -497,6 +531,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 		if (csrfToken === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.cancelPending',
+			'account-panel'
+		);
 		const expectedRevision = user.email_verification.revision;
 		statusRequestIdRef.current += 1;
 		setIsSubmitting(true);
@@ -566,6 +605,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 		if (csrfToken === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.remove',
+			'account-panel'
+		);
 		const expectedRevision = user.email_verification.revision;
 		statusRequestIdRef.current += 1;
 		setIsSubmitting(true);
@@ -658,6 +702,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 		if (csrfToken === null) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.reauthenticate',
+			'account-panel'
+		);
 		const expectedRevision = user.email_verification.revision;
 		setCurrentPasswordError(null);
 		setMessage(null);
@@ -1024,6 +1073,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 									type="button"
 									variant="flat"
 									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'account.emailVerification.cancelChange',
+											'account-panel'
+										);
 										setIsChanging(false);
 										hasUserEditedEmailRef.current = false;
 										setEmail(state.pending_email ?? '');
@@ -1072,6 +1126,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 									type="button"
 									variant="flat"
 									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'account.emailVerification.cancelRemove',
+											'account-panel'
+										);
 										setIsRemoving(false);
 										setCurrentPassword('');
 										setCurrentPasswordError(null);
@@ -1115,6 +1174,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 									type="button"
 									variant="flat"
 									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'account.emailVerification.startRemove',
+											'account-panel'
+										);
 										setIsChanging(false);
 										setIsRemoving(true);
 										setCurrentPassword('');
@@ -1135,6 +1199,11 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 									type="button"
 									variant="flat"
 									onPress={() => {
+										trackEvent(
+											trackEvent.category.click,
+											'account.emailVerification.openChange',
+											'account-panel'
+										);
 										setIsRemoving(false);
 										setIsChanging(true);
 										hasUserEditedEmailRef.current = true;

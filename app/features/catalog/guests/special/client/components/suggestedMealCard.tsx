@@ -1399,25 +1399,21 @@ function SuggestedMealCard() {
 													variant="flat"
 													onPress={() => {
 														vibrate();
-														markSuggestedMealUserRequest();
-														if (
-															currentFood ===
-																null ||
-															currentBeverage ===
-																null
-														) {
-															specialGuestStore.shared.beverage.id.set(
-																beverage.id
-															);
-														}
-														specialGuestStore.shared.recipe.data.set(
-															meal
-														);
 														trackEvent(
 															trackEvent.category
 																.click,
-															'Select Button',
-															`${food.name} - ${beverage.name}${checkLengthEmpty(extraIngredients) ? '' : ` - ${extraIngredients.map(({ name }) => name).join(' ')}`}`
+															'catalog.meal.select',
+															`suggestedMeal:${food.name} - ${beverage.name}${checkLengthEmpty(extraIngredients) ? '' : ` - ${extraIngredients.map(({ name }) => name).join(' ')}`}`
+														);
+														markSuggestedMealUserRequest();
+														specialGuestStore.applySuggestedMeal(
+															currentFood ===
+																null ||
+																currentBeverage ===
+																	null
+																? beverage.id
+																: null,
+															meal
 														);
 													}}
 													className="md:w-auto xl:h-6"

@@ -36,10 +36,9 @@ export default memo<IProps>(function SsoAuthorizeAccountGate() {
 				'sso-authorize'
 			);
 			if (result.status === 'activated') {
-				trackEvent(
+				trackEvent.withoutInteractionCount(
 					trackEvent.category.show,
-					'Modal',
-					'Account From SSO Authorize'
+					'account.openFromSsoShown'
 				);
 			}
 		}
@@ -67,11 +66,7 @@ export const SsoAuthorizeAccountGateButton = memo(
 				return;
 			}
 			vibrate();
-			trackEvent(
-				trackEvent.category.click,
-				'Account Button',
-				'Open Modal From SSO Authorize'
-			);
+			trackEvent(trackEvent.category.click, 'account.openFromSso');
 			accountStore.openAccountModal(undefined, 'sso-authorize');
 		}, [canOpenAccountFlow, vibrate]);
 

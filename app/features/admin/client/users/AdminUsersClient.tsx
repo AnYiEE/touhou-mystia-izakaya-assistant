@@ -197,6 +197,11 @@ export default function AdminUsersClient({
 					totalCount={users?.total_count}
 					totalLabel="个用户"
 					totalPages={Math.max(1, users?.total_pages ?? page)}
+					trackingEventIds={{
+						jump: 'admin.user.pageJump',
+						next: 'admin.user.pageNext',
+						previous: 'admin.user.pagePrevious',
+					}}
 					onNextPage={handleNextPage}
 					onPageInputChange={handlePageInputChange}
 					onPageJumpSubmit={handlePageJumpSubmit}

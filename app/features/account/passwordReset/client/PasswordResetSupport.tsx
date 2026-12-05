@@ -11,7 +11,10 @@ export default function PasswordResetSupport() {
 	return (
 		<p className="text-small leading-6 text-foreground-500">
 			{t('passwordReset.support.prefix')}
-			<AccountSupportLink className="text-small leading-6" />
+			<AccountSupportLink
+				className="text-small leading-6"
+				eventContext="password-reset"
+			/>
 		</p>
 	);
 }

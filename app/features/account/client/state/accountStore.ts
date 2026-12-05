@@ -279,15 +279,14 @@ export const accountStore = store(state, {
 		currentStore.shared.passwordMustChange.set(value);
 		setExternallyOwnedOverlayRequested('account.password-required', value);
 	},
+	syncEmailVerificationGate() {
+		currentStore.shared.emailVerificationGateOpen.set(
+			syncEmailVerificationGateState(
+				currentStore.shared.user.get(),
+				currentStore.shared.emailVerificationEnabled.get(),
+				currentStore.shared.emailVerificationGateOpen.get(),
+				currentStore.shared.emailVerificationGateAcknowledgement.get()
+			)
+		);
+	},
 }));
-
-export function syncEmailVerificationGate() {
-	accountStore.shared.emailVerificationGateOpen.set(
-		syncEmailVerificationGateState(
-			accountStore.shared.user.get(),
-			accountStore.shared.emailVerificationEnabled.get(),
-			accountStore.shared.emailVerificationGateOpen.get(),
-			accountStore.shared.emailVerificationGateAcknowledgement.get()
-		)
-	);
-}

@@ -76,6 +76,7 @@ import {
 	createAdminHref,
 	getAdminUserDetailHref,
 } from '@/features/admin/navigation';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import {
 	ADMIN_EMAIL_VERIFICATION_SEND_STATUS_LABEL_MAP,
@@ -195,6 +196,11 @@ export default function AdminEmailVerificationClient({
 		if (username.trim() === '' || password === '') {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.auth.login',
+			'emailVerification'
+		);
 		setIsAuthLoading(true);
 		setMessage(null);
 		void loginAdmin({ password, username: username.trim() })
@@ -225,6 +231,11 @@ export default function AdminEmailVerificationClient({
 		) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'admin.emailVerification.toggle',
+			list.enabled ? 'disabled' : 'enabled'
+		);
 		setIsLoading(true);
 		void updateAdminEmailVerificationEnabled(
 			!list.enabled,
@@ -271,6 +282,11 @@ export default function AdminEmailVerificationClient({
 
 	const handleVerificationAction = useCallback(
 		(value: TAdminEmailVerificationStatus | '') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.emailVerification.filterVerificationStatus',
+				value
+			);
 			setVerificationStatus(value);
 			setPage(1);
 			void requestList({ nextPage: 1, nextVerificationStatus: value });
@@ -280,6 +296,11 @@ export default function AdminEmailVerificationClient({
 
 	const handleSendAction = useCallback(
 		(value: '' | 'failed' | 'succeeded') => {
+			trackEvent(
+				trackEvent.category.click,
+				'admin.emailVerification.filterSendStatus',
+				value
+			);
 			setSendStatus(value);
 			setPage(1);
 			void requestList({ nextPage: 1, nextSendStatus: value });
@@ -453,6 +474,7 @@ export default function AdminEmailVerificationClient({
 					ariaLabel="搜索用户名、昵称或完整邮箱"
 					icon={faMagnifyingGlass}
 					placeholder="搜索用户名、昵称或完整邮箱"
+					trackingEventId="admin.emailVerification.search"
 					value={queryInput}
 					onValueChange={handleQueryChange}
 				/>
@@ -471,6 +493,10 @@ export default function AdminEmailVerificationClient({
 				<AdminFilterActionButton
 					isLoading={isLoading}
 					onPress={() => {
+						trackEvent(
+							trackEvent.category.click,
+							'admin.emailVerification.refresh'
+						);
 						void requestList();
 					}}
 				>
@@ -528,6 +554,13 @@ export default function AdminEmailVerificationClient({
 												}
 											)}
 											id={record.user.id}
+											onPress={() => {
+												trackEvent(
+													trackEvent.category.click,
+													'admin.emailVerification.openUser',
+													`name:${record.user.id}`
+												);
+											}}
 											title={createAdminUserDisplayName(
 												record.user
 											)}
@@ -589,6 +622,14 @@ export default function AdminEmailVerificationClient({
 														status: '',
 													}
 												)}
+												onPress={() => {
+													trackEvent(
+														trackEvent.category
+															.click,
+														'admin.emailVerification.openUser',
+														`action:${record.user.id}`
+													);
+												}}
 											>
 												查看用户
 											</AdminTableActionLink>
@@ -609,6 +650,11 @@ export default function AdminEmailVerificationClient({
 				totalCount={list?.total_count}
 				totalLabel="个用户"
 				totalPages={Math.max(1, list?.total_pages ?? 1)}
+				trackingEventIds={{
+					jump: 'admin.emailVerification.pageJump',
+					next: 'admin.emailVerification.pageNext',
+					previous: 'admin.emailVerification.pagePrevious',
+				}}
 				onNextPage={() => {
 					const nextPage = page + 1;
 					setPage(nextPage);

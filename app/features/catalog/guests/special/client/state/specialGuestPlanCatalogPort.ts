@@ -30,9 +30,7 @@ export const specialGuestPlanCatalogPort = {
 	isFamousShop: specialGuestStore.shared.guest.famousShop,
 	meals: specialGuestStore.persistence.meals,
 	openGuest(specialGuest: TSpecialGuestId) {
-		specialGuestStore.shared.guest.id.set(specialGuest);
-		specialGuestStore.shared.tab.set('guest');
-		specialGuestStore.shared.guest.filterVisibility.set(true);
+		specialGuestStore.openGuest(specialGuest);
 	},
 	popularTrend: specialGuestStore.shared.guest.popularTrend,
 };

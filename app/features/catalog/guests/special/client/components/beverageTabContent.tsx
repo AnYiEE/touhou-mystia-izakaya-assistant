@@ -7,7 +7,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Autocomplete, AutocompleteItem } from '@heroui/autocomplete';
 import { Select, SelectItem } from '@heroui/select';
-import { type SortDescriptor } from '@heroui/table';
+import { type Selection, type SortDescriptor } from '@heroui/table';
 import { cn } from '@heroui/theme';
 import { memo, useCallback, useMemo } from 'react';
 
@@ -30,6 +30,7 @@ import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { getDlcLabel } from '@/domain/availability/localizedLabels';
 import { DLC_LABEL_MAP } from '@/domain/availability/messages';
 
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 import BeverageTableShell from '@/features/catalog/guests/shared/client/components/beverageTableShell';
 import TagGroup from '@/features/catalog/guests/shared/client/components/tagGroup';
 import type { TBeverageSuitabilityRow } from '@/features/catalog/guests/shared/contracts';
@@ -46,6 +47,7 @@ import { SPECIAL_GUEST_TAG_STYLE } from '@/features/catalog/presentation/tagStyl
 import Price from '@/features/catalog/shared/client/components/Price';
 import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import Tags from '@/features/catalog/shared/client/components/Tags';
+import { useTrackedSearchChange } from '@/features/catalog/shared/client/hooks/useTrackedSearchChange';
 import { getBeverageTagLabel } from '@/features/catalog/shared/client/localization/tagLabels';
 import { useViewInNewWindow } from '@/features/itemSharing/client/hooks/useViewInNewWindow';
 import { globalStore } from '@/features/preferences/client/state/globalPersistenceStore';
@@ -94,6 +96,14 @@ function BeverageTabContent() {
 	const availableBeverageTags = specialGuestStore.availableBeverageTags.use();
 
 	const searchValue = specialGuestStore.shared.beverage.searchValue.use();
+	const handleSearchValueChange = useTrackedSearchChange(
+		'catalog.search.beverage',
+		(value) => {
+			vibrate(!value);
+			specialGuestStore.onBeverageTableSearchValueChange(value);
+		},
+		searchValue
+	);
 
 	const tableCurrentPage = specialGuestStore.shared.beverage.table.page.use();
 	const tableRowsPerPage = specialGuestStore.shared.beverage.table.rows.use();
@@ -256,6 +266,11 @@ function BeverageTabContent() {
 									variant="light"
 									onPress={() => {
 										vibrate();
+										trackEvent(
+											trackEvent.category.select,
+											'catalog.beverage.select',
+											`specialGuest:${name}`
+										);
 										specialGuestStore.onBeverageTableAction(
 											id
 										);
@@ -298,12 +313,7 @@ function BeverageTabContent() {
 								/>
 							}
 							variant="flat"
-							onInputChange={(value) => {
-								vibrate(!value);
-								specialGuestStore.onBeverageTableSearchValueChange(
-									value
-								);
-							}}
+							onInputChange={handleSearchValueChange}
 							aria-label={t('guests.beverageSearch.nameAria')}
 							title={t('guests.beverageSearch.nameAria')}
 							popoverProps={{
@@ -351,9 +361,16 @@ function BeverageTabContent() {
 							size="sm"
 							startContent={<FontAwesomeIcon icon={faTags} />}
 							variant="flat"
-							onSelectionChange={
-								specialGuestStore.onBeverageTableSelectedTagsChange
-							}
+							onSelectionChange={(selection) => {
+								trackEvent(
+									trackEvent.category.click,
+									'catalog.filter.beverageTags',
+									`specialGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+								);
+								specialGuestStore.onBeverageTableSelectedTagsChange(
+									selection
+								);
+							}}
 							aria-label={t('guests.beverageSearch.tagAria')}
 							title={t('guests.beverageSearch.tagAria')}
 							popoverProps={{
@@ -419,9 +436,16 @@ function BeverageTabContent() {
 									selectedKeys={selectedAvailabilityDlcs}
 									selectionMode="multiple"
 									variant="flat"
-									onSelectionChange={
-										specialGuestStore.onBeverageTableSelectedAvailabilityDlcsChange
-									}
+									onSelectionChange={(selection) => {
+										trackEvent(
+											trackEvent.category.click,
+											'catalog.filter.beverageDlc',
+											`specialGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+										);
+										specialGuestStore.onBeverageTableSelectedAvailabilityDlcsChange(
+											selection
+										);
+									}}
 									aria-label={t(
 										'guests.beverageSearch.acquirableAria'
 									)}
@@ -466,9 +490,16 @@ function BeverageTabContent() {
 								selectedKeys={tableVisibleColumns}
 								selectionMode="multiple"
 								variant="flat"
-								onSelectionChange={
-									globalStore.beverageTableColumns.set
-								}
+								onSelectionChange={(selection) => {
+									trackEvent(
+										trackEvent.category.click,
+										'catalog.table.changeBeverageColumns',
+										`specialGuest:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+									);
+									globalStore.onBeverageTableColumnsChange(
+										selection
+									);
+								}}
 								aria-label={t('guests.table.columnsAria')}
 								itemClasses={TABLE_DROPDOWN_ITEM_CLASSES}
 							>
@@ -499,9 +530,14 @@ function BeverageTabContent() {
 							selectedKeys={tableRowsPerPage}
 							size="sm"
 							variant="flat"
-							onSelectionChange={
-								globalStore.onTableRowsPerPageChange
-							}
+							onSelectionChange={(selection: Selection) => {
+								trackEvent(
+									trackEvent.category.click,
+									'catalog.table.changeRows',
+									`specialGuest:beverage:${selection === 'all' ? 'all' : [...selection].map(String).sort().join(',') || 'none'}`
+								);
+								globalStore.onTableRowsPerPageChange(selection);
+							}}
 							aria-label={t('guests.table.rowsAria')}
 							title={t('guests.table.rowsAria')}
 							popoverProps={{
@@ -542,6 +578,7 @@ function BeverageTabContent() {
 			availableBeverageTags,
 			isHighAppearance,
 			isReducedMotion,
+			handleSearchValueChange,
 			selectMotionProps,
 			searchValue,
 			selectedAvailabilityDlcs,
@@ -551,13 +588,17 @@ function BeverageTabContent() {
 			tableRowsPerPage,
 			tableSelectableRows,
 			tableVisibleColumns,
-			vibrate,
 		]
 	);
 
 	const handleTablePageChange = useCallback(
 		(page: number) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.table.changeBeveragePage',
+				`specialGuest:${page}`
+			);
 			specialGuestStore.onBeverageTablePageChange(page);
 		},
 		[vibrate]
@@ -565,6 +606,11 @@ function BeverageTabContent() {
 	const handleTableSortChange = useCallback(
 		(config: SortDescriptor) => {
 			vibrate();
+			trackEvent(
+				trackEvent.category.click,
+				'catalog.table.sortBeverage',
+				`specialGuest:${JSON.stringify(config)}`
+			);
 			specialGuestStore.onBeverageTableSortChange(
 				config as ITableSortDescriptor<TBeverageTableSortKey>
 			);

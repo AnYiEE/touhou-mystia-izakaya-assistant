@@ -92,8 +92,8 @@ export default memo<IProps>(function BeverageCatalog({ data }) {
 						onPress={() => {
 							trackEvent(
 								trackEvent.category.click,
-								'Beverage Card',
-								name
+								'catalog.beverageCard.open',
+								`catalog:${name}`
 							);
 						}}
 					/>

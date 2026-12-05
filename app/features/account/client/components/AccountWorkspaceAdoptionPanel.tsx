@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
@@ -14,6 +14,7 @@ import {
 } from '@/features/account/client/workspace/lifecycle';
 import { workspaceStore } from '@/features/account/client/workspace/workspaceStore';
 import { workspaceUiStore } from '@/features/account/client/workspace/workspaceUiStore';
+import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
 
@@ -23,10 +24,30 @@ export default function AccountWorkspaceAdoptionPanel() {
 	const isSubmitting = adoptionStatus === 'submitting';
 	const isFailed = adoptionStatus === 'failed';
 
+	useEffect(() => {
+		if (isFailed) {
+			trackEvent.withoutInteractionCount(
+				trackEvent.category.error,
+				'account.workspace.adoptionFailed'
+			);
+		}
+	}, [isFailed]);
+
+	useEffect(() => {
+		trackEvent.withoutInteractionCount(
+			trackEvent.category.show,
+			'account.workspace.adoptionShown'
+		);
+	}, []);
+
 	const handleRetry = useCallback(() => {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.retryAdoption'
+		);
 		void completeGuestAdoption()
 			.then((result) => {
 				if (result === 'ready') {
@@ -43,6 +64,10 @@ export default function AccountWorkspaceAdoptionPanel() {
 		if (isSubmitting) {
 			return;
 		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.workspace.cancelAdoption'
+		);
 		void cancelGuestAdoption().catch(() => {
 			workspaceUiStore.adoptionStatus.set('failed');
 			workspaceStore.setError('network');
