@@ -18,6 +18,7 @@ import FontAwesomeIconButton from '@/design/ui/components/fontAwesomeIconButton'
 import Tooltip from '@/design/ui/components/tooltip';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import {
+	type IViewportDragEnd,
 	type TViewportNavigationAction,
 	useViewportNavigation,
 } from '@/design/ui/hooks/useViewportNavigation';
@@ -84,6 +85,15 @@ function easeOutCubic(progress: number) {
 }
 
 const PREVIEW_HINT_MIN_ZOOM_RATIO = 0.03;
+const DRAG_INERTIA_MAX_FRAME_MS = 32;
+const DRAG_INERTIA_MAX_RELEASE_IDLE_MS = 60;
+const DRAG_INERTIA_MAX_VELOCITY_PX_PER_MS = 3;
+const DRAG_INERTIA_MAX_ZOOM_SCALE = 1.25;
+const DRAG_INERTIA_MIN_VELOCITY_PX_PER_MS = 0.12;
+const DRAG_INERTIA_MIN_ZOOM_SCALE = 0.35;
+const DRAG_INERTIA_STOP_VELOCITY_PX_PER_MS = 0.02;
+const DRAG_INERTIA_TIME_CONSTANT_MS = 500;
+const DRAG_INERTIA_ZOOM_SCALE_PER_FIT_MULTIPLIER = 0.35;
 const VIEW_STATE_UPDATE_INTERVAL_MS = 33;
 
 export default memo<IProps>(function MapViewport({
@@ -398,6 +408,89 @@ export default memo<IProps>(function MapViewport({
 		]
 	);
 
+	const startDragInertia = useCallback(
+		({ releaseIdleMs, velocityX, velocityY }: IViewportDragEnd) => {
+			cancelAnimation();
+			if (
+				isReducedMotion ||
+				releaseIdleMs > DRAG_INERTIA_MAX_RELEASE_IDLE_MS
+			) {
+				return;
+			}
+			const initialSpeed = Math.hypot(velocityX, velocityY);
+			if (
+				!Number.isFinite(initialSpeed) ||
+				initialSpeed < DRAG_INERTIA_MIN_VELOCITY_PX_PER_MS
+			) {
+				return;
+			}
+			const { height, width, zoom } = viewRef.current;
+			const fitZoom =
+				width > 0 && height > 0
+					? Math.max(
+							Math.min(
+								width / contentWidth,
+								height / contentHeight
+							),
+							minFitZoom ?? 0
+						)
+					: zoom;
+			// At fit zoom, use shorter friction; extend the coast as the user
+			// zooms into the content, up to a bounded upper rate.
+			const zoomScale = clamp(
+				DRAG_INERTIA_MIN_ZOOM_SCALE +
+					DRAG_INERTIA_ZOOM_SCALE_PER_FIT_MULTIPLIER *
+						(zoom / fitZoom - 1),
+				DRAG_INERTIA_MIN_ZOOM_SCALE,
+				DRAG_INERTIA_MAX_ZOOM_SCALE
+			);
+			const velocityScale = Math.min(
+				1,
+				DRAG_INERTIA_MAX_VELOCITY_PX_PER_MS / initialSpeed
+			);
+			let nextVelocityX = velocityX * velocityScale;
+			let nextVelocityY = velocityY * velocityScale;
+			// Preserve the release velocity for a seamless handoff and shorten
+			// the distance at lower zoom through stronger friction instead.
+			const inertiaTimeConstantMs =
+				DRAG_INERTIA_TIME_CONSTANT_MS * zoomScale;
+			let lastFrameAt = performance.now();
+			const step = (now: number) => {
+				const elapsedMs = Math.min(
+					DRAG_INERTIA_MAX_FRAME_MS,
+					Math.max(0, now - lastFrameAt)
+				);
+				lastFrameAt = now;
+				const decay = Math.exp(-elapsedMs / inertiaTimeConstantMs);
+				const travelDurationMs = inertiaTimeConstantMs * (1 - decay);
+				const before = viewRef.current;
+				commit({
+					...before,
+					x: before.x + nextVelocityX * travelDurationMs,
+					y: before.y + nextVelocityY * travelDurationMs,
+				});
+				nextVelocityX *= decay;
+				nextVelocityY *= decay;
+				const after = viewRef.current;
+				const isMoving =
+					Math.hypot(nextVelocityX, nextVelocityY) >
+					DRAG_INERTIA_STOP_VELOCITY_PX_PER_MS;
+				const isBlocked = before.x === after.x && before.y === after.y;
+				animationFrameRef.current =
+					isMoving && !isBlocked ? requestAnimationFrame(step) : null;
+			};
+			animationFrameRef.current = requestAnimationFrame(step);
+		},
+		[
+			cancelAnimation,
+			commit,
+			contentHeight,
+			contentWidth,
+			isReducedMotion,
+			minFitZoom,
+		]
+	);
+
 	const getFitView = useCallback(
 		(width: number, height: number) => {
 			// On narrow screens the fitted content can be too small to read; start
@@ -595,6 +688,7 @@ export default memo<IProps>(function MapViewport({
 		containerRef,
 		onAction: handleViewportNavigationAction,
 		onBackgroundPress,
+		onDragEnd: startDragInertia,
 		onInteractionStart: cancelAnimation,
 		shouldIgnoreBackgroundPress,
 		viewRef,

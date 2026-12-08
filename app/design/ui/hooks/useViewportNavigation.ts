@@ -13,6 +13,18 @@ interface IViewportNavigationView {
 	zoom: number;
 }
 
+export interface IViewportDragEnd {
+	releaseIdleMs: number;
+	velocityX: number;
+	velocityY: number;
+}
+
+interface IDragSample {
+	at: number;
+	x: number;
+	y: number;
+}
+
 type TViewportNavigationSource =
 	'button' | 'gesture' | 'keyboard' | 'pinch' | 'pointer' | 'wheel';
 
@@ -46,6 +58,7 @@ interface IUseViewportNavigationOptions<TView extends IViewportNavigationView> {
 	containerRef: RefObject<HTMLDivElement | null>;
 	onAction: (action: TViewportNavigationAction) => void;
 	onBackgroundPress?: (() => void) | undefined;
+	onDragEnd?: ((dragEnd: IViewportDragEnd) => void) | undefined;
 	onInteractionStart?: (() => void) | undefined;
 	shouldIgnoreBackgroundPress?: (() => boolean) | undefined;
 	viewRef: RefObject<TView>;
@@ -63,6 +76,8 @@ interface IWebKitGestureEvent extends Event {
 	clientY?: number;
 	scale: number;
 }
+
+const DRAG_VELOCITY_WINDOW_MS = 100;
 
 function getWheelDelta(
 	event: WheelEvent,
@@ -83,6 +98,7 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 	containerRef,
 	onAction,
 	onBackgroundPress,
+	onDragEnd,
 	onInteractionStart,
 	shouldIgnoreBackgroundPress,
 	viewRef,
@@ -105,6 +121,7 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 	const callbacksRef = useRef({
 		onAction,
 		onBackgroundPress,
+		onDragEnd,
 		onInteractionStart,
 		shouldIgnoreBackgroundPress,
 	});
@@ -113,12 +130,14 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 		callbacksRef.current = {
 			onAction,
 			onBackgroundPress,
+			onDragEnd,
 			onInteractionStart,
 			shouldIgnoreBackgroundPress,
 		};
 	}, [
 		onAction,
 		onBackgroundPress,
+		onDragEnd,
 		onInteractionStart,
 		shouldIgnoreBackgroundPress,
 	]);
@@ -169,6 +188,12 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 			startX: number;
 			startY: number;
 		} | null = null;
+		let dragGesture: {
+			hasMultiplePointers: boolean;
+			lastMovementAt: number;
+			pointerId: number;
+			samples: IDragSample[];
+		} | null = null;
 		let pendingWheelZoomLog = 0;
 		let wheelZoomPoint: { x: number; y: number } | null = null;
 		let wheelZoomFrame: number | null = null;
@@ -202,6 +227,62 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 
 		const emitAction = (action: TViewportNavigationAction) => {
 			callbacksRef.current.onAction(action);
+		};
+
+		const recordDragSample = (event: PointerEvent) => {
+			if (
+				dragGesture?.pointerId !== event.pointerId ||
+				dragGesture.hasMultiplePointers
+			) {
+				return;
+			}
+			// Preserve the real gesture timing while the main thread is busy.
+			const at = event.timeStamp;
+			dragGesture.samples.push({
+				at,
+				x: event.clientX,
+				y: event.clientY,
+			});
+			const cutoff = at - DRAG_VELOCITY_WINDOW_MS * 2;
+			while (
+				dragGesture.samples.length > 2 &&
+				(dragGesture.samples[0]?.at ?? at) < cutoff
+			) {
+				dragGesture.samples.shift();
+			}
+		};
+
+		const getDragVelocity = (at: number) => {
+			if (dragGesture === null) {
+				return null;
+			}
+			const cutoff = at - DRAG_VELOCITY_WINDOW_MS;
+			let firstIndex = dragGesture.samples.length - 1;
+			while (
+				firstIndex > 0 &&
+				(dragGesture.samples[firstIndex - 1]?.at ?? at) >= cutoff
+			) {
+				firstIndex--;
+			}
+			if (
+				firstIndex === dragGesture.samples.length - 1 &&
+				firstIndex > 0
+			) {
+				firstIndex--;
+			}
+			const first = dragGesture.samples[firstIndex];
+			const last = dragGesture.samples.at(-1);
+			if (first === undefined || last === undefined) {
+				return null;
+			}
+			const elapsedMs = last.at - first.at;
+			if (elapsedMs <= 0) {
+				return null;
+			}
+			return {
+				x: (last.x - first.x) / elapsedMs,
+				y: (last.y - first.y) / elapsedMs,
+			};
 		};
 
 		const clearWheelZoom = () => {
@@ -405,11 +486,20 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 				isBackgroundPressIgnored =
 					callbacksRef.current.shouldIgnoreBackgroundPress?.() ??
 					false;
+				dragGesture = {
+					hasMultiplePointers: false,
+					lastMovementAt: event.timeStamp,
+					pointerId: event.pointerId,
+					samples: [],
+				};
+			} else if (dragGesture !== null) {
+				dragGesture.hasMultiplePointers = true;
 			}
 			pointers.set(event.pointerId, {
 				x: event.clientX,
 				y: event.clientY,
 			});
+			recordDragSample(event);
 			const points = [...pointers.values()];
 			const [first, second] = points;
 			pointerDrag = {
@@ -429,6 +519,8 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 			if (previous === undefined || gesture === null) {
 				return;
 			}
+			const hasMoved =
+				event.clientX !== previous.x || event.clientY !== previous.y;
 			if (
 				!gesture.isDragging &&
 				Math.hypot(
@@ -443,8 +535,12 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 				x: event.clientX,
 				y: event.clientY,
 			});
+			recordDragSample(event);
 			if (!gesture.isDragging) {
 				return;
+			}
+			if (hasMoved && dragGesture?.pointerId === event.pointerId) {
+				dragGesture.lastMovementAt = event.timeStamp;
 			}
 
 			const points = [...pointers.values()];
@@ -484,6 +580,13 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 		};
 
 		const handlePointerEnd = (event: PointerEvent) => {
+			recordDragSample(event);
+			const releasedDragVelocity =
+				event.type === 'pointerup' &&
+				pointerDrag?.isDragging === true &&
+				dragGesture?.hasMultiplePointers === false
+					? getDragVelocity(event.timeStamp)
+					: null;
 			pointers.delete(event.pointerId);
 			const gesture = pointerDrag;
 			if (pointers.size > 0) {
@@ -502,7 +605,19 @@ export function useViewportNavigation<TView extends IViewportNavigationView>({
 					isClickSuppressed = false;
 				}, 0);
 			}
+			if (releasedDragVelocity !== null) {
+				callbacksRef.current.onDragEnd?.({
+					releaseIdleMs: Math.max(
+						0,
+						event.timeStamp -
+							(dragGesture?.lastMovementAt ?? event.timeStamp)
+					),
+					velocityX: releasedDragVelocity.x,
+					velocityY: releasedDragVelocity.y,
+				});
+			}
 			pointerDrag = null;
+			dragGesture = null;
 		};
 
 		const handleClickCapture = (event: MouseEvent) => {
