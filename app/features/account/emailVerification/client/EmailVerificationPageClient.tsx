@@ -15,6 +15,7 @@ import { confirmEmailVerification } from '@/features/account/client/api';
 import AccountSupportLink from '@/features/account/client/components/AccountSupportLink';
 import { accountMessages } from '@/features/account/client/messages';
 import { refreshAccountStateFromInvalidation } from '@/features/account/client/session';
+import { accountStore } from '@/features/account/client/state/accountStore';
 import { useRemoveUrlSearchParam } from '@/features/account/client/useRemoveUrlSearchParam';
 import type { TEmailVerificationLinkState } from '@/features/account/contracts';
 import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
@@ -38,7 +39,7 @@ interface IProps {
 type TViewState =
 	| TEmailVerificationLinkState
 	| { kind: 'submitting' }
-	| { kind: 'success'; username: string };
+	| { kind: 'success'; stateEpoch: number; userId: string; username: string };
 
 export default memo<IProps>(function EmailVerificationPageClient({
 	initialState,
@@ -50,6 +51,7 @@ export default memo<IProps>(function EmailVerificationPageClient({
 	const { t: tSite } = useI18n(siteMessages);
 	const shortName = tSite('site.shortName');
 	const [viewState, setViewState] = useState<TViewState>(initialState);
+	const [isContinuing, setIsContinuing] = useState(false);
 	const isSubmittingRef = useRef(false);
 
 	useRemoveUrlSearchParam('token');
@@ -75,6 +77,8 @@ export default memo<IProps>(function EmailVerificationPageClient({
 					);
 					setViewState({
 						kind: 'success',
+						stateEpoch: result.data.state_epoch,
+						userId: result.data.user_id,
 						username: result.data.username,
 					});
 					void publishAccountRuntimeInvalidation({
@@ -138,6 +142,44 @@ export default memo<IProps>(function EmailVerificationPageClient({
 			});
 	}, [token]);
 
+	const handleContinue = useCallback(() => {
+		if (isContinuing || viewState.kind !== 'success') {
+			return;
+		}
+		trackEvent(
+			trackEvent.category.click,
+			'account.emailVerification.continue',
+			'standalone-page'
+		);
+		setIsContinuing(true);
+		void refreshAccountStateFromInvalidation()
+			.then(() => {
+				const latestUser = accountStore.shared.user.get();
+				if (
+					latestUser?.id === viewState.userId &&
+					latestUser.email_verification.status === 'verified'
+				) {
+					accountStore.acknowledgeEmailVerificationGate({
+						revision: latestUser.email_verification.revision,
+						userId: latestUser.id,
+					});
+					void publishAccountRuntimeInvalidation({
+						emailVerificationRevision:
+							latestUser.email_verification.revision,
+						reason: 'email-verification-acknowledged',
+						stateEpoch: latestUser.state_epoch,
+						userId: latestUser.id,
+					}).catch(() => {});
+				}
+			})
+			.catch(() => {
+				// The destination page performs its own account bootstrap.
+			})
+			.finally(() => {
+				router.replace('/');
+			});
+	}, [isContinuing, router, viewState]);
+
 	if (viewState.kind === 'success') {
 		return (
 			<div className="min-h-main-content text-foreground">
@@ -154,18 +196,13 @@ export default memo<IProps>(function EmailVerificationPageClient({
 					</SsoAuthorizeDetailList>
 					<div className="flex flex-col-reverse gap-2 border-t border-default-200/80 pt-4 sm:flex-row sm:justify-end">
 						<Button
-							className="sm:min-w-40"
+							className="w-full sm:w-auto sm:min-w-40"
 							color="primary"
+							isDisabled={isContinuing}
+							isLoading={isContinuing}
 							type="button"
 							variant="flat"
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'account.emailVerification.continue',
-									'standalone-page'
-								);
-								router.push('/');
-							}}
+							onPress={handleContinue}
 						>
 							{t('emailVerification.success.action', {
 								shortName,
