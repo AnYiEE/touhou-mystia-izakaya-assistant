@@ -249,7 +249,7 @@ export const AdminHeader = memo<IAdminHeaderProps>(function AdminHeader({
 					</div>
 				</div>
 				{actions !== undefined && (
-					<div className="flex shrink-0 flex-wrap items-center gap-2">
+					<div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end [&>*:last-child:nth-child(odd)]:col-span-2 [&>*]:w-full sm:[&>*]:w-auto">
 						{actions}
 					</div>
 				)}
@@ -271,10 +271,10 @@ export const AdminHeaderActionLink = memo<IAdminHeaderActionLinkProps>(
 			<AdminLink
 				animationUnderline={false}
 				className={cn(
-					'inline-flex h-10 min-h-10 items-center gap-2 rounded-medium px-4 text-small font-medium transition-colors motion-reduce:transition-none',
+					'inline-flex h-10 min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-medium px-2.5 text-small font-medium transition-colors motion-reduce:transition-none sm:px-4',
 					color === 'primary'
 						? 'bg-primary/40 text-primary-700 dark:text-primary'
-						: 'bg-default/40 text-foreground-600 hover:bg-default/60'
+						: 'bg-default/40 text-default-700 hover:bg-default/60 dark:text-default-600'
 				)}
 				color="foreground"
 				href={href}
@@ -315,7 +315,10 @@ export const AdminHeaderActionButton = memo<IAdminHeaderActionButtonProps>(
 
 		return (
 			<Button
-				className={cn('h-10 min-h-10', className)}
+				className={cn(
+					'h-10 min-h-10 shrink-0 whitespace-nowrap',
+					className
+				)}
 				isDisabled={isDisabled}
 				isLoading={isLoading}
 				variant="flat"
