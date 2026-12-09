@@ -1,8 +1,8 @@
 import { unstable_rethrow } from 'next/navigation';
 
 import type {
+	IAccountOAuthGrantInitialData,
 	IAccountSessionInitialData,
-	IAccountSsoGrantInitialData,
 	IAccountWebauthnInitialData,
 	TAccountFeatureViewer,
 	TAccountMeResponse,
@@ -29,8 +29,8 @@ import { createAccountSessionRecord } from './presentation/session';
 
 interface IAccountFeatureInitialData {
 	account: TAccountMeResponse;
+	oauthGrants: IAccountOAuthGrantInitialData | null;
 	sessions: IAccountSessionInitialData | null;
-	ssoGrants: IAccountSsoGrantInitialData | null;
 	viewer: TAccountFeatureViewer;
 	webauthn: IAccountWebauthnInitialData | null;
 }
@@ -74,13 +74,13 @@ export async function readAccountFeatureInitialData(
 			emailVerificationPresentationModule,
 			emailVerificationRepositoryModule,
 			sessionsModule,
-			ssoModule,
+			oauthModule,
 		] = await Promise.all([
 			import('@/features/account/webauthn/server/persistence/credentials'),
 			import('@/features/account/emailVerification/server/presentation'),
 			import('@/features/account/emailVerification/server/repository'),
 			import('./persistence/repositories/sessions'),
-			import('@/features/account/sso/server/grants'),
+			import('@/features/account/oauth/server/grants'),
 		]);
 		const auth = await authenticateAccountFromRequestWithTransaction(
 			request,
@@ -128,7 +128,7 @@ export async function readAccountFeatureInitialData(
 						authenticatedAccount.user.id
 					);
 				const grantRecords =
-					await ssoModule.listSsoUserClientGrantsForUserInTransaction(
+					await oauthModule.listOAuthUserClientGrantsForUserInTransaction(
 						trx,
 						authenticatedAccount.user.id
 					);
@@ -160,8 +160,8 @@ export async function readAccountFeatureInitialData(
 							await createAccountAnonymousInitialData(
 								contentLocale
 							),
+						oauthGrants: null,
 						sessions: null,
-						ssoGrants: null,
 						viewer: { isAuthenticated: false },
 						webauthn: null,
 					}
@@ -198,8 +198,8 @@ export async function readAccountFeatureInitialData(
 		if (credentials === null) {
 			return {
 				account,
+				oauthGrants: null,
 				sessions: null,
-				ssoGrants: null,
 				viewer,
 				webauthn: null,
 			};
@@ -212,13 +212,13 @@ export async function readAccountFeatureInitialData(
 			),
 			user_id: auth.data.user.id,
 		} satisfies IAccountSessionInitialData;
-		const ssoGrants = {
+		const oauthGrants = {
 			grants: grantRecords.map((record) =>
-				ssoModule.createSsoUserClientGrant(record, contentLocale)
+				oauthModule.createOAuthUserClientGrant(record, contentLocale)
 			),
 			rendered_at: Date.now(),
 			user_id: auth.data.user.id,
-		} satisfies IAccountSsoGrantInitialData;
+		} satisfies IAccountOAuthGrantInitialData;
 		const [presentationModule, webauthnModule] = await Promise.all([
 			import('@/features/account/webauthn/server/presentation'),
 			import('@/features/account/webauthn/server/service'),
@@ -233,7 +233,7 @@ export async function readAccountFeatureInitialData(
 			user_id: auth.data.user.id,
 		} satisfies IAccountWebauthnInitialData;
 
-		return { account, sessions, ssoGrants, viewer, webauthn };
+		return { account, oauthGrants, sessions, viewer, webauthn };
 	} catch (error) {
 		unstable_rethrow(error);
 

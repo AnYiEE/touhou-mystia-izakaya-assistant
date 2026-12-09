@@ -9,6 +9,8 @@ import {
 	lockUserForUpdateInTransaction,
 } from '@/features/account/emailVerification/server/repository';
 import { getEmailVerificationDependencies } from '@/features/account/emailVerification/server/runtime';
+import { enqueueOidcLogoutForUserInTransaction } from '@/features/account/oauth/server/logout';
+import { revokeOAuthTokensForUserInTransaction } from '@/features/account/oauth/server/tokens';
 import {
 	PASSWORD_RESET_REQUEST_COOLDOWN_MS,
 	PASSWORD_RESET_TOKEN_MAX_AGE_MS,
@@ -494,6 +496,13 @@ export async function confirmPasswordReset({
 			if (tokenUpdate.numUpdatedRows !== 1n) {
 				throw new Error('password-reset-token-changed');
 			}
+			await revokeOAuthTokensForUserInTransaction(trx, user.id, now);
+			await enqueueOidcLogoutForUserInTransaction(
+				trx,
+				user.id,
+				'password-reset',
+				now
+			);
 			await trx
 				.deleteFrom('sessions')
 				.where('user_id', '=', user.id)

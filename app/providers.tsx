@@ -8,8 +8,8 @@ import { ProgressBar, ProgressBarProvider } from 'react-transition-progress';
 
 import { accountGate } from './features/account/client/accountGate';
 import AccountInitialStateHydrator from './features/account/client/components/AccountInitialStateHydrator';
+import AccountOAuthGrantInitialDataHydrator from './features/account/client/components/AccountOAuthGrantInitialDataHydrator';
 import AccountSessionInitialDataHydrator from './features/account/client/components/AccountSessionInitialDataHydrator';
-import AccountSsoGrantInitialDataHydrator from './features/account/client/components/AccountSsoGrantInitialDataHydrator';
 import AccountWebauthnInitialDataHydrator from './features/account/client/components/AccountWebauthnInitialDataHydrator';
 import {
 	AccountFeatureModals,
@@ -17,8 +17,8 @@ import {
 } from './features/account/client/featureClient';
 import { workspaceStore } from './features/account/client/workspace/workspaceStore';
 import type {
+	IAccountOAuthGrantInitialData,
 	IAccountSessionInitialData,
-	IAccountSsoGrantInitialData,
 	IAccountWebauthnInitialData,
 	TAccountMeResponse,
 } from './features/account/contracts';
@@ -60,8 +60,8 @@ interface IProps {
 
 interface IAccountInitialData {
 	account: TAccountMeResponse;
+	oauthGrants: IAccountOAuthGrantInitialData | null;
 	sessions: IAccountSessionInitialData | null;
-	ssoGrants: IAccountSsoGrantInitialData | null;
 	webauthn: IAccountWebauthnInitialData | null;
 }
 
@@ -72,16 +72,16 @@ function AccountInitialDataHydrators({
 }) {
 	const {
 		account = null,
+		oauthGrants = null,
 		sessions = null,
-		ssoGrants = null,
 		webauthn = null,
 	} = data ?? {};
 
 	return (
 		<>
 			<AccountInitialStateHydrator data={account} />
+			<AccountOAuthGrantInitialDataHydrator data={oauthGrants} />
 			<AccountSessionInitialDataHydrator data={sessions} />
-			<AccountSsoGrantInitialDataHydrator data={ssoGrants} />
 			<AccountWebauthnInitialDataHydrator data={webauthn} />
 		</>
 	);

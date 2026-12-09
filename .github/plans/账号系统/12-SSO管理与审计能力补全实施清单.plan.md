@@ -7,7 +7,7 @@ isProject: false
 # SSO 管理与审计能力补全实施清单
 
 > 日期：2026-06-17
-> 基准文档：[08-轻量SSO票据方案.plan.md](08-轻量SSO票据方案.plan.md)、[09-SSO外部服务接入文档.plan.md](09-SSO外部服务接入文档.plan.md)、[11-服务端渲染与ServerAction改造实施清单.plan.md](11-服务端渲染与ServerAction改造实施清单.plan.md)
+> 基准文档：[08-轻量SSO票据方案.plan.md](08-轻量SSO票据方案.plan.md)、[09-OIDC外部服务接入文档.plan.md](09-OIDC外部服务接入文档.plan.md)、[11-服务端渲染与ServerAction改造实施清单.plan.md](11-服务端渲染与ServerAction改造实施清单.plan.md)
 > 范围：SSO 授权关系、SSO client 管理、管理员用户详情、callback 队列、ticket 生命周期、secret 轮换、审计日志、外部 SSO 协议补强。
 >
 > 历史路径说明：本文的修改计划、任务清单和 2026-06-17 进度记录保留当时的 `app/lib/**`、`app/actions/**`、`app/(pages)/**` 客户端/服务端文件路径，用于还原实施来源，不代表当前 owner。现行实现由 `app/features/account/sso/**`、`app/features/account/admin/**`、`app/features/admin/**` 与 `app/infrastructure/database/**` 承担；`app/(pages)/admin/**/page.tsx` 只保留路由壳。
@@ -377,7 +377,7 @@ isProject: false
 
 需要同步更新：
 
-- [09-SSO外部服务接入文档.plan.md](09-SSO外部服务接入文档.plan.md)：补充撤销授权 callback、client 禁用/删除、secret 轮换通知和外部服务处理建议。
+- [09-OIDC外部服务接入文档.plan.md](09-OIDC外部服务接入文档.plan.md)：补充撤销授权 callback、client 禁用/删除、secret 轮换通知和外部服务处理建议。
 - [08-轻量SSO票据方案.plan.md](08-轻量SSO票据方案.plan.md)：补充全量管理能力后的数据模型和协议边界。
 - [07-验证清单与发布回归.plan.md](07-验证清单与发布回归.plan.md)：补充 SSO 管理、callback、ticket、audit 的测试矩阵。
 - [00-账号系统落地总纲.plan.md](00-账号系统落地总纲.plan.md)：登记本计划和实施状态。

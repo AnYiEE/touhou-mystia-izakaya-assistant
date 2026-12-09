@@ -99,26 +99,11 @@ export const SYNC_NAMESPACE_SET = new Set<TSyncNamespace>(
 	Object.values(SYNC_NAMESPACE_MAP)
 );
 
-export const SSO_CALLBACK_EVENT_LIST = [
-	'client_deleted',
-	'client_disabled',
-	'grant_revoked',
-	'secret_rotated',
-	'user_deleted',
-	'user_disabled',
-	'user_profile_updated',
-] as const;
-
-export type TAccountSsoCallbackEvent = (typeof SSO_CALLBACK_EVENT_LIST)[number];
-
-export type TSsoGrantEvent =
+export type TOAuthGrantEvent =
 	| 'admin_revoked'
 	| 'client_deleted'
 	| 'grant_created'
 	| 'grant_refreshed'
 	| 'user_revoked';
 
-export type TSsoActorType = 'admin' | 'client' | 'system' | 'user';
-
-export type TSsoCallbackDeliveryStatus =
-	'failed' | 'final_failed' | 'succeeded';
+export type TOAuthActorType = 'admin' | 'client' | 'system' | 'user';

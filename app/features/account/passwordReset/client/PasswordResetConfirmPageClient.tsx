@@ -28,6 +28,13 @@ import {
 	PASSWORD_MIN_LENGTH,
 	checkPasswordPolicy,
 } from '@/features/account/constants';
+import {
+	OAuthAuthorizeDetailList,
+	OAuthAuthorizeDetailRow,
+	OAuthAuthorizeNotice,
+	OAuthAuthorizePanel,
+	authorizePanelIcons,
+} from '@/features/account/oauth/authorize/client';
 import PasswordResetSupport from '@/features/account/passwordReset/client/PasswordResetSupport';
 import PasswordResetUnavailablePageContent from '@/features/account/passwordReset/client/PasswordResetUnavailablePageContent';
 import {
@@ -35,13 +42,6 @@ import {
 	passwordResetMessages,
 } from '@/features/account/passwordReset/client/messages';
 import { type TPasswordResetLinkState } from '@/features/account/passwordReset/contracts';
-import {
-	SsoAuthorizeDetailList,
-	SsoAuthorizeDetailRow,
-	SsoAuthorizeNotice,
-	SsoAuthorizePanel,
-	authorizePanelIcons,
-} from '@/features/account/sso/authorize/client';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -222,7 +222,7 @@ export default memo(function PasswordResetConfirmPageClient({
 	if (viewState.kind === 'success') {
 		return (
 			<div className="min-h-main-content text-foreground">
-				<SsoAuthorizePanel
+				<OAuthAuthorizePanel
 					icon={faCircleCheck}
 					subtitle={t('passwordReset.success.body')}
 					title={t('passwordReset.success.title')}
@@ -238,7 +238,7 @@ export default memo(function PasswordResetConfirmPageClient({
 							{t('passwordReset.success.return')}
 						</Button>
 					</div>
-				</SsoAuthorizePanel>
+				</OAuthAuthorizePanel>
 			</div>
 		);
 	}
@@ -252,18 +252,18 @@ export default memo(function PasswordResetConfirmPageClient({
 			viewState.kind === 'invalid' || viewState.kind === 'expired';
 		return (
 			<div className="min-h-main-content text-foreground">
-				<SsoAuthorizePanel
+				<OAuthAuthorizePanel
 					icon={faTriangleExclamation}
 					subtitle={t('passwordReset.status.subtitle')}
 					tone="warning"
 					title={copy.title}
 				>
-					<SsoAuthorizeNotice
+					<OAuthAuthorizeNotice
 						icon={authorizePanelIcons.error}
 						tone="warning"
 					>
 						{copy.body}
-					</SsoAuthorizeNotice>
+					</OAuthAuthorizeNotice>
 					{hasInlineSupport ? null : <PasswordResetSupport />}
 					<div className="flex flex-col-reverse gap-2 border-t border-default-200/80 pt-4 sm:flex-row sm:justify-end">
 						{viewState.kind === 'temporary' ? (
@@ -300,7 +300,7 @@ export default memo(function PasswordResetConfirmPageClient({
 							</Button>
 						) : null}
 					</div>
-				</SsoAuthorizePanel>
+				</OAuthAuthorizePanel>
 			</div>
 		);
 	}
@@ -316,21 +316,21 @@ export default memo(function PasswordResetConfirmPageClient({
 
 	return (
 		<div className="min-h-main-content text-foreground">
-			<SsoAuthorizePanel
+			<OAuthAuthorizePanel
 				icon={faKey}
 				subtitle={t('passwordReset.confirm.subtitle')}
 				title={t('passwordReset.confirm.title')}
 			>
-				<SsoAuthorizeDetailList>
-					<SsoAuthorizeDetailRow
+				<OAuthAuthorizeDetailList>
+					<OAuthAuthorizeDetailRow
 						label={tAccount('account.manager.field.username')}
 						value={viewState.username}
 					/>
-					<SsoAuthorizeDetailRow
+					<OAuthAuthorizeDetailRow
 						label={t('passwordReset.confirm.email')}
 						value={viewState.email}
 					/>
-				</SsoAuthorizeDetailList>
+				</OAuthAuthorizeDetailList>
 				<form className="space-y-3" onSubmit={handleSubmit}>
 					<Input
 						autoComplete="new-password"
@@ -385,7 +385,7 @@ export default memo(function PasswordResetConfirmPageClient({
 						{t('passwordReset.confirm.action')}
 					</Button>
 				</form>
-			</SsoAuthorizePanel>
+			</OAuthAuthorizePanel>
 		</div>
 	);
 });

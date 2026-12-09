@@ -8,10 +8,10 @@ import {
 } from '@/domain/account/contracts';
 
 import type { TAdminEmailVerificationStatus } from '@/features/account/contracts';
+import { enqueueOidcLogoutForUserInTransaction } from '@/features/account/oauth/server/logout';
+import { deleteOAuthUserClientGrantsForAccountDeletionInTransaction } from '@/features/account/oauth/server/persistence/grants';
+import { revokeOAuthTokensForUserInTransaction } from '@/features/account/oauth/server/tokens';
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
-import { enqueueSsoCallbacksForUserEventInTransaction } from '@/features/account/sso/server/persistence/callbackQueue';
-import { deleteSsoUserClientGrantsForAccountDeletionInTransaction } from '@/features/account/sso/server/persistence/grants';
-import { revokeUnusedSsoTicketsForUserInTransaction } from '@/features/account/sso/server/persistence/tickets';
 import { deleteChallengesByUserIdInTransaction } from '@/features/account/webauthn/server/persistence/challenges';
 
 import { normalizeDatabaseCount } from '@/infrastructure/database/queryValues';
@@ -432,8 +432,6 @@ export async function updateActiveUserProfile({
 	credentialPasswordHash,
 	nickname,
 	now = Date.now(),
-	oldNickname,
-	oldUsername,
 	session,
 	userId,
 	username,
@@ -443,8 +441,6 @@ export async function updateActiveUserProfile({
 	credentialPasswordHash?: TUserCredential['password_hash'];
 	nickname?: TUser['nickname'];
 	now?: number;
-	oldNickname?: TUser['nickname'];
-	oldUsername?: TUser['username'];
 	session: Pick<TSession, 'id' | 'token_hash'>;
 	userId: TUser['id'];
 	username?: TUser['username'];
@@ -575,24 +571,6 @@ export async function updateActiveUserProfile({
 			throw new Error('profile-update-conflict');
 		}
 
-		await enqueueSsoCallbacksForUserEventInTransaction(
-			trx,
-			userId,
-			{
-				event: 'user_profile_updated',
-				metadata: {
-					new_nickname: updatedUser.nickname,
-					new_username: updatedUser.username,
-					...(oldNickname === undefined
-						? {}
-						: { old_nickname: oldNickname }),
-					...(oldUsername === undefined
-						? {}
-						: { old_username: oldUsername }),
-				},
-			},
-			now
-		);
 		await writeAuditLog?.(trx, now, updatedUser);
 
 		return { status: 'ok', user: updatedUser };
@@ -795,21 +773,10 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 			.execute();
 
 		await deleteChallengesByUserIdInTransaction(trx, id);
-		await enqueueSsoCallbacksForUserEventInTransaction(
+		await revokeOAuthTokensForUserInTransaction(trx, id, now);
+		await deleteOAuthUserClientGrantsForAccountDeletionInTransaction(
 			trx,
 			id,
-			{ event: 'user_deleted' },
-			now
-		);
-		await deleteSsoUserClientGrantsForAccountDeletionInTransaction(
-			trx,
-			id,
-			now
-		);
-		await revokeUnusedSsoTicketsForUserInTransaction(
-			trx,
-			id,
-			'user-account-deleted',
 			now
 		);
 		await writeAuditLog(trx, now);
@@ -818,67 +785,7 @@ export async function deleteActiveUserIfSessionCurrentWithAudit(
 	});
 }
 
-export async function disableUserWithSsoCallbacks(id: TUser['id']) {
-	const db = await getAccountDatabase();
-	const now = Date.now();
-	const userUpdate = {
-		deleted_at: null,
-		email_pending: null,
-		email_pending_normalized: null,
-		email_token_invalidated_reason: sql<
-			TUser['email_token_invalidated_reason']
-		>`
-			case
-				when email_token_state = 'pending' then 'account-disabled'
-				else email_token_invalidated_reason
-			end
-		`,
-		email_token_state: sql<TUser['email_token_state']>`
-			case
-				when email_token_state = 'pending' then 'invalidated'
-				else email_token_state
-			end
-		`,
-		email_token_updated_at: sql<TUser['email_token_updated_at']>`
-			case
-				when email_token_state = 'pending' then ${now}
-				else email_token_updated_at
-			end
-		`,
-		email_verification_revision: sql<
-			TUser['email_verification_revision']
-		>`email_verification_revision + 1`,
-		password_reset_email_normalized: null,
-		password_reset_expires_at: null,
-		password_reset_requested_at: null,
-		password_reset_token_hash: null,
-		status: 'disabled' as const,
-		updated_at: now,
-	};
-
-	return db.transaction().execute(async (trx) => {
-		const result = await trx
-			.updateTable(TABLE_NAME)
-			.set(userUpdate)
-			.where('id', '=', id)
-			.where('status', '=', 'active')
-			.executeTakeFirst();
-		if (result.numUpdatedRows !== 1n) {
-			return false;
-		}
-
-		await enqueueSsoCallbacksForUserEventInTransaction(
-			trx,
-			id,
-			{ event: 'user_disabled' },
-			now
-		);
-
-		return true;
-	});
-}
-
-export async function disableUserWithSsoCallbacksAndAudit(
+export async function disableUserWithOAuthInvalidationAndAudit(
 	id: TUser['id'],
 	writeAuditLog: (trx: Transaction<TDatabase>, now: number) => Promise<void>
 ) {
@@ -930,10 +837,12 @@ export async function disableUserWithSsoCallbacksAndAudit(
 			return false;
 		}
 
-		await enqueueSsoCallbacksForUserEventInTransaction(
+		// Keep web sessions so account guards can show the disabled state.
+		await revokeOAuthTokensForUserInTransaction(trx, id, now);
+		await enqueueOidcLogoutForUserInTransaction(
 			trx,
 			id,
-			{ event: 'user_disabled' },
+			'user-disabled',
 			now
 		);
 		await writeAuditLog(trx, now);

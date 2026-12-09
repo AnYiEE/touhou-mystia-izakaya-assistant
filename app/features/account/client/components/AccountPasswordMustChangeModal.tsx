@@ -64,7 +64,6 @@ import { CoordinatedModal } from '@/features/overlays/client';
 import { useVibrate } from '@/features/preferences/client/useVibrate';
 import { createRecommendationBridgeContinuationUrl } from '@/features/recommendations/client/bridge/launchDescriptor';
 
-import { createMainSiteUrl } from '@/infrastructure/http/siteUrl';
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -153,7 +152,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 	);
 	const isNewPasswordInvalid =
 		newPassword.length > 0 && !checkPasswordPolicy(newPassword);
-	const shouldResumeSso = pathname === '/sso/authorize';
+	const shouldResumeOAuth = pathname === '/oauth/authorize';
 
 	useEffect(() => {
 		if (isOpen) {
@@ -301,11 +300,9 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 					userId: data.user.id,
 				});
 
-				if (shouldResumeSso) {
+				if (shouldResumeOAuth) {
 					location.assign(
-						createRecommendationBridgeContinuationUrl(
-							createMainSiteUrl('/sso/authorize').toString()
-						)
+						createRecommendationBridgeContinuationUrl(location.href)
 					);
 					return;
 				}
@@ -336,7 +333,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 		isSubmitting,
 		locale,
 		newPassword,
-		shouldResumeSso,
+		shouldResumeOAuth,
 		t,
 		vibrate,
 	]);
@@ -442,8 +439,8 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 	return (
 		<CoordinatedModal
 			aria-label={
-				shouldResumeSso
-					? t('account.manager.passwordChange.titleSso')
+				shouldResumeOAuth
+					? t('account.manager.passwordChange.titleOAuth')
 					: t('account.manager.passwordChange.aria')
 			}
 			coordination={ACCOUNT_PASSWORD_MODAL_COORDINATION}
@@ -458,16 +455,16 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 					as="h2"
 					isFirst
 					subTitle={
-						shouldResumeSso
-							? t('account.manager.passwordChange.subtitleSso')
+						shouldResumeOAuth
+							? t('account.manager.passwordChange.subtitleOAuth')
 							: t(
 									'account.manager.passwordChange.subtitleAccount'
 								)
 					}
 					classNames={ACCOUNT_PASSWORD_MODAL_HEADING_CLASS_NAMES}
 				>
-					{shouldResumeSso
-						? t('account.manager.passwordChange.titleSso')
+					{shouldResumeOAuth
+						? t('account.manager.passwordChange.titleOAuth')
 						: t('account.manager.passwordChange.aria')}
 				</Heading>
 
@@ -618,9 +615,9 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 								icon={faShieldHalved}
 								iconClassName="text-default-500"
 							>
-								{shouldResumeSso
+								{shouldResumeOAuth
 									? t(
-											'account.manager.passwordChange.restrictedTitleSso'
+											'account.manager.passwordChange.restrictedTitleOAuth'
 										)
 									: t(
 											'account.manager.passwordChange.restrictedTitle'
@@ -635,7 +632,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 										/>
 									</span>
 									<p>
-										{shouldResumeSso
+										{shouldResumeOAuth
 											? t(
 													ACCOUNT_CLIENT_MESSAGE_KEYS.passwordMustChangeAuthorizePaused
 												)
@@ -645,7 +642,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 									</p>
 								</div>
 								<p>
-									{shouldResumeSso
+									{shouldResumeOAuth
 										? t(
 												ACCOUNT_CLIENT_MESSAGE_KEYS.passwordMustChangeLogoutAuthorize
 											)
@@ -671,7 +668,7 @@ export default memo<IProps>(function AccountPasswordMustChangeModal() {
 							variant="flat"
 							onPress={handleLogout}
 						>
-							{shouldResumeSso
+							{shouldResumeOAuth
 								? t(
 										'account.manager.passwordChange.switchAccount'
 									)

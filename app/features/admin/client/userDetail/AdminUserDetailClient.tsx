@@ -33,8 +33,8 @@ import {
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { EmailVerificationPanel } from './EmailVerificationPanel';
+import { OAuthGrantLogoutNotice, OAuthGrantsPanel } from './OAuthGrantsPanel';
 import { PasskeysPanel } from './PasskeysPanel';
-import { SsoGrantCallbackNotice, SsoGrantsPanel } from './SsoGrantsPanel';
 import { SyncNamespacesPanel } from './SyncNamespacesPanel';
 import { UserAccountActions } from './UserAccountActions';
 import { UserIdentityMetrics, UserOverviewMetrics } from './UserMetrics';
@@ -62,34 +62,34 @@ export default function AdminUserDetailClient({
 		handleEmailVerificationRevoke,
 		handleEmailVerificationValidate,
 		handleEnableUser,
-		handleNextSsoGrantPage,
-		handlePreviousSsoGrantPage,
+		handleNextOAuthGrantPage,
+		handleOAuthGrantPageInputChange,
+		handleOAuthGrantPageJumpSubmit,
+		handleOAuthGrantQueryChange,
+		handlePreviousOAuthGrantPage,
 		handleRefreshDetail,
 		handleResetPassword,
 		handleRestoreUser,
-		handleRevokeAllSsoGrants,
-		handleRevokeSsoGrant,
-		handleSsoGrantPageInputChange,
-		handleSsoGrantPageJumpSubmit,
-		handleSsoGrantQueryChange,
+		handleRevokeAllOAuthGrants,
+		handleRevokeOAuthGrant,
 		id,
 		isAuthLoading,
 		isLoading,
-		isRevokingAllSsoGrants,
-		isSsoGrantLoading,
+		isOAuthGrantLoading,
+		isRevokingAllOAuthGrants,
 		message,
+		oauthGrantPage,
+		oauthGrantPageInput,
+		oauthGrantPageSize,
+		oauthGrantQuery,
+		oauthGrantTotalCount,
+		oauthGrantTotalPages,
+		oauthGrants,
 		password,
-		revokingSsoClientId,
+		revokingOAuthClientId,
 		setConfirmAction,
 		setEmailVerificationLocale,
 		setPassword,
-		ssoGrantPage,
-		ssoGrantPageInput,
-		ssoGrantPageSize,
-		ssoGrantQuery,
-		ssoGrantTotalCount,
-		ssoGrantTotalPages,
-		ssoGrants,
 	} = useAdminUserDetailController(initialData);
 	const emailVerification = detail?.email_verification;
 	const userDetailBackLink = {
@@ -261,8 +261,8 @@ export default function AdminUserDetailClient({
 			/>
 
 			{message !== null && <AdminMessage message={message} />}
-			<SsoGrantCallbackNotice
-				ssoGrantTotalCount={ssoGrantTotalCount}
+			<OAuthGrantLogoutNotice
+				oauthGrantTotalCount={oauthGrantTotalCount}
 				userStatus={userStatus}
 			/>
 
@@ -298,27 +298,27 @@ export default function AdminUserDetailClient({
 				passkeys={passkeys}
 			/>
 
-			<SsoGrantsPanel
+			<OAuthGrantsPanel
 				confirmAction={confirmAction}
 				initialNowTimestamp={initialNowTimestamp}
-				isRevokingAllSsoGrants={isRevokingAllSsoGrants}
-				isSsoGrantLoading={isSsoGrantLoading}
-				revokingSsoClientId={revokingSsoClientId}
-				ssoGrantPage={ssoGrantPage}
-				ssoGrantPageInput={ssoGrantPageInput}
-				ssoGrantPageSize={ssoGrantPageSize}
-				ssoGrantQuery={ssoGrantQuery}
-				ssoGrants={ssoGrants}
-				ssoGrantTotalCount={ssoGrantTotalCount}
-				ssoGrantTotalPages={ssoGrantTotalPages}
+				isRevokingAllOAuthGrants={isRevokingAllOAuthGrants}
+				isOAuthGrantLoading={isOAuthGrantLoading}
+				revokingOAuthClientId={revokingOAuthClientId}
+				oauthGrantPage={oauthGrantPage}
+				oauthGrantPageInput={oauthGrantPageInput}
+				oauthGrantPageSize={oauthGrantPageSize}
+				oauthGrantQuery={oauthGrantQuery}
+				oauthGrants={oauthGrants}
+				oauthGrantTotalCount={oauthGrantTotalCount}
+				oauthGrantTotalPages={oauthGrantTotalPages}
 				onConfirmActionChange={setConfirmAction}
-				onNextPage={handleNextSsoGrantPage}
-				onPageInputChange={handleSsoGrantPageInputChange}
-				onPageJumpSubmit={handleSsoGrantPageJumpSubmit}
-				onPreviousPage={handlePreviousSsoGrantPage}
-				onQueryChange={handleSsoGrantQueryChange}
-				onRevokeAll={handleRevokeAllSsoGrants}
-				onRevokeOne={handleRevokeSsoGrant}
+				onNextPage={handleNextOAuthGrantPage}
+				onPageInputChange={handleOAuthGrantPageInputChange}
+				onPageJumpSubmit={handleOAuthGrantPageJumpSubmit}
+				onPreviousPage={handlePreviousOAuthGrantPage}
+				onQueryChange={handleOAuthGrantQueryChange}
+				onRevokeAll={handleRevokeAllOAuthGrants}
+				onRevokeOne={handleRevokeOAuthGrant}
 			/>
 		</AdminShell>
 	);

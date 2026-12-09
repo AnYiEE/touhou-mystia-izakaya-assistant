@@ -1,4 +1,4 @@
-import type { IAdminSsoUserGrantsData } from '@/features/account/contracts';
+import type { IAdminOAuthUserGrantsData } from '@/features/account/contracts';
 import type { IAdminUserDetailInitialData } from '@/features/admin/contracts';
 import { ADMIN_MESSAGE_MAP } from '@/features/admin/copy';
 import {
@@ -75,12 +75,12 @@ async function readInitialDetail(
 	};
 }
 
-async function readInitialSsoGrants(
+async function readInitialOAuthGrants(
 	id: string
-): Promise<IAdminSsoUserGrantsData> {
+): Promise<IAdminOAuthUserGrantsData> {
 	const serviceModule =
-		await import('@/features/account/sso/admin/server/services/grantService');
-	const result = await serviceModule.listAdminSsoUserGrants(id, {
+		await import('@/features/account/oauth/admin/server/services/grantService');
+	const result = await serviceModule.listAdminOAuthUserGrants(id, {
 		page: 1,
 		pageSize: 20,
 	});
@@ -137,8 +137,8 @@ export async function readAdminUserDetailInitialData(
 		listHref,
 		listLabel: isEmailVerificationReturn ? '邮箱验证' : '用户管理',
 		message: null,
+		oauthGrants: null,
 		renderedAt: Date.now(),
-		ssoGrants: null,
 		userId: id,
 	};
 	const authResult = await readAdminAuthInitialData(
@@ -154,15 +154,15 @@ export async function readAdminUserDetailInitialData(
 
 	try {
 		const detail = await readInitialDetail(id);
-		let ssoGrants: IAdminUserDetailInitialData['ssoGrants'] = null;
+		let oauthGrants: IAdminUserDetailInitialData['oauthGrants'] = null;
 		let message = detail === null ? 'target-user-not-found' : null;
 		if (detail !== null) {
 			try {
-				ssoGrants = await readInitialSsoGrants(id);
+				oauthGrants = await readInitialOAuthGrants(id);
 			} catch (error) {
 				message = Error.isError(error)
 					? error.message
-					: ADMIN_MESSAGE_MAP.ssoGrantReadFailed;
+					: ADMIN_MESSAGE_MAP.oauthGrantReadFailed;
 			}
 		}
 
@@ -172,7 +172,7 @@ export async function readAdminUserDetailInitialData(
 			detail,
 			isDetailServerLoaded: true,
 			message,
-			ssoGrants,
+			oauthGrants,
 		};
 	} catch (error) {
 		return {

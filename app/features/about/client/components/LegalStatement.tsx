@@ -72,9 +72,11 @@ export default function LegalStatement() {
 					{t('about.legal.account.security.p1.suffix')}
 				</p>
 
-				<Heading as="h3">{t('about.legal.account.sso.title')}</Heading>
+				<Heading as="h3">
+					{t('about.legal.account.oauth.title')}
+				</Heading>
 				<p className="indent-8">
-					{t('about.legal.account.sso.p1', { shortName })}
+					{t('about.legal.account.oauth.p1', { shortName })}
 				</p>
 
 				<Heading as="h3">

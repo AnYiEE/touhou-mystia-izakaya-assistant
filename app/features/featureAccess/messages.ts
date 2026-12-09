@@ -26,12 +26,12 @@ const FEATURE_ACCESS_MESSAGES_ZH_CN = {
 	'featureAccess.module.mapsPreview.description':
 		'查看低清地图、标记和基础详情',
 	'featureAccess.module.mapsPreview.label': '地图预览',
-	'featureAccess.module.ssoApp.description':
+	'featureAccess.module.oauthApp.description':
 		'登录{shortName}账号以授权给{client}',
-	'featureAccess.module.ssoApp.fallbackLabel': 'SSO应用',
-	'featureAccess.module.ssoUse.description':
+	'featureAccess.module.oauthApp.fallbackLabel': '外部应用',
+	'featureAccess.module.oauthUse.description':
 		'登录{shortName}账号以授权给外部应用',
-	'featureAccess.module.ssoUse.label': 'SSO授权',
+	'featureAccess.module.oauthUse.label': '统一身份授权',
 	'featureAccess.title.accountSyncUnavailable': '云同步不可用',
 	'featureAccess.title.denied': '当前账号无权使用{feature}',
 	'featureAccess.title.grantRequired': '{feature}需要额外权限',
@@ -73,12 +73,12 @@ export const featureAccessMessages = {
 		'featureAccess.module.mapsPreview.description':
 			'View low-resolution maps, markers, and basic details',
 		'featureAccess.module.mapsPreview.label': 'Map preview',
-		'featureAccess.module.ssoApp.description':
+		'featureAccess.module.oauthApp.description':
 			'Sign in with your {shortName} account to authorize {client}',
-		'featureAccess.module.ssoApp.fallbackLabel': 'SSO app',
-		'featureAccess.module.ssoUse.description':
+		'featureAccess.module.oauthApp.fallbackLabel': 'External app',
+		'featureAccess.module.oauthUse.description':
 			'Sign in with your {shortName} account to authorize external apps',
-		'featureAccess.module.ssoUse.label': 'SSO authorization',
+		'featureAccess.module.oauthUse.label': 'Unified identity authorization',
 		'featureAccess.title.accountSyncUnavailable': 'Cloud sync unavailable',
 		'featureAccess.title.denied': 'This account cannot use {feature}',
 		'featureAccess.title.grantRequired':
@@ -117,12 +117,12 @@ export const featureAccessMessages = {
 		'featureAccess.module.mapsPreview.description':
 			'低画質の地図、マーカー、基本詳細を表示',
 		'featureAccess.module.mapsPreview.label': '地図プレビュー',
-		'featureAccess.module.ssoApp.description':
+		'featureAccess.module.oauthApp.description':
 			'{client}への認可のため{shortName}アカウントでログイン',
-		'featureAccess.module.ssoApp.fallbackLabel': 'SSOアプリ',
-		'featureAccess.module.ssoUse.description':
+		'featureAccess.module.oauthApp.fallbackLabel': '外部アプリ',
+		'featureAccess.module.oauthUse.description':
 			'外部アプリへの認可のため{shortName}アカウントでログイン',
-		'featureAccess.module.ssoUse.label': 'SSO認可',
+		'featureAccess.module.oauthUse.label': '統合ID認可',
 		'featureAccess.title.accountSyncUnavailable':
 			'クラウド同期を利用できません',
 		'featureAccess.title.denied':
@@ -164,12 +164,12 @@ export const featureAccessMessages = {
 		'featureAccess.module.mapsPreview.description':
 			'저화질 지도, 마커 및 기본 상세 정보 보기',
 		'featureAccess.module.mapsPreview.label': '지도 미리보기',
-		'featureAccess.module.ssoApp.description':
+		'featureAccess.module.oauthApp.description':
 			'{client}에 권한을 부여하려면 {shortName} 계정으로 로그인하세요',
-		'featureAccess.module.ssoApp.fallbackLabel': 'SSO 앱',
-		'featureAccess.module.ssoUse.description':
+		'featureAccess.module.oauthApp.fallbackLabel': '외부 앱',
+		'featureAccess.module.oauthUse.description':
 			'외부 앱에 권한을 부여하려면 {shortName} 계정으로 로그인하세요',
-		'featureAccess.module.ssoUse.label': 'SSO 권한 부여',
+		'featureAccess.module.oauthUse.label': '통합 계정 권한 부여',
 		'featureAccess.title.accountSyncUnavailable':
 			'클라우드 동기화 사용 불가',
 		'featureAccess.title.denied': '현재 계정의 {feature} 사용 권한 없음',
@@ -207,12 +207,12 @@ export const featureAccessMessages = {
 		'featureAccess.module.mapsPreview.description':
 			'檢視低畫質地圖、標記和基本詳情',
 		'featureAccess.module.mapsPreview.label': '地圖預覽',
-		'featureAccess.module.ssoApp.description':
+		'featureAccess.module.oauthApp.description':
 			'登入{shortName}帳號以授權給{client}',
-		'featureAccess.module.ssoApp.fallbackLabel': 'SSO應用程式',
-		'featureAccess.module.ssoUse.description':
+		'featureAccess.module.oauthApp.fallbackLabel': '外部應用程式',
+		'featureAccess.module.oauthUse.description':
 			'登入{shortName}帳號以授權給外部應用程式',
-		'featureAccess.module.ssoUse.label': 'SSO授權',
+		'featureAccess.module.oauthUse.label': '統一身分授權',
 		'featureAccess.title.accountSyncUnavailable': '雲端同步不可用',
 		'featureAccess.title.denied': '目前帳號無權使用{feature}',
 		'featureAccess.title.grantRequired': '{feature}需要額外權限',

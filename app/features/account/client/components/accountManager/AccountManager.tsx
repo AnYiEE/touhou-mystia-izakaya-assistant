@@ -48,12 +48,12 @@ import { useI18n } from '@/shared/i18n/useI18n';
 
 import AccountAuthPanel from './AccountAuthPanel';
 import AccountDangerZone from './AccountDangerZone';
+import AccountOAuthGrantsPanel from './AccountOAuthGrantsPanel';
 import AccountPasskeysPanel from './AccountPasskeysPanel';
 import AccountProfilePanel, {
 	AccountProfileSummary,
 } from './AccountProfilePanel';
 import AccountSessionsPanel from './AccountSessionsPanel';
-import AccountSsoGrantsPanel from './AccountSsoGrantsPanel';
 import { AccountPanel, AccountPanelTitle } from './accountPanelLayout';
 import { type IAccountActionController } from './controller';
 import {
@@ -64,10 +64,10 @@ import {
 } from './copy';
 import { useAccountAuthentication } from './useAccountAuthentication';
 import { useAccountDestructiveActions } from './useAccountDestructiveActions';
+import { useAccountOAuthGrants } from './useAccountOAuthGrants';
 import { useAccountPasskeys } from './useAccountPasskeys';
 import { useAccountProfile } from './useAccountProfile';
 import { useAccountSessions } from './useAccountSessions';
-import { useAccountSsoGrants } from './useAccountSsoGrants';
 
 const ACCOUNT_DATA_MANAGER_COORDINATION = {
 	id: 'account.data-manager',
@@ -99,7 +99,8 @@ export default memo<IProps>(function AccountManager({
 	const passwordMustChange = accountStore.shared.passwordMustChange.use();
 	const pendingAuth = accountWorkspacePendingAuthStore.value.use();
 	const sessionInitialData = accountStore.shared.sessionInitialData.use();
-	const ssoGrantInitialData = accountStore.shared.ssoGrantInitialData.use();
+	const oauthGrantInitialData =
+		accountStore.shared.oauthGrantInitialData.use();
 	const user = accountStore.shared.user.use();
 	const webauthnInitialData = accountStore.shared.webauthnInitialData.use();
 	const workspacePhase = workspaceStore.phase.use();
@@ -205,15 +206,15 @@ export default memo<IProps>(function AccountManager({
 		user,
 		vibrate,
 	});
-	const ssoGrantsController = useAccountSsoGrants({
+	const oauthGrantsController = useAccountOAuthGrants({
 		accountAccessBlocked,
 		bootstrapStatus,
 		controller: actionController,
 		csrfToken,
+		oauthGrantInitialData,
 		sessionListUpdatedAtRef: sessionsController.sessionListUpdatedAtRef,
 		setAccountSessions: sessionsController.setAccountSessions,
 		setAccountSessionsUserId: sessionsController.setAccountSessionsUserId,
-		ssoGrantInitialData,
 		user,
 		vibrate,
 	});
@@ -227,13 +228,13 @@ export default memo<IProps>(function AccountManager({
 	const {
 		accountManagerRootRef,
 		authMode,
-		isSsoContext,
-		shouldHideAfterSsoAuth,
+		isOAuthContext,
+		shouldHideAfterOAuthAuth,
 	} = authentication;
 	const { passwordChangeError, profileError } = profileController;
 	const { passkeys, passkeysUserId } = passkeyController;
 	const { accountSessions, accountSessionsUserId } = sessionsController;
-	const { ssoGrants, ssoGrantsUserId } = ssoGrantsController;
+	const { oauthGrants, oauthGrantsUserId } = oauthGrantsController;
 	const { handleLogout, handleLogoutAll } = destructiveActions;
 	const isGuestAdoptionPending =
 		workspacePhase === 'transitioning' &&
@@ -241,9 +242,9 @@ export default memo<IProps>(function AccountManager({
 	const isGuestAdoptionRecovery =
 		isGuestAdoptionPending && workspaceError !== null;
 
-	const visibleSsoGrants = useMemo(
-		() => (user?.id === ssoGrantsUserId ? ssoGrants : []),
-		[ssoGrants, ssoGrantsUserId, user?.id]
+	const visibleOAuthGrants = useMemo(
+		() => (user?.id === oauthGrantsUserId ? oauthGrants : []),
+		[oauthGrants, oauthGrantsUserId, user?.id]
 	);
 	const visibleAccountSessions = useMemo(
 		() => (user?.id === accountSessionsUserId ? accountSessions : []),
@@ -288,7 +289,7 @@ export default memo<IProps>(function AccountManager({
 		return null;
 	}
 
-	if (shouldHideAfterSsoAuth) {
+	if (shouldHideAfterOAuthAuth) {
 		return null;
 	}
 
@@ -312,7 +313,8 @@ export default memo<IProps>(function AccountManager({
 		authMode === 'login' &&
 		message !== 'user-deleted' &&
 		message !== 'user-disabled';
-	const openPasswordResetInNewTab = isSsoContext || authPurpose !== 'default';
+	const openPasswordResetInNewTab =
+		isOAuthContext || authPurpose !== 'default';
 	const accountLoginSupportMessage =
 		authMode === 'login'
 			? getAccountLoginSupportMessage(message, t, {
@@ -368,7 +370,7 @@ export default memo<IProps>(function AccountManager({
 			: null;
 	const profileCurrentPasswordErrorMessage =
 		profileError === 'invalid-password' ? profileErrorMessage : null;
-	const isSsoGrantsReady = user !== null && ssoGrantsUserId === user.id;
+	const isOAuthGrantsReady = user !== null && oauthGrantsUserId === user.id;
 	const isAccountSessionsReady =
 		user !== null && accountSessionsUserId === user.id;
 	const isPasskeyListReady = user !== null && passkeysUserId === user.id;
@@ -389,15 +391,15 @@ export default memo<IProps>(function AccountManager({
 				isFirst
 				subTitle={
 					user === null
-						? isSsoContext
-							? t('account.manager.ui.descriptionSsoSignIn')
+						? isOAuthContext
+							? t('account.manager.ui.descriptionOAuthSignIn')
 							: t('account.manager.ui.descriptionSyncSignIn')
 						: t('account.manager.ui.descriptionManage')
 				}
 				classNames={ACCOUNT_HEADING_CLASS_NAMES}
 			>
-				{isSsoContext && user === null
-					? t('account.manager.ui.ssoSignInAction')
+				{isOAuthContext && user === null
+					? t('account.manager.ui.oauthSignInAction')
 					: t('account.manager.ui.title')}
 			</Heading>
 			{user === null ? (
@@ -552,12 +554,12 @@ export default memo<IProps>(function AccountManager({
 										visibleAccountSessions
 									}
 								/>
-								<AccountSsoGrantsPanel
-									{...ssoGrantsController}
+								<AccountOAuthGrantsPanel
+									{...oauthGrantsController}
 									csrfToken={csrfToken}
-									isSsoGrantsReady={isSsoGrantsReady}
+									isOAuthGrantsReady={isOAuthGrantsReady}
 									isSubmitting={isSubmitting}
-									visibleSsoGrants={visibleSsoGrants}
+									visibleOAuthGrants={visibleOAuthGrants}
 								/>
 							</div>
 							<AccountDangerZone

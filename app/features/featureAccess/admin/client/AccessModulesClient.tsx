@@ -11,7 +11,7 @@ import { useCallback, useMemo, useState } from 'react';
 import {
 	type TFeatureAccessLevel,
 	type TFeatureModuleKey,
-	isSsoAppFeatureModuleKey,
+	isOAuthAppFeatureModuleKey,
 } from '@/domain/featureAccess/contracts';
 
 import type { IAdminMeData } from '@/features/account/contracts';
@@ -55,7 +55,7 @@ const ACCESS_LEVELS = [
 
 const ACCESS_POLICY_VIEW_ITEMS = [
 	{ href: '/admin/access/modules', label: '功能模块' },
-	{ href: '/admin/access/apps', label: 'SSO应用' },
+	{ href: '/admin/access/apps', label: 'OAuth应用' },
 ] as const;
 
 function filterModules(
@@ -64,8 +64,8 @@ function filterModules(
 ) {
 	return modules.filter(({ key }) =>
 		mode === 'apps'
-			? isSsoAppFeatureModuleKey(key)
-			: !isSsoAppFeatureModuleKey(key)
+			? isOAuthAppFeatureModuleKey(key)
+			: !isOAuthAppFeatureModuleKey(key)
 	);
 }
 
@@ -160,7 +160,7 @@ export function AccessModulesClient({
 				icon={mode === 'apps' ? faUserShield : faCubes}
 				subtitle={
 					mode === 'apps'
-						? '控制每个SSO外部应用的默认访问级别'
+						? '控制每个OAuth外部应用的默认访问级别'
 						: '控制内置功能模块的默认访问级别'
 				}
 				title="访问策略"
@@ -172,7 +172,7 @@ export function AccessModulesClient({
 			{message !== null && <AdminMessage message={message} />}
 			{visibleModules.length === 0 ? (
 				<AdminEmptyState icon={faUserShield}>
-					{mode === 'apps' ? '暂无SSO应用' : '暂无功能模块'}
+					{mode === 'apps' ? '暂无OAuth应用' : '暂无功能模块'}
 				</AdminEmptyState>
 			) : (
 				<AdminTable>
@@ -285,7 +285,7 @@ export function AccessModulesClient({
 										<AdminTableActionGroup>
 											{mode === 'apps' && (
 												<AdminTableActionLink
-													href={`/admin/sso/${encodeURIComponent(module.key.slice('sso.app:'.length))}`}
+													href={`/admin/oauth/${encodeURIComponent(module.key.slice('oauth.app:'.length))}`}
 												>
 													配置客户端
 												</AdminTableActionLink>

@@ -2,6 +2,8 @@ import { type NextRequest } from 'next/server';
 
 import { USER_STATUS_MAP } from '@/domain/account/contracts';
 
+import { enqueueOidcLogoutForUserInTransaction } from '@/features/account/oauth/server/logout';
+import { revokeOAuthTokensForUserInTransaction } from '@/features/account/oauth/server/tokens';
 import {
 	ACCOUNT_AUDIT_ACTION_MAP,
 	createAccountAdminAuditLogInput,
@@ -50,25 +52,39 @@ export async function resetUserPassword({
 				password_set: 1,
 				updated_at: now,
 			},
-			(trx, auditNow) =>
-				writeAccountAuditLogInTransaction(
-					trx,
-					createAccountAdminAuditLogInput({
-						action: ACCOUNT_AUDIT_ACTION_MAP.adminResetPassword,
-						adminId: actorId,
-						metadata: {
-							must_change_on_next_login: true,
-							revoked_passkeys: revokedPasskeys,
-							target_nickname: user.nickname,
-							target_user_id: userId,
-							target_username: user.username,
-						},
-						request,
-						targetId: userId,
-						targetType: 'user',
-					}),
-					auditNow
-				)
+			async (trx, auditNow) => {
+				await Promise.all([
+					revokeOAuthTokensForUserInTransaction(
+						trx,
+						userId,
+						auditNow
+					),
+					enqueueOidcLogoutForUserInTransaction(
+						trx,
+						userId,
+						'password-reset',
+						auditNow
+					),
+					writeAccountAuditLogInTransaction(
+						trx,
+						createAccountAdminAuditLogInput({
+							action: ACCOUNT_AUDIT_ACTION_MAP.adminResetPassword,
+							adminId: actorId,
+							metadata: {
+								must_change_on_next_login: true,
+								revoked_passkeys: revokedPasskeys,
+								target_nickname: user.nickname,
+								target_user_id: userId,
+								target_username: user.username,
+							},
+							request,
+							targetId: userId,
+							targetType: 'user',
+						}),
+						auditNow
+					),
+				]);
+			}
 		);
 	} catch (error) {
 		if (Error.isError(error)) {

@@ -8,7 +8,6 @@ import {
 	faKey,
 	faLayerGroup,
 	faListCheck,
-	faRotate,
 	faServer,
 	faShieldHalved,
 	faUserLock,
@@ -27,10 +26,8 @@ export interface IAdminNavigationItem {
 		| 'audit'
 		| 'email-verification'
 		| 'login-gate'
-		| 'sso-callbacks'
-		| 'sso-clients'
-		| 'sso-grants'
-		| 'sso-tickets'
+		| 'oauth-clients'
+		| 'oauth-grants'
 		| 'users';
 	isActive: (pathname: string) => boolean;
 	label: string;
@@ -38,7 +35,7 @@ export interface IAdminNavigationItem {
 
 export interface IAdminNavigationGroup {
 	icon: IconDefinition;
-	id: 'access' | 'operations' | 'sso' | 'users-account';
+	id: 'access' | 'operations' | 'oauth' | 'users-account';
 	label: string;
 	sections: ReadonlyArray<IAdminNavigationSection>;
 }
@@ -65,23 +62,17 @@ function isUserManagementPath(pathname: string) {
 	return pathname === '/admin/users' || pathname.startsWith('/admin/users/');
 }
 
-function isSsoClientPath(pathname: string) {
-	if (pathname === '/admin/sso' || pathname === '/admin/sso/new') {
+function isOAuthClientPath(pathname: string) {
+	if (pathname === '/admin/oauth' || pathname === '/admin/oauth/new') {
 		return true;
 	}
-	if (!pathname.startsWith('/admin/sso/')) {
+	if (!pathname.startsWith('/admin/oauth/')) {
 		return false;
 	}
 
-	const [segment] = pathname.slice('/admin/sso/'.length).split('/');
+	const [segment] = pathname.slice('/admin/oauth/'.length).split('/');
 
-	return (
-		segment !== undefined &&
-		segment !== '' &&
-		segment !== 'callbacks' &&
-		segment !== 'grants' &&
-		segment !== 'tickets'
-	);
+	return segment !== undefined && segment !== '' && segment !== 'grants';
 }
 
 const USER_MANAGEMENT_ITEM: IAdminNavigationItem = {
@@ -203,46 +194,26 @@ export const ADMIN_NAVIGATION_ENTRIES: ReadonlyArray<TAdminNavigationEntry> = [
 	{
 		group: {
 			icon: faServer,
-			id: 'sso',
-			label: 'SSO',
+			id: 'oauth',
+			label: 'OAuth',
 			sections: [
 				{
-					id: 'sso',
+					id: 'oauth',
 					items: [
 						{
-							href: '/admin/sso',
+							href: '/admin/oauth',
 							icon: faServer,
-							id: 'sso-clients',
-							isActive: isSsoClientPath,
-							label: 'SSO客户端',
+							id: 'oauth-clients',
+							isActive: isOAuthClientPath,
+							label: 'OAuth客户端',
 						},
 						{
-							href: '/admin/sso/grants',
+							href: '/admin/oauth/grants',
 							icon: faListCheck,
-							id: 'sso-grants',
+							id: 'oauth-grants',
 							isActive: (pathname) =>
-								isExactPath(pathname, '/admin/sso/grants'),
-							label: 'SSO授权关系',
-						},
-						{
-							href: '/admin/sso/callbacks',
-							icon: faRotate,
-							id: 'sso-callbacks',
-							isActive: (pathname) =>
-								isExactPath(pathname, '/admin/sso/callbacks') ||
-								isExactPath(
-									pathname,
-									'/admin/sso/callbacks/history'
-								),
-							label: 'Callback投递',
-						},
-						{
-							href: '/admin/sso/tickets',
-							icon: faKey,
-							id: 'sso-tickets',
-							isActive: (pathname) =>
-								isExactPath(pathname, '/admin/sso/tickets'),
-							label: 'Tickets',
+								isExactPath(pathname, '/admin/oauth/grants'),
+							label: 'OAuth授权关系',
 						},
 					],
 				},

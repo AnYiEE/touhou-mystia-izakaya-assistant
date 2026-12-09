@@ -8,7 +8,7 @@ import {
 	writeAccountAuditLogInTransaction,
 } from '@/features/account/server/audit/service';
 import {
-	disableUserWithSsoCallbacksAndAudit,
+	disableUserWithOAuthInvalidationAndAudit,
 	findUserById,
 	setUserStatusIfCurrentStatusWithAudit,
 } from '@/features/account/server/persistence/repositories/users';
@@ -94,7 +94,10 @@ export async function changeUserStatus({
 
 	const isUpdated =
 		operation === 'disable'
-			? await disableUserWithSsoCallbacksAndAudit(userId, writeAuditLog)
+			? await disableUserWithOAuthInvalidationAndAudit(
+					userId,
+					writeAuditLog
+				)
 			: await setUserStatusIfCurrentStatusWithAudit(
 					userId,
 					policy.currentStatus,

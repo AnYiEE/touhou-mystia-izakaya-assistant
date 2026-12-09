@@ -1,6 +1,6 @@
 import { type Transaction, sql } from 'kysely';
 
-import { type TSsoActorType } from '@/domain/account/contracts';
+import { type TOAuthActorType } from '@/domain/account/contracts';
 
 import { getAccountDatabase } from '@/features/account/server/persistence/database';
 
@@ -49,18 +49,6 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 	'admin-archive-announcement': {
 		keys: ['announcement_revision', 'changed_fields'],
 	},
-	'admin-cleanup-expired-sso-tickets': {
-		keys: ['deleted_count', 'expired_at'],
-	},
-	'admin-cleanup-sso-callback-deliveries': {
-		keys: [
-			'before',
-			'deleted_by_age',
-			'deleted_by_cap',
-			'deleted_count',
-			'max_rows',
-		],
-	},
 	'admin-clear-user-data': {
 		keys: [
 			'state_epoch',
@@ -72,15 +60,13 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 	'admin-create-announcement': {
 		keys: ['announcement_revision', 'changed_fields'],
 	},
-	'admin-create-sso-client': {
-		keys: ['callback_configured', 'client_id', 'client_name'],
+	'admin-create-oauth-client': {
+		keys: ['backchannel_logout_configured', 'client_id', 'client_name'],
 	},
-	'admin-create-sso-client-secret': {
+	'admin-create-oauth-client-secret': {
 		keys: ['client_id', 'label_configured', 'target_record_status'],
 	},
-	'admin-delete-sso-client': {
-		keys: ['client_id', 'revoked_grant_count', 'revoked_ticket_count'],
-	},
+	'admin-delete-oauth-client': { keys: ['client_id', 'revoked_grant_count'] },
 	'admin-delete-user-sessions': {
 		keys: ['deleted_record_count', ...TARGET_USER_METADATA_KEYS],
 	},
@@ -89,18 +75,6 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 	},
 	'admin-disable-user': {
 		keys: ['next_status', 'previous_status', ...TARGET_USER_METADATA_KEYS],
-	},
-	'admin-discard-sso-callback': {
-		keys: ['callback_id', 'client_id', 'event', 'user_id'],
-	},
-	'admin-dispatch-sso-callbacks': {
-		keys: [
-			'deleted_expired_tickets',
-			'deleted_final_failed_callbacks',
-			'failed',
-			'final_failed',
-			'succeeded',
-		],
 	},
 	'admin-email-verification-bypass': { keys: ['enabled'] },
 	'admin-email-verification-enabled': { keys: ['enabled'] },
@@ -152,28 +126,28 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 	'admin-restore-user': {
 		keys: ['next_status', 'previous_status', ...TARGET_USER_METADATA_KEYS],
 	},
-	'admin-retry-sso-callback': {
-		keys: ['callback_id', 'client_id', 'event', 'user_id'],
-	},
-	'admin-revoke-sso-client-grants': {
+	'admin-revoke-oauth-client-grants': {
 		keys: ['client_id', 'reason', 'revoked_count', 'user_id'],
 	},
-	'admin-revoke-sso-client-secret': {
+	'admin-revoke-oauth-client-secret': {
 		keys: ['client_id', 'target_record_status'],
 	},
-	'admin-revoke-sso-client-tickets': { keys: ['client_id', 'revoked_count'] },
-	'admin-revoke-sso-grant': { keys: ['client_id', 'reason', 'user_id'] },
-	'admin-revoke-user-sso-grants': {
+	'admin-revoke-oauth-grant': { keys: ['client_id', 'reason', 'user_id'] },
+	'admin-revoke-user-oauth-grants': {
 		keys: ['client_id', 'reason', 'revoked_count', 'user_id'],
 	},
-	'admin-revoke-user-sso-tickets': { keys: ['revoked_count', 'user_id'] },
 	'admin-update-announcement': {
 		keys: ['announcement_revision', 'changed_fields'],
 	},
-	'admin-update-sso-client': {
-		keys: ['callback_configured', 'client_id', 'client_name', 'disabled'],
+	'admin-update-oauth-client': {
+		keys: [
+			'backchannel_logout_configured',
+			'client_id',
+			'client_name',
+			'disabled',
+		],
 	},
-	'admin-update-sso-client-secret': {
+	'admin-update-oauth-client-secret': {
 		keys: [
 			'client_id',
 			'disabled_changed',
@@ -208,7 +182,7 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 		],
 	},
 	'email-verification-succeeded': { keys: ['email'] },
-	'user-authorize-sso-client': {
+	'user-authorize-oauth-client': {
 		keys: ['client_id', 'nickname', 'redirect_uri_digest', 'username'],
 	},
 	'user-change-nickname': {
@@ -309,11 +283,11 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 	'user-register-passkey': {
 		keys: ['backed_up', 'device_type', 'nickname', 'username'],
 	},
+	'user-revoke-oauth-grant': {
+		keys: ['client_id', 'nickname', 'reason', 'user_id', 'username'],
+	},
 	'user-revoke-session': {
 		keys: ['nickname', 'target_record_digest', 'username'],
-	},
-	'user-revoke-sso-grant': {
-		keys: ['client_id', 'nickname', 'reason', 'user_id', 'username'],
 	},
 	'user-set-initial-password': {
 		keys: ['method', 'nickname', 'result', 'username'],
@@ -323,7 +297,7 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 export interface IAuditLogListOptions {
 	action?: string;
 	actorId?: string;
-	actorType?: TSsoActorType;
+	actorType?: TOAuthActorType;
 	endTime?: number;
 	limit: number;
 	offset: number;

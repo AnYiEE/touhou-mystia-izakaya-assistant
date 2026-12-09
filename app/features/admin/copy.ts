@@ -15,15 +15,15 @@ export const ADMIN_MESSAGE_MAP = {
 	auditLogReadFailed: '读取审计日志失败',
 	auditLogReading: '正在读取审计日志',
 	auditQueryTooShort: '搜索关键字至少需要2个字符',
+	oauthClientDisabled: 'OAuth客户端已禁用',
+	oauthGrantEmpty: '暂无OAuth授权',
+	oauthGrantReadFailed: '读取OAuth授权失败',
+	oauthGrantRevokeAllFailed: '撤销全部OAuth授权失败',
+	oauthGrantRevoked: 'OAuth授权已撤销',
+	oauthGrantRevokeFailed: '撤销OAuth授权失败',
+	oauthGrantUserDisabledLogoutNotice:
+		'禁用用户会撤销其OAuth令牌，并向已配置Back-Channel Logout的客户端发送注销通知。',
 	operationFailed: '操作失败',
-	ssoClientDisabled: 'SSO客户端已禁用',
-	ssoGrantEmpty: '暂无SSO授权',
-	ssoGrantReadFailed: '读取SSO授权失败',
-	ssoGrantRevokeAllFailed: '撤销全部SSO授权失败',
-	ssoGrantRevoked: 'SSO授权已撤销',
-	ssoGrantRevokeFailed: '撤销SSO授权失败',
-	ssoGrantUserDisabledCallbackNotice:
-		'禁用用户会为仍有授权且配置了回调的SSO客户端入队user_disabled callback，可在Callback队列中查看投递状态。',
 	userDetailReadFailed: '读取用户详情失败',
 	userDetailReading: '正在读取账号资料',
 	userDetailTargetSwitching: '正在切换目标用户',
@@ -52,7 +52,7 @@ export const ADMIN_CLIENT_ERROR_MESSAGE_MAP: Record<string, string> = {
 	'announcement-not-found': '通知不存在或已被删除',
 	'announcement-not-visible':
 		'通知当前不可见，请检查启用状态、时间和受众设置',
-	'client-disabled': ADMIN_MESSAGE_MAP.ssoClientDisabled,
+	'client-disabled': ADMIN_MESSAGE_MAP.oauthClientDisabled,
 	'email-verification-email-conflict': '该邮箱已被其他账号使用',
 	'email-verification-email-unavailable': '该邮箱域名无法接收验证邮件',
 	'email-verification-mail-not-configured':
@@ -83,15 +83,13 @@ export const ADMIN_CLIENT_ERROR_MESSAGE_MAP: Record<string, string> = {
 	'invalid-password-rule': '新密码不符合密码规则',
 	'invalid-user-status': '用户状态无效，无法完成操作',
 	'last-active-secret': '至少需要保留一个可用的客户端Secret',
+	'oauth-client-conflict': 'OAuth客户端ID已存在，请更换后重试',
+	'oauth-client-not-found': 'OAuth客户端不存在或已被删除',
+	'oauth-client-secret-not-found': 'OAuth客户端Secret不存在或已被删除',
+	'oauth-grant-not-found': 'OAuth授权不存在或已被撤销',
 	'payload-too-large': '提交内容过大',
 	'rate-limit': '操作过于频繁，请稍后重试',
 	'server-misconfigured': '服务器配置异常，请查看服务端日志',
-	'sso-callback-queue-busy': '回调正在处理中，请稍后重试',
-	'sso-callback-queue-not-found': '回调队列记录不存在或已处理',
-	'sso-client-conflict': 'SSO客户端ID已存在，请更换后重试',
-	'sso-client-not-found': 'SSO客户端不存在或已被删除',
-	'sso-client-secret-not-found': 'SSO客户端Secret不存在或已被删除',
-	'sso-grant-not-found': 'SSO授权不存在或已被撤销',
 	'target-user-not-found': '目标用户不存在或已被删除',
 	unauthorized: ADMIN_MESSAGE_MAP.adminSessionExpired,
 	'update-not-applied': '数据已变化，请刷新后重试',
@@ -112,10 +110,10 @@ export const ADMIN_USER_STATUS_FILTER_OPTIONS = [
 	{ label: ADMIN_USER_STATUS_LABEL_MAP.deleted, value: 'deleted' },
 ] as const satisfies Array<{ label: string; value: TUserStatus | 'all' }>;
 
-export function createAdminSsoGrantRevokeAllSuccessMessage(
+export function createAdminOAuthGrantRevokeAllSuccessMessage(
 	revokedCount: number | undefined
 ) {
-	return `SSO授权已全部撤销${
+	return `OAuth授权已全部撤销${
 		revokedCount === undefined ? '' : `：${revokedCount}个`
 	}`;
 }

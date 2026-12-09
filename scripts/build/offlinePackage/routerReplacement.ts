@@ -325,23 +325,51 @@ async function moveOfflineLegacyRoutes({
 	}
 }
 
-async function restoreStaticSsoPages({
+async function restoreServerOnlyProtocolRoutes({
 	appPath,
 	offlinePagesPath,
 }: IOfflinePackagePaths) {
 	await moveTreeIfExists(
-		resolve(offlinePagesPath, 'sso'),
-		resolve(appPath, '(pages)/sso')
+		resolve(offlinePagesPath, 'server-routes', 'oauth'),
+		resolve(appPath, 'oauth')
+	);
+	await moveTreeIfExists(
+		resolve(offlinePagesPath, 'server-routes', 'well-known'),
+		resolve(appPath, '.well-known')
 	);
 }
 
-async function moveStaticSsoPages({
+async function moveServerOnlyProtocolRoutes({
 	appPath,
 	offlinePagesPath,
 }: IOfflinePackagePaths) {
 	await moveTreeIfExists(
-		resolve(appPath, '(pages)/sso'),
-		resolve(offlinePagesPath, 'sso')
+		resolve(appPath, 'oauth'),
+		resolve(offlinePagesPath, 'server-routes', 'oauth')
+	);
+	await moveTreeIfExists(
+		resolve(appPath, '.well-known'),
+		resolve(offlinePagesPath, 'server-routes', 'well-known')
+	);
+}
+
+async function restoreStaticOAuthPages({
+	appPath,
+	offlinePagesPath,
+}: IOfflinePackagePaths) {
+	await moveTreeIfExists(
+		resolve(offlinePagesPath, 'oauth'),
+		resolve(appPath, '(pages)/oauth')
+	);
+}
+
+async function moveStaticOAuthPages({
+	appPath,
+	offlinePagesPath,
+}: IOfflinePackagePaths) {
+	await moveTreeIfExists(
+		resolve(appPath, '(pages)/oauth'),
+		resolve(offlinePagesPath, 'oauth')
 	);
 }
 
@@ -351,7 +379,8 @@ async function restoreRouterReplacement(paths: IOfflinePackagePaths) {
 	await restoreRouterFiles(paths.fakeApiPath, paths.apiPath);
 	await restoreAdminPages(paths);
 	await restoreOfflineLegacyRoutes(paths);
-	await restoreStaticSsoPages(paths);
+	await restoreServerOnlyProtocolRoutes(paths);
+	await restoreStaticOAuthPages(paths);
 	await rm(paths.offlinePagesPath, { force: true, recursive: true });
 }
 
@@ -374,6 +403,7 @@ export async function prepareOfflineRouterReplacement(
 	await moveRouterFiles(paths.apiPath, paths.fakeApiPath);
 	await moveTreeIfExists(paths.adminPath, paths.offlineAdminPath);
 	await moveOfflineLegacyRoutes(paths);
+	await moveServerOnlyProtocolRoutes(paths);
 	await replaceWithOfflineSourceFiles(paths);
 }
 
@@ -383,5 +413,6 @@ export async function prepareStaticRouterReplacement(
 	await moveRootMiddlewareForOffline(paths);
 	await moveRouterFiles(paths.apiPath, paths.fakeApiPath);
 	await moveTreeIfExists(paths.adminPath, paths.offlineAdminPath);
-	await moveStaticSsoPages(paths);
+	await moveServerOnlyProtocolRoutes(paths);
+	await moveStaticOAuthPages(paths);
 }

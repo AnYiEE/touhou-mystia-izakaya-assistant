@@ -24,9 +24,9 @@ interface IAccountDangerZoneProps {
 	handleDeleteData: () => void;
 	handleDeleteDataCancel: () => void;
 	handleDeleteDataPopoverOpenChange: (isOpen: boolean) => void;
+	isAccountSyncAllowed: boolean;
 	isDeleteAccountPopoverOpen: boolean;
 	isDeleteDataPopoverOpen: boolean;
-	isAccountSyncAllowed: boolean;
 	isSubmitting: boolean;
 	user: IAccountUserProfile;
 }

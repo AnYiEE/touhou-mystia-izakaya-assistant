@@ -15,16 +15,16 @@ isProject: false
 
 ## 一、范围与目标
 
-| 编号 | 能力                                      | 定位   | 说明                                                                                                   |
-| ---- | ----------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
-| P1   | 已注册用户新建/删除通行密钥               | 核心   | 登录态下在账号窗口管理自己的通行密钥，可命名、可删除                                                   |
-| P2   | 免用户名通行密钥登录                      | 核心   | 使用 discoverable credential（resident key），登录时不输入用户名，浏览器/系统直接出示可用通行密钥      |
-| P3   | 口令登录继续可用                          | 不回退 | 通行密钥是口令之外的“附加凭证”，不替换现有口令登录                                                     |
-| P4   | 用户主动删除账号时正确处理通行密钥        | 核心   | 账号逻辑删除时清除其全部通行密钥，删除后这些凭证不可再用于登录                                         |
-| P5   | 初版未注册用户仍走口令注册                | 历史   | 已被第十五节覆盖：用户明确确认后可用通行密钥创建账号，随后再设置初始密码                               |
-| P6   | 管理员可见相关审计                        | 核心   | 通行密钥注册、删除、登录成功/失败、管理员吊销均写入 `scope=account` 审计，复用 `/admin/audit` 查询     |
-| P7   | 管理员重置密码/禁用账号时正确处理通行密钥 | 核心   | 重置密码视为凭证吊销场景，连同通行密钥一并吊销；禁用账号在认证期按状态拦截                             |
-| P8   | SSO 登录支持通行密钥                      | 核心   | 外部客户端引导到主站登录时，登录界面同样提供通行密钥登录；成功后照常 302/`redirect_to` 进入 SSO 授权页 |
+| 编号 | 能力                                      | 定位   | 说明                                                                                               |
+| ---- | ----------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| P1   | 已注册用户新建/删除通行密钥               | 核心   | 登录态下在账号窗口管理自己的通行密钥，可命名、可删除                                               |
+| P2   | 免用户名通行密钥登录                      | 核心   | 使用 discoverable credential（resident key），登录时不输入用户名，浏览器/系统直接出示可用通行密钥  |
+| P3   | 口令登录继续可用                          | 不回退 | 通行密钥是口令之外的“附加凭证”，不替换现有口令登录                                                 |
+| P4   | 用户主动删除账号时正确处理通行密钥        | 核心   | 账号逻辑删除时清除其全部通行密钥，删除后这些凭证不可再用于登录                                     |
+| P5   | 初版未注册用户仍走口令注册                | 历史   | 已被第十五节覆盖：用户明确确认后可用通行密钥创建账号，随后再设置初始密码                           |
+| P6   | 管理员可见相关审计                        | 核心   | 通行密钥注册、删除、登录成功/失败、管理员吊销均写入 `scope=account` 审计，复用 `/admin/audit` 查询 |
+| P7   | 管理员重置密码/禁用账号时正确处理通行密钥 | 核心   | 重置密码视为凭证吊销场景，连同通行密钥一并吊销；禁用账号在认证期按状态拦截                         |
+| P8   | OAuth 登录支持通行密钥                    | 核心   | 外部客户端引导到 `/oauth/authorize` 时，登录界面同样提供通行密钥登录；成功后刷新授权页             |
 
 初版非目标中的“注册即创建通行密钥”已由第十五节后续增量覆盖；仍不纳入永久 passkey-only 账号、跨设备 QR 自定义引导、MFA 分级和 attestation 厂商白名单。
 
@@ -32,13 +32,13 @@ isProject: false
 
 - 账号能力运行门禁与动态导入：账号服务端、SQLite、Argon2 仅在自托管账号能力门禁通过时启用；现行入口见 [featureStatus.ts](../../../app/features/account/server/featureStatus.ts)、[persistence/database.ts](../../../app/features/account/server/persistence/database.ts) 与 [applicationDatabase.ts](../../../app/infrastructure/database/applicationDatabase.ts)。通行密钥服务端模块沿用同一门禁与动态导入约束。
 - 会话与 Cookie：[app/features/account/server/auth](../../../app/features/account/server/auth) 的 session、cookie、CSRF 与登录收尾能力由口令和通行密钥用例复用，产出一致的 `mystia-session` 会话与 CSRF。
-- 登录收尾：[app/api/v1/auth/login/route.ts](../../../app/api/v1/auth/login/route.ts) 中“建会话 → SSO context 重定向或 JSON 返回 → 写 cookie”这一段需抽取为共享收尾函数，供口令登录与通行密钥登录复用。
+- 登录收尾：[app/api/v1/auth/login/route.ts](../../../app/api/v1/auth/login/route.ts) 中“建会话 → JSON 返回 → 写 cookie”这一段需抽取为共享收尾函数，供口令登录与通行密钥登录复用。
 - 审计：[app/features/account/server/audit](../../../app/features/account/server/audit) 的 action、输入构造、事务写入和 best-effort 写入能力接入既有 `/admin/audit`。
 - 凭证锁定/限流：[credentials.ts](../../../app/features/account/server/persistence/repositories/credentials.ts) 的失败计数与锁定仅作用于口令；通行密钥认证使用请求维度限流，不复用口令的 `failed_attempts`（见“安全与边界”）。
 - 迁移与表名：[migrations/account.ts](../../../app/infrastructure/database/migrations/account.ts) 承载 Kysely 幂等建表、索引、列补齐与结构断言；[tableNames.ts](../../../app/infrastructure/database/tableNames.ts) 与 [schema.ts](../../../app/infrastructure/database/schema.ts) 分别登记 `TABLE_NAME_MAP` 和数据库类型。
 - 账号生命周期联动由 `app/features/account/server/useCases`、`app/features/account/admin/server/useCases` 和 [app/features/account/webauthn/server/persistence](../../../app/features/account/webauthn/server/persistence) 在事务内编排。
 - 客户端状态与广播由 [accountStore.ts](../../../app/features/account/client/state/accountStore.ts)、[broadcast.ts](../../../app/features/account/client/sync/broadcast.ts)、[api.ts](../../../app/features/account/client/api.ts) 和 [app/features/account/client/components/accountManager](../../../app/features/account/client/components/accountManager) 共同承担。
-- SSO 登录流程复用 [AccountManager.tsx](../../../app/features/account/client/components/accountManager/AccountManager.tsx)；[app/(pages)/sso/authorize/page.tsx](<../../../app/(pages)/sso/authorize/page.tsx>) 仍是授权路由壳，实际授权流程由 `app/features/account/sso/authorize/**` 承载。通行密钥登录复用同一登录收尾与 SSO continuation（P8）。
+- OAuth 登录流程复用 [AccountManager.tsx](../../../app/features/account/client/components/accountManager/AccountManager.tsx)；[app/(pages)/oauth/authorize/page.tsx](<../../../app/(pages)/oauth/authorize/page.tsx>) 是标准授权页，实际流程由 `app/features/account/oauth/authorize/**` 承载。通行密钥登录复用同一登录收尾，并在成功后刷新当前授权页（P8）。
 
 ## 三、关键设计决策
 
@@ -124,21 +124,21 @@ isProject: false
 
 ### 修改
 
-| 文件                                                                      | 修改点                                                                                                                                                |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/lib/db/constant.ts`（历史路径）                                      | `TABLE_NAME_MAP` 增表名                                                                                                                               |
-| `app/lib/db/types.d.ts`（历史路径）                                       | 新增两表类型并注册 `TDatabase`                                                                                                                        |
-| `app/lib/account/shared/constants.ts`（历史路径）                         | cookie 名、TTL、名称长度、单用户上限                                                                                                                  |
-| `app/lib/account/shared/types.ts`（历史路径）                             | 新增通行密钥列表项、注册/认证 options 与 verify 的请求/响应类型；登录成功响应可加 `method` 提示（可选）                                               |
-| `app/lib/account/server/auth.ts`（历史路径）                              | 抽取共享“登录收尾”函数（建会话已在，重点抽 SSO context 重定向/JSON 返回/写 cookie），新增 `authenticateAccountByWebAuthnAssertion` 编排或在路由内编排 |
-| [app/api/v1/auth/login/route.ts](../../../app/api/v1/auth/login/route.ts) | 改用共享登录收尾函数；`loginSucceeded` metadata 增加 `method: 'password'`                                                                             |
-| `app/lib/account/server/accountAuditService.ts`（历史路径）               | `ACCOUNT_AUDIT_ACTION_MAP` 增加通行密钥相关动作                                                                                                       |
-| `app/lib/account/server/repositories/users.ts`（历史路径）                | `setUserStatusAndDeleteSessionsWithAudit`：status→deleted 时事务内删除该用户通行密钥                                                                  |
-| `app/lib/account/server/repositories/credentials.ts`（历史路径）          | `updateCredentialAndDeleteSessionsWithAudit`（管理员重置密码路径）：事务内删除该用户通行密钥                                                          |
-| `app/lib/account/server/request.ts`（历史路径）或限流配置                 | 新增限流动作：`webauthnRegisterOptions`、`webauthnRegisterVerify`、`webauthnAuthOptions`、`webauthnAuthVerify`                                        |
-| `app/lib/account/client/api.ts`（历史路径）                               | 新增 6 个客户端函数（见第八节）                                                                                                                       |
-| `app/lib/account/client/components/accountManager.tsx`（历史路径）        | 账号窗口新增“通行密钥”区块；登录区新增“使用通行密钥登录”入口                                                                                          |
-| `package.json`                                                            | 增加 `@simplewebauthn/server`、`@simplewebauthn/browser`                                                                                              |
+| 文件                                                                      | 修改点                                                                                                                   |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `app/lib/db/constant.ts`（历史路径）                                      | `TABLE_NAME_MAP` 增表名                                                                                                  |
+| `app/lib/db/types.d.ts`（历史路径）                                       | 新增两表类型并注册 `TDatabase`                                                                                           |
+| `app/lib/account/shared/constants.ts`（历史路径）                         | cookie 名、TTL、名称长度、单用户上限                                                                                     |
+| `app/lib/account/shared/types.ts`（历史路径）                             | 新增通行密钥列表项、注册/认证 options 与 verify 的请求/响应类型；登录成功响应可加 `method` 提示（可选）                  |
+| `app/lib/account/server/auth.ts`（历史路径）                              | 抽取共享“登录收尾”函数（建会话、JSON 返回与写 cookie），新增 `authenticateAccountByWebAuthnAssertion` 编排或在路由内编排 |
+| [app/api/v1/auth/login/route.ts](../../../app/api/v1/auth/login/route.ts) | 改用共享登录收尾函数；`loginSucceeded` metadata 增加 `method: 'password'`                                                |
+| `app/lib/account/server/accountAuditService.ts`（历史路径）               | `ACCOUNT_AUDIT_ACTION_MAP` 增加通行密钥相关动作                                                                          |
+| `app/lib/account/server/repositories/users.ts`（历史路径）                | `setUserStatusAndDeleteSessionsWithAudit`：status→deleted 时事务内删除该用户通行密钥                                     |
+| `app/lib/account/server/repositories/credentials.ts`（历史路径）          | `updateCredentialAndDeleteSessionsWithAudit`（管理员重置密码路径）：事务内删除该用户通行密钥                             |
+| `app/lib/account/server/request.ts`（历史路径）或限流配置                 | 新增限流动作：`webauthnRegisterOptions`、`webauthnRegisterVerify`、`webauthnAuthOptions`、`webauthnAuthVerify`           |
+| `app/lib/account/client/api.ts`（历史路径）                               | 新增 6 个客户端函数（见第八节）                                                                                          |
+| `app/lib/account/client/components/accountManager.tsx`（历史路径）        | 账号窗口新增“通行密钥”区块；登录区新增“使用通行密钥登录”入口                                                             |
+| `package.json`                                                            | 增加 `@simplewebauthn/server`、`@simplewebauthn/browser`                                                                 |
 
 ## 七、服务端实施步骤
 
@@ -166,8 +166,8 @@ isProject: false
 
 ### 阶段 E：免用户名登录 API（匿名）
 
-11. `authentication/options`：feature gate → same-origin → cookie 安全 → **请求维度限流**（无用户名）；`buildAuthenticationOptions`（allowCredentials 空，开启 discoverable）；落挑战（purpose=authentication、user_id=null），下发 `mystia-webauthn` cookie，返回 options。**只设置挑战 cookie，绝不清除/覆盖 `mystia-sso-context` cookie**，以保证 SSO 登录上下文在 ceremony 期间存活（P8）。
-12. `authentication/verify`：取并消费挑战；据断言 `credentialId`（base64url）`getCredentialByCredentialId` → 取 `user_id`；查 `users`，**校验 `status==='active'`**（disabled/deleted 一律拒绝且不泄露存在性）；`verifyAuthentication`（带 `counter`）。验证通过后把 credential id、credential_id、已验证的旧 counter、新 counter 与 last-used 交给**共享登录收尾**：`createAccountSessionForActiveUser` 必须在同一数据库事务内完成 active user 条件更新、凭据仍存在且旧 counter 一致的 CAS、counter/last-used 更新、session 插入和 `loginSucceeded` 审计。任一条件失效必须回滚全部写入：撤销先提交时不得创建新 session；登录先提交时，随后执行的管理员重置仍会删除该 session 和通行密钥。事务成功后再读取 `getSsoContextCookie` → `setAccountSessionCookie`；失败 best-effort 审计 `loginFailed`（metadata `method:'passkey'`、reason，不扩大用户枚举面）。**SSO 收尾（P8）**：通行密钥 verify 始终是 fetch/JSON 请求，故走 JSON 分支——SSO context 存在时在响应体返回 `redirect_to: ssoAuthorizeUrl`（与口令登录 JSON 分支一致），由客户端导航到授权页；无 SSO context 则普通成功响应。不需要 302 分支。**响应须与口令登录一致地携带 `password_must_change`**（读取该用户 `user_credentials.password_must_change`）：通行密钥登录**不**因强制改密被拒（登录本身放行），而是返回 `password_must_change: true` 由客户端弹出强制改密弹窗，与口令登录行为一致；正常情况下管理员重置密码已吊销通行密钥故此分支少见，仍按此实现以防自助改密未吊销等场景。共享收尾函数统一产出 `IAuthLoginSuccessResponse`（含 `csrf_token`、`password_must_change`、`user`、可选 `redirect_to`）。
+11. `authentication/options`：feature gate → same-origin → cookie 安全 → **请求维度限流**（无用户名）；`buildAuthenticationOptions`（allowCredentials 空，开启 discoverable）；落挑战（purpose=authentication、user_id=null），下发 `mystia-webauthn` cookie，返回 options。OAuth 授权上下文由 `/oauth/authorize` 页面 URL 保留，不使用额外上下文 cookie。
+12. `authentication/verify`：取并消费挑战；据断言 `credentialId`（base64url）`getCredentialByCredentialId` → 取 `user_id`；查 `users`，**校验 `status==='active'`**（disabled/deleted 一律拒绝且不泄露存在性）；`verifyAuthentication`（带 `counter`）。验证通过后把 credential id、credential_id、已验证的旧 counter、新 counter 与 last-used 交给**共享登录收尾**：`createAccountSessionForActiveUser` 必须在同一数据库事务内完成 active user 条件更新、凭据仍存在且旧 counter 一致的 CAS、counter/last-used 更新、session 插入和 `loginSucceeded` 审计。任一条件失效必须回滚全部写入：撤销先提交时不得创建新 session；登录先提交时，随后执行的管理员重置仍会删除该 session 和通行密钥。事务成功后设置账号 session cookie；失败 best-effort 审计 `loginFailed`（metadata `method:'passkey'`、reason，不扩大用户枚举面）。**OAuth 收尾（P8）**：通行密钥 verify 始终是 fetch/JSON 请求；客户端账号流程以 `oauth-authorize` 为认证用途，成功后关闭账号弹窗并刷新当前 `/oauth/authorize` 页面。**响应须与口令登录一致地携带 `password_must_change`**：通行密钥登录**不**因强制改密被拒（登录本身放行），而是返回 `password_must_change: true` 由客户端弹出强制改密弹窗。共享收尾函数统一产出 `IAuthLoginSuccessResponse`（含 `csrf_token`、`password_must_change`、`user`）。
 
 ### 阶段 F：账号生命周期联动
 
@@ -184,10 +184,10 @@ isProject: false
 17. 历史 `app/lib/account/client/api.ts` 新增：
     - `startWebAuthnRegistration(csrfToken)`：POST options → `@simplewebauthn/browser` `startRegistration` → POST verify。
     - `listWebAuthnCredentials()`、`deleteWebAuthnCredential(id, csrfToken)`、（可选 `renameWebAuthnCredential`）。
-    - `startWebAuthnLogin()`：POST authentication/options → `startAuthentication` → POST verify，返回与口令登录一致的成功数据（含 `redirect_to`）。
+    - `startWebAuthnLogin()`：POST authentication/options → `startAuthentication` → POST verify，返回与口令登录一致的成功数据。
 18. 历史 `app/lib/account/client/components/accountManager.tsx`：
     - 账号资料区新增“通行密钥”区块：列表（名称/添加时间/最近使用/设备类型）、添加按钮、删除确认、空态/加载/错误态；列表刷新跟随窗口打开与增删事件，不轮询。
-    - 登录区新增“使用通行密钥登录”按钮；成功后与口令登录同路径更新历史 `app/stores/account.ts` 并 `postAccountSyncBroadcastMessage` 通知多标签页；**响应含 `redirect_to` 时导航到 SSO 授权页**，与口令登录的 `redirect_to` 处理完全一致。该登录界面同时用于普通登录与 SSO 登录（无独立 SSO 登录页），故通行密钥按钮在 SSO 引导登录时自动出现（P8）。
+    - 登录区新增“使用通行密钥登录”按钮；成功后与口令登录同路径更新账号 store 并通知多标签页。在 `oauth-authorize` 用途下关闭账号弹窗并刷新 `/oauth/authorize`；普通登录和外部应用授权继续复用同一登录界面。
     - 能力探测：`browserSupportsWebAuthn()` 为假或账号 feature 未启用或非安全上下文时，隐藏通行密钥入口；可选用 `browserSupportsWebAuthnAutofill()` 做条件式自动填充。条件式自动填充属于被动能力，不设置 `isAuthRequestPending`，不得锁住账号 Modal；关闭或返回宿主时取消 ceremony。只有用户显式提交密码、通行密钥登录或通行密钥注册时才进入不可关闭的认证请求态。
     - 强制改密态：`accountStore.shared.passwordMustChange` 为真（如管理员刚重置密码）时，强制改密弹窗优先，隐藏/禁用通行密钥管理区块，避免用户点击后撞 `403 password-must-change`；服务端已强制拦截，此处仅为体验一致。
 
@@ -209,7 +209,7 @@ isProject: false
 
 - 已登录用户可添加通行密钥，列表出现新项；超过单用户上限被拒。
 - 退出后用“使用通行密钥登录”免输用户名登录成功，得到与口令登录一致的会话/CSRF。
-- **SSO 登录（P8）**：外部客户端引导到主站登录时，登录界面出现通行密钥按钮；用通行密钥登录成功后，verify 响应含 `redirect_to`，客户端导航到 SSO 授权页，授权后正常回调外部客户端；ceremony 期间 `mystia-sso-context` cookie 未丢失。
+- **OAuth 登录（P8）**：外部客户端引导到 `/oauth/authorize` 时，登录界面出现通行密钥按钮；用通行密钥登录成功后关闭账号弹窗并刷新当前授权页，确认后正常回调外部客户端。
 - 删除某通行密钥后，该凭证无法再登录；不能删除他人凭证。
 - 同一账号口令登录仍正常；改用户名/昵称后原通行密钥仍可登录（handle 稳定）。
 - **双子域反代同一实例**：前端 `izakaya.cc` 经 `assistant-bff.izakaya.cc` 调 API，注册/登录全程通；`expectedOrigin` 取 `https://izakaya.cc` 而非 API 子域，verify 不因 API 子域不匹配而失败。
@@ -237,7 +237,7 @@ isProject: false
 | 完成   | D2   | 列表/删除 API              | 仅返回安全摘要；按双条件删除，防越权                                                                       |
 | 完成   | E1   | 共享登录收尾抽取           | 口令登录改用共享收尾，行为不变                                                                             |
 | 完成   | E2   | 免用户名认证 API           | discoverable 登录成功，状态拦截与限流生效，SSO 收尾正确                                                    |
-| 完成   | E3   | SSO 通行密钥登录           | SSO 引导登录界面含通行密钥按钮；verify 返回 `redirect_to`，授权页正常回调；sso-context cookie 不丢失       |
+| 完成   | E3   | OAuth 通行密钥登录         | OAuth 引导登录界面含通行密钥按钮；成功后刷新授权页并正常回调                                               |
 | 完成   | F1   | 删除账号联动               | status→deleted 事务内清除通行密钥                                                                          |
 | 完成   | F2   | 管理员重置密码联动         | 事务内吊销通行密钥，`adminResetPassword` metadata 记 `revoked_passkeys`                                    |
 | 完成   | F2a  | 强制改密期拦截通行密钥管理 | 注册/删除经默认守卫，强制改密期返回 `403 password-must-change`；登录响应携带 `password_must_change` 弹窗   |
@@ -297,7 +297,7 @@ isProject: false
 | R4   | 通行密钥注册自动分配用户名 | 核心 | 用户确认创建新账号后，服务端自动生成唯一用户名，`nickname` 存 `null`；注册表单无需用户输入用户名、昵称或密码。                   |
 | R5   | 注册后复用账号详情设置     | 核心 | 注册成功后直接进入已登录账号详情；不额外弹引导。用户可在账号详情内按既有能力修改用户名、设置/修改密码、管理通行密钥。            |
 | R6   | 不支持通行密钥设备仍可登录 | 核心 | 通行密钥注册创建的账号必须可通过后续设置的用户名密码在不支持 WebAuthn 的设备上登录；不做永久 passkey-only 账号。                 |
-| R7   | SSO 场景保持一致           | 核心 | SSO 引导登录时同样展示通行密钥优先入口；通行密钥登录或注册成功后仍按既有 `redirect_to` 流程进入授权页。                          |
+| R7   | OAuth 场景保持一致         | 核心 | OAuth 引导登录时同样展示通行密钥优先入口；登录或注册成功后刷新 `/oauth/authorize`，继续授权流程。                                |
 
 ### 15.2 交互方案
 
@@ -308,7 +308,7 @@ isProject: false
 
 通行密钥优先模式的失败/取消处理：
 
-- 登录成功：沿用现有登录成功处理，更新账号状态，响应含 `redirect_to` 时跳转。
+- 登录成功：沿用现有登录成功处理并更新账号状态。
 - 用户取消、无可用凭证、认证器不可用、验证失败：不自动注册，不展示用户名/密码错误；在主按钮下方显示注册确认区。
 - 注册确认区包含按钮“创建新账号并添加通行密钥”，并显示提示：“如果您已有账号，请使用用户名密码登录后再绑定通行密钥。”
 - 用户点击注册确认按钮后才发起新账号通行密钥注册 ceremony。
@@ -337,12 +337,12 @@ isProject: false
 3. **新注册挑战用途**：扩展 `webauthn_challenges.purpose` 或新增用途常量 `account_registration`，用于区分“已登录用户添加通行密钥”和“匿名用户创建账号并注册通行密钥”。现表为 text 字段，不需要迁移结构。
 4. **注册 options 路由**：新增匿名端点 `POST /api/v1/auth/webauthn/registration/options`。该端点只生成新账号注册 options 与挑战，不创建用户；challenge 行记录用途为 `account_registration`，`user_id=null`，并通过 challenge cookie 绑定 verify。
 5. **注册 verify 路由**：新增 `POST /api/v1/auth/webauthn/registration/verify`。一次性消费 `account_registration` challenge；生成 `userId`、自动用户名和临时高熵口令哈希；在同一事务中创建 `users`、`user_credentials(password_set=0,password_must_change=0)`、`user_webauthn_credentials`、会话与审计。
-6. **共享登录收尾复用**：注册 verify 成功后复用现有登录收尾函数，返回与口令/通行密钥登录一致的 `csrf_token`、`password_must_change:false`、`has_password:false`、`user` 和可选 `redirect_to`。
+6. **共享登录收尾复用**：注册 verify 成功后复用现有登录收尾函数，返回与口令/通行密钥登录一致的 `csrf_token`、`password_must_change:false`、`has_password:false` 和 `user`。
 7. **设置初始密码 API**：新增专用端点（如 `POST /api/v1/auth/set-password` 或 `POST /api/v1/account/password/initial`）。该端点要求已登录、CSRF、新密码符合规则，且 `password_set=0`；不要求 `current_password`。成功后写入新哈希、`password_set=1`、清失败计数并保留当前会话。
 8. **既有改密 API 保持严格**：`change-password` 继续要求 `current_password`，只处理 `password_set=1` 的账号或管理员强制改密场景；避免把“免旧密码设置初始密码”的权限扩散到普通改密。
 9. **用户名/资料修改**：当前修改用户名需要 `current_password`。未设置密码账号若需要立即改用户名，应二选一：先设置密码后改用户名，或新增“无密码账号修改用户名无需当前密码/需通行密钥重新验证”的独立规则。为保持实现简单，建议 UI 引导先设置登录密码再修改用户名。
 10. **审计**：新增或复用审计动作。建议新增 `passkeyAccountRegistered: 'user-register-account-with-passkey'` 和 `passwordInitialized: 'user-set-initial-password'`，metadata 标注 `method:'passkey'`、`auto_username:true`、`credential_name`、`device_type`、`backed_up`，不记录公钥、credentialId 原文或临时口令信息。
-11. **限流与安全**：匿名 registration options/verify、设置初始密码接口接入请求维度限流；verify 失败同样消费 challenge 并清 cookie；不得清除 `mystia-sso-context` cookie。
+11. **限流与安全**：匿名 registration options/verify、设置初始密码接口接入请求维度限流；verify 失败同样消费 challenge 并清 cookie。
 12. **错误语义**：将“无可用通行密钥/用户取消/认证失败”与“可以注册新账号”在客户端区分，服务端保持不泄露账号存在性。
 
 ### 15.5 客户端改造步骤
@@ -350,7 +350,7 @@ isProject: false
 1. **API 封装**：在 `client/api.ts` 增加 `startWebAuthnAccountRegistration()`，流程为匿名 registration options → `startRegistration` →匿名 registration verify，返回统一登录成功响应。
 2. **认证模式状态**：在 `accountManager.tsx` 匿名态新增 UI 状态，例如 `authEntryMode: 'passkey' | 'password'` 与 `isPasskeyRegistrationPromptVisible`。WebAuthn 支持时默认 `passkey`，否则默认 `password`。
 3. **主按钮行为**：通行密钥优先模式下，主按钮“使用通行密钥登录/注册”调用现有 `startWebAuthnLogin()`。成功即登录；取消/无凭证/失败时显示注册确认区，不自动注册。
-4. **注册确认行为**：注册确认按钮“创建新账号并添加通行密钥”调用 `startWebAuthnAccountRegistration()`；成功后复用 `applyAccountAuthSuccessResponse`、`refreshAccountState`、`redirect_to` 处理。
+4. **注册确认行为**：注册确认按钮“创建新账号并添加通行密钥”调用 `startWebAuthnAccountRegistration()`；成功后复用账号认证成功处理并在 OAuth 场景刷新授权页。
 5. **传统表单入口**：保留“使用用户名密码登录或注册”切换按钮；切换后展示现有登录/注册分段控件和表单。传统表单内现有通行密钥登录按钮可隐藏或改为回到通行密钥优先模式，避免重复入口。
 6. **提示文案**：注册确认区显示“如果您已有账号，请使用用户名密码登录后再绑定通行密钥。”该提示只在用户准备创建新账号时出现，降低已有账号误注册风险。
 7. **初始密码设置 UI**：当响应或账号状态显示 `has_password=false` 时，账号详情的密码区显示“设置登录密码”，仅展示新密码输入框与确认按钮，不展示“当前密码”。设置成功后切回现有“修改密码”表单。
@@ -360,7 +360,7 @@ isProject: false
 ### 15.6 验证清单
 
 - 支持 WebAuthn 的匿名设备默认看到“使用通行密钥登录/注册”，仍能切换到用户名密码表单。
-- 已有通行密钥账号点击主按钮可直接登录；SSO 场景登录后按 `redirect_to` 进入授权页。
+- 已有通行密钥账号点击主按钮可直接登录；OAuth 场景登录后刷新授权页。
 - 无可用通行密钥或用户取消时不创建账号，只显示注册确认区。
 - 点击“创建新账号并添加通行密钥”后创建账号、保存通行密钥、创建会话；用户名由系统分配，昵称为空。
 - 新账号进入账号详情后可看到自动用户名和“设置登录密码”入口；设置初始密码不要求当前密码。
@@ -368,7 +368,7 @@ isProject: false
 - 未设置正式密码前，不触发 `password_must_change` 强制改密弹窗；账号详情、同步和 SSO 授权保持连贯。
 - 未设置正式密码前，若用户名修改仍需要当前密码，UI 应要求先设置登录密码；设置密码后可正常修改用户名。
 - 已有口令账号用户不会因主按钮登录失败而被自动注册新账号。
-- 匿名通行密钥注册 options/verify 不清除 SSO context cookie；注册成功响应含 `redirect_to` 时客户端正常跳转。
+- 匿名通行密钥注册 options/verify 不清除账号会话 cookie；OAuth 场景注册成功后客户端刷新授权页。
 - 审计中可区分“添加通行密钥”和“使用通行密钥注册账号”。
 - `tsc --noEmit` 与 `pnpm lint` 通过；本地虚拟认证器手测覆盖登录、取消、注册、SSO、设置密码回归。
 
@@ -377,7 +377,7 @@ isProject: false
 | 状态   | 编号 | 任务                         | 验收标准                                                                                  |
 | ------ | ---- | ---------------------------- | ----------------------------------------------------------------------------------------- |
 | 完成   | R-A1 | 自动用户名 helper            | 生成值满足用户名规则；归一化唯一；冲突重试有上限                                          |
-| 完成   | R-B1 | 匿名通行密钥注册 options API | 生成 `account_registration` challenge；不创建用户；不清除 SSO context                     |
+| 完成   | R-B1 | 匿名通行密钥注册 options API | 生成 `account_registration` challenge；不创建用户；不覆盖账号会话                         |
 | 完成   | R-A2 | 密码设置状态迁移             | `user_credentials.password_set` 默认 1；共享响应暴露 `has_password`；既有账号行为不变     |
 | 完成   | R-B2 | 匿名通行密钥注册 verify API  | 同事务创建用户、`password_set=0` 临时口令凭据、通行密钥、会话和审计；返回统一登录成功响应 |
 | 完成   | R-B3 | 设置初始密码 API             | `password_set=0` 时可用；只要求登录态、CSRF 和新密码；成功后 `password_set=1`             |

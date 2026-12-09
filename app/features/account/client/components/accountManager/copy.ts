@@ -15,6 +15,9 @@ export const ACCOUNT_MANAGER_MESSAGE_KEYS = {
 	cloudDataClearFailed: 'account.manager.cloudDataClearFailed',
 	loginSuccess: 'account.manager.loginSuccess',
 	logoutSyncFailed: 'account.manager.logoutSyncFailed',
+	oauthGrantRefreshFailed: 'account.manager.oauthGrantRefreshFailed',
+	oauthGrantRevoked: 'account.manager.oauthGrantRevoked',
+	oauthGrantRevokeFailed: 'account.manager.oauthGrantRevokeFailed',
 	passkeyAdded: 'account.manager.passkeyAdded',
 	passkeyAddFailed: 'account.manager.passkeyAddFailed',
 	passkeyDeleted: 'account.manager.passkeyDeleted',
@@ -31,9 +34,6 @@ export const ACCOUNT_MANAGER_MESSAGE_KEYS = {
 	sessionRefreshFailed: 'account.manager.sessionRefreshFailed',
 	sessionRevoked: 'account.manager.sessionRevoked',
 	sessionRevokeFailed: 'account.manager.sessionRevokeFailed',
-	ssoGrantRefreshFailed: 'account.manager.ssoGrantRefreshFailed',
-	ssoGrantRevoked: 'account.manager.ssoGrantRevoked',
-	ssoGrantRevokeFailed: 'account.manager.ssoGrantRevokeFailed',
 	syncPendingBeforeLogout: 'account.manager.syncPendingBeforeLogout',
 	termsRequired: 'account.manager.termsRequired',
 } as const satisfies Record<string, TAccountMessageKey>;
@@ -49,7 +49,7 @@ export const ACCOUNT_MANAGER_SUCCESS_MESSAGE_KEY_SET = new Set<string>([
 	ACCOUNT_MANAGER_MESSAGE_KEYS.profileUpdated,
 	ACCOUNT_MANAGER_MESSAGE_KEYS.registrationSuccess,
 	ACCOUNT_MANAGER_MESSAGE_KEYS.sessionRevoked,
-	ACCOUNT_MANAGER_MESSAGE_KEYS.ssoGrantRevoked,
+	ACCOUNT_MANAGER_MESSAGE_KEYS.oauthGrantRevoked,
 ]);
 
 const ACCOUNT_LOGIN_SUPPORT_MESSAGE_PREFIX_KEY_MAP = new Map<
@@ -107,15 +107,15 @@ export const ACCOUNT_MANAGER_STATUS_LABEL_KEYS = {
 	awaitingSystemVerification:
 		'account.manager.status.awaitingSystemVerification',
 	connected: 'account.manager.status.connected',
+	noOAuthGrants: 'account.manager.status.noOAuthGrants',
 	noPasskeys: 'account.manager.status.noPasskeys',
 	noSessions: 'account.manager.status.noSessions',
-	noSsoGrants: 'account.manager.status.noSsoGrants',
 	passkeyPrompt: 'account.manager.status.passkeyPrompt',
 	passkeysUnsupported: 'account.manager.status.passkeysUnsupported',
 	paused: 'account.manager.status.paused',
+	readingOAuthGrants: 'account.manager.status.readingOAuthGrants',
 	readingPasskeys: 'account.manager.status.readingPasskeys',
 	readingSessions: 'account.manager.status.readingSessions',
-	readingSsoGrants: 'account.manager.status.readingSsoGrants',
 } as const satisfies Record<string, TAccountMessageKey>;
 
 const ACCOUNT_BOOTSTRAP_ERROR_MESSAGE_KEYS: Readonly<

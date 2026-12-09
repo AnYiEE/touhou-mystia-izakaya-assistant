@@ -4,7 +4,7 @@ import {
 } from './contracts';
 
 export type TStaticFeatureModuleLocalizationKey =
-	'accountSync' | 'mapsFull' | 'mapsPreview' | 'ssoUse';
+	'accountSync' | 'mapsFull' | 'mapsPreview' | 'oauthUse';
 
 export interface IStaticFeatureModuleRegistration<
 	TKey extends TStaticFeatureModuleKey,
@@ -32,11 +32,11 @@ export const STATIC_FEATURE_MODULE_REGISTRATION_MAP = {
 		key: 'maps.preview',
 		localizationKey: 'mapsPreview',
 	},
-	'sso.use': {
+	'oauth.use': {
 		defaultAccess: 'authenticated',
 		isAvailable: true,
-		key: 'sso.use',
-		localizationKey: 'ssoUse',
+		key: 'oauth.use',
+		localizationKey: 'oauthUse',
 	},
 } as const satisfies Record<
 	TStaticFeatureModuleKey,

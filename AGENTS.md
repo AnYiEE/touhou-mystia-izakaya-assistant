@@ -78,7 +78,7 @@ The root layout reads account state on the server and passes it through dedicate
 
 The V1 recommendation bridge under `app/features/recommendations/client/bridge/` connects an authenticated launch tab to the game Mod's local WSS server. Recommendations stay local and use the production recommendation utilities. It has no site API, visible UI, durable state, or cross-tab handoff; ordinary, static-export, and offline tabs do not connect.
 
-`instrumentation-client.ts` synchronously imports `launchDescriptor.ts` so its endpoint and pairing secret are captured and removed before URL canonicalization, hydration, analytics, and account initialization. Keep the descriptor out of durable/shared storage and logs. Same-origin full-page account transitions use the existing continuation helper; third-party SSO redirects do not carry it.
+`instrumentation-client.ts` synchronously imports `launchDescriptor.ts` so its endpoint and pairing secret are captured and removed before URL canonicalization, hydration, analytics, and account initialization. Keep the descriptor out of durable/shared storage and logs. Same-origin full-page account transitions use the existing continuation helper; third-party OAuth redirects do not carry it.
 
 `app/providers.tsx` starts the account and recommendation clients as separate global lifecycles and passes the read-only account gate into `startRecommendationClient()`. The recommendation client owns the bridge connection generation, scheduling, cancellation and reconnects; the account client owns account state and only exposes the gate contract. The offline recommendation client discards the descriptor without starting the bridge.
 

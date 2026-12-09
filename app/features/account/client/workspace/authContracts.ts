@@ -1,10 +1,10 @@
 import type { TAccountMeResponse } from '@/features/account/contracts';
 
 export type TAccountAuthPurpose =
-	'default' | 'required-account' | 'sso-authorize';
+	'default' | 'required-account' | 'oauth-authorize';
 
 export function checkAccountAuthCanRegister(authPurpose: TAccountAuthPurpose) {
-	return authPurpose === 'default' || authPurpose === 'sso-authorize';
+	return authPurpose === 'default' || authPurpose === 'oauth-authorize';
 }
 
 export type TAccountWorkspaceAuthOutcome =

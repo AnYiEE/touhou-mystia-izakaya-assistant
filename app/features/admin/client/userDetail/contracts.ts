@@ -6,6 +6,6 @@ export type TAdminUserDetailConfirmAction =
 	| 'email-verification-revoke'
 	| 'email-verification-revoke-bypass'
 	| 'email-verification-validate'
-	| 'revoke-all-sso'
-	| `revoke-sso:${string}`
+	| 'revoke-all-oauth'
+	| `revoke-oauth:${string}`
 	| null;

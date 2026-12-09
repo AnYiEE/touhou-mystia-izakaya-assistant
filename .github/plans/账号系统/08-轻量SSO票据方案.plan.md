@@ -6,6 +6,9 @@ isProject: false
 
 # 轻量 SSO 票据方案
 
+> 状态：历史方案。现行 OIDC 授权、refresh token 和 Back-Channel Logout
+> 方案见 [25-OIDC标准授权与Back-Channel-Logout.plan.md](25-OIDC标准授权与Back-Channel-Logout.plan.md)。
+>
 > 日期：2026-06-09
 > 基准方案：[账号系统方案与接入报告.plan.md](账号系统方案与接入报告.plan.md)
 > 范围：面向外部游戏联机客户端、皮肤网站等服务提供小助手账号统一身份入口。外部服务具备自己的后端和数据库，负责业务账号、权限、封禁、皮肤和联机凭证管理。

@@ -17,7 +17,7 @@ const ABOUT_MESSAGES_ZH_CN = {
 	'about.introduction.p3':
 		'{shortName}还提供账号系统。注册并登录后，可云备份和跨设备同步与账号关联的偏好设置、营业预设、顾客套餐等数据。账号支持使用用户名和密码、邮箱地址和密码（需先完成邮箱验证），或通行密钥登录。账号系统还提供会话管理、密码修改和账号注销等功能。',
 	'about.introduction.p4':
-		'此外，{shortName}支持单点登录（SSO）。经您授权后，外部应用或服务可获取您的用户标识和账号状态信息。您可以在授权页面自行决定是否授权，也可以在账号设置中随时撤销授权。',
+		'此外，{shortName}支持统一身份登录。经您授权后，外部应用或服务可获取您的用户标识和账号状态信息。您可以在授权页面自行决定是否授权，也可以在账号设置中随时撤销授权。',
 	'about.introduction.p5':
 		'{shortName}中的数据直接提取自游戏《东方夜雀食堂》，因此在大多数情况下信息是准确的。但受游戏版本更新和维护进度等因素影响，部分内容可能与游戏内实际情况存在差异。如遇差异，请以游戏内信息为准。',
 	'about.introduction.p6.prefix':
@@ -26,7 +26,7 @@ const ABOUT_MESSAGES_ZH_CN = {
 		'以支持{shortName}的开发和维护。请注意，捐赠完全出于您的自愿，并非面向公众的募捐，仅构成平等主体之间的民事赠与，不附带任何物质或其他回报。',
 	'about.introduction.title': '项目介绍',
 	'about.legal.account.cookie.p1':
-		'{shortName}使用必要的Cookie维持登录状态、保护账号操作并支持SSO授权流程。登录状态可能在关闭浏览器后继续有效，因此在共用设备上请主动退出登录。绑定、更换或移除邮箱时，系统可能使用短期Cookie确认操作由当前账号发起。SSO授权使用的临时Cookie会在流程结束后清除。',
+		'{shortName}使用必要的Cookie维持登录状态、保护账号操作并支持账号授权流程。登录状态可能在关闭浏览器后继续有效，因此在共用设备上请主动退出登录。绑定、更换或移除邮箱时，系统可能使用短期Cookie确认操作由当前账号发起。',
 	'about.legal.account.cookie.title': 'Cookie与会话',
 	'about.legal.account.deletion.p1':
 		'您可以在登录后随时选择注销账号。注销后，您的账号资料、已绑定的邮箱、登录凭证、登录状态以及其他直接关联您个人身份的数据将被删除或不可逆地去标识化处理。您通过账号功能产生的套餐搭配数据等用户生成内容，如不涉及第三方权益或法定义务保留，也将在注销时一并清除。',
@@ -34,21 +34,21 @@ const ABOUT_MESSAGES_ZH_CN = {
 		'为履行网络安全法规定的日志留存义务以及防范安全事件的合理需要，部分服务器日志、邮件发送记录和其他必要的安全记录可能会在法定期限内继续保留。',
 	'about.legal.account.deletion.title': '账号注销与数据留存',
 	'about.legal.account.minor.p1':
-		'{shortName}未对访问者年龄进行主动验证，亦不面向未成年人提供差异化服务。如您为未成年人，请在监护人知情并同意的前提下注册账号和使用本网站的各项功能（包括SSO授权和捐赠行为）。监护人应就未成年人使用本网站的行为承担指导和监督责任。',
+		'{shortName}未对访问者年龄进行主动验证，亦不面向未成年人提供差异化服务。如您为未成年人，请在监护人知情并同意的前提下注册账号和使用本网站的各项功能（包括账号授权和捐赠行为）。监护人应就未成年人使用本网站的行为承担指导和监督责任。',
 	'about.legal.account.minor.title': '未成年人保护',
+	'about.legal.account.oauth.p1':
+		'{shortName}支持使用小助手账号授权外部应用或服务。授权后，外部应用会获得您的用户标识和账号状态信息，并可能据此提供个性化服务。{shortName}仅作为身份提供方，不对这些外部应用如何使用这些信息承担责任。请自行评估外部应用的可信度后再决定是否授权。账号状态发生变化（如被停用或注销）时，如果外部应用支持注销通知，{shortName}会通知其授权已失效。您可以在账号设置中查看并撤销授权。撤销后，外部应用将无法继续查询账号状态。注销账号也会解除全部已授予的授权。',
+	'about.legal.account.oauth.title': '外部应用授权与数据共享',
 	'about.legal.account.register.p1':
 		'注册{shortName}账号时，您需要设置用户名和密码，并可选择填写昵称。若站点启用邮箱验证，或您主动绑定邮箱，还需提供能够正常接收邮件的邮箱地址。用户名和昵称将对外显示，邮箱地址不会公开显示，密码不会以明文保存。系统还会记录账号创建时间、最近登录时间、登录失败次数和账号状态等提供账号服务所必需的信息。上述信息用于身份验证、邮箱验证、找回密码、维持登录状态、安全防护和防止服务滥用。上述账号信息基于您注册账号并同意本声明进行处理。您提交邮箱用于邮箱验证或找回密码时，该邮箱信息也仅用于上述目的。',
 	'about.legal.account.register.p2':
-		'为向您发送邮箱验证或找回密码邮件，我会委托邮件服务提供方处理必要的邮箱地址和邮件内容。服务方可能依据其服务条款记录邮件投递状态或链接访问情况。邮箱不会公开显示，也不会通过SSO提供给外部应用，或用于广告和营销。',
+		'为向您发送邮箱验证或找回密码邮件，我会委托邮件服务提供方处理必要的邮箱地址和邮件内容。服务方可能依据其服务条款记录邮件投递状态或链接访问情况。邮箱不会公开显示，也不会提供给外部应用，或用于广告和营销。',
 	'about.legal.account.register.title': '账号注册与个人信息收集',
 	'about.legal.account.security.p1.prefix':
 		'您应妥善保管用户名和密码，并对通过您账号进行的活动负责。如发现账号存在未经授权的使用或安全漏洞，请及时通过',
 	'about.legal.account.security.p1.suffix':
 		'反馈。作为开发者，我会采取合理的技术和管理措施保护账号信息，包括以哈希形式存储密码、限制登录频率、防止跨站请求伪造（CSRF）攻击以及管理会话安全，但无法保证绝对安全。',
 	'about.legal.account.security.title': '账号安全与用户义务',
-	'about.legal.account.sso.p1':
-		'{shortName}支持通过单点登录（SSO）将账号身份授权给外部应用或服务。授权后，外部应用会获得您的用户标识和账号状态信息，并可能据此提供个性化服务。{shortName}仅作为身份提供方，不对这些外部应用如何使用这些信息承担责任。请自行评估外部应用的可信度后再决定是否授权。账号状态发生变化（如被停用或注销）时，{shortName}会通知已获授权的外部应用。您可以在账号设置中查看并撤销授权。撤销后，外部应用将无法继续查询账号状态。注销账号也会解除全部已授予的授权。',
-	'about.legal.account.sso.title': 'SSO授权与外部应用数据共享',
 	'about.legal.account.title': '账号相关',
 	'about.legal.general.p1':
 		'以下法律声明适用于中华人民共和国境内（不含香港特别行政区、澳门特别行政区、台湾地区）以及{shortName}服务器实际所在地的相关法律、法规、政府规章和其他强制规定。本声明约束所有访问、使用{shortName}服务和内容的用户。如本声明与中华人民共和国以外司法管辖区的强制性规则冲突，以该司法管辖区的强制性规则为准；本网站仍保留依据适用法律限制或中止服务的权利。',
@@ -109,7 +109,7 @@ export const aboutMessages = {
 		'about.introduction.p3':
 			'{shortName} also provides an account system. After registering and signing in, you can back up and sync account-linked data such as preferences, business plans, and guest meals across devices. You can sign in with a username and password, an email address and password after verifying the email address, or a passkey. The account system also provides session management, password changes, and account deletion.',
 		'about.introduction.p4':
-			'In addition, {shortName} supports single sign-on (SSO). After you grant authorization, external applications or services can obtain your user identifier and account status information. You can decide whether to authorize on the consent page and revoke authorization at any time in your account settings.',
+			'In addition, {shortName} supports unified identity sign-in. After you grant authorization, external applications or services can obtain your user identifier and account status information. You can decide whether to authorize on the consent page and revoke authorization at any time in your account settings.',
 		'about.introduction.p5':
 			'The data in {shortName} is taken directly from Touhou Mystia’s Izakaya and is accurate in most cases. However, because of game updates and the pace of data maintenance, some information may differ from the current game. If you find a discrepancy, please rely on the in-game information.',
 		'about.introduction.p6.prefix':
@@ -118,7 +118,7 @@ export const aboutMessages = {
 			' to support the development and maintenance of {shortName}. Please note that this donation is a voluntary personal act, not a public fundraising campaign; it only constitutes a civil gift between equal parties and carries no material or other return.',
 		'about.introduction.title': 'About the project',
 		'about.legal.account.cookie.p1':
-			'{shortName} uses necessary cookies to keep you signed in, secure account-related actions, and support the SSO authorization flow. Your signed-in state may remain after you close the browser, so sign out explicitly on shared devices. When you add, change, or remove an email address, the system may use a short-lived cookie to confirm that the action was initiated by the current account. Temporary cookies used for SSO authorization are cleared after the flow ends.',
+			'{shortName} uses necessary cookies to keep you signed in, secure account-related actions, and support account authorization flows. Your signed-in state may remain after you close the browser, so sign out explicitly on shared devices. When you add, change, or remove an email address, the system may use a short-lived cookie to confirm that the action was initiated by the current account.',
 		'about.legal.account.cookie.title': 'Cookies and sessions',
 		'about.legal.account.deletion.p1':
 			'You may delete your account at any time after signing in. After deletion, your account details, the email address linked to your account, your sign-in credentials, your signed-in state, and other data directly linked to your personal identity will be deleted or irreversibly de-identified. User-generated content produced through account features, such as meal pairing data, will also be cleared upon deletion unless it involves third-party rights or a legal retention obligation.',
@@ -127,12 +127,16 @@ export const aboutMessages = {
 		'about.legal.account.deletion.title':
 			'Account deletion and data retention',
 		'about.legal.account.minor.p1':
-			'{shortName} does not actively verify visitors’ age and does not provide differentiated services for minors. If you are a minor, please register an account and use the features of this website (including SSO authorization and donations) only with the knowledge and consent of your guardian. Guardians should provide guidance and supervision for minors’ use of this website.',
+			'{shortName} does not actively verify visitors’ age and does not provide differentiated services for minors. If you are a minor, please register an account and use the features of this website (including account authorization and donations) only with the knowledge and consent of your guardian. Guardians should provide guidance and supervision for minors’ use of this website.',
 		'about.legal.account.minor.title': 'Protection of minors',
+		'about.legal.account.oauth.p1':
+			'{shortName} allows you to authorize external applications or services with your Assistant account. After authorization, the external application receives your user identifier and account status information and may use it to provide personalized services. {shortName} acts only as an identity provider and is not responsible for how external applications use the information obtained. You should evaluate the trustworthiness of external applications before deciding whether to authorize. If your account status changes (such as being disabled or deleted), {shortName} will invalidate the authorization and, when the external application supports logout notifications, notify it. You can view and revoke granted authorizations in your account settings; after revocation, external applications can no longer query your account status. Deleting your account will also automatically terminate all granted authorizations.',
+		'about.legal.account.oauth.title':
+			'External application authorization and data sharing',
 		'about.legal.account.register.p1':
 			'When you register a {shortName} account, you need to choose a username and set a password, and you may optionally set a nickname. When email verification is enabled on the site or you choose to bind an email address, you will also need to provide an email address that can receive messages. Your username and nickname will be publicly displayed; your email address will not be publicly displayed; and your password will not be stored in plain text. The system also records necessary information for providing account services, such as the account creation time, last sign-in time, failed sign-in count, and account status. This information is used for authentication, email verification, password recovery, maintaining your signed-in state, security protection, and preventing abuse of the service. I process the account information described above when you register an account and agree to this statement. If you submit an email address for verification or password recovery, I process that email address for the purposes described above.',
 		'about.legal.account.register.p2':
-			'To send email verification or password reset messages, I entrust an email delivery provider with processing the necessary email address and email content. The provider may record message delivery or link access information in accordance with its service terms. Your email address will not be publicly displayed, provided to external applications through SSO, or used for advertising or marketing.',
+			'To send email verification or password reset messages, I entrust an email delivery provider with processing the necessary email address and email content. The provider may record message delivery or link access information in accordance with its service terms. Your email address will not be publicly displayed, provided to external applications, or used for advertising or marketing.',
 		'about.legal.account.register.title':
 			'Account registration and personal information collection',
 		'about.legal.account.security.p1.prefix':
@@ -141,10 +145,6 @@ export const aboutMessages = {
 			'. As the developer, I will take reasonable technical and administrative measures to protect your account information, including password hash storage, sign-in rate limiting, protection against cross-site request forgery (CSRF), and session security management, but I cannot guarantee absolute security.',
 		'about.legal.account.security.title':
 			'Account security and user obligations',
-		'about.legal.account.sso.p1':
-			'{shortName} supports single sign-on (SSO), allowing you to authorize external applications or services to receive your user identifier and account status information. When you consent, the external application may provide personalized services based on that information. {shortName} acts only as an identity provider and is not responsible for how external applications use the information obtained. You should evaluate the trustworthiness of external applications before deciding whether to authorize. Once authorization is established, if your account status changes (such as being disabled or deleted), {shortName} will proactively notify the relevant external applications that have received your authorization. You can view and revoke granted authorizations in your account settings; after revocation, external applications can no longer query your account status. Deleting your account will also automatically terminate all granted authorizations.',
-		'about.legal.account.sso.title':
-			'SSO authorization and data sharing with external applications',
 		'about.legal.account.title': 'Accounts',
 		'about.legal.general.p1':
 			'The following legal statement applies to the laws, regulations, government rules, and other mandatory provisions of the People’s Republic of China (excluding the Hong Kong SAR, the Macao SAR, and the Taiwan region) as well as the jurisdiction where the {shortName} server is actually located. This statement binds all users who access or use {shortName} services and content. If this statement conflicts with mandatory rules of a jurisdiction outside the People’s Republic of China, the mandatory rules of that jurisdiction prevail, but this website still reserves the right to restrict or suspend services in accordance with applicable law.',
@@ -202,7 +202,7 @@ export const aboutMessages = {
 		'about.introduction.p3':
 			'{shortName}はアカウントシステムも提供します。登録してログインすると、環境設定、営業プリセット、セットメニューなど、アカウントに紐づくデータをクラウドにバックアップし、複数端末間で同期できます。ユーザー名とパスワード、メールアドレスとパスワード（事前にメールアドレス認証が必要）、またはパスキーでログインできます。アカウントシステムでは、セッション管理、パスワード変更、アカウント削除なども行えます。',
 		'about.introduction.p4':
-			'また、{shortName}はシングルサインオン（SSO）に対応しています。認可すると、外部アプリやサービスはユーザー識別子とアカウント状態情報を取得できます。認可ページで承認するかどうかを選べ、認可後はアカウント設定でいつでも解除できます。',
+			'また、{shortName}は統合IDログインに対応しています。認可すると、外部アプリやサービスはユーザー識別子とアカウント状態情報を取得できます。認可ページで承認するかどうかを選べ、認可後はアカウント設定でいつでも解除できます。',
 		'about.introduction.p5':
 			'{shortName}のデータはゲーム『東方夜雀食堂』から直接抽出しているため、ほとんどの場合、本サイトの情報は正確です。ただし、ゲームのバージョン更新や開発・保守の頻度と即時性などの影響により、本サイトの情報がゲーム内の実際の内容と異なる場合があります。あらかじめご了承のうえ、ゲーム内の情報を優先してください。',
 		'about.introduction.p6.prefix':
@@ -211,7 +211,7 @@ export const aboutMessages = {
 			'ことで{shortName}の開発と保守を支援できます。ただし、この寄付はあなた個人の自発的な行為であり、公募ではなく、対等な当事者間の民事贈与にすぎず、いかなる物資やその他の見返りも伴いません。',
 		'about.introduction.title': 'プロジェクト紹介',
 		'about.legal.account.cookie.p1':
-			'{shortName}は、ログイン状態の維持、アカウント操作の安全性確保、SSO認可フローの支援のために必要なCookieを使用します。ログイン状態はブラウザを閉じた後も続く場合があります。共用端末では、ブラウザを閉じるだけに頼らず、使用後に必ずログアウトしてください。メールアドレスを登録、変更または削除する際には、現在ログインしているアカウントによる操作であることを確認するため、短期間のみ有効なCookieを使用する場合があります。SSO認可に使用する一時Cookieは、フロー終了後に削除されます。',
+			'{shortName}は、ログイン状態の維持、アカウント操作の安全性確保、アカウント認可フローの支援のために必要なCookieを使用します。ログイン状態はブラウザを閉じた後も続く場合があります。共用端末では、ブラウザを閉じるだけに頼らず、使用後に必ずログアウトしてください。メールアドレスを登録、変更または削除する際には、現在ログインしているアカウントによる操作であることを確認するため、短期間のみ有効なCookieを使用する場合があります。',
 		'about.legal.account.cookie.title': 'Cookieとセッション',
 		'about.legal.account.deletion.p1':
 			'ログイン後はいつでもアカウントを削除できます。削除後、アカウント情報、登録済みのメールアドレス、ログイン情報、ログイン状態、その他あなたの個人情報に直接関連するデータは削除または不可逆的に匿名化されます。アカウント機能を通じて生成されたセットメニュー構成データなどのユーザー生成コンテンツも、第三者の権益や法的な保存義務に関係しない限り、削除時にあわせて消去されます。',
@@ -219,12 +219,15 @@ export const aboutMessages = {
 			'サイバーセキュリティ法に定められたログ保存義務の履行およびセキュリティインシデント防止の合理的な必要のため、一部のサーバーログ、メール送信記録その他の必要なセキュリティ記録は、法定期間内保持される場合があります。',
 		'about.legal.account.deletion.title': 'アカウント削除とデータ保持',
 		'about.legal.account.minor.p1':
-			'{shortName}は訪問者の年齢を能動的に検証しておらず、未成年者向けの差別化サービスも提供していません。未成年の方は、保護者の知情と同意のもとでアカウントを登録し、本サイトの各機能（SSO認可や寄付を含む）をご利用ください。保護者は未成年者の本サイト利用について指導と監督の責任を負います。',
+			'{shortName}は訪問者の年齢を能動的に検証しておらず、未成年者向けの差別化サービスも提供していません。未成年の方は、保護者が理解し同意したうえでアカウントを登録し、本サイトの各機能（アカウント認可や寄付を含む）をご利用ください。保護者は未成年者の本サイト利用について指導と監督の責任を負います。',
 		'about.legal.account.minor.title': '未成年者の保護',
+		'about.legal.account.oauth.p1':
+			'{shortName}では、小助手アカウントを使って外部アプリやサービスへのアクセスを認可できます。認可に同意すると、外部アプリはあなたのユーザー識別子とアカウント状態情報を取得し、それに基づいて個別化サービスを提供する場合があります。{shortName}は身元プロバイダとしてのみ機能し、外部アプリが取得した情報をどのように使用するかについては責任を負いません。認可するかどうかは、外部アプリの信頼性を自ら評価したうえで判断してください。あなたのアカウント状態が変更された場合（無効化や削除など）、{shortName}は認可を無効にし、外部アプリがログアウト通知に対応していればその旨を通知します。付与した認可はアカウント設定で確認・解除でき、解除後は外部アプリがあなたのアカウント状態を照会できなくなります。アカウント削除時には、すべての認可が自動的に解除されます。',
+		'about.legal.account.oauth.title': '外部アプリへの認可とデータ共有',
 		'about.legal.account.register.p1':
 			'{shortName}のアカウントを登録する際は、ユーザー名とパスワードの提供が必要で、任意でニックネームを設定できます。サイトでメールアドレス認証が有効な場合、またはご自身でメールアドレスを登録する場合は、メールを受信できるメールアドレスの提供も必要です。ユーザー名とニックネームは公開表示され、メールアドレスは公開表示されず、パスワードは平文では保存されません。システムは、アカウント作成日時、最終ログイン日時、ログイン失敗回数、アカウント状態など、アカウントサービス提供に必要な情報も記録します。これらの情報は、認証、メールアドレス認証、パスワード再設定、ログイン状態の維持、セキュリティ保護およびサービスの不正利用防止に使用されます。当サイトは、アカウント登録および本声明への同意に基づいて上記のアカウント情報を処理し、メールアドレスを認証またはパスワード再設定のために提出する場合には、当該メールアドレスを上記の目的で処理します。',
 		'about.legal.account.register.p2':
-			'メールアドレス認証またはパスワード再設定のメールを送信するため、必要なメールアドレスとメール本文の処理をメール配信事業者に委託します。メール配信事業者は、そのサービス規約や運用方針に基づき、メールの配信状況やリンクへのアクセス状況を記録する場合があります。メールアドレスは公開表示されず、SSOを通じて外部アプリに提供されることも、広告やマーケティングに利用されることもありません。',
+			'メールアドレス認証またはパスワード再設定のメールを送信するため、必要なメールアドレスとメール本文の処理をメール配信事業者に委託します。メール配信事業者は、そのサービス規約や運用方針に基づき、メールの配信状況やリンクへのアクセス状況を記録する場合があります。メールアドレスは公開表示されず、外部アプリに提供されることも、広告やマーケティングに利用されることもありません。',
 		'about.legal.account.register.title': 'アカウント登録と個人情報の収集',
 		'about.legal.account.security.p1.prefix':
 			'あなたはアカウント資格情報（ユーザー名とパスワード）を適切に保管し、あなたのアカウントを通じて行われるすべての活動に責任を負います。不正使用やセキュリティ上の脆弱性を発見した場合は、速やかに',
@@ -232,9 +235,6 @@ export const aboutMessages = {
 			'からご連絡ください。開発者として、パスワードハッシュ保存、ログイン頻度制限、CSRF対策、セッション安全管理など、合理的な技術的・管理的措置によりアカウント情報の安全を保護しますが、絶対的な安全は保証できません。',
 		'about.legal.account.security.title':
 			'アカウントの安全とユーザーの義務',
-		'about.legal.account.sso.p1':
-			'{shortName}は、シングルサインオン（SSO）によりあなたのアカウント身分を外部アプリやサービスへ認可することをサポートします。認可に同意すると、外部アプリはあなたのユーザー識別子とアカウント状態情報を取得し、それに基づいて個別化サービスを提供する場合があります。{shortName}は身元プロバイダとしてのみ機能し、外部アプリが取得した情報をどのように使用するかについては責任を負いません。認可するかどうかは、外部アプリの信頼性を自ら評価したうえで判断してください。認可関係が成立した後、あなたのアカウント状態が変更された場合（無効化や削除など）、{shortName}は認可済みの外部アプリに主動的に通知します。付与した認可はアカウント設定で確認・解除でき、解除後は外部アプリがあなたのアカウント状態を照会できなくなります。アカウント削除時には、すべての認可が自動的に解除されます。',
-		'about.legal.account.sso.title': 'SSO認可と外部アプリへのデータ共有',
 		'about.legal.account.title': 'アカウント関連',
 		'about.legal.general.p1':
 			'以下の法的情報は、中華人民共和国域内（香港特別行政区、マカオ特別行政区、台湾地区を除く）および{shortName}サーバーの実際の所在地の関連法令、政府規則その他の強制規定に適用されます。本声明は、{shortName}のサービスとコンテンツにアクセスまたは使用するすべてのユーザーを拘束します。本声明が中華人民共和国以外の司法管轄区の強制規則と抵触する場合、当該司法管轄区の強制規則が優先されますが、本サイトは適用法に基づきサービスを制限または中止する権利を留保します。',
@@ -292,7 +292,7 @@ export const aboutMessages = {
 		'about.introduction.p3':
 			'{shortName}는 계정 시스템도 제공합니다. 가입하고 로그인하면 환경 설정, 영업 프리셋, 손님 세트 메뉴 등 계정에 연결된 데이터를 클라우드에 백업하고 여러 기기 간 동기화할 수 있습니다. 사용자 이름과 비밀번호, 이메일 주소와 비밀번호(이메일 인증 필요), 또는 패스키로 로그인할 수 있습니다. 계정 시스템에서는 세션 관리, 비밀번호 변경, 계정 삭제 등도 할 수 있습니다.',
 		'about.introduction.p4':
-			'또한 {shortName}는 싱글 사인온(SSO)을 지원합니다. 승인하면 외부 앱이나 서비스에서 사용자 식별자와 계정 상태 정보를 받을 수 있습니다. 권한 페이지에서 승인 여부를 결정할 수 있으며, 승인 후에는 계정 설정에서 언제든지 권한을 철회할 수 있습니다.',
+			'또한 {shortName}는 통합 계정 로그인을 지원합니다. 승인하면 외부 앱이나 서비스에서 사용자 식별자와 계정 상태 정보를 받을 수 있습니다. 권한 페이지에서 승인 여부를 결정할 수 있으며, 승인 후에는 계정 설정에서 언제든지 권한을 철회할 수 있습니다.',
 		'about.introduction.p5':
 			'{shortName}의 데이터는 게임 《동방 야작식당》에서 직접 추출하므로 대부분의 경우 본 사이트의 정보는 정확합니다. 다만 게임 버전 업데이트와 개발·유지보수의 빈도 및 시기 등의 영향으로 본 사이트의 정보가 게임 내 실제 내용과 다를 수 있습니다. 이를 감안하시고 게임 내 정보를 기준으로 삼아 주세요.',
 		'about.introduction.p6.prefix':
@@ -301,7 +301,7 @@ export const aboutMessages = {
 			'로 {shortName}의 개발과 유지보수를 후원할 수 있습니다. 다만 이 후원은 귀하 개인의 자발적 행위이며 대중 모금이 아니고, 대등한 당사자 간의 민사 증여에 불과하며 어떠한 물질적 대가나 보답도 따르지 않습니다.',
 		'about.introduction.title': '프로젝트 소개',
 		'about.legal.account.cookie.p1':
-			'{shortName}는 로그인 상태 유지, 계정 관련 작업의 보안 및 SSO 권한 부여 흐름 지원을 위해 필요한 쿠키를 사용합니다. 로그인 상태는 브라우저를 닫은 후에도 유지될 수 있습니다. 공용 기기에서는 브라우저를 닫는 것에만 의존하지 말고 사용 후 반드시 로그아웃하세요. 이메일 주소를 등록, 변경 또는 삭제할 때 현재 로그인한 계정에서 수행한 작업인지 확인하기 위해 단기간 유효한 쿠키를 사용할 수 있습니다. SSO 권한 부여에 사용되는 임시 쿠키는 흐름이 끝난 후 삭제됩니다.',
+			'{shortName}는 로그인 상태 유지, 계정 관련 작업의 보안 및 계정 권한 부여 흐름 지원을 위해 필요한 쿠키를 사용합니다. 로그인 상태는 브라우저를 닫은 후에도 유지될 수 있습니다. 공용 기기에서는 브라우저를 닫는 것에만 의존하지 말고 사용 후 반드시 로그아웃하세요. 이메일 주소를 등록, 변경 또는 삭제할 때 현재 로그인한 계정에서 수행한 작업인지 확인하기 위해 단기간 유효한 쿠키를 사용할 수 있습니다.',
 		'about.legal.account.cookie.title': '쿠키와 세션',
 		'about.legal.account.deletion.p1':
 			'로그인 후 언제든지 계정을 삭제할 수 있습니다. 삭제 후에는 계정 정보, 등록된 이메일 주소, 로그인 정보, 로그인 상태 및 그 밖에 귀하를 직접 식별할 수 있는 데이터가 삭제되거나 되돌릴 수 없게 비식별화됩니다. 계정 기능을 통해 생성한 세트 메뉴 데이터 등 사용자 생성 콘텐츠도 제3자의 권익이나 법적 보존 의무와 관련되지 않는 한 삭제 시 함께 지워집니다.',
@@ -309,21 +309,21 @@ export const aboutMessages = {
 			'사이버안전법이 정한 로그 보존 의무 이행과 보안 사고 방지를 위한 합리적 필요에 따라 일부 서버 로그, 이메일 발송 기록 및 기타 필요한 보안 기록은 법정 기간 동안 보존될 수 있습니다.',
 		'about.legal.account.deletion.title': '계정 삭제와 데이터 보존',
 		'about.legal.account.minor.p1':
-			'{shortName}는 방문자의 연령을 능동적으로 검증하지 않으며 미성년자에게 차별화된 서비스를 제공하지 않습니다. 미성년자인 경우 보호자의 인지와 동의하에 계정을 등록하고 본 사이트의 기능(SSO 권한 부여와 후원 포함)을 사용해 주세요. 보호자는 미성년자의 본 사이트 이용에 대해 지도와 감독의 책임을 집니다.',
+			'{shortName}는 방문자의 연령을 능동적으로 검증하지 않으며 미성년자에게 차별화된 서비스를 제공하지 않습니다. 미성년자인 경우 보호자의 인지와 동의하에 계정을 등록하고 본 사이트의 기능(계정 권한 부여와 후원 포함)을 사용해 주세요. 보호자는 미성년자의 본 사이트 이용에 대해 지도와 감독의 책임을 집니다.',
 		'about.legal.account.minor.title': '미성년자 보호',
+		'about.legal.account.oauth.p1':
+			'{shortName}에서는 도우미 계정으로 외부 앱이나 서비스에 대한 접근을 승인할 수 있습니다. 승인하면 외부 앱은 귀하의 사용자 식별자와 계정 상태 정보를 받고 이를 바탕으로 개인화 서비스를 제공할 수 있습니다. {shortName}는 신원 제공자로서만 기능하며 외부 앱이 받은 정보를 어떻게 사용하는지에 대해서는 책임지지 않습니다. 권한 부여 여부는 외부 앱의 신뢰성을 스스로 평가한 뒤 결정해 주세요. 귀하의 계정 상태가 변경되면(비활성화 또는 삭제 등) {shortName}는 권한을 무효화하고, 외부 앱이 로그아웃 알림을 지원하는 경우 해당 사실을 알립니다. 부여한 권한은 계정 설정에서 확인하고 철회할 수 있으며, 철회 후에는 외부 앱이 귀하의 계정 상태를 조회할 수 없습니다. 계정 삭제 시 모든 권한도 자동으로 해제됩니다.',
+		'about.legal.account.oauth.title': '외부 앱 권한 부여 및 데이터 공유',
 		'about.legal.account.register.p1':
 			'{shortName} 계정을 등록할 때는 사용자 이름과 비밀번호를 제공해야 하며, 선택적으로 닉네임을 설정할 수 있습니다. 사이트에서 이메일 인증이 활성화되어 있거나 이메일 주소 등록을 선택한 경우에는 이메일을 받을 수 있는 주소도 제공해야 합니다. 사용자 이름과 닉네임은 공개 표시되며 이메일 주소는 공개 표시되지 않고 비밀번호는 평문으로 저장되지 않습니다. 시스템은 계정 생성 시각, 최근 로그인 시각, 로그인 실패 횟수, 계정 상태 등 계정 서비스 제공에 필요한 정보도 기록합니다. 이러한 정보는 인증, 이메일 인증, 비밀번호 재설정, 로그인 상태 유지, 보안 보호 및 서비스 남용 방지에 사용됩니다. 저는 계정 등록 및 본 고지에 대한 동의를 바탕으로 위 계정 정보를 처리하며, 이메일 주소를 인증 또는 비밀번호 재설정을 위해 제출하는 경우 해당 이메일 주소를 위 목적에 따라 처리합니다.',
 		'about.legal.account.register.p2':
-			'이메일 인증 또는 비밀번호 재설정 메일을 보내기 위해 필요한 이메일 주소와 메일 내용의 처리를 이메일 발송 서비스 제공자에게 위탁합니다. 이메일 발송 서비스 제공자는 자체 서비스 약관과 운영 정책에 따라 메일 발송 상태 또는 링크 접속 정보를 기록할 수 있습니다. 이메일 주소는 공개되지 않으며 SSO를 통해 외부 앱에 제공되거나 광고 또는 마케팅에 사용되지 않습니다.',
+			'이메일 인증 또는 비밀번호 재설정 메일을 보내기 위해 필요한 이메일 주소와 메일 내용의 처리를 이메일 발송 서비스 제공자에게 위탁합니다. 이메일 발송 서비스 제공자는 자체 서비스 약관과 운영 정책에 따라 메일 발송 상태 또는 링크 접속 정보를 기록할 수 있습니다. 이메일 주소는 공개되지 않으며 외부 앱에 제공되거나 광고 또는 마케팅에 사용되지 않습니다.',
 		'about.legal.account.register.title': '계정 등록과 개인정보 수집',
 		'about.legal.account.security.p1.prefix':
 			'귀하는 계정 자격 증명(사용자 이름과 비밀번호)을 잘 보관하고 귀하의 계정을 통해 발생하는 모든 활동에 책임이 있습니다. 계정의 무단 사용이나 보안 취약점을 발견하면 즉시 ',
 		'about.legal.account.security.p1.suffix':
 			'를 통해 알려 주세요. 개발자로서 저는 비밀번호 해시 저장, 로그인 빈도 제한, CSRF 방어, 세션 보안 관리 등 합리적인 기술적·관리적 조치로 계정 정보의 안전을 보호하지만 절대적인 안전을 보장할 수는 없습니다.',
 		'about.legal.account.security.title': '계정 보안과 사용자 의무',
-		'about.legal.account.sso.p1':
-			'{shortName}는 싱글 사인온(SSO)을 통해 귀하의 계정 신원을 외부 앱이나 서비스에 권한 부여하는 것을 지원합니다. 권한에 동의하면 외부 앱은 귀하의 사용자 식별자와 계정 상태 정보를 받고 이를 바탕으로 개인화 서비스를 제공할 수 있습니다. {shortName}는 신원 제공자로서만 기능하며 외부 앱이 받은 정보를 어떻게 사용하는지에 대해서는 책임지지 않습니다. 권한 부여 여부는 외부 앱의 신뢰성을 스스로 평가한 뒤 결정해 주세요. 권한 관계가 성립된 후 귀하의 계정 상태가 변경되면(비활성화 또는 삭제 등) {shortName}는 권한을 받은 외부 앱에 능동적으로 알립니다. 부여한 권한은 계정 설정에서 확인하고 철회할 수 있으며, 철회 후에는 외부 앱이 귀하의 계정 상태를 조회할 수 없습니다. 계정 삭제 시 모든 권한도 자동으로 해제됩니다.',
-		'about.legal.account.sso.title': 'SSO 권한 부여와 외부 앱 데이터 공유',
 		'about.legal.account.title': '계정 관련',
 		'about.legal.general.p1':
 			'다음 법적 고지는 중화인민공화국 영역(홍콩 특별행정구, 마카오 특별행정구, 대만 지역 제외) 및 {shortName} 서버가 실제로 위치한 곳의 관련 법률, 법규, 정부 규칙 및 기타 강제 규정에 적용됩니다. 본 고지는 {shortName} 서비스와 콘텐츠에 접속하거나 사용하는 모든 사용자를 구속합니다. 본 고지가 중화인민공화국 이외 사법 관할구역의 강제 규칙과 충돌하는 경우 해당 관할구역의 강제 규칙이 우선하지만, 본 사이트는 적용 법률에 따라 서비스를 제한하거나 중단할 권리를 보유합니다.',
@@ -381,7 +381,7 @@ export const aboutMessages = {
 		'about.introduction.p3':
 			'{shortName}還提供帳號系統。註冊並登入後，可雲端備份和跨裝置同步與帳號關聯的偏好設定、營業預設、顧客套餐等資料。帳號支援使用使用者名稱和密碼、電子郵件地址和密碼（需先完成電子郵件驗證），或通行金鑰登入。帳號系統還提供工作階段管理、密碼修改和帳號註銷等功能。',
 		'about.introduction.p4':
-			'此外，{shortName}支援單一登入（SSO）。經您授權後，外部應用程式或服務可取得您的使用者識別碼和帳號狀態資訊。您可以在授權頁面自行決定是否授權，也可以在帳號設定中隨時撤銷授權。',
+			'此外，{shortName}支援統一身分登入。經您授權後，外部應用程式或服務可取得您的使用者識別碼和帳號狀態資訊。您可以在授權頁面自行決定是否授權，也可以在帳號設定中隨時撤銷授權。',
 		'about.introduction.p5':
 			'{shortName}的資料直接提取自遊戲《東方夜雀食堂》，因此在大多數情況下是準確的。但受遊戲版本更新和維護進度等因素影響，部分內容可能與遊戲內實際情況存在差異。如遇差異，請以遊戲內資訊為準。',
 		'about.introduction.p6.prefix':
@@ -390,7 +390,7 @@ export const aboutMessages = {
 			'以支持{shortName}的開發和維護。請注意，捐贈完全出於您的自願，並非面向公眾的募捐，僅構成平等主體之間的民事贈與，不附帶任何物質或其他回報。',
 		'about.introduction.title': '專案介紹',
 		'about.legal.account.cookie.p1':
-			'{shortName}使用必要的Cookie來維持登入狀態、確保帳號操作安全及支援SSO授權流程。登入狀態可能在關閉瀏覽器後繼續有效，請勿在共用裝置上依賴關閉瀏覽器來登出帳號。當您綁定、更換或移除電子郵件時，系統也可能使用短期Cookie確認該操作是由目前登入的帳號執行。SSO授權使用的臨時Cookie會在流程結束後清除。',
+			'{shortName}使用必要的Cookie來維持登入狀態、確保帳號操作安全及支援帳號授權流程。登入狀態可能在關閉瀏覽器後繼續有效，請勿在共用裝置上依賴關閉瀏覽器來登出帳號。當您綁定、更換或移除電子郵件時，系統也可能使用短期Cookie確認該操作是由目前登入的帳號執行。',
 		'about.legal.account.cookie.title': 'Cookie與工作階段',
 		'about.legal.account.deletion.p1':
 			'您可以在登入後隨時選擇註銷帳號。註銷後，您的帳號資料、已綁定的電子郵件、登入憑證、登入狀態以及其他直接關聯您個人身分的資料將被刪除或不可逆地去識別化處理。您透過帳號功能產生的套餐搭配資料等使用者生成內容，如不涉及第三方權益或法定義務保留，也將在註銷時一併清除。',
@@ -398,21 +398,21 @@ export const aboutMessages = {
 			'為履行網路安全法規定的日誌留存義務以及防範安全事件的合理需要，部分伺服器日誌、電子郵件傳送記錄和其他必要的安全記錄可能會在法定期限內繼續保留。',
 		'about.legal.account.deletion.title': '帳號註銷與資料留存',
 		'about.legal.account.minor.p1':
-			'{shortName}未對訪問者年齡進行主動驗證，亦不面向未成年人提供差異化服務。如您為未成年人，請在監護人知情並同意的前提下註冊帳號和使用本網站的各項功能（包括SSO授權和捐贈行為）。監護人應就未成年人使用本網站的行為承擔指導和監督責任。',
+			'{shortName}未對訪問者年齡進行主動驗證，亦不面向未成年人提供差異化服務。如您為未成年人，請在監護人知情並同意的前提下註冊帳號和使用本網站的各項功能（包括帳號授權和捐贈行為）。監護人應就未成年人使用本網站的行為承擔指導和監督責任。',
 		'about.legal.account.minor.title': '未成年人保護',
+		'about.legal.account.oauth.p1':
+			'{shortName}支援使用小助手帳號授權外部應用程式或服務。授權後，外部應用程式會取得您的使用者識別碼和帳號狀態資訊，並可能據此提供個人化服務。{shortName}僅作為身分提供方，不對這些外部應用程式如何使用資訊承擔責任。請自行評估外部應用程式的可信度後再決定是否授權。帳號狀態發生變化（如被停用或註銷）時，若外部應用程式支援登出通知，{shortName}會通知其授權已失效。您可以在帳號設定中查看並撤銷授權。撤銷後，外部應用程式將無法繼續查詢帳號狀態。註銷帳號也會解除全部已授予的授權。',
+		'about.legal.account.oauth.title': '外部應用程式授權與資料分享',
 		'about.legal.account.register.p1':
 			'註冊{shortName}帳號時，您需要設定使用者名稱和密碼，並可選擇填寫暱稱。若網站啟用電子郵件驗證，或您主動綁定電子郵件，還需提供能夠正常接收郵件的電子郵件地址。使用者名稱和暱稱將對外顯示，電子郵件地址不會公開顯示，密碼不會以明文保存。系統還會記錄帳號建立時間、最近登入時間、登入失敗次數和帳號狀態等提供帳號服務所必需的資訊。上述資訊用於身分驗證、電子郵件驗證、重設密碼、維持登入狀態、安全防護和防止服務濫用。上述帳號資訊基於您註冊帳號並同意本聲明進行處理。您提交電子郵件用於電子郵件驗證或重設密碼時，該電子郵件資訊也僅用於上述目的。',
 		'about.legal.account.register.p2':
-			'為向您傳送電子郵件驗證或重設密碼郵件，我會委託電子郵件服務提供者處理必要的電子郵件地址和郵件內容。電子郵件服務提供者可能依其服務條款記錄郵件傳送或連結存取情況。電子郵件不會公開顯示，也不會透過SSO提供給外部應用程式，亦不會用於廣告或行銷。',
+			'為向您傳送電子郵件驗證或重設密碼郵件，我會委託電子郵件服務提供者處理必要的電子郵件地址和郵件內容。電子郵件服務提供者可能依其服務條款記錄郵件傳送或連結存取情況。電子郵件不會公開顯示，也不會提供給外部應用程式，亦不會用於廣告或行銷。',
 		'about.legal.account.register.title': '帳號註冊與個人資訊收集',
 		'about.legal.account.security.p1.prefix':
 			'您有責任妥善保管您的帳號憑據（使用者名稱和密碼），並對透過您帳號發生的所有活動負責。如您發現帳號存在未經授權的使用或安全漏洞，請及時透過',
 		'about.legal.account.security.p1.suffix':
 			'回饋。作為開發者，我將採取合理的技術和管理措施保護您帳號資訊的安全，包括密碼雜湊儲存、登入頻率限制、CSRF防護以及工作階段安全管理，但無法保證絕對的安全。',
 		'about.legal.account.security.title': '帳號安全與使用者義務',
-		'about.legal.account.sso.p1':
-			'{shortName}支援透過單一登入（SSO）將帳號身分授權給外部應用程式或服務。授權後，外部應用程式會取得您的使用者識別碼和帳號狀態資訊，並可能據此提供個人化服務。{shortName}僅作為身分提供方，不對這些外部應用程式如何使用資訊承擔責任。請自行評估外部應用程式的可信度後再決定是否授權。帳號狀態發生變化（如被停用或註銷）時，{shortName}會通知已獲授權的外部應用程式。您可以在帳號設定中查看並撤銷授權。撤銷後，外部應用程式將無法繼續查詢帳號狀態。註銷帳號也會解除全部已授予的授權。',
-		'about.legal.account.sso.title': 'SSO授權與外部應用程式資料分享',
 		'about.legal.account.title': '帳號相關',
 		'about.legal.general.p1':
 			'以下法律聲明適用於中華人民共和國境內（不含香港特別行政區、澳門特別行政區、台灣地區）以及{shortName}伺服器實際所在地的相關法律、法規、政府規章和其他具有強制性的規定。本聲明約束所有訪問、使用{shortName}服務和內容的使用者。如本聲明與中華人民共和國以外司法管轄區的強制性規則存在衝突，以該司法管轄區的強制性規則為準，但本網站仍保留依據適用法規對服務進行限制或中止的權利。',

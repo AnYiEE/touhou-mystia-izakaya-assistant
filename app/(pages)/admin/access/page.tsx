@@ -34,7 +34,7 @@ export const metadata: Metadata = { title: '访问控制总览' };
 
 const ADMIN_ACCESS_ENTRIES = [
 	{
-		description: '功能模块与SSO应用',
+		description: '功能模块与OAuth应用',
 		href: '/admin/access/modules',
 		icon: faCubes,
 		label: '访问策略',

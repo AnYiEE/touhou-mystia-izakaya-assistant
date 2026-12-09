@@ -15,7 +15,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.client.passwordMustChangeAccountPaused':
 		'密码更新前，账号同步、云端数据操作和冲突处理会暂时暂停。',
 	'account.client.passwordMustChangeAuthorizePaused':
-		'密码更新前无法完成SSO授权，也不会签发登录票据。',
+		'密码更新前无法继续外部应用授权。',
 	'account.client.passwordMustChangeLogoutAccount':
 		'如果暂时不处理，可以退出当前账号。确认退出前，本设备上的账号数据会保留；确认后，将恢复默认。',
 	'account.client.passwordMustChangeLogoutAuthorize':
@@ -174,6 +174,10 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.auth.loginIdentifierPlaceholder': '输入用户名或邮箱',
 	'account.manager.auth.loginTab': '登录',
 	'account.manager.auth.nicknamePlaceholder': '设置显示名称',
+	'account.manager.auth.oauthDescription1':
+		'登录后，您可以授权外部应用获取您的小助手账号身份。',
+	'account.manager.auth.oauthDescription2':
+		'注册后会自动登录；登录后即可在授权页面完成确认。',
 	'account.manager.auth.passkeyContinue': '使用通行密钥继续',
 	'account.manager.auth.passkeyRegister': '使用通行密钥注册新账号',
 	'account.manager.auth.passkeyToggle': '使用通行密钥注册/登录',
@@ -182,12 +186,8 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.auth.passwordPlaceholderRegister': '设置登录密码',
 	'account.manager.auth.registerAction': '创建账号',
 	'account.manager.auth.registerTab': '注册',
-	'account.manager.auth.sideTitleSso': 'SSO授权',
+	'account.manager.auth.sideTitleOAuth': '统一身份授权',
 	'account.manager.auth.sideTitleSync': '账号同步',
-	'account.manager.auth.ssoDescription1':
-		'登录后，您可以授权外部应用获取您的小助手账号身份。',
-	'account.manager.auth.ssoDescription2':
-		'注册后会自动登录；登录后即可在授权页面完成确认。',
 	'account.manager.auth.syncDescription1':
 		'账号会同步此浏览器保存的数据，让其他设备继续使用相同配置。',
 	'account.manager.auth.syncDescription2':
@@ -232,6 +232,13 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.loginSupportLink': '联系维护者',
 	'account.manager.logoutSyncFailed': '退出前同步失败',
 	'account.manager.mobile.subtitle': '数据同步和账号安全',
+	'account.manager.oauthGrantRefreshFailed': '已授权应用刷新失败',
+	'account.manager.oauthGrantRevoked': '已撤销授权',
+	'account.manager.oauthGrantRevokeFailed': '撤销授权失败',
+	'account.manager.oauthGrants.confirmRevoke': '确认撤销',
+	'account.manager.oauthGrants.refresh': '刷新授权',
+	'account.manager.oauthGrants.revoke': '撤销授权',
+	'account.manager.oauthGrants.title': '已授权应用',
 	'account.manager.passkeyAdded': '通行密钥已添加',
 	'account.manager.passkeyAddFailed': '通行密钥添加失败',
 	'account.manager.passkeyDeleted': '通行密钥已删除',
@@ -261,14 +268,15 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.passwordChange.newPasswordPlaceholder':
 		'输入之后要长期使用的新密码',
 	'account.manager.passwordChange.restrictedTitle': '受限状态',
-	'account.manager.passwordChange.restrictedTitleSso': 'SSO受限状态',
+	'account.manager.passwordChange.restrictedTitleOAuth':
+		'统一身份登录受限状态',
 	'account.manager.passwordChange.setupTitle': '设置新密码',
 	'account.manager.passwordChange.subtitleAccount':
 		'维护者已重置此账号的登录凭据。完成密码更新后，账号同步和数据操作会恢复可用。',
-	'account.manager.passwordChange.subtitleSso':
+	'account.manager.passwordChange.subtitleOAuth':
 		'维护者已重置此账号的登录凭据。请更新密码后继续授权给外部应用。',
 	'account.manager.passwordChange.switchAccount': '切换账号',
-	'account.manager.passwordChange.titleSso': 'SSO授权 - 更新账号密码',
+	'account.manager.passwordChange.titleOAuth': '统一身份登录 - 更新账号密码',
 	'account.manager.passwordChange.updateAndContinue': '更新密码后继续',
 	'account.manager.passwordChange.usernameAria': '账号用户名',
 	'account.manager.passwordSet': '登录密码已设置',
@@ -308,24 +316,17 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.sessions.source': '来源：',
 	'account.manager.sessions.thisDevice': '本设备',
 	'account.manager.sessions.title': '登录设备',
-	'account.manager.ssoGrantRefreshFailed': '已授权应用刷新失败',
-	'account.manager.ssoGrantRevoked': '已撤销授权',
-	'account.manager.ssoGrantRevokeFailed': '撤销授权失败',
-	'account.manager.ssoGrants.confirmRevoke': '确认撤销',
-	'account.manager.ssoGrants.refresh': '刷新授权',
-	'account.manager.ssoGrants.revoke': '撤销授权',
-	'account.manager.ssoGrants.title': '已授权应用',
 	'account.manager.status.awaitingSystemVerification': '正在等待系统验证…',
 	'account.manager.status.connected': '账号同步已连接',
+	'account.manager.status.noOAuthGrants': '暂无已授权应用',
 	'account.manager.status.noPasskeys': '暂无通行密钥',
 	'account.manager.status.noSessions': '暂无可见会话',
-	'account.manager.status.noSsoGrants': '暂无已授权应用',
 	'account.manager.status.passkeyPrompt': '无需输入密码，按系统提示确认即可',
 	'account.manager.status.passkeysUnsupported': '当前环境不支持通行密钥',
 	'account.manager.status.paused': '云同步已暂停',
+	'account.manager.status.readingOAuthGrants': '正在读取已授权应用',
 	'account.manager.status.readingPasskeys': '正在读取通行密钥',
 	'account.manager.status.readingSessions': '正在读取登录设备',
-	'account.manager.status.readingSsoGrants': '正在读取已授权应用',
 	'account.manager.syncPendingBeforeLogout':
 		'同步尚未完成，请先重试同步后再退出',
 	'account.manager.termsRequired': '请先阅读并同意法律声明',
@@ -334,15 +335,46 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.manager.ui.dataAndSessions': '数据与会话',
 	'account.manager.ui.dataManagement': '数据管理',
 	'account.manager.ui.descriptionManage': '管理当前账号、同步状态和云端数据',
-	'account.manager.ui.descriptionSsoSignIn': '登录小助手账号以授权给外部应用',
+	'account.manager.ui.descriptionOAuthSignIn':
+		'登录小助手账号以授权给外部应用',
 	'account.manager.ui.descriptionSyncSignIn':
 		'登录后可在不同设备间同步此浏览器保存的数据',
 	'account.manager.ui.logout': '退出登录',
 	'account.manager.ui.logoutAll': '退出全部设备',
+	'account.manager.ui.oauthSignInAction': '统一身份登录',
 	'account.manager.ui.passwordSignInDescription': '使用账号密码登录',
-	'account.manager.ui.ssoSignInAction': 'SSO登录',
 	'account.manager.ui.title': '账号',
 	'account.nicknameRule': '昵称最多{max}个字符，不能包含换行或控制字符',
+	'account.oauth.accountLabel.nickname': '昵称：{nickname}',
+	'account.oauth.accountLabel.user': '用户名：{username}',
+	'account.oauth.agreeAction': '同意并继续',
+	'account.oauth.cancelAction': '取消',
+	'account.oauth.confirmNotice':
+		'{client}将获取您的小助手账号身份、用户名和昵称。',
+	'account.oauth.confirmSubtitle': '确认后将返回发起登录的外部服务',
+	'account.oauth.detail.account': '当前账号',
+	'account.oauth.detail.client': '授权服务',
+	'account.oauth.errorFlowSubtitle': '无法继续当前授权流程',
+	'account.oauth.loginRequiredNotice':
+		'请先登录小助手账号，登录完成后会回到当前授权流程。',
+	'account.oauth.loginRequiredSubtitle': '需要确认您的小助手账号身份',
+	'account.oauth.offlineNotice':
+		'离线版本不支持账号授权。请使用在线服务从外部客户端重新发起登录。',
+	'account.oauth.offlineSubtitle': '离线版本无法完成账号授权',
+	'account.oauth.openAccountFlow': '打开账号流程',
+	'account.oauth.panelTitle': '统一身份授权',
+	'account.oauth.passwordChangeNotice':
+		'请先在弹窗中更新账号密码，完成后会继续授权。',
+	'account.oauth.passwordChangeSubtitle': '账号需要先完成安全更新',
+	'account.oauth.status.authorizationCancelled': '授权已取消。',
+	'account.oauth.status.authorizationExpired':
+		'授权上下文已过期，请从外部服务重新发起登录。',
+	'account.oauth.status.invalidRequest':
+		'授权请求无效或已失效，请从外部服务重新发起登录。',
+	'account.oauth.status.networkFailed': '网络连接失败，请稍后重试。',
+	'account.oauth.status.rateLimited': '操作过于频繁，请稍后再试。',
+	'account.oauth.status.rateLimitedWithDelay':
+		'操作过于频繁，请{seconds}秒后再试。',
 	'account.passkeyNameRule':
 		'通行密钥名称最多{max}个字符，不能包含换行或控制字符',
 	'account.passwordRule': '密码长度{min}-{max}位，且至少包含一个非空白字符',
@@ -351,36 +383,6 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.sessions.summary.recorded': '已记录来源',
 	'account.sessions.summary.unknownDevice': '未知设备',
 	'account.sessions.summary.unknownSource': '未知来源',
-	'account.sso.accountLabel.nickname': '昵称：{nickname}',
-	'account.sso.accountLabel.user': '用户名：{username}',
-	'account.sso.agreeAction': '同意并继续',
-	'account.sso.cancelAction': '取消',
-	'account.sso.confirmNotice':
-		'{client}将获取您的小助手账号身份、用户名和昵称。',
-	'account.sso.confirmSubtitle': '确认后将返回发起登录的外部服务',
-	'account.sso.detail.account': '当前账号',
-	'account.sso.detail.client': '授权服务',
-	'account.sso.errorFlowSubtitle': '无法继续当前授权流程',
-	'account.sso.loginRequiredNotice':
-		'请先登录小助手账号，登录完成后会回到当前授权流程。',
-	'account.sso.loginRequiredSubtitle': '需要确认您的小助手账号身份',
-	'account.sso.offlineNotice':
-		'离线版本不支持账号授权。请使用在线服务从外部客户端重新发起登录。',
-	'account.sso.offlineSubtitle': '离线版本无法完成账号授权',
-	'account.sso.openAccountFlow': '打开账号流程',
-	'account.sso.panelTitle': 'SSO授权',
-	'account.sso.passwordChangeNotice':
-		'请先在弹窗中更新账号密码，完成后会继续授权。',
-	'account.sso.passwordChangeSubtitle': '账号需要先完成安全更新',
-	'account.sso.status.authorizationCancelled': '授权已取消。',
-	'account.sso.status.authorizationExpired':
-		'授权上下文已过期，请从外部服务重新发起登录。',
-	'account.sso.status.invalidRequest':
-		'授权请求无效或已失效，请从外部服务重新发起登录。',
-	'account.sso.status.networkFailed': '网络连接失败，请稍后重试。',
-	'account.sso.status.rateLimited': '操作过于频繁，请稍后再试。',
-	'account.sso.status.rateLimitedWithDelay':
-		'操作过于频繁，请{seconds}秒后再试。',
 	'account.sync.collision.canonicalQueue': '兼容队列版本',
 	'account.sync.collision.legacyQueue': '旧标签页版本',
 	'account.sync.collision.nextClient': '新客户端保留版本',
@@ -525,7 +527,7 @@ export const accountMessages = {
 		'account.client.passwordMustChangeAccountPaused':
 			'Until the password is updated, account sync, cloud data operations, and conflict handling are temporarily paused.',
 		'account.client.passwordMustChangeAuthorizePaused':
-			'Until the password is updated, SSO authorization cannot be completed and no sign-in ticket will be issued.',
+			'Until the password is updated, authorization for external applications cannot continue.',
 		'account.client.passwordMustChangeLogoutAccount':
 			'If you prefer not to handle this now, you can sign out. Your account data will remain on this device until you confirm sign-out. After you sign out, it will be restored to defaults.',
 		'account.client.passwordMustChangeLogoutAuthorize':
@@ -712,6 +714,10 @@ export const accountMessages = {
 			'Enter your username or email',
 		'account.manager.auth.loginTab': 'Sign in',
 		'account.manager.auth.nicknamePlaceholder': 'Set a display name',
+		'account.manager.auth.oauthDescription1':
+			'After signing in, you can authorize external apps to receive your Assistant account identity.',
+		'account.manager.auth.oauthDescription2':
+			'Registration signs you in automatically; after signing in, confirm on the authorization page.',
 		'account.manager.auth.passkeyContinue': 'Continue with a passkey',
 		'account.manager.auth.passkeyRegister':
 			'Create a new account with a passkey',
@@ -724,12 +730,8 @@ export const accountMessages = {
 			'Set a login password',
 		'account.manager.auth.registerAction': 'Create account',
 		'account.manager.auth.registerTab': 'Sign up',
-		'account.manager.auth.sideTitleSso': 'SSO authorization',
+		'account.manager.auth.sideTitleOAuth': 'Unified identity authorization',
 		'account.manager.auth.sideTitleSync': 'Account sync',
-		'account.manager.auth.ssoDescription1':
-			'After signing in, you can authorize external apps to receive your Assistant account identity.',
-		'account.manager.auth.ssoDescription2':
-			'Registration signs you in automatically; after signing in, confirm on the authorization page.',
 		'account.manager.auth.syncDescription1':
 			'Your account syncs the data saved in this browser so other devices can keep using the same configuration.',
 		'account.manager.auth.syncDescription2':
@@ -781,6 +783,15 @@ export const accountMessages = {
 		'account.manager.loginSupportLink': 'contact the maintainer',
 		'account.manager.logoutSyncFailed': 'Sync failed before signing out',
 		'account.manager.mobile.subtitle': 'Data sync and account security',
+		'account.manager.oauthGrantRefreshFailed':
+			'Failed to refresh authorized apps',
+		'account.manager.oauthGrantRevoked': 'Authorization revoked',
+		'account.manager.oauthGrantRevokeFailed':
+			'Failed to revoke the authorization',
+		'account.manager.oauthGrants.confirmRevoke': 'Revoke',
+		'account.manager.oauthGrants.refresh': 'Refresh grants',
+		'account.manager.oauthGrants.revoke': 'Revoke authorization',
+		'account.manager.oauthGrants.title': 'Authorized apps',
 		'account.manager.passkeyAdded': 'Passkey added',
 		'account.manager.passkeyAddFailed': 'Failed to add the passkey',
 		'account.manager.passkeyDeleted': 'Passkey deleted',
@@ -813,16 +824,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'Enter the new password you will use from now on',
 		'account.manager.passwordChange.restrictedTitle': 'Restricted state',
-		'account.manager.passwordChange.restrictedTitleSso':
-			'SSO restricted state',
+		'account.manager.passwordChange.restrictedTitleOAuth':
+			'Unified sign-in restricted',
 		'account.manager.passwordChange.setupTitle': 'Set a new password',
 		'account.manager.passwordChange.subtitleAccount':
 			"A maintainer has reset this account's login credentials. Account sync and data operations will resume after the password is updated.",
-		'account.manager.passwordChange.subtitleSso':
+		'account.manager.passwordChange.subtitleOAuth':
 			"A maintainer has reset this account's login credentials. Update the password to continue authorizing the external app.",
 		'account.manager.passwordChange.switchAccount': 'Switch account',
-		'account.manager.passwordChange.titleSso':
-			'SSO authorization - Update account password',
+		'account.manager.passwordChange.titleOAuth':
+			'Unified sign-in - Update account password',
 		'account.manager.passwordChange.updateAndContinue':
 			'Update password and continue',
 		'account.manager.passwordChange.usernameAria': 'Account username',
@@ -868,29 +879,20 @@ export const accountMessages = {
 		'account.manager.sessions.source': 'Source: ',
 		'account.manager.sessions.thisDevice': 'This device',
 		'account.manager.sessions.title': 'Signed-in devices',
-		'account.manager.ssoGrantRefreshFailed':
-			'Failed to refresh authorized apps',
-		'account.manager.ssoGrantRevoked': 'Authorization revoked',
-		'account.manager.ssoGrantRevokeFailed':
-			'Failed to revoke the authorization',
-		'account.manager.ssoGrants.confirmRevoke': 'Revoke',
-		'account.manager.ssoGrants.refresh': 'Refresh grants',
-		'account.manager.ssoGrants.revoke': 'Revoke authorization',
-		'account.manager.ssoGrants.title': 'Authorized apps',
 		'account.manager.status.awaitingSystemVerification':
 			'Waiting for system verification…',
 		'account.manager.status.connected': 'Account sync connected',
+		'account.manager.status.noOAuthGrants': 'No authorized apps',
 		'account.manager.status.noPasskeys': 'No passkeys yet',
 		'account.manager.status.noSessions': 'No visible sessions',
-		'account.manager.status.noSsoGrants': 'No authorized apps',
 		'account.manager.status.passkeyPrompt':
 			'No password needed; confirm via the system prompt',
 		'account.manager.status.passkeysUnsupported':
 			'Passkeys are not supported in this environment',
 		'account.manager.status.paused': 'Cloud sync is paused',
+		'account.manager.status.readingOAuthGrants': 'Reading authorized apps',
 		'account.manager.status.readingPasskeys': 'Reading passkeys',
 		'account.manager.status.readingSessions': 'Reading signed-in devices',
-		'account.manager.status.readingSsoGrants': 'Reading authorized apps',
 		'account.manager.syncPendingBeforeLogout':
 			'Sync has not finished yet; retry sync before signing out',
 		'account.manager.termsRequired':
@@ -901,18 +903,56 @@ export const accountMessages = {
 		'account.manager.ui.dataManagement': 'Data management',
 		'account.manager.ui.descriptionManage':
 			'Manage the current account, sync status, and cloud data',
-		'account.manager.ui.descriptionSsoSignIn':
+		'account.manager.ui.descriptionOAuthSignIn':
 			'Sign in to your assistant account to authorize an external app',
 		'account.manager.ui.descriptionSyncSignIn':
 			'Sign in to sync this browser’s saved data across devices',
 		'account.manager.ui.logout': 'Sign out',
 		'account.manager.ui.logoutAll': 'Sign out all devices',
+		'account.manager.ui.oauthSignInAction': 'Unified sign-in',
 		'account.manager.ui.passwordSignInDescription':
 			'Sign in with username and password',
-		'account.manager.ui.ssoSignInAction': 'SSO sign-in',
 		'account.manager.ui.title': 'Account',
 		'account.nicknameRule':
 			'The nickname must be at most {max} characters and cannot contain line breaks or control characters',
+		'account.oauth.accountLabel.nickname': 'Nickname: {nickname}',
+		'account.oauth.accountLabel.user': 'Username: {username}',
+		'account.oauth.agreeAction': 'Agree and continue',
+		'account.oauth.cancelAction': 'Cancel',
+		'account.oauth.confirmNotice':
+			'{client} will obtain your assistant account identity, username, and nickname.',
+		'account.oauth.confirmSubtitle':
+			'You will return to the external service after confirming',
+		'account.oauth.detail.account': 'Current account',
+		'account.oauth.detail.client': 'Authorizing service',
+		'account.oauth.errorFlowSubtitle':
+			'Unable to continue this authorization flow',
+		'account.oauth.loginRequiredNotice':
+			'Sign in to your assistant account first; you will return to this authorization flow afterwards.',
+		'account.oauth.loginRequiredSubtitle':
+			'Confirm your assistant account identity',
+		'account.oauth.offlineNotice':
+			'The offline build does not support account authorization. Use the online service to start the sign-in again from the external client.',
+		'account.oauth.offlineSubtitle':
+			'Authorization is unavailable in the offline build',
+		'account.oauth.openAccountFlow': 'Open the account flow',
+		'account.oauth.panelTitle': 'Unified identity authorization',
+		'account.oauth.passwordChangeNotice':
+			'Update the account password in the dialog first; authorization continues afterwards.',
+		'account.oauth.passwordChangeSubtitle':
+			'The account needs a security update first',
+		'account.oauth.status.authorizationCancelled':
+			'Authorization cancelled.',
+		'account.oauth.status.authorizationExpired':
+			'The authorization context has expired; start the sign-in again from the external service.',
+		'account.oauth.status.invalidRequest':
+			'The authorization request is invalid or no longer valid; start the sign-in again from the external service.',
+		'account.oauth.status.networkFailed':
+			'Network connection failed; try again later.',
+		'account.oauth.status.rateLimited':
+			'Too many attempts; try again later.',
+		'account.oauth.status.rateLimitedWithDelay':
+			'Too many attempts; try again in {seconds} seconds.',
 		'account.passkeyNameRule':
 			'Passkey name can be up to {max} characters and cannot contain line breaks or control characters',
 		'account.passwordRule':
@@ -922,42 +962,6 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': 'Recorded source',
 		'account.sessions.summary.unknownDevice': 'Unknown device',
 		'account.sessions.summary.unknownSource': 'Unknown source',
-		'account.sso.accountLabel.nickname': 'Nickname: {nickname}',
-		'account.sso.accountLabel.user': 'Username: {username}',
-		'account.sso.agreeAction': 'Agree and continue',
-		'account.sso.cancelAction': 'Cancel',
-		'account.sso.confirmNotice':
-			'{client} will obtain your assistant account identity, username, and nickname.',
-		'account.sso.confirmSubtitle':
-			'You will return to the external service after confirming',
-		'account.sso.detail.account': 'Current account',
-		'account.sso.detail.client': 'Authorizing service',
-		'account.sso.errorFlowSubtitle':
-			'Unable to continue this authorization flow',
-		'account.sso.loginRequiredNotice':
-			'Sign in to your assistant account first; you will return to this authorization flow afterwards.',
-		'account.sso.loginRequiredSubtitle':
-			'Confirm your assistant account identity',
-		'account.sso.offlineNotice':
-			'The offline build does not support account authorization. Use the online service to start the sign-in again from the external client.',
-		'account.sso.offlineSubtitle':
-			'Authorization is unavailable in the offline build',
-		'account.sso.openAccountFlow': 'Open the account flow',
-		'account.sso.panelTitle': 'SSO authorization',
-		'account.sso.passwordChangeNotice':
-			'Update the account password in the dialog first; authorization continues afterwards.',
-		'account.sso.passwordChangeSubtitle':
-			'The account needs a security update first',
-		'account.sso.status.authorizationCancelled': 'Authorization cancelled.',
-		'account.sso.status.authorizationExpired':
-			'The authorization context has expired; start the sign-in again from the external service.',
-		'account.sso.status.invalidRequest':
-			'The authorization request is invalid or no longer valid; start the sign-in again from the external service.',
-		'account.sso.status.networkFailed':
-			'Network connection failed; try again later.',
-		'account.sso.status.rateLimited': 'Too many attempts; try again later.',
-		'account.sso.status.rateLimitedWithDelay':
-			'Too many attempts; try again in {seconds} seconds.',
 		'account.sync.collision.canonicalQueue': 'Compatible queue version',
 		'account.sync.collision.legacyQueue': 'Legacy tab version',
 		'account.sync.collision.nextClient': 'Version kept by the newer client',
@@ -1104,7 +1108,7 @@ export const accountMessages = {
 		'account.client.passwordMustChangeAccountPaused':
 			'パスワード更新まで、アカウント同期・クラウドデータ操作・競合処理は一時停止します。',
 		'account.client.passwordMustChangeAuthorizePaused':
-			'パスワード更新まで、SSO認可を完了できず、ログインチケットも発行されません。',
+			'パスワード更新まで、外部アプリへの認可を続行できません。',
 		'account.client.passwordMustChangeLogoutAccount':
 			'今は対応しない場合、現在のアカウントからログアウトできます。ログアウトを確定するまでは、この端末のアカウントデータは保持されます。確定後は初期状態に戻ります。',
 		'account.client.passwordMustChangeLogoutAuthorize':
@@ -1286,6 +1290,10 @@ export const accountMessages = {
 			'ユーザー名またはメールアドレスを入力',
 		'account.manager.auth.loginTab': 'ログイン',
 		'account.manager.auth.nicknamePlaceholder': '表示名を設定',
+		'account.manager.auth.oauthDescription1':
+			'ログインすると、外部アプリに小助手アカウントの身元情報を許可できます。',
+		'account.manager.auth.oauthDescription2':
+			'登録すると自動的にログインし、ログイン後は認可ページで確認できます。',
 		'account.manager.auth.passkeyContinue': 'パスキーで続行',
 		'account.manager.auth.passkeyRegister':
 			'パスキーで新しいアカウントを作成',
@@ -1297,12 +1305,8 @@ export const accountMessages = {
 			'ログインパスワードを設定',
 		'account.manager.auth.registerAction': 'アカウントを作成',
 		'account.manager.auth.registerTab': '新規登録',
-		'account.manager.auth.sideTitleSso': 'SSO認証',
+		'account.manager.auth.sideTitleOAuth': '統合ID認可',
 		'account.manager.auth.sideTitleSync': 'アカウント同期',
-		'account.manager.auth.ssoDescription1':
-			'ログインすると、外部アプリに小助手アカウントの身元情報を許可できます。',
-		'account.manager.auth.ssoDescription2':
-			'登録すると自動的にログインし、ログイン後は認証ページで確認できます。',
 		'account.manager.auth.syncDescription1':
 			'アカウントはこのブラウザに保存されたデータを同期し、他の端末でも同じ設定を使い続けられます。',
 		'account.manager.auth.syncDescription2':
@@ -1355,6 +1359,14 @@ export const accountMessages = {
 		'account.manager.loginSupportLink': 'メンテナーにお問い合わせください',
 		'account.manager.logoutSyncFailed': 'ログアウト前の同期に失敗しました',
 		'account.manager.mobile.subtitle': 'データ同期とアカウント保護',
+		'account.manager.oauthGrantRefreshFailed':
+			'認可済みアプリの更新に失敗しました',
+		'account.manager.oauthGrantRevoked': '認可を解除しました',
+		'account.manager.oauthGrantRevokeFailed': '認可の解除に失敗しました',
+		'account.manager.oauthGrants.confirmRevoke': '認可を取り消す',
+		'account.manager.oauthGrants.refresh': '認可済みアプリを更新',
+		'account.manager.oauthGrants.revoke': '認可を取り消す',
+		'account.manager.oauthGrants.title': '連携済みアプリ',
 		'account.manager.passkeyAdded': 'パスキーを追加しました',
 		'account.manager.passkeyAddFailed': 'パスキーの追加に失敗しました',
 		'account.manager.passkeyDeleted': 'パスキーを削除しました',
@@ -1387,15 +1399,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'今後継続して使用する新しいパスワードを入力',
 		'account.manager.passwordChange.restrictedTitle': '制限状態',
-		'account.manager.passwordChange.restrictedTitleSso': 'SSO制限状態',
+		'account.manager.passwordChange.restrictedTitleOAuth':
+			'統合IDログインの制限状態',
 		'account.manager.passwordChange.setupTitle': '新しいパスワードを設定',
 		'account.manager.passwordChange.subtitleAccount':
 			'メンテナーがこのアカウントのログイン情報をリセットしました。パスワード更新後、アカウント同期とデータ操作が再開します。',
-		'account.manager.passwordChange.subtitleSso':
-			'メンテナーがこのアカウントのログイン情報をリセットしました。パスワードを更新して外部アプリへの認証を続けてください。',
+		'account.manager.passwordChange.subtitleOAuth':
+			'メンテナーがこのアカウントのログイン情報をリセットしました。パスワードを更新して外部アプリへの認可を続けてください。',
 		'account.manager.passwordChange.switchAccount': 'アカウントを切り替え',
-		'account.manager.passwordChange.titleSso':
-			'SSO認証 - アカウントのパスワードを更新',
+		'account.manager.passwordChange.titleOAuth':
+			'統合IDログイン - アカウントのパスワードを更新',
 		'account.manager.passwordChange.updateAndContinue':
 			'パスワードを更新して続行',
 		'account.manager.passwordChange.usernameAria': 'アカウントのユーザー名',
@@ -1443,30 +1456,22 @@ export const accountMessages = {
 		'account.manager.sessions.source': '接続元：',
 		'account.manager.sessions.thisDevice': 'この端末',
 		'account.manager.sessions.title': 'ログイン端末',
-		'account.manager.ssoGrantRefreshFailed':
-			'認可済みアプリの更新に失敗しました',
-		'account.manager.ssoGrantRevoked': '認可を解除しました',
-		'account.manager.ssoGrantRevokeFailed': '認可の解除に失敗しました',
-		'account.manager.ssoGrants.confirmRevoke': '取り消す',
-		'account.manager.ssoGrants.refresh': '認証を更新',
-		'account.manager.ssoGrants.revoke': '認証を取り消す',
-		'account.manager.ssoGrants.title': '連携済みアプリ',
 		'account.manager.status.awaitingSystemVerification':
 			'システムの検証を待っています…',
 		'account.manager.status.connected': 'アカウント同期は接続済みです',
+		'account.manager.status.noOAuthGrants': '認可済みアプリはありません',
 		'account.manager.status.noPasskeys': 'パスキーはまだありません',
 		'account.manager.status.noSessions': '表示できるセッションはありません',
-		'account.manager.status.noSsoGrants': '認可済みアプリはありません',
 		'account.manager.status.passkeyPrompt':
 			'パスワードは不要です。システムの案内に従って確認してください',
 		'account.manager.status.passkeysUnsupported':
 			'この環境ではパスキーを利用できません',
 		'account.manager.status.paused': 'クラウド同期は一時停止中です',
+		'account.manager.status.readingOAuthGrants':
+			'認可済みアプリを読み込んでいます',
 		'account.manager.status.readingPasskeys': 'パスキーを読み込んでいます',
 		'account.manager.status.readingSessions':
 			'ログイン端末を読み込んでいます',
-		'account.manager.status.readingSsoGrants':
-			'認可済みアプリを読み込んでいます',
 		'account.manager.syncPendingBeforeLogout':
 			'同期がまだ完了していません。同期を再試行してからログアウトしてください',
 		'account.manager.termsRequired':
@@ -1477,18 +1482,55 @@ export const accountMessages = {
 		'account.manager.ui.dataManagement': 'データ管理',
 		'account.manager.ui.descriptionManage':
 			'現在のアカウント、同期状態、クラウドデータを管理',
-		'account.manager.ui.descriptionSsoSignIn':
+		'account.manager.ui.descriptionOAuthSignIn':
 			'外部アプリへ認可するため小助手アカウントにログイン',
 		'account.manager.ui.descriptionSyncSignIn':
 			'ログインすると、このブラウザに保存されたデータを複数端末で同期できます',
 		'account.manager.ui.logout': 'ログアウト',
 		'account.manager.ui.logoutAll': 'すべての端末からログアウト',
+		'account.manager.ui.oauthSignInAction': '統合IDでログイン',
 		'account.manager.ui.passwordSignInDescription':
 			'ユーザー名とパスワードでログイン',
-		'account.manager.ui.ssoSignInAction': 'SSOログイン',
 		'account.manager.ui.title': 'アカウント',
 		'account.nicknameRule':
 			'ニックネームは最大{max}文字で、改行や制御文字は使用できません',
+		'account.oauth.accountLabel.nickname': 'ニックネーム：{nickname}',
+		'account.oauth.accountLabel.user': 'ユーザー名：{username}',
+		'account.oauth.agreeAction': '同意して続行',
+		'account.oauth.cancelAction': 'キャンセル',
+		'account.oauth.confirmNotice':
+			'{client}はあなたの小助手アカウント身分、ユーザー名、ニックネームを取得します。',
+		'account.oauth.confirmSubtitle':
+			'確認後、ログインを開始した外部サービスに戻ります',
+		'account.oauth.detail.account': '現在のアカウント',
+		'account.oauth.detail.client': '認可サービス',
+		'account.oauth.errorFlowSubtitle': '現在の認可フローを続行できません',
+		'account.oauth.loginRequiredNotice':
+			'先に小助手アカウントにログインしてください。完了後、この認可フローに戻ります。',
+		'account.oauth.loginRequiredSubtitle':
+			'小助手アカウントの身分確認が必要です',
+		'account.oauth.offlineNotice':
+			'オフライン版はアカウント認可に対応していません。オンラインサービスから外部クライアントで再度ログインを開始してください。',
+		'account.oauth.offlineSubtitle':
+			'オフライン版ではアカウント認可を完了できません',
+		'account.oauth.openAccountFlow': 'アカウントフローを開く',
+		'account.oauth.panelTitle': '統合ID認可',
+		'account.oauth.passwordChangeNotice':
+			'先にダイアログでアカウントパスワードを更新してください。完了後、認可を続行します。',
+		'account.oauth.passwordChangeSubtitle':
+			'アカウントの安全更新が必要です',
+		'account.oauth.status.authorizationCancelled':
+			'認可はキャンセルされました。',
+		'account.oauth.status.authorizationExpired':
+			'認可コンテキストの有効期限が切れました。外部サービスから再度ログインを開始してください。',
+		'account.oauth.status.invalidRequest':
+			'認可リクエストが無効か失効しています。外部サービスから再度ログインを開始してください。',
+		'account.oauth.status.networkFailed':
+			'ネットワーク接続に失敗しました。しばらくしてから再試行してください。',
+		'account.oauth.status.rateLimited':
+			'操作が多すぎます。しばらくしてからお試しください。',
+		'account.oauth.status.rateLimitedWithDelay':
+			'操作が多すぎます。{seconds}秒後に再試行してください。',
 		'account.passkeyNameRule':
 			'パスキー名は最大{max}文字で、改行や制御文字は使用できません',
 		'account.passwordRule':
@@ -1498,42 +1540,6 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '記録済みソース',
 		'account.sessions.summary.unknownDevice': '不明なデバイス',
 		'account.sessions.summary.unknownSource': '不明なソース',
-		'account.sso.accountLabel.nickname': 'ニックネーム：{nickname}',
-		'account.sso.accountLabel.user': 'ユーザー名：{username}',
-		'account.sso.agreeAction': '同意して続行',
-		'account.sso.cancelAction': 'キャンセル',
-		'account.sso.confirmNotice':
-			'{client}はあなたの小助手アカウント身分、ユーザー名、ニックネームを取得します。',
-		'account.sso.confirmSubtitle':
-			'確認後、ログインを開始した外部サービスに戻ります',
-		'account.sso.detail.account': '現在のアカウント',
-		'account.sso.detail.client': '認可サービス',
-		'account.sso.errorFlowSubtitle': '現在の認可フローを続行できません',
-		'account.sso.loginRequiredNotice':
-			'先に小助手アカウントにログインしてください。完了後、この認可フローに戻ります。',
-		'account.sso.loginRequiredSubtitle':
-			'小助手アカウントの身分確認が必要です',
-		'account.sso.offlineNotice':
-			'オフライン版はアカウント認可に対応していません。オンラインサービスから外部クライアントで再度ログインを開始してください。',
-		'account.sso.offlineSubtitle':
-			'オフライン版ではアカウント認可を完了できません',
-		'account.sso.openAccountFlow': 'アカウントフローを開く',
-		'account.sso.panelTitle': 'SSO認可',
-		'account.sso.passwordChangeNotice':
-			'先にダイアログでアカウントパスワードを更新してください。完了後、認可を続行します。',
-		'account.sso.passwordChangeSubtitle': 'アカウントの安全更新が必要です',
-		'account.sso.status.authorizationCancelled':
-			'認可はキャンセルされました。',
-		'account.sso.status.authorizationExpired':
-			'認可コンテキストの有効期限が切れました。外部サービスから再度ログインを開始してください。',
-		'account.sso.status.invalidRequest':
-			'認可リクエストが無効か失効しています。外部サービスから再度ログインを開始してください。',
-		'account.sso.status.networkFailed':
-			'ネットワーク接続に失敗しました。しばらくしてから再試行してください。',
-		'account.sso.status.rateLimited':
-			'操作が多すぎます。しばらくしてからお試しください。',
-		'account.sso.status.rateLimitedWithDelay':
-			'操作が多すぎます。{seconds}秒後に再試行してください。',
 		'account.sync.collision.canonicalQueue': '互換キューのバージョン',
 		'account.sync.collision.legacyQueue': '旧タブのバージョン',
 		'account.sync.collision.nextClient':
@@ -1682,7 +1688,7 @@ export const accountMessages = {
 		'account.client.passwordMustChangeAccountPaused':
 			'비밀번호를 갱신할 때까지 계정 동기화, 클라우드 데이터 작업, 충돌 처리가 일시 중지됩니다.',
 		'account.client.passwordMustChangeAuthorizePaused':
-			'비밀번호를 갱신할 때까지 SSO 권한 부여를 완료할 수 없으며 로그인 티켓도 발급되지 않습니다.',
+			'비밀번호를 갱신할 때까지 외부 앱 권한 부여를 계속할 수 없습니다.',
 		'account.client.passwordMustChangeLogoutAccount':
 			'지금 처리하지 않으려면 현재 계정에서 로그아웃할 수 있습니다. 로그아웃을 확인하기 전까지 이 기기의 계정 데이터는 유지되며, 확인 후에는 기본값으로 복원됩니다.',
 		'account.client.passwordMustChangeLogoutAuthorize':
@@ -1860,6 +1866,10 @@ export const accountMessages = {
 			'사용자 이름 또는 이메일 입력',
 		'account.manager.auth.loginTab': '로그인',
 		'account.manager.auth.nicknamePlaceholder': '표시 이름 설정',
+		'account.manager.auth.oauthDescription1':
+			'로그인하면 외부 앱이 도우미 계정 신원 정보를 받도록 승인할 수 있습니다.',
+		'account.manager.auth.oauthDescription2':
+			'가입하면 자동으로 로그인되며, 로그인 후 권한 부여 페이지에서 확인할 수 있습니다.',
 		'account.manager.auth.passkeyContinue': '패스키로 계속',
 		'account.manager.auth.passkeyRegister': '패스키로 새 계정 만들기',
 		'account.manager.auth.passkeyToggle': '패스키로 가입/로그인',
@@ -1870,12 +1880,8 @@ export const accountMessages = {
 			'로그인 비밀번호 설정',
 		'account.manager.auth.registerAction': '계정 만들기',
 		'account.manager.auth.registerTab': '가입',
-		'account.manager.auth.sideTitleSso': 'SSO 인증',
+		'account.manager.auth.sideTitleOAuth': '통합 계정 권한 부여',
 		'account.manager.auth.sideTitleSync': '계정 동기화',
-		'account.manager.auth.ssoDescription1':
-			'로그인하면 외부 앱이 도우미 계정 신원 정보를 받도록 승인할 수 있습니다.',
-		'account.manager.auth.ssoDescription2':
-			'가입하면 자동으로 로그인되며, 로그인 후 인증 페이지에서 확인할 수 있습니다.',
 		'account.manager.auth.syncDescription1':
 			'계정은 이 브라우저에 저장된 데이터를 동기화하여 다른 기기에서도 같은 설정을 계속 사용할 수 있습니다.',
 		'account.manager.auth.syncDescription2':
@@ -1926,6 +1932,14 @@ export const accountMessages = {
 		'account.manager.loginSupportLink': '메인테이너에게 문의하세요',
 		'account.manager.logoutSyncFailed': '로그아웃 전 동기화 실패',
 		'account.manager.mobile.subtitle': '데이터 동기화 및 계정 보안',
+		'account.manager.oauthGrantRefreshFailed':
+			'권한을 부여한 앱 새로고침 실패',
+		'account.manager.oauthGrantRevoked': '권한을 철회했습니다',
+		'account.manager.oauthGrantRevokeFailed': '권한 철회 실패',
+		'account.manager.oauthGrants.confirmRevoke': '권한 철회',
+		'account.manager.oauthGrants.refresh': '승인된 앱 새로 고침',
+		'account.manager.oauthGrants.revoke': '권한 철회',
+		'account.manager.oauthGrants.title': '승인된 앱',
 		'account.manager.passkeyAdded': '패스키를 추가했습니다',
 		'account.manager.passkeyAddFailed': '패스키 추가 실패',
 		'account.manager.passkeyDeleted': '패스키를 삭제했습니다',
@@ -1957,15 +1971,16 @@ export const accountMessages = {
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'앞으로 사용할 새 비밀번호 입력',
 		'account.manager.passwordChange.restrictedTitle': '제한 상태',
-		'account.manager.passwordChange.restrictedTitleSso': 'SSO 제한 상태',
+		'account.manager.passwordChange.restrictedTitleOAuth':
+			'통합 로그인 제한 상태',
 		'account.manager.passwordChange.setupTitle': '새 비밀번호 설정',
 		'account.manager.passwordChange.subtitleAccount':
 			'메인테이너가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트하면 계정 동기화와 데이터 작업이 다시 활성화됩니다.',
-		'account.manager.passwordChange.subtitleSso':
+		'account.manager.passwordChange.subtitleOAuth':
 			'메인테이너가 이 계정의 로그인 자격 증명을 재설정했습니다. 비밀번호를 업데이트한 후 외부 앱 승인을 계속하세요.',
 		'account.manager.passwordChange.switchAccount': '계정 전환',
-		'account.manager.passwordChange.titleSso':
-			'SSO 인증 - 계정 비밀번호 업데이트',
+		'account.manager.passwordChange.titleOAuth':
+			'통합 로그인 - 계정 비밀번호 변경',
 		'account.manager.passwordChange.updateAndContinue':
 			'비밀번호 업데이트 후 계속',
 		'account.manager.passwordChange.usernameAria': '계정 사용자 이름',
@@ -2008,30 +2023,22 @@ export const accountMessages = {
 		'account.manager.sessions.source': '출처: ',
 		'account.manager.sessions.thisDevice': '이 기기',
 		'account.manager.sessions.title': '로그인 기기',
-		'account.manager.ssoGrantRefreshFailed':
-			'권한을 부여한 앱 새로고침 실패',
-		'account.manager.ssoGrantRevoked': '권한을 철회했습니다',
-		'account.manager.ssoGrantRevokeFailed': '권한 철회 실패',
-		'account.manager.ssoGrants.confirmRevoke': '취소',
-		'account.manager.ssoGrants.refresh': '승인 새로 고침',
-		'account.manager.ssoGrants.revoke': '승인 취소',
-		'account.manager.ssoGrants.title': '승인된 앱',
 		'account.manager.status.awaitingSystemVerification':
 			'시스템 확인을 기다리는 중…',
 		'account.manager.status.connected': '계정 동기화 연결됨',
+		'account.manager.status.noOAuthGrants': '권한을 부여한 앱이 없습니다',
 		'account.manager.status.noPasskeys': '패스키 없음',
 		'account.manager.status.noSessions': '표시할 세션이 없습니다',
-		'account.manager.status.noSsoGrants': '권한을 부여한 앱이 없습니다',
 		'account.manager.status.passkeyPrompt':
 			'비밀번호가 필요 없습니다. 시스템 안내에 따라 확인하세요',
 		'account.manager.status.passkeysUnsupported':
 			'현재 환경에서는 패스키를 사용할 수 없습니다',
 		'account.manager.status.paused':
 			'클라우드 동기화가 일시 중지되었습니다',
+		'account.manager.status.readingOAuthGrants':
+			'권한을 부여한 앱 불러오는 중',
 		'account.manager.status.readingPasskeys': '패스키 불러오는 중',
 		'account.manager.status.readingSessions': '로그인 기기 불러오는 중',
-		'account.manager.status.readingSsoGrants':
-			'권한을 부여한 앱 불러오는 중',
 		'account.manager.syncPendingBeforeLogout':
 			'동기화가 아직 완료되지 않았습니다. 동기화를 다시 시도한 뒤 로그아웃하세요',
 		'account.manager.termsRequired': '먼저 법적 고지를 읽고 동의해 주세요',
@@ -2041,18 +2048,56 @@ export const accountMessages = {
 		'account.manager.ui.dataManagement': '데이터 관리',
 		'account.manager.ui.descriptionManage':
 			'현재 계정, 동기화 상태, 클라우드 데이터를 관리하세요',
-		'account.manager.ui.descriptionSsoSignIn':
+		'account.manager.ui.descriptionOAuthSignIn':
 			'외부 앱에 권한을 부여하려면 도우미 계정으로 로그인하세요',
 		'account.manager.ui.descriptionSyncSignIn':
 			'로그인하면 이 브라우저에 저장된 데이터를 여러 기기에서 동기화할 수 있습니다',
 		'account.manager.ui.logout': '로그아웃',
 		'account.manager.ui.logoutAll': '모든 기기에서 로그아웃',
+		'account.manager.ui.oauthSignInAction': '통합 계정 로그인',
 		'account.manager.ui.passwordSignInDescription':
 			'사용자 이름과 비밀번호로 로그인',
-		'account.manager.ui.ssoSignInAction': 'SSO 로그인',
 		'account.manager.ui.title': '계정',
 		'account.nicknameRule':
 			'닉네임은 최대 {max}자이며 줄바꿈이나 제어 문자를 포함할 수 없습니다',
+		'account.oauth.accountLabel.nickname': '닉네임: {nickname}',
+		'account.oauth.accountLabel.user': '사용자 이름: {username}',
+		'account.oauth.agreeAction': '동의하고 계속',
+		'account.oauth.cancelAction': '취소',
+		'account.oauth.confirmNotice':
+			'{client}가 귀하의 도우미 계정 신원, 사용자 이름, 닉네임을 가져갑니다.',
+		'account.oauth.confirmSubtitle':
+			'확인 후 로그인을 시작한 외부 서비스로 돌아갑니다',
+		'account.oauth.detail.account': '현재 계정',
+		'account.oauth.detail.client': '권한 부여 서비스',
+		'account.oauth.errorFlowSubtitle':
+			'현재 권한 부여 흐름을 계속할 수 없습니다',
+		'account.oauth.loginRequiredNotice':
+			'먼저 도우미 계정으로 로그인하세요. 완료되면 이 권한 부여 흐름으로 돌아옵니다.',
+		'account.oauth.loginRequiredSubtitle':
+			'도우미 계정 신원 확인이 필요합니다',
+		'account.oauth.offlineNotice':
+			'오프라인 버전은 계정 권한 부여를 지원하지 않습니다. 온라인 서비스에서 외부 클라이언트로 로그인을 다시 시작하세요.',
+		'account.oauth.offlineSubtitle':
+			'오프라인 버전에서는 계정 권한 부여를 완료할 수 없습니다',
+		'account.oauth.openAccountFlow': '계정 흐름 열기',
+		'account.oauth.panelTitle': '통합 계정 권한 부여',
+		'account.oauth.passwordChangeNotice':
+			'먼저 대화상자에서 계정 비밀번호를 갱신하세요. 완료되면 권한 부여가 계속됩니다.',
+		'account.oauth.passwordChangeSubtitle':
+			'계정의 보안 업데이트가 필요합니다',
+		'account.oauth.status.authorizationCancelled':
+			'권한 부여가 취소되었습니다.',
+		'account.oauth.status.authorizationExpired':
+			'권한 부여 컨텍스트가 만료되었습니다. 외부 서비스에서 로그인을 다시 시작하세요.',
+		'account.oauth.status.invalidRequest':
+			'권한 요청이 유효하지 않거나 만료되었습니다. 외부 서비스에서 로그인을 다시 시작하세요.',
+		'account.oauth.status.networkFailed':
+			'네트워크 연결에 실패했습니다. 잠시 후 다시 시도하세요.',
+		'account.oauth.status.rateLimited':
+			'시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
+		'account.oauth.status.rateLimitedWithDelay':
+			'시도가 너무 많습니다. {seconds}초 후 다시 시도하세요.',
 		'account.passkeyNameRule':
 			'패스키 이름은 최대 {max}자이며 줄바꿈이나 제어 문자를 포함할 수 없습니다',
 		'account.passwordRule':
@@ -2062,44 +2107,6 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '기록된 소스',
 		'account.sessions.summary.unknownDevice': '알 수 없는 기기',
 		'account.sessions.summary.unknownSource': '알 수 없는 소스',
-		'account.sso.accountLabel.nickname': '닉네임: {nickname}',
-		'account.sso.accountLabel.user': '사용자 이름: {username}',
-		'account.sso.agreeAction': '동의하고 계속',
-		'account.sso.cancelAction': '취소',
-		'account.sso.confirmNotice':
-			'{client}가 귀하의 도우미 계정 신원, 사용자 이름, 닉네임을 가져갑니다.',
-		'account.sso.confirmSubtitle':
-			'확인 후 로그인을 시작한 외부 서비스로 돌아갑니다',
-		'account.sso.detail.account': '현재 계정',
-		'account.sso.detail.client': '권한 부여 서비스',
-		'account.sso.errorFlowSubtitle':
-			'현재 권한 부여 흐름을 계속할 수 없습니다',
-		'account.sso.loginRequiredNotice':
-			'먼저 도우미 계정으로 로그인하세요. 완료되면 이 권한 부여 흐름으로 돌아옵니다.',
-		'account.sso.loginRequiredSubtitle':
-			'도우미 계정 신원 확인이 필요합니다',
-		'account.sso.offlineNotice':
-			'오프라인 버전은 계정 권한 부여를 지원하지 않습니다. 온라인 서비스에서 외부 클라이언트로 로그인을 다시 시작하세요.',
-		'account.sso.offlineSubtitle':
-			'오프라인 버전에서는 계정 권한 부여를 완료할 수 없습니다',
-		'account.sso.openAccountFlow': '계정 흐름 열기',
-		'account.sso.panelTitle': 'SSO 권한 부여',
-		'account.sso.passwordChangeNotice':
-			'먼저 대화상자에서 계정 비밀번호를 갱신하세요. 완료되면 권한 부여가 계속됩니다.',
-		'account.sso.passwordChangeSubtitle':
-			'계정의 보안 업데이트가 필요합니다',
-		'account.sso.status.authorizationCancelled':
-			'권한 부여가 취소되었습니다.',
-		'account.sso.status.authorizationExpired':
-			'권한 부여 컨텍스트가 만료되었습니다. 외부 서비스에서 로그인을 다시 시작하세요.',
-		'account.sso.status.invalidRequest':
-			'권한 요청이 유효하지 않거나 만료되었습니다. 외부 서비스에서 로그인을 다시 시작하세요.',
-		'account.sso.status.networkFailed':
-			'네트워크 연결에 실패했습니다. 잠시 후 다시 시도하세요.',
-		'account.sso.status.rateLimited':
-			'시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
-		'account.sso.status.rateLimitedWithDelay':
-			'시도가 너무 많습니다. {seconds}초 후 다시 시도하세요.',
 		'account.sync.collision.canonicalQueue': '호환 대기열 버전',
 		'account.sync.collision.legacyQueue': '이전 탭 버전',
 		'account.sync.collision.nextClient': '새 클라이언트에서 보관한 버전',
@@ -2249,7 +2256,7 @@ export const accountMessages = {
 		'account.client.passwordMustChangeAccountPaused':
 			'密碼更新前，帳號同步、雲端資料操作和衝突處理會暫時暫停。',
 		'account.client.passwordMustChangeAuthorizePaused':
-			'密碼更新前無法完成SSO授權，也不會簽發登入票據。',
+			'密碼更新前無法繼續外部應用程式授權。',
 		'account.client.passwordMustChangeLogoutAccount':
 			'如果暫時不處理，可以登出目前帳號。確認登出前，本裝置上的帳號資料會保留；確認後，將恢復預設。',
 		'account.client.passwordMustChangeLogoutAuthorize':
@@ -2414,6 +2421,10 @@ export const accountMessages = {
 			'輸入使用者名稱或電子郵件',
 		'account.manager.auth.loginTab': '登入',
 		'account.manager.auth.nicknamePlaceholder': '設定顯示名稱',
+		'account.manager.auth.oauthDescription1':
+			'登入後，您可以授權外部應用程式取得您的小助手帳號身分。',
+		'account.manager.auth.oauthDescription2':
+			'註冊後會自動登入；登入後即可在授權頁面完成確認。',
 		'account.manager.auth.passkeyContinue': '使用通行密鑰繼續',
 		'account.manager.auth.passkeyRegister': '使用通行密鑰註冊新帳號',
 		'account.manager.auth.passkeyToggle': '使用通行密鑰註冊/登入',
@@ -2422,12 +2433,8 @@ export const accountMessages = {
 		'account.manager.auth.passwordPlaceholderRegister': '設定登入密碼',
 		'account.manager.auth.registerAction': '建立帳號',
 		'account.manager.auth.registerTab': '註冊',
-		'account.manager.auth.sideTitleSso': 'SSO授權',
+		'account.manager.auth.sideTitleOAuth': '統一身分授權',
 		'account.manager.auth.sideTitleSync': '帳號同步',
-		'account.manager.auth.ssoDescription1':
-			'登入後，您可以授權外部應用程式取得您的小助手帳號身分。',
-		'account.manager.auth.ssoDescription2':
-			'註冊後會自動登入；登入後即可在授權頁面完成確認。',
 		'account.manager.auth.syncDescription1':
 			'帳號會同步此瀏覽器儲存的資料，讓其他裝置繼續使用相同設定。',
 		'account.manager.auth.syncDescription2':
@@ -2475,6 +2482,13 @@ export const accountMessages = {
 		'account.manager.loginSupportLink': '聯絡維護者',
 		'account.manager.logoutSyncFailed': '登出前同步失敗',
 		'account.manager.mobile.subtitle': '資料同步和帳號安全',
+		'account.manager.oauthGrantRefreshFailed': '已授權應用程式重新整理失敗',
+		'account.manager.oauthGrantRevoked': '已撤銷授權',
+		'account.manager.oauthGrantRevokeFailed': '撤銷授權失敗',
+		'account.manager.oauthGrants.confirmRevoke': '確認撤銷',
+		'account.manager.oauthGrants.refresh': '重新整理授權',
+		'account.manager.oauthGrants.revoke': '撤銷授權',
+		'account.manager.oauthGrants.title': '已授權應用程式',
 		'account.manager.passkeyAdded': '通行密鑰已新增',
 		'account.manager.passkeyAddFailed': '新增通行密鑰失敗',
 		'account.manager.passkeyDeleted': '通行密鑰已刪除',
@@ -2504,14 +2518,15 @@ export const accountMessages = {
 		'account.manager.passwordChange.newPasswordPlaceholder':
 			'輸入之後要長期使用的新密碼',
 		'account.manager.passwordChange.restrictedTitle': '受限狀態',
-		'account.manager.passwordChange.restrictedTitleSso': 'SSO受限狀態',
+		'account.manager.passwordChange.restrictedTitleOAuth':
+			'統一登入受限狀態',
 		'account.manager.passwordChange.setupTitle': '設定新密碼',
 		'account.manager.passwordChange.subtitleAccount':
 			'維護者已重設此帳號的登入憑證。完成密碼更新後，帳號同步和資料操作會恢復可用。',
-		'account.manager.passwordChange.subtitleSso':
+		'account.manager.passwordChange.subtitleOAuth':
 			'維護者已重設此帳號的登入憑證。請更新密碼後繼續授權給外部應用程式。',
 		'account.manager.passwordChange.switchAccount': '切換帳號',
-		'account.manager.passwordChange.titleSso': 'SSO授權 - 更新帳號密碼',
+		'account.manager.passwordChange.titleOAuth': '統一登入 - 更新帳號密碼',
 		'account.manager.passwordChange.updateAndContinue': '更新密碼後繼續',
 		'account.manager.passwordChange.usernameAria': '帳號使用者名稱',
 		'account.manager.passwordSet': '登入密碼已設定',
@@ -2551,26 +2566,19 @@ export const accountMessages = {
 		'account.manager.sessions.source': '來源：',
 		'account.manager.sessions.thisDevice': '本裝置',
 		'account.manager.sessions.title': '登入裝置',
-		'account.manager.ssoGrantRefreshFailed': '已授權應用程式重新整理失敗',
-		'account.manager.ssoGrantRevoked': '已撤銷授權',
-		'account.manager.ssoGrantRevokeFailed': '撤銷授權失敗',
-		'account.manager.ssoGrants.confirmRevoke': '確認撤銷',
-		'account.manager.ssoGrants.refresh': '重新整理授權',
-		'account.manager.ssoGrants.revoke': '撤銷授權',
-		'account.manager.ssoGrants.title': '已授權應用程式',
 		'account.manager.status.awaitingSystemVerification':
 			'正在等待系統驗證…',
 		'account.manager.status.connected': '帳號同步已連線',
+		'account.manager.status.noOAuthGrants': '暫無已授權應用程式',
 		'account.manager.status.noPasskeys': '暫無通行密鑰',
 		'account.manager.status.noSessions': '暫無可見工作階段',
-		'account.manager.status.noSsoGrants': '暫無已授權應用程式',
 		'account.manager.status.passkeyPrompt':
 			'無需輸入密碼，依系統提示確認即可',
 		'account.manager.status.passkeysUnsupported': '目前環境不支援通行密鑰',
 		'account.manager.status.paused': '雲端同步已暫停',
+		'account.manager.status.readingOAuthGrants': '正在讀取已授權應用程式',
 		'account.manager.status.readingPasskeys': '正在讀取通行密鑰',
 		'account.manager.status.readingSessions': '正在讀取登入裝置',
-		'account.manager.status.readingSsoGrants': '正在讀取已授權應用程式',
 		'account.manager.syncPendingBeforeLogout':
 			'同步尚未完成，請先重試同步後再登出',
 		'account.manager.termsRequired': '請先閱讀並同意法律聲明',
@@ -2580,16 +2588,46 @@ export const accountMessages = {
 		'account.manager.ui.dataManagement': '資料管理',
 		'account.manager.ui.descriptionManage':
 			'管理目前帳號、同步狀態和雲端資料',
-		'account.manager.ui.descriptionSsoSignIn':
+		'account.manager.ui.descriptionOAuthSignIn':
 			'登入小助手帳號以授權給外部應用程式',
 		'account.manager.ui.descriptionSyncSignIn':
 			'登入後可在不同裝置間同步此瀏覽器儲存的資料',
 		'account.manager.ui.logout': '登出',
 		'account.manager.ui.logoutAll': '登出全部裝置',
+		'account.manager.ui.oauthSignInAction': '統一登入',
 		'account.manager.ui.passwordSignInDescription': '使用帳號密碼登入',
-		'account.manager.ui.ssoSignInAction': 'SSO登入',
 		'account.manager.ui.title': '帳號',
 		'account.nicknameRule': '暱稱最多{max}個字元，不能包含換行或控制字元',
+		'account.oauth.accountLabel.nickname': '暱稱：{nickname}',
+		'account.oauth.accountLabel.user': '使用者名稱：{username}',
+		'account.oauth.agreeAction': '同意並繼續',
+		'account.oauth.cancelAction': '取消',
+		'account.oauth.confirmNotice':
+			'{client}將取得您的小助手帳號身分、使用者名稱和暱稱。',
+		'account.oauth.confirmSubtitle': '確認後將返回發起登入的外部服務',
+		'account.oauth.detail.account': '目前帳號',
+		'account.oauth.detail.client': '授權服務',
+		'account.oauth.errorFlowSubtitle': '無法繼續目前授權流程',
+		'account.oauth.loginRequiredNotice':
+			'請先登入小助手帳號，登入完成後會回到目前授權流程。',
+		'account.oauth.loginRequiredSubtitle': '需要確認您的小助手帳號身分',
+		'account.oauth.offlineNotice':
+			'離線版本不支援帳號授權。請使用線上服務從外部客戶端重新發起登入。',
+		'account.oauth.offlineSubtitle': '離線版本無法完成帳號授權',
+		'account.oauth.openAccountFlow': '開啟帳號流程',
+		'account.oauth.panelTitle': '統一身分授權',
+		'account.oauth.passwordChangeNotice':
+			'請先在彈窗中更新帳號密碼，完成後會繼續授權。',
+		'account.oauth.passwordChangeSubtitle': '帳號需要先完成安全更新',
+		'account.oauth.status.authorizationCancelled': '授權已取消。',
+		'account.oauth.status.authorizationExpired':
+			'授權情境已過期，請從外部服務重新發起登入。',
+		'account.oauth.status.invalidRequest':
+			'授權請求無效或已失效，請從外部服務重新發起登入。',
+		'account.oauth.status.networkFailed': '網路連線失敗，請稍後重試。',
+		'account.oauth.status.rateLimited': '操作過於頻繁，請稍後再試。',
+		'account.oauth.status.rateLimitedWithDelay':
+			'操作過於頻繁，請{seconds}秒後再試。',
 		'account.passkeyNameRule':
 			'通行密鑰名稱最多{max}個字元，不能包含換行或控制字元',
 		'account.passwordRule':
@@ -2599,36 +2637,6 @@ export const accountMessages = {
 		'account.sessions.summary.recorded': '已記錄來源',
 		'account.sessions.summary.unknownDevice': '未知裝置',
 		'account.sessions.summary.unknownSource': '未知來源',
-		'account.sso.accountLabel.nickname': '暱稱：{nickname}',
-		'account.sso.accountLabel.user': '使用者名稱：{username}',
-		'account.sso.agreeAction': '同意並繼續',
-		'account.sso.cancelAction': '取消',
-		'account.sso.confirmNotice':
-			'{client}將取得您的小助手帳號身分、使用者名稱和暱稱。',
-		'account.sso.confirmSubtitle': '確認後將返回發起登入的外部服務',
-		'account.sso.detail.account': '目前帳號',
-		'account.sso.detail.client': '授權服務',
-		'account.sso.errorFlowSubtitle': '無法繼續目前授權流程',
-		'account.sso.loginRequiredNotice':
-			'請先登入小助手帳號，登入完成後會回到目前授權流程。',
-		'account.sso.loginRequiredSubtitle': '需要確認您的小助手帳號身分',
-		'account.sso.offlineNotice':
-			'離線版本不支援帳號授權。請使用線上服務從外部客戶端重新發起登入。',
-		'account.sso.offlineSubtitle': '離線版本無法完成帳號授權',
-		'account.sso.openAccountFlow': '開啟帳號流程',
-		'account.sso.panelTitle': 'SSO授權',
-		'account.sso.passwordChangeNotice':
-			'請先在彈窗中更新帳號密碼，完成後會繼續授權。',
-		'account.sso.passwordChangeSubtitle': '帳號需要先完成安全更新',
-		'account.sso.status.authorizationCancelled': '授權已取消。',
-		'account.sso.status.authorizationExpired':
-			'授權情境已過期，請從外部服務重新發起登入。',
-		'account.sso.status.invalidRequest':
-			'授權請求無效或已失效，請從外部服務重新發起登入。',
-		'account.sso.status.networkFailed': '網路連線失敗，請稍後重試。',
-		'account.sso.status.rateLimited': '操作過於頻繁，請稍後再試。',
-		'account.sso.status.rateLimitedWithDelay':
-			'操作過於頻繁，請{seconds}秒後再試。',
 		'account.sync.collision.canonicalQueue': '相容佇列版本',
 		'account.sync.collision.legacyQueue': '舊分頁版本',
 		'account.sync.collision.nextClient': '新用戶端保留版本',

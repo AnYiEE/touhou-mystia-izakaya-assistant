@@ -180,6 +180,10 @@ const CHANGELOG_EN: TLocalizedChangelog = {
 		'Added: password recovery through a verified email address.',
 		'Updated: legal statement.',
 	],
+	'v3.7': [
+		'Improved: external application sign-in has been upgraded from non-standard single sign-on (SSO) to standard OpenID Connect (OIDC) unified identity sign-in, with more reliable session renewal and logout notifications.',
+		'Updated: legal statement.',
+	],
 };
 
 const CHANGELOG_JA: TLocalizedChangelog = {
@@ -339,6 +343,10 @@ const CHANGELOG_JA: TLocalizedChangelog = {
 		'追加：認証済みメールアドレスを使ったパスワード再設定。',
 		'更新：法的情報。',
 	],
+	'v3.7': [
+		'改善：外部アプリのログインを非標準のシングルサインオン（SSO）から標準のOpenID Connect（OIDC）統合IDログインに更新し、ログイン状態の更新とログアウト通知の信頼性を高めました。',
+		'更新：法的情報。',
+	],
 };
 
 const CHANGELOG_KO: TLocalizedChangelog = {
@@ -494,6 +502,10 @@ const CHANGELOG_KO: TLocalizedChangelog = {
 		'추가: 인증된 이메일 주소를 통한 비밀번호 재설정.',
 		'업데이트: 법적 고지.',
 	],
+	'v3.7': [
+		'개선: 외부 앱 로그인을 비표준 싱글 사인온(SSO)에서 표준 OpenID Connect(OIDC) 통합 계정 로그인으로 업그레이드하여 로그인 상태 갱신과 로그아웃 알림의 신뢰성을 높였습니다.',
+		'업데이트: 법적 고지.',
+	],
 };
 
 const CHANGELOG_ZH_TW: TLocalizedChangelog = {
@@ -633,6 +645,10 @@ const CHANGELOG_ZH_TW: TLocalizedChangelog = {
 	'v3.6': [
 		'新增：帳號支援電子郵件驗證，驗證後可使用該電子郵件地址登入。',
 		'新增：帳號支援透過已驗證的電子郵件地址重設密碼。',
+		'更新：法律聲明。',
+	],
+	'v3.7': [
+		'改善：外部應用程式登入由非標準單一登入（SSO）升級為標準OpenID Connect（OIDC）統一身分登入，登入狀態續期和登出通知更加可靠。',
 		'更新：法律聲明。',
 	],
 };

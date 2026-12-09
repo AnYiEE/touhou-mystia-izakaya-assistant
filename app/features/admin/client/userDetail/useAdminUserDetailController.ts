@@ -11,15 +11,15 @@ import {
 import { accountStore } from '@/features/account/client/state/accountStore';
 import type {
 	IAdminMeData,
-	IAdminSsoUserClientGrant,
-	IAdminSsoUserGrantsData,
+	IAdminOAuthUserClientGrant,
+	IAdminOAuthUserGrantsData,
 	IAdminUserDetailData,
 } from '@/features/account/contracts';
 import {
-	listAdminUserSsoGrants,
-	revokeAdminUserSsoGrant,
-	revokeAdminUserSsoGrants,
-} from '@/features/account/sso/admin/client/api/grants';
+	listAdminUserOAuthGrants,
+	revokeAdminUserOAuthGrant,
+	revokeAdminUserOAuthGrants,
+} from '@/features/account/oauth/admin/client/api/grants';
 import {
 	clearAdminUserData,
 	deleteAdminUserSessions,
@@ -45,7 +45,7 @@ import type {
 } from '@/features/admin/contracts';
 import {
 	ADMIN_MESSAGE_MAP,
-	createAdminSsoGrantRevokeAllSuccessMessage,
+	createAdminOAuthGrantRevokeAllSuccessMessage,
 	createAdminSuccessWithDetailRefreshFailureMessage,
 } from '@/features/admin/copy';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
@@ -85,57 +85,58 @@ export function useAdminUserDetailController(
 
 	const [isLoading, setIsLoading] = useState(false);
 
-	const [ssoGrantPage, setSsoGrantPage] = useState(
-		initialData.ssoGrants?.page ?? 1
+	const [oauthGrantPage, setOAuthGrantPage] = useState(
+		initialData.oauthGrants?.page ?? 1
 	);
 
-	const [ssoGrantPageInput, setSsoGrantPageInput] = useState(
-		String(initialData.ssoGrants?.page ?? 1)
+	const [oauthGrantPageInput, setOAuthGrantPageInput] = useState(
+		String(initialData.oauthGrants?.page ?? 1)
 	);
 
-	const [ssoGrantPageSize, setSsoGrantPageSize] = useState<
+	const [oauthGrantPageSize, setOAuthGrantPageSize] = useState<
 		number | undefined
-	>(initialData.ssoGrants?.page_size);
+	>(initialData.oauthGrants?.page_size);
 
-	const [ssoGrantQuery, setSsoGrantQuery] = useState('');
+	const [oauthGrantQuery, setOAuthGrantQuery] = useState('');
 
-	const [ssoGrantTotalCount, setSsoGrantTotalCount] = useState<
+	const [oauthGrantTotalCount, setOAuthGrantTotalCount] = useState<
 		number | undefined
-	>(initialData.ssoGrants?.total_count);
+	>(initialData.oauthGrants?.total_count);
 
-	const [ssoGrantTotalPages, setSsoGrantTotalPages] = useState(
-		Math.max(1, initialData.ssoGrants?.total_pages ?? 1)
+	const [oauthGrantTotalPages, setOAuthGrantTotalPages] = useState(
+		Math.max(1, initialData.oauthGrants?.total_pages ?? 1)
 	);
 
-	const [ssoGrants, setSsoGrants] = useState<IAdminSsoUserClientGrant[]>(
-		initialData.ssoGrants?.grants ?? []
-	);
+	const [oauthGrants, setOAuthGrants] = useState<
+		IAdminOAuthUserClientGrant[]
+	>(initialData.oauthGrants?.grants ?? []);
 
-	const [isSsoGrantLoading, setIsSsoGrantLoading] = useState(false);
+	const [isOAuthGrantLoading, setIsOAuthGrantLoading] = useState(false);
 
-	const [revokingSsoClientId, setRevokingSsoClientId] = useState<
+	const [revokingOAuthClientId, setRevokingOAuthClientId] = useState<
 		string | null
 	>(null);
 
-	const [isRevokingAllSsoGrants, setIsRevokingAllSsoGrants] = useState(false);
+	const [isRevokingAllOAuthGrants, setIsRevokingAllOAuthGrants] =
+		useState(false);
 
 	const detailRequestIdRef = useRef(0);
 
-	const ssoGrantRequestIdRef = useRef(0);
+	const oauthGrantRequestIdRef = useRef(0);
 
-	const ssoGrantMutationRequestIdRef = useRef(0);
+	const oauthGrantMutationRequestIdRef = useRef(0);
 
 	const detailMutationInFlightRef = useRef(false);
 
-	const ssoGrantMutationInFlightRef = useRef(false);
+	const oauthGrantMutationInFlightRef = useRef(false);
 
 	const isServerInitialDetailRef = useRef(initialData.isDetailServerLoaded);
 
-	const hasRequestedInitialSsoGrantsRef = useRef(
-		initialData.ssoGrants !== null
+	const hasRequestedInitialOAuthGrantsRef = useRef(
+		initialData.oauthGrants !== null
 	);
 
-	const ssoGrantQueryTimeoutRef = useRef<ReturnType<
+	const oauthGrantQueryTimeoutRef = useRef<ReturnType<
 		typeof setTimeout
 	> | null>(null);
 
@@ -151,34 +152,34 @@ export function useAdminUserDetailController(
 		[]
 	);
 
-	const createSsoGrantRequestId = useCallback(() => {
-		ssoGrantRequestIdRef.current += 1;
-		return ssoGrantRequestIdRef.current;
+	const createOAuthGrantRequestId = useCallback(() => {
+		oauthGrantRequestIdRef.current += 1;
+		return oauthGrantRequestIdRef.current;
 	}, []);
 
-	const checkSsoGrantRequestId = useCallback(
-		(requestId: number) => ssoGrantRequestIdRef.current === requestId,
+	const checkOAuthGrantRequestId = useCallback(
+		(requestId: number) => oauthGrantRequestIdRef.current === requestId,
 		[]
 	);
 
-	const createSsoGrantMutationRequestId = useCallback(() => {
-		ssoGrantMutationRequestIdRef.current += 1;
-		return ssoGrantMutationRequestIdRef.current;
+	const createOAuthGrantMutationRequestId = useCallback(() => {
+		oauthGrantMutationRequestIdRef.current += 1;
+		return oauthGrantMutationRequestIdRef.current;
 	}, []);
 
-	const checkSsoGrantMutationRequestId = useCallback(
+	const checkOAuthGrantMutationRequestId = useCallback(
 		(requestId: number) =>
-			ssoGrantMutationRequestIdRef.current === requestId,
+			oauthGrantMutationRequestIdRef.current === requestId,
 		[]
 	);
 
-	const cancelPendingSsoGrantQueryRefresh = useCallback(() => {
-		if (ssoGrantQueryTimeoutRef.current === null) {
+	const cancelPendingOAuthGrantQueryRefresh = useCallback(() => {
+		if (oauthGrantQueryTimeoutRef.current === null) {
 			return;
 		}
 
-		clearTimeout(ssoGrantQueryTimeoutRef.current);
-		ssoGrantQueryTimeoutRef.current = null;
+		clearTimeout(oauthGrantQueryTimeoutRef.current);
+		oauthGrantQueryTimeoutRef.current = null;
 	}, []);
 
 	const handleActionError = useCallback(
@@ -446,30 +447,33 @@ export function useAdminUserDetailController(
 		[adminCsrfToken, id, runAction]
 	);
 
-	const applySsoGrantData = useCallback((data: IAdminSsoUserGrantsData) => {
-		setSsoGrants(data.grants);
-		setSsoGrantPage(data.page);
-		setSsoGrantPageSize(data.page_size);
-		setSsoGrantTotalCount(data.total_count);
-		setSsoGrantTotalPages(Math.max(1, data.total_pages));
-	}, []);
+	const applyOAuthGrantData = useCallback(
+		(data: IAdminOAuthUserGrantsData) => {
+			setOAuthGrants(data.grants);
+			setOAuthGrantPage(data.page);
+			setOAuthGrantPageSize(data.page_size);
+			setOAuthGrantTotalCount(data.total_count);
+			setOAuthGrantTotalPages(Math.max(1, data.total_pages));
+		},
+		[]
+	);
 
-	const requestSsoGrants = useCallback(
+	const requestOAuthGrants = useCallback(
 		(nextPage: number, nextQuery: string) => {
 			if (admin === null) {
 				return;
 			}
 
-			setIsSsoGrantLoading(true);
+			setIsOAuthGrantLoading(true);
 			setMessage(null);
 
-			const requestId = createSsoGrantRequestId();
-			void listAdminUserSsoGrants(id, {
+			const requestId = createOAuthGrantRequestId();
+			void listAdminUserOAuthGrants(id, {
 				page: nextPage,
 				query: nextQuery.trim(),
 			})
 				.then((result) => {
-					if (!checkSsoGrantRequestId(requestId)) {
+					if (!checkOAuthGrantRequestId(requestId)) {
 						return;
 					}
 					if (result.status === 'error') {
@@ -484,61 +488,67 @@ export function useAdminUserDetailController(
 						return;
 					}
 
-					applySsoGrantData(result.data);
+					applyOAuthGrantData(result.data);
 				})
 				.catch((error: unknown) => {
-					if (!checkSsoGrantRequestId(requestId)) {
+					if (!checkOAuthGrantRequestId(requestId)) {
 						return;
 					}
 					setMessage(
 						Error.isError(error)
 							? error.message
-							: ADMIN_MESSAGE_MAP.ssoGrantReadFailed
+							: ADMIN_MESSAGE_MAP.oauthGrantReadFailed
 					);
 				})
 				.finally(() => {
-					if (checkSsoGrantRequestId(requestId)) {
-						setIsSsoGrantLoading(false);
+					if (checkOAuthGrantRequestId(requestId)) {
+						setIsOAuthGrantLoading(false);
 					}
 				});
 		},
 		[
 			admin,
-			applySsoGrantData,
-			checkSsoGrantRequestId,
-			createSsoGrantRequestId,
+			applyOAuthGrantData,
+			checkOAuthGrantRequestId,
+			createOAuthGrantRequestId,
 			id,
 		]
 	);
 
-	const refreshSsoGrants = useCallback(
-		(nextPage = ssoGrantPage) => {
-			requestSsoGrants(nextPage, ssoGrantQuery);
+	const refreshOAuthGrants = useCallback(
+		(nextPage = oauthGrantPage) => {
+			requestOAuthGrants(nextPage, oauthGrantQuery);
 		},
-		[requestSsoGrants, ssoGrantPage, ssoGrantQuery]
+		[requestOAuthGrants, oauthGrantPage, oauthGrantQuery]
 	);
 
-	const handleSsoGrantQueryChange = useCallback(
+	const handleOAuthGrantQueryChange = useCallback(
 		(value: string) => {
-			setSsoGrantQuery(value);
-			cancelPendingSsoGrantQueryRefresh();
+			setOAuthGrantQuery(value);
+			cancelPendingOAuthGrantQueryRefresh();
 
 			if (admin === null || detail?.user.id !== id) {
 				return;
 			}
 
-			ssoGrantQueryTimeoutRef.current = setTimeout(() => {
-				ssoGrantQueryTimeoutRef.current = null;
-				requestSsoGrants(1, value);
+			oauthGrantQueryTimeoutRef.current = setTimeout(() => {
+				oauthGrantQueryTimeoutRef.current = null;
+				requestOAuthGrants(1, value);
 			}, ADMIN_LIST_DEBOUNCE_MS);
 		},
-		[admin, cancelPendingSsoGrantQueryRefresh, detail, id, requestSsoGrants]
+		[
+			admin,
+			cancelPendingOAuthGrantQueryRefresh,
+			detail,
+			id,
+			requestOAuthGrants,
+		]
 	);
 
-	const handleRevokeAllSsoGrants = useCallback(() => {
+	const handleRevokeAllOAuthGrants = useCallback(() => {
 		if (
 			adminCsrfToken === undefined ||
-			ssoGrantMutationInFlightRef.current
+			oauthGrantMutationInFlightRef.current
 		) {
 			return;
 		}
@@ -549,15 +559,15 @@ export function useAdminUserDetailController(
 			id
 		);
 
-		setIsRevokingAllSsoGrants(true);
-		ssoGrantMutationInFlightRef.current = true;
+		setIsRevokingAllOAuthGrants(true);
+		oauthGrantMutationInFlightRef.current = true;
 		setConfirmAction(null);
 		setMessage(null);
 
-		const requestId = createSsoGrantMutationRequestId();
-		void revokeAdminUserSsoGrants(id, adminCsrfToken)
+		const requestId = createOAuthGrantMutationRequestId();
+		void revokeAdminUserOAuthGrants(id, adminCsrfToken)
 			.then((result) => {
-				if (!checkSsoGrantMutationRequestId(requestId)) {
+				if (!checkOAuthGrantMutationRequestId(requestId)) {
 					return;
 				}
 				if (result.status === 'error') {
@@ -573,34 +583,34 @@ export function useAdminUserDetailController(
 				}
 
 				setMessage(
-					createAdminSsoGrantRevokeAllSuccessMessage(
+					createAdminOAuthGrantRevokeAllSuccessMessage(
 						result.data.revoked_count
 					)
 				);
-				refreshSsoGrants(1);
+				refreshOAuthGrants(1);
 			})
 			.catch((error: unknown) => {
-				if (!checkSsoGrantMutationRequestId(requestId)) {
+				if (!checkOAuthGrantMutationRequestId(requestId)) {
 					return;
 				}
 				setMessage(
 					Error.isError(error)
 						? error.message
-						: ADMIN_MESSAGE_MAP.ssoGrantRevokeAllFailed
+						: ADMIN_MESSAGE_MAP.oauthGrantRevokeAllFailed
 				);
 			})
 			.finally(() => {
-				ssoGrantMutationInFlightRef.current = false;
-				if (checkSsoGrantMutationRequestId(requestId)) {
-					setIsRevokingAllSsoGrants(false);
+				oauthGrantMutationInFlightRef.current = false;
+				if (checkOAuthGrantMutationRequestId(requestId)) {
+					setIsRevokingAllOAuthGrants(false);
 				}
 			});
 	}, [
 		adminCsrfToken,
-		checkSsoGrantMutationRequestId,
-		createSsoGrantMutationRequestId,
+		checkOAuthGrantMutationRequestId,
+		createOAuthGrantMutationRequestId,
 		id,
-		refreshSsoGrants,
+		refreshOAuthGrants,
 	]);
 
 	const handleRefreshDetail = useCallback(() => {
@@ -608,47 +618,52 @@ export function useAdminUserDetailController(
 			trackEvent.category.click,
 			'admin.user.action.refreshDetail'
 		);
-		void refreshDetail().then((shouldRefreshSsoGrants) => {
-			if (shouldRefreshSsoGrants) {
-				refreshSsoGrants(1);
+		void refreshDetail().then((shouldRefreshOAuthGrants) => {
+			if (shouldRefreshOAuthGrants) {
+				refreshOAuthGrants(1);
 			}
 		});
-	}, [refreshDetail, refreshSsoGrants]);
+	}, [refreshDetail, refreshOAuthGrants]);
 
-	const handlePreviousSsoGrantPage = useCallback(() => {
-		refreshSsoGrants(Math.max(1, ssoGrantPage - 1));
-	}, [refreshSsoGrants, ssoGrantPage]);
+	const handlePreviousOAuthGrantPage = useCallback(() => {
+		refreshOAuthGrants(Math.max(1, oauthGrantPage - 1));
+	}, [refreshOAuthGrants, oauthGrantPage]);
 
-	const handleNextSsoGrantPage = useCallback(() => {
-		refreshSsoGrants(ssoGrantPage + 1);
-	}, [refreshSsoGrants, ssoGrantPage]);
+	const handleNextOAuthGrantPage = useCallback(() => {
+		refreshOAuthGrants(oauthGrantPage + 1);
+	}, [refreshOAuthGrants, oauthGrantPage]);
 
-	const handleSsoGrantPageInputChange = useCallback((value: string) => {
+	const handleOAuthGrantPageInputChange = useCallback((value: string) => {
 		if (pageInputRegexp.test(value)) {
-			setSsoGrantPageInput(value);
+			setOAuthGrantPageInput(value);
 		}
 	}, []);
 
-	const handleSsoGrantPageJumpSubmit = useCallback(
+	const handleOAuthGrantPageJumpSubmit = useCallback(
 		(event: SyntheticEvent<HTMLFormElement>) => {
 			event.preventDefault();
 
-			const targetPage = Number.parseInt(ssoGrantPageInput, 10);
+			const targetPage = Number.parseInt(oauthGrantPageInput, 10);
 			if (!Number.isSafeInteger(targetPage) || targetPage < 1) {
-				setSsoGrantPageInput(String(ssoGrantPage));
+				setOAuthGrantPageInput(String(oauthGrantPage));
 				return;
 			}
 
-			refreshSsoGrants(Math.min(targetPage, ssoGrantTotalPages));
+			refreshOAuthGrants(Math.min(targetPage, oauthGrantTotalPages));
 		},
-		[refreshSsoGrants, ssoGrantPage, ssoGrantPageInput, ssoGrantTotalPages]
+		[
+			refreshOAuthGrants,
+			oauthGrantPage,
+			oauthGrantPageInput,
+			oauthGrantTotalPages,
+		]
 	);
 
-	const handleRevokeSsoGrant = useCallback(
+	const handleRevokeOAuthGrant = useCallback(
 		(clientId: string) => {
 			if (
 				adminCsrfToken === undefined ||
-				ssoGrantMutationInFlightRef.current
+				oauthGrantMutationInFlightRef.current
 			) {
 				return;
 			}
@@ -659,15 +674,15 @@ export function useAdminUserDetailController(
 				`${id}:${clientId}`
 			);
 
-			setRevokingSsoClientId(clientId);
-			ssoGrantMutationInFlightRef.current = true;
+			setRevokingOAuthClientId(clientId);
+			oauthGrantMutationInFlightRef.current = true;
 			setConfirmAction(null);
 			setMessage(null);
 
-			const requestId = createSsoGrantMutationRequestId();
-			void revokeAdminUserSsoGrant(id, clientId, adminCsrfToken)
+			const requestId = createOAuthGrantMutationRequestId();
+			void revokeAdminUserOAuthGrant(id, clientId, adminCsrfToken)
 				.then((result) => {
-					if (!checkSsoGrantMutationRequestId(requestId)) {
+					if (!checkOAuthGrantMutationRequestId(requestId)) {
 						return;
 					}
 					if (result.status === 'error') {
@@ -682,44 +697,44 @@ export function useAdminUserDetailController(
 						return;
 					}
 
-					setMessage(ADMIN_MESSAGE_MAP.ssoGrantRevoked);
-					refreshSsoGrants(ssoGrantPage);
+					setMessage(ADMIN_MESSAGE_MAP.oauthGrantRevoked);
+					refreshOAuthGrants(oauthGrantPage);
 				})
 				.catch((error: unknown) => {
-					if (!checkSsoGrantMutationRequestId(requestId)) {
+					if (!checkOAuthGrantMutationRequestId(requestId)) {
 						return;
 					}
 					setMessage(
 						Error.isError(error)
 							? error.message
-							: ADMIN_MESSAGE_MAP.ssoGrantRevokeFailed
+							: ADMIN_MESSAGE_MAP.oauthGrantRevokeFailed
 					);
 				})
 				.finally(() => {
-					ssoGrantMutationInFlightRef.current = false;
-					if (checkSsoGrantMutationRequestId(requestId)) {
-						setRevokingSsoClientId(null);
+					oauthGrantMutationInFlightRef.current = false;
+					if (checkOAuthGrantMutationRequestId(requestId)) {
+						setRevokingOAuthClientId(null);
 					}
 				});
 		},
 		[
 			adminCsrfToken,
-			checkSsoGrantMutationRequestId,
-			createSsoGrantMutationRequestId,
+			checkOAuthGrantMutationRequestId,
+			createOAuthGrantMutationRequestId,
 			id,
-			refreshSsoGrants,
-			ssoGrantPage,
+			refreshOAuthGrants,
+			oauthGrantPage,
 		]
 	);
 
 	useEffect(
 		() => () => {
-			cancelPendingSsoGrantQueryRefresh();
+			cancelPendingOAuthGrantQueryRefresh();
 			detailRequestIdRef.current += 1;
-			ssoGrantRequestIdRef.current += 1;
-			ssoGrantMutationRequestIdRef.current += 1;
+			oauthGrantRequestIdRef.current += 1;
+			oauthGrantMutationRequestIdRef.current += 1;
 		},
-		[cancelPendingSsoGrantQueryRefresh]
+		[cancelPendingOAuthGrantQueryRefresh]
 	);
 
 	useEffect(() => {
@@ -787,26 +802,26 @@ export function useAdminUserDetailController(
 
 	useEffect(() => {
 		if (
-			!hasRequestedInitialSsoGrantsRef.current &&
-			initialData.ssoGrants === null &&
+			!hasRequestedInitialOAuthGrantsRef.current &&
+			initialData.oauthGrants === null &&
 			admin !== null &&
 			detail !== null &&
 			detail.user.id === id
 		) {
-			hasRequestedInitialSsoGrantsRef.current = true;
-			refreshSsoGrants(1);
+			hasRequestedInitialOAuthGrantsRef.current = true;
+			refreshOAuthGrants(1);
 		}
-	}, [admin, detail, id, initialData.ssoGrants, refreshSsoGrants]);
+	}, [admin, detail, id, initialData.oauthGrants, refreshOAuthGrants]);
 
 	useEffect(() => {
 		if (admin === null || detail?.user.id !== id) {
-			cancelPendingSsoGrantQueryRefresh();
+			cancelPendingOAuthGrantQueryRefresh();
 		}
-	}, [admin, cancelPendingSsoGrantQueryRefresh, detail, id]);
+	}, [admin, cancelPendingOAuthGrantQueryRefresh, detail, id]);
 
 	useEffect(() => {
-		setSsoGrantPageInput(String(ssoGrantPage));
-	}, [ssoGrantPage]);
+		setOAuthGrantPageInput(String(oauthGrantPage));
+	}, [oauthGrantPage]);
 
 	return {
 		admin,
@@ -823,33 +838,33 @@ export function useAdminUserDetailController(
 		handleEmailVerificationRevoke,
 		handleEmailVerificationValidate,
 		handleEnableUser,
-		handleNextSsoGrantPage,
-		handlePreviousSsoGrantPage,
+		handleNextOAuthGrantPage,
+		handleOAuthGrantPageInputChange,
+		handleOAuthGrantPageJumpSubmit,
+		handleOAuthGrantQueryChange,
+		handlePreviousOAuthGrantPage,
 		handleRefreshDetail,
 		handleResetPassword,
 		handleRestoreUser,
-		handleRevokeAllSsoGrants,
-		handleRevokeSsoGrant,
-		handleSsoGrantPageInputChange,
-		handleSsoGrantPageJumpSubmit,
-		handleSsoGrantQueryChange,
+		handleRevokeAllOAuthGrants,
+		handleRevokeOAuthGrant,
 		id,
 		isAuthLoading,
 		isLoading,
-		isRevokingAllSsoGrants,
-		isSsoGrantLoading,
+		isOAuthGrantLoading,
+		isRevokingAllOAuthGrants,
 		message,
+		oauthGrantPage,
+		oauthGrantPageInput,
+		oauthGrantPageSize,
+		oauthGrantQuery,
+		oauthGrants,
+		oauthGrantTotalCount,
+		oauthGrantTotalPages,
 		password,
-		revokingSsoClientId,
+		revokingOAuthClientId,
 		setConfirmAction,
 		setEmailVerificationLocale,
 		setPassword,
-		ssoGrantPage,
-		ssoGrantPageInput,
-		ssoGrantPageSize,
-		ssoGrantQuery,
-		ssoGrants,
-		ssoGrantTotalCount,
-		ssoGrantTotalPages,
 	};
 }

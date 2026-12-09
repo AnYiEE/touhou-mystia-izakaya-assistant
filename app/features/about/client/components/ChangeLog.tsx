@@ -285,6 +285,13 @@ const changelog = [
 			'更新：法律声明。',
 		],
 	},
+	{
+		version: 'v3.7',
+		changes: [
+			'改善：外部应用登录由非标准单点登录（SSO）升级为标准OpenID Connect（OIDC）统一身份登录，登录状态续期和退出通知更加可靠。',
+			'更新：法律声明。',
+		],
+	},
 ] as const satisfies Array<{
 	changes: TChangelogChange[];
 	version: `v${string}`;

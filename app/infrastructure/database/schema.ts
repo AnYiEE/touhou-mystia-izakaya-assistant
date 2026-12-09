@@ -6,16 +6,14 @@ import {
 } from 'kysely';
 
 import {
-	type TAccountSsoCallbackEvent,
 	type TAccountSyncStatus,
 	type TEmailVerificationSendPurpose,
 	type TEmailVerificationSendSource,
 	type TEmailVerificationSendStatus,
 	type TEmailVerificationTokenInvalidationReason,
 	type TEmailVerificationTokenState,
-	type TSsoActorType,
-	type TSsoCallbackDeliveryStatus,
-	type TSsoGrantEvent,
+	type TOAuthActorType,
+	type TOAuthGrantEvent,
 	type TUserStatus,
 } from '@/domain/account/contracts';
 import {
@@ -30,8 +28,6 @@ import {
 import type { TLoginGateModuleKey } from '@/domain/loginGate/contracts';
 
 import { type TLocale } from '@/shared/i18n/locale';
-
-export type TSsoCallbackEvent = TAccountSsoCallbackEvent;
 
 interface ITableAnnouncement {
 	audience: TAnnouncementAudience;
@@ -215,24 +211,8 @@ interface ITableSiteRuntimeState {
 	started_at: number;
 }
 
-interface ITableSsoCallbackQueue {
-	attempts: number;
-	client_id: string;
-	created_at: number;
-	event: TSsoCallbackEvent;
-	generation: number;
-	id: Generated<number>;
-	last_error: string | null;
-	lease_expires_at: number | null;
-	lease_token: string | null;
-	metadata_json: string;
-	next_retry_at: number;
-	timestamp: number;
-	user_id: string | null;
-}
-
-interface ITableSsoClient {
-	cancel_redirect_uri: string | null;
+interface ITableOAuthClient {
+	backchannel_logout_uri: string | null;
 	created_at: number;
 	custom_scheme_redirect_uris: string;
 	deleted_at: number | null;
@@ -243,12 +223,10 @@ interface ITableSsoClient {
 	loopback_redirect_paths: string;
 	name: string;
 	name_translations_json: string;
-	secret_hashes: string;
-	status_callback_url: string | null;
 	updated_at: number;
 }
 
-interface ITableSsoClientSecret {
+interface ITableOAuthClientSecret {
 	client_id: string;
 	created_at: number;
 	created_by_admin: string | null;
@@ -261,36 +239,21 @@ interface ITableSsoClientSecret {
 	secret_hash: string;
 }
 
-interface ITableSsoGrantEvent {
+interface ITableOAuthGrantEvent {
 	actor_id: string | null;
-	actor_type: TSsoActorType;
+	actor_type: TOAuthActorType;
 	client_id: string;
 	created_at: number;
-	event: TSsoGrantEvent;
+	event: TOAuthGrantEvent;
 	id: Generated<number>;
 	reason: string | null;
 	user_id: string;
 }
 
-interface ITableSsoCallbackDelivery {
-	attempt: number;
-	client_id: string;
-	created_at: number;
-	duration_ms: number | null;
-	error: string | null;
-	event: TSsoCallbackEvent;
-	http_status: number | null;
-	id: Generated<number>;
-	metadata_json: string;
-	queue_key: string;
-	status: TSsoCallbackDeliveryStatus;
-	user_id: string | null;
-}
-
 interface ITableAccountAuditLog {
 	action: string;
 	actor_id: string | null;
-	actor_type: TSsoActorType;
+	actor_type: TOAuthActorType;
 	created_at: number;
 	id: Generated<number>;
 	metadata_json: string;
@@ -299,20 +262,62 @@ interface ITableAccountAuditLog {
 	target_type: string;
 }
 
-interface ITableSsoTicket {
+interface ITableOAuthAuthorizationCode {
+	auth_time: number;
 	client_id: string;
 	code_challenge: string;
+	code_hash: string;
 	created_at: number;
 	expires_at: number;
+	family_id: string | null;
+	nonce: string;
 	redirect_uri: string;
 	revoked_at: number | null;
-	revoked_reason: string | null;
-	ticket_hash: string;
+	scope: string;
 	used_at: number | null;
 	user_id: string;
 }
 
-interface ITableSsoUserClientGrant {
+interface ITableOAuthAccessToken {
+	client_id: string;
+	created_at: number;
+	expires_at: number;
+	family_id: string;
+	revoked_at: number | null;
+	scope: string;
+	token_hash: string;
+	user_id: string;
+}
+
+interface ITableOAuthRefreshToken {
+	client_id: string;
+	created_at: number;
+	expires_at: number;
+	family_id: string;
+	replaced_by_hash: string | null;
+	revoked_at: number | null;
+	scope: string;
+	token_hash: string;
+	used_at: number | null;
+	user_id: string;
+}
+
+interface ITableOidcLogoutDelivery {
+	attempts: number;
+	client_id: string;
+	completed_at: number | null;
+	created_at: number;
+	id: Generated<number>;
+	last_error: string | null;
+	lease_expires_at: number | null;
+	lease_token: string | null;
+	next_retry_at: number;
+	reason: string;
+	timestamp: number;
+	user_id: string;
+}
+
+interface ITableOAuthUserClientGrant {
 	client_id: string;
 	created_at: number;
 	updated_at: number;
@@ -380,6 +385,24 @@ export type TLoginGateSetting = Selectable<ITableLoginGateSetting>;
 export type TLoginGateSettingNew = Insertable<ITableLoginGateSetting>;
 export type TLoginGateSettingUpdate = Updateable<ITableLoginGateSetting>;
 
+export type TOidcLogoutDelivery = Selectable<ITableOidcLogoutDelivery>;
+export type TOidcLogoutDeliveryNew = Insertable<ITableOidcLogoutDelivery>;
+export type TOidcLogoutDeliveryUpdate = Updateable<ITableOidcLogoutDelivery>;
+
+export type TOAuthAccessToken = Selectable<ITableOAuthAccessToken>;
+export type TOAuthAccessTokenNew = Insertable<ITableOAuthAccessToken>;
+export type TOAuthAccessTokenUpdate = Updateable<ITableOAuthAccessToken>;
+
+export type TOAuthAuthorizationCode = Selectable<ITableOAuthAuthorizationCode>;
+export type TOAuthAuthorizationCodeNew =
+	Insertable<ITableOAuthAuthorizationCode>;
+export type TOAuthAuthorizationCodeUpdate =
+	Updateable<ITableOAuthAuthorizationCode>;
+
+export type TOAuthRefreshToken = Selectable<ITableOAuthRefreshToken>;
+export type TOAuthRefreshTokenNew = Insertable<ITableOAuthRefreshToken>;
+export type TOAuthRefreshTokenUpdate = Updateable<ITableOAuthRefreshToken>;
+
 export type TUser = Selectable<ITableUser>;
 export type TUserNew = Insertable<ITableUser>;
 export type TUserUpdate = Updateable<ITableUser>;
@@ -415,10 +438,6 @@ export type TSiteRuntimeState = Selectable<ITableSiteRuntimeState>;
 export type TSiteRuntimeStateNew = Insertable<ITableSiteRuntimeState>;
 export type TSiteRuntimeStateUpdate = Updateable<ITableSiteRuntimeState>;
 
-export type TSsoCallbackQueue = Selectable<ITableSsoCallbackQueue>;
-export type TSsoCallbackQueueNew = Insertable<ITableSsoCallbackQueue>;
-export type TSsoCallbackQueueUpdate = Updateable<ITableSsoCallbackQueue>;
-
 export type TAnnouncement = Selectable<ITableAnnouncement>;
 export type TAnnouncementNew = Insertable<ITableAnnouncement>;
 export type TAnnouncementUpdate = Updateable<ITableAnnouncement>;
@@ -432,33 +451,26 @@ export type TAnnouncementVersion = Selectable<ITableAnnouncementVersion>;
 export type TAnnouncementVersionNew = Insertable<ITableAnnouncementVersion>;
 export type TAnnouncementVersionUpdate = Updateable<ITableAnnouncementVersion>;
 
-export type TSsoClient = Selectable<ITableSsoClient>;
-export type TSsoClientNew = Insertable<ITableSsoClient>;
-export type TSsoClientUpdate = Updateable<ITableSsoClient>;
+export type TOAuthClient = Selectable<ITableOAuthClient>;
+export type TOAuthClientNew = Insertable<ITableOAuthClient>;
+export type TOAuthClientUpdate = Updateable<ITableOAuthClient>;
 
-export type TSsoClientSecret = Selectable<ITableSsoClientSecret>;
-export type TSsoClientSecretNew = Insertable<ITableSsoClientSecret>;
-export type TSsoClientSecretUpdate = Updateable<ITableSsoClientSecret>;
+export type TOAuthClientSecret = Selectable<ITableOAuthClientSecret>;
+export type TOAuthClientSecretNew = Insertable<ITableOAuthClientSecret>;
+export type TOAuthClientSecretUpdate = Updateable<ITableOAuthClientSecret>;
 
-export type TSsoGrantEventRecord = Selectable<ITableSsoGrantEvent>;
-export type TSsoGrantEventNew = Insertable<ITableSsoGrantEvent>;
-export type TSsoGrantEventUpdate = Updateable<ITableSsoGrantEvent>;
-
-export type TSsoCallbackDelivery = Selectable<ITableSsoCallbackDelivery>;
-export type TSsoCallbackDeliveryNew = Insertable<ITableSsoCallbackDelivery>;
-export type TSsoCallbackDeliveryUpdate = Updateable<ITableSsoCallbackDelivery>;
+export type TOAuthGrantEventRecord = Selectable<ITableOAuthGrantEvent>;
+export type TOAuthGrantEventNew = Insertable<ITableOAuthGrantEvent>;
+export type TOAuthGrantEventUpdate = Updateable<ITableOAuthGrantEvent>;
 
 export type TAccountAuditLog = Selectable<ITableAccountAuditLog>;
 export type TAccountAuditLogNew = Insertable<ITableAccountAuditLog>;
 export type TAccountAuditLogUpdate = Updateable<ITableAccountAuditLog>;
 
-export type TSsoTicket = Selectable<ITableSsoTicket>;
-export type TSsoTicketNew = Insertable<ITableSsoTicket>;
-export type TSsoTicketUpdate = Updateable<ITableSsoTicket>;
-
-export type TSsoUserClientGrant = Selectable<ITableSsoUserClientGrant>;
-export type TSsoUserClientGrantNew = Insertable<ITableSsoUserClientGrant>;
-export type TSsoUserClientGrantUpdate = Updateable<ITableSsoUserClientGrant>;
+export type TOAuthUserClientGrant = Selectable<ITableOAuthUserClientGrant>;
+export type TOAuthUserClientGrantNew = Insertable<ITableOAuthUserClientGrant>;
+export type TOAuthUserClientGrantUpdate =
+	Updateable<ITableOAuthUserClientGrant>;
 
 export type TUserState = Selectable<ITableUserState>;
 export type TUserStateNew = Insertable<ITableUserState>;
@@ -487,15 +499,16 @@ export interface TDatabase {
 	feature_module_policies: ITableFeatureModulePolicy;
 	login_gate_modules: ITableLoginGateModule;
 	login_gate_settings: ITableLoginGateSetting;
+	oauth_access_tokens: ITableOAuthAccessToken;
+	oauth_authorization_codes: ITableOAuthAuthorizationCode;
+	oauth_refresh_tokens: ITableOAuthRefreshToken;
+	oidc_logout_deliveries: ITableOidcLogoutDelivery;
 	sessions: ITableSession;
 	site_runtime_states: ITableSiteRuntimeState;
-	sso_callback_deliveries: ITableSsoCallbackDelivery;
-	sso_callback_queue: ITableSsoCallbackQueue;
-	sso_client_secrets: ITableSsoClientSecret;
-	sso_clients: ITableSsoClient;
-	sso_grant_events: ITableSsoGrantEvent;
-	sso_tickets: ITableSsoTicket;
-	sso_user_client_grants: ITableSsoUserClientGrant;
+	oauth_client_secrets: ITableOAuthClientSecret;
+	oauth_clients: ITableOAuthClient;
+	oauth_grant_events: ITableOAuthGrantEvent;
+	oauth_user_client_grants: ITableOAuthUserClientGrant;
 	user_credentials: ITableUserCredential;
 	user_feature_access_overrides: ITableUserFeatureAccessOverride;
 	user_state: ITableUserState;

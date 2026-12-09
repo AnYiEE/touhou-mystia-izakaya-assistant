@@ -18,8 +18,8 @@ export function startAccountFeatureClients(
 	accountStore.shared.isBootstrapped.set(true);
 	accountStore.shared.isLoggedIn.set(false);
 	accountStore.setPasswordMustChange(false);
+	accountStore.shared.oauthGrantInitialData.set(null);
 	accountStore.shared.sessionInitialData.set(null);
-	accountStore.shared.ssoGrantInitialData.set(null);
 	accountStore.shared.webauthnInitialData.set(null);
 	accountStore.shared.sync.canRetry.set(false);
 	clearAccountSyncRuntimeConflicts();

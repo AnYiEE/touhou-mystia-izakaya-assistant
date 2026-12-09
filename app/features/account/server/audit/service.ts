@@ -45,7 +45,7 @@ export const ACCOUNT_AUDIT_ACTION_MAP = {
 	adminResetPassword: 'admin-reset-user-password',
 	adminRestoreUser: 'admin-restore-user',
 	adminUserFeatureAccessUpdated: 'admin-user-feature-access-updated',
-	authorizeSsoClient: 'user-authorize-sso-client',
+	authorizeOAuthClient: 'user-authorize-oauth-client',
 	emailVerificationEmailChanged: 'user-email-verification-email-changed',
 	emailVerificationFailed: 'email-verification-failed',
 	emailVerificationRemoved: 'user-email-verification-removed',
@@ -57,6 +57,7 @@ export const ACCOUNT_AUDIT_ACTION_MAP = {
 	logout: 'user-logout-session',
 	logoutAll: 'user-logout-all-sessions',
 	nicknameChanged: 'user-change-nickname',
+	oauthGrantRevoked: 'user-revoke-oauth-grant',
 	passkeyAccountRegistered: 'user-register-account-with-passkey',
 	passkeyDeleted: 'user-delete-passkey',
 	passkeyRegistered: 'user-register-passkey',
@@ -68,7 +69,6 @@ export const ACCOUNT_AUDIT_ACTION_MAP = {
 	passwordResetSucceeded: 'user-password-reset-succeeded',
 	registered: 'user-register-account',
 	sessionRevoked: 'user-revoke-session',
-	ssoGrantRevoked: 'user-revoke-sso-grant',
 	usernameChanged: 'user-change-username',
 } as const;
 

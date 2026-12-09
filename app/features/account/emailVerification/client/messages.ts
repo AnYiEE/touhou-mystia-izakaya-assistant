@@ -168,7 +168,7 @@ const zhCN = {
 	'emailVerification.send.changeEmail': '更换邮箱',
 	'emailVerification.send.contact': '如果仍未收到验证邮件，请',
 	'emailVerification.send.privacy':
-		'您的邮箱不会公开显示，也不会通过SSO提供给外部应用。',
+		'您的邮箱不会公开显示，也不会通过账号授权提供给外部应用。',
 	'emailVerification.send.reason':
 		'为了防止自动注册和滥用，保护账号安全，请先验证您的邮箱。',
 	'emailVerification.send.reasonTitle': '为什么需要验证',
@@ -288,7 +288,7 @@ export const emailVerificationMessages = {
 		'emailVerification.send.contact':
 			'If the verification email is still missing, please ',
 		'emailVerification.send.privacy':
-			'Your email address will not be shown publicly or provided to external applications through SSO.',
+			'Your email address will not be shown publicly or provided to external applications through account authorization.',
 		'emailVerification.send.reason':
 			'To prevent automated registration and abuse and to help protect accounts, please verify your email.',
 		'emailVerification.send.reasonTitle': 'Why verification is required',
@@ -412,7 +412,7 @@ export const emailVerificationMessages = {
 		'emailVerification.send.changeEmail': 'メールアドレスを変更',
 		'emailVerification.send.contact': '認証メールが届かない場合は、',
 		'emailVerification.send.privacy':
-			'メールアドレスは公開表示されず、SSOを通じて外部アプリに提供されることもありません。',
+			'メールアドレスは公開表示されず、アカウント認可を通じて外部アプリに提供されることもありません。',
 		'emailVerification.send.reason':
 			'自動登録や不正利用を防ぎ、アカウントを保護するため、メールアドレスの認証にご協力ください。',
 		'emailVerification.send.reasonTitle': '認証が必要な理由',
@@ -534,7 +534,7 @@ export const emailVerificationMessages = {
 		'emailVerification.send.changeEmail': '이메일 변경',
 		'emailVerification.send.contact': '인증 메일을 받지 못했다면 ',
 		'emailVerification.send.privacy':
-			'이메일 주소는 공개되지 않으며 SSO를 통해 외부 앱에 제공되지 않습니다.',
+			'이메일 주소는 공개되지 않으며 계정 권한 부여를 통해 외부 앱에 제공되지 않습니다.',
 		'emailVerification.send.reason':
 			'자동 가입과 악용을 방지하고 계정을 보호하기 위해 이메일 인증을 완료해 주세요.',
 		'emailVerification.send.reasonTitle': '인증이 필요한 이유',
@@ -643,7 +643,7 @@ export const emailVerificationMessages = {
 		'emailVerification.send.changeEmail': '更換電子郵件',
 		'emailVerification.send.contact': '如果仍未收到驗證郵件，請',
 		'emailVerification.send.privacy':
-			'您的電子郵件不會公開顯示，也不會透過SSO提供給外部應用程式。',
+			'您的電子郵件不會公開顯示，也不會透過帳號授權提供給外部應用程式。',
 		'emailVerification.send.reason':
 			'為了防止自動註冊和濫用，保護帳號安全，請先驗證您的電子郵件。',
 		'emailVerification.send.reasonTitle': '為什麼需要驗證',

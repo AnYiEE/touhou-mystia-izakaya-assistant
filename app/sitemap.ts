@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		...(NAV_MENU_ITEMS as Array<ILink<TSitePath>>)
 			.filter(
 				({ href }) =>
-					!['/admin', '/api', '/preferences', '/sso'].includes(href)
+					!['/admin', '/api', '/oauth', '/preferences'].includes(href)
 			)
 			.map(({ href }) => href),
 		...EXTRA_SITEMAP_PATHS,

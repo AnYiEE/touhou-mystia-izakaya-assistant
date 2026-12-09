@@ -11,7 +11,7 @@ import Heading from '@/design/ui/components/heading';
 import {
 	type TFeatureAccessReason,
 	type TFeatureModuleKey,
-	isSsoAppFeatureModuleKey,
+	isOAuthAppFeatureModuleKey,
 } from '@/domain/featureAccess/contracts';
 
 import { useAccountLoginRequiredAction } from '@/features/account/client/hooks/useAccountLoginRequiredAction';
@@ -142,10 +142,10 @@ export default memo<IProps>(function FeatureAccessNotice({
 				? t('featureAccess.module.mapsFull.label')
 				: moduleKey === 'maps.preview'
 					? t('featureAccess.module.mapsPreview.label')
-					: moduleKey === 'sso.use'
-						? t('featureAccess.module.ssoUse.label')
-						: isSsoAppFeatureModuleKey(moduleKey)
-							? t('featureAccess.module.ssoApp.fallbackLabel')
+					: moduleKey === 'oauth.use'
+						? t('featureAccess.module.oauthUse.label')
+						: isOAuthAppFeatureModuleKey(moduleKey)
+							? t('featureAccess.module.oauthApp.fallbackLabel')
 							: t('featureAccess.label.fallbackFeature'));
 	const shouldShowTitle = showTitle ?? false;
 	const shouldShowBody = showBody ?? true;

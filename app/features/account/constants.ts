@@ -4,7 +4,6 @@ export const ACCOUNT_COOKIE_NAME_MAP = {
 	adminSession: 'mystia-admin-session',
 	emailVerificationReauth: 'mystia-email-verification-reauth',
 	session: 'mystia-session',
-	ssoContext: 'mystia-sso-context',
 	webauthnChallenge: 'mystia-webauthn',
 } as const;
 
