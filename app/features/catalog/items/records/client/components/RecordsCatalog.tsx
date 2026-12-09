@@ -145,8 +145,7 @@ export default memo<IProps>(function RecordsCatalog({ data }) {
 															onPress={() => {
 																openWindow(
 																	'currencies',
-																	currencyItem,
-																	currencyName
+																	currencyItem
 																);
 															}}
 															aria-label={

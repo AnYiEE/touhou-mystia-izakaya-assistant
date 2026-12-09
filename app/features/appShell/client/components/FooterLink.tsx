@@ -61,7 +61,7 @@ export const FooterLinkWithTooltip = memo<
 	const handleOpenChange = useCallback(
 		(isOpen: boolean) => {
 			if (isOpen && event?.show) {
-				trackEvent(
+				trackEvent.withoutInteractionCount(
 					trackEvent.category.show,
 					'global.tooltip.shown',
 					event.click

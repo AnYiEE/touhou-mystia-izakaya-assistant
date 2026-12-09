@@ -20,7 +20,6 @@ import { catalogSharedMessages } from '@/features/catalog/shared/client/messages
 import {
 	type TItemRoutePath,
 	type TShareableItemId,
-	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
@@ -34,11 +33,7 @@ import { useI18n } from '@/shared/i18n/useI18n';
 interface IProps {
 	id: number;
 	from: IGeneralItem['from'];
-	openWindow: (
-		path: TItemRoutePath,
-		recordId: TShareableItemId,
-		name: TShareableItemName
-	) => void;
+	openWindow: (path: TItemRoutePath, recordId: TShareableItemId) => void;
 }
 
 type TGeneralItemSource = ReturnType<
@@ -129,11 +124,7 @@ const GeneralItemSource = memo<{
 								recordId={currencyItem}
 								size={1.25}
 								onPress={() => {
-									openWindow(
-										'currencies',
-										currencyItem,
-										currencyItemName
-									);
+									openWindow('currencies', currencyItem);
 								}}
 								aria-label={actionLabel}
 								role="button"

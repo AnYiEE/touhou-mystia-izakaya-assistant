@@ -95,7 +95,7 @@ export default memo<IProps>(function FoodsCatalog({ data }) {
 							trackEvent(
 								trackEvent.category.click,
 								'catalog.recipeCard.open',
-								name
+								id
 							);
 						}}
 					/>

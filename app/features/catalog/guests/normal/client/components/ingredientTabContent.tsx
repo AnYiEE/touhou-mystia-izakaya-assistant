@@ -11,6 +11,7 @@ import type { TIngredientId } from '@/domain/data/ingredients/types';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
+import { createGuestEntityTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import IngredientTabContentSkeleton from '@/features/catalog/guests/shared/client/components/ingredientTabContentSkeleton';
 import IngredientTabItemPresenter from '@/features/catalog/guests/shared/client/components/ingredientTabItemPresenter';
 import type { IIngredientTabContentProps } from '@/features/catalog/guests/shared/ingredientTabContracts';
@@ -38,7 +39,6 @@ export default memo<IProps>(function IngredientTabContent({
 		normalGuestStore.ingredientScoreChanges.use();
 
 	const foodCatalog = normalGuestStore.instances.recipe.get();
-	const ingredientCatalog = normalGuestStore.instances.ingredient.get();
 
 	const currentRecipe = useMemo(
 		() =>
@@ -80,11 +80,18 @@ export default memo<IProps>(function IngredientTabContent({
 			trackEvent(
 				trackEvent.category.select,
 				'catalog.ingredient.select',
-				`normalGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+				currentNormalGuest === null
+					? null
+					: createGuestEntityTrackLabel(
+							'normal',
+							currentNormalGuest,
+							'ingredient',
+							ingredient
+						)
 			);
 			normalGuestStore.onIngredientSelectedChange(ingredient);
 		},
-		[ingredientCatalog, vibrate]
+		[currentNormalGuest, vibrate]
 	);
 
 	if (

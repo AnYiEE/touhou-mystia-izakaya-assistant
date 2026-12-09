@@ -69,14 +69,12 @@ interface IMapIconLinkProps {
 	entityId: string;
 	itemId: number;
 	map: string;
-	trackName: string;
 }
 
 const MapIconLink = memo(function MapIconLink({
 	entityId,
 	itemId,
 	map,
-	trackName,
 }: IMapIconLinkProps) {
 	const { t } = useI18n(mapsMessages);
 	const onLeave = useContext(MapLinkLeaveContext);
@@ -87,12 +85,12 @@ const MapIconLink = memo(function MapIconLink({
 		trackEvent(
 			trackEvent.category.click,
 			'map.link.open',
-			`map:${trackName}`
+			`${map}/${entityId}`
 		);
 		trackSupportMapDetail(map, entityId);
 		onLeave(itemId);
 		prepareMapsNavigation(href);
-	}, [entityId, href, itemId, map, onLeave, trackName]);
+	}, [entityId, href, itemId, map, onLeave]);
 
 	return (
 		<Tooltip showArrow content={text} offset={2} size="sm">
@@ -140,7 +138,6 @@ export const CollectionPointMapLink = memo<{
 			entityId={getCollectableEntityId(label)}
 			itemId={itemId}
 			map={reference.map}
-			trackName={`Collectable:${reference.map}/${label}`}
 		/>
 	);
 });
@@ -182,14 +179,7 @@ export const MerchantMapLink = memo<{
 		return null;
 	}
 
-	return (
-		<MapIconLink
-			entityId={entity}
-			itemId={itemId}
-			map={map}
-			trackName={`Merchant:${map}/${reference.label ?? reference.specialGuest}`}
-		/>
-	);
+	return <MapIconLink entityId={entity} itemId={itemId} map={map} />;
 });
 
 /** @description Opens the map with the referenced prayer spot selected. */
@@ -209,7 +199,6 @@ export const PrayerMapLink = memo<{
 			entityId={getPrayerEntityId(reference.label)}
 			itemId={itemId}
 			map={reference.map}
-			trackName={`Prayer:${reference.map}/${reference.label}`}
 		/>
 	);
 });
@@ -256,7 +245,6 @@ export const TaskMapLinks = memo<{
 			key={characterId}
 			itemId={itemId}
 			map={map}
-			trackName={`Task:${map}/${characterId}`}
 		/>
 	));
 });
@@ -277,7 +265,6 @@ export const FishingMapLink = memo<{ itemId: number; map: TMapLabel }>(
 				entityId={getFishingEntityId(0)}
 				itemId={itemId}
 				map={map}
-				trackName={`Fishing:${map}`}
 			/>
 		);
 	}
@@ -297,7 +284,6 @@ export const DecorationMapLink = memo<{ itemId: TDecorationId }>(
 				entityId={getCharacterEntityId(location.characterId)}
 				itemId={itemId}
 				map={location.map}
-				trackName={`Decoration:${location.map}/${location.characterId}`}
 			/>
 		);
 	}
@@ -317,7 +303,6 @@ export const CollaborationMapLink = memo<{ itemId: number }>(
 				entityId={getFacilityEntityId(key)}
 				itemId={itemId}
 				map={map}
-				trackName={`Facility:${map}/${key}`}
 			/>
 		);
 	}

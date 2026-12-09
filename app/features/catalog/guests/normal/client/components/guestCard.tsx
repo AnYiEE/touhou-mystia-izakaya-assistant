@@ -17,13 +17,14 @@ import Tooltip from '@/design/ui/components/tooltip';
 
 import { getDlcLabel } from '@/domain/availability/localizedLabels';
 import { DLC_LABEL_MAP } from '@/domain/availability/messages';
-import type { TNormalGuestName } from '@/domain/data/guests/normal/types';
+import type { TNormalGuestId } from '@/domain/data/guests/normal/types';
 import type { TBeverageTagId, TFoodTagId } from '@/domain/data/tags/types';
 import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
+import { createGuestTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import { GuestCardSiteInfo } from '@/features/catalog/guests/shared/client/components/infoButtonBase';
 import RatingAvatarShell from '@/features/catalog/guests/shared/client/components/ratingAvatarShell';
 import SlidingSprite from '@/features/catalog/guests/shared/client/components/slidingSprite';
@@ -120,20 +121,20 @@ function NormalGuestCard() {
 			trackEvent(
 				trackEvent.category.unselect,
 				'catalog.customer.unselect',
-				`normalGuest:${normalGuestCatalog.getPropsById(currentGuest, 'name')}`
+				createGuestTrackLabel('normal', currentGuest)
 			);
 		}
 		normalGuestStore.onGuestSelectedChange(null);
 		pushState('/normal-guests');
-	}, [normalGuestCatalog, pushState, vibrate]);
+	}, [pushState, vibrate]);
 
 	const handleRefreshSelectedItems = useCallback(
-		(guestName: TNormalGuestName) => {
+		(guestId: TNormalGuestId) => {
 			vibrate();
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.guest.reset',
-				`normalGuest:${guestName}`
+				createGuestTrackLabel('normal', guestId)
 			);
 			normalGuestStore.refreshGuestSelectedItems();
 		},
@@ -523,9 +524,7 @@ function NormalGuestCard() {
 							icon={faArrowsRotate}
 							variant="light"
 							onPress={() => {
-								handleRefreshSelectedItems(
-									currentNormalGuestName
-								);
+								handleRefreshSelectedItems(currentNormalGuest);
 							}}
 							aria-label={t('guests.guestCard.resetSelection')}
 							className="absolute right-1 top-1 h-4 w-4 min-w-0 text-default-400 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover data-[hover=true]:backdrop-blur-none data-[pressed=true]:backdrop-blur-none"

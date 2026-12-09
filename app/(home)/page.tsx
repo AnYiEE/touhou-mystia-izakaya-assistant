@@ -110,7 +110,7 @@ export default function Home() {
 				trackEvent(
 					trackEvent.category.click,
 					'global.link.open',
-					'index:gitHub'
+					'index:github'
 				);
 			}}
 			className="h-auto w-auto min-w-0 gap-0.5 px-0 text-base text-foreground-500 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
@@ -181,7 +181,7 @@ export default function Home() {
 								showArrow
 								onOpenChange={(isOpen) => {
 									if (isOpen) {
-										trackEvent(
+										trackEvent.withoutInteractionCount(
 											trackEvent.category.show,
 											'global.qqGroups.shown'
 										);
@@ -194,7 +194,7 @@ export default function Home() {
 									content={qqCodeContent}
 									onOpenChange={(isOpen) => {
 										if (isOpen) {
-											trackEvent(
+											trackEvent.withoutInteractionCount(
 												trackEvent.category.show,
 												'global.qqGroups.tooltipShown'
 											);

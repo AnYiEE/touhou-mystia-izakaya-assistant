@@ -9,6 +9,7 @@ import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
+import { createGuestTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import InfoButtonBase, {
 	InfoSectionTitle,
 } from '@/features/catalog/guests/shared/client/components/infoButtonBase';
@@ -51,9 +52,9 @@ export default function InfoButton() {
 		trackEvent(
 			trackEvent.category.click,
 			'catalog.guest.info',
-			`normalGuest:${normalGuestCatalog.getDisplayPropsById(currentNormalGuest, 'name')}`
+			createGuestTrackLabel('normal', currentNormalGuest)
 		);
-	}, [currentNormalGuest, normalGuestCatalog]);
+	}, [currentNormalGuest]);
 
 	const supportGuest = useMemo(
 		() =>

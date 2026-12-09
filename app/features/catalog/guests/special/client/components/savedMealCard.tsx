@@ -18,6 +18,10 @@ import { getMealCookerSeries } from '@/domain/meals/getMealCookerSeries';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
+	createGuestMealTrackLabel,
+	createGuestTrackLabel,
+} from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
+import {
 	type IMoveButtonProps,
 	MoveButton,
 } from '@/features/catalog/guests/shared/client/components/moveButton';
@@ -98,7 +102,6 @@ function SavedMealCard() {
 	);
 
 	const currentSpecialGuest = specialGuestStore.shared.guest.id.use();
-	const currentGuestName = specialGuestStore.currentGuestName.use();
 	const savedMeals = specialGuestStore.persistence.meals.use();
 	const currentGuestMeals =
 		currentSpecialGuest === null
@@ -121,14 +124,12 @@ function SavedMealCard() {
 	const beverageCatalog = specialGuestStore.instances.beverage.get();
 	const foodCatalog = specialGuestStore.instances.recipe.get();
 	const cookerCatalog = specialGuestStore.instances.cooker.get();
-	const ingredientCatalog = specialGuestStore.instances.ingredient.get();
 
 	let content: IFadeMotionDivProps['children'];
 	let contentTarget: IFadeMotionDivProps['target'];
 
 	if (
 		currentSpecialGuest === null ||
-		currentGuestName === null ||
 		currentGuestMeals === null ||
 		savedGuestMeals === null
 	) {
@@ -163,7 +164,11 @@ function SavedMealCard() {
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.meal.move',
-				`specialGuest:${direction === MoveButton.direction.down ? 'down' : 'up'}`
+				createGuestTrackLabel(
+					'special',
+					currentSpecialGuest,
+					direction === MoveButton.direction.down ? 'down' : 'up'
+				)
 			);
 			animateSavedMealSwap(currentEntry.dataIndex, nextEntry.dataIndex);
 
@@ -226,17 +231,15 @@ function SavedMealCard() {
 				);
 			}
 			const { food } = foodCatalog.getRecipeOwnerById(mealFood.recipeId);
-			const beverageName = beverageCatalog.getDisplayPropsById(
-				beverage,
-				'name'
-			);
-			const extraIngredientNames = mealFood.extraIngredients.map((id) =>
-				ingredientCatalog.getDisplayPropsById(id, 'name')
-			);
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.meal.remove',
-				`savedMeal:specialGuest:${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+				createGuestMealTrackLabel('special', {
+					beverageId: beverage,
+					extraIngredientIds: mealFood.extraIngredients,
+					foodId: food.id,
+					guestId: currentSpecialGuest,
+				})
 			);
 		};
 
@@ -468,8 +471,7 @@ function SavedMealCard() {
 																onPress={() => {
 																	openWindow(
 																		'cookers',
-																		cooker,
-																		cookerName
+																		cooker
 																	);
 																}}
 																aria-label={
@@ -492,8 +494,7 @@ function SavedMealCard() {
 																onPress={() => {
 																	openWindow(
 																		'foods',
-																		displayFood.id,
-																		foodName
+																		displayFood.id
 																	);
 																}}
 																aria-label={
@@ -522,8 +523,7 @@ function SavedMealCard() {
 																onPress={() => {
 																	openWindow(
 																		'beverages',
-																		beverage,
-																		beverageName
+																		beverage
 																	);
 																}}
 																aria-label={
@@ -549,11 +549,7 @@ function SavedMealCard() {
 											onOpenIngredient={(ingredient) => {
 												openWindow(
 													'ingredients',
-													ingredient,
-													ingredientCatalog.getDisplayPropsById(
-														ingredient,
-														'name'
-													)
+													ingredient
 												);
 											}}
 											originalIngredients={
@@ -629,23 +625,20 @@ function SavedMealCard() {
 												foodCatalog.getRecipeOwnerById(
 													mealFood.recipeId
 												);
-											const beverageName =
-												beverageCatalog.getDisplayPropsById(
-													beverage,
-													'name'
-												);
-											const extraIngredientNames =
-												mealFood.extraIngredients.map(
-													(id) =>
-														ingredientCatalog.getDisplayPropsById(
-															id,
-															'name'
-														)
-												);
 											trackEvent(
 												trackEvent.category.click,
 												'catalog.meal.select',
-												`savedMeal:specialGuest:${food.name} - ${beverageName}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+												createGuestMealTrackLabel(
+													'special',
+													{
+														beverageId: beverage,
+														extraIngredientIds:
+															mealFood.extraIngredients,
+														foodId: food.id,
+														guestId:
+															currentSpecialGuest,
+													}
+												)
 											);
 										}}
 										removeButtonClassName="xl:h-6"
@@ -684,7 +677,10 @@ function SavedMealCard() {
 						trackEvent(
 							trackEvent.category.click,
 							'catalog.meal.pictureInPicture',
-							`specialGuest:${currentGuestName}`
+							createGuestTrackLabel(
+								'special',
+								currentSpecialGuest
+							)
 						);
 						trackSupportPictureInPicture(
 							'special',

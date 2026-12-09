@@ -163,7 +163,7 @@ export default memo<IProps>(function PartnerCatalog({ data }) {
 							trackEvent(
 								trackEvent.category.click,
 								'catalog.partnerCard.open',
-								name
+								id
 							);
 						}}
 					/>

@@ -31,6 +31,7 @@ import { getDlcLabel } from '@/domain/availability/localizedLabels';
 import { DLC_LABEL_MAP } from '@/domain/availability/messages';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import { createGuestEntityTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import BeverageTableShell from '@/features/catalog/guests/shared/client/components/beverageTableShell';
 import TagGroup from '@/features/catalog/guests/shared/client/components/tagGroup';
 import type { TBeverageSuitabilityRow } from '@/features/catalog/guests/shared/contracts';
@@ -191,7 +192,7 @@ function BeverageTabContent() {
 									recordId={id}
 									size={2}
 									onPress={() => {
-										openWindow('beverages', id, name);
+										openWindow('beverages', id);
 									}}
 									aria-label={label}
 									role="button"
@@ -269,7 +270,12 @@ function BeverageTabContent() {
 										trackEvent(
 											trackEvent.category.select,
 											'catalog.beverage.select',
-											`specialGuest:${name}`
+											createGuestEntityTrackLabel(
+												'special',
+												currentSpecialGuest,
+												'beverage',
+												id
+											)
 										);
 										specialGuestStore.onBeverageTableAction(
 											id

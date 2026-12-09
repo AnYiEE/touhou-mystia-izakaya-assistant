@@ -36,6 +36,7 @@ import type { TFoodTagId } from '@/domain/data/tags/types';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
+import { createGuestEntityTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import FoodTableActionButton from '@/features/catalog/guests/shared/client/components/foodTableActionButton';
 import FoodTableShell from '@/features/catalog/guests/shared/client/components/foodTableShell';
 import TagGroup from '@/features/catalog/guests/shared/client/components/tagGroup';
@@ -234,7 +235,7 @@ function FoodTabContent() {
 									recordId={food}
 									size={2}
 									onPress={() => {
-										openWindow('foods', food, name);
+										openWindow('foods', food);
 									}}
 									aria-label={label}
 									role="button"
@@ -332,8 +333,7 @@ function FoodTabContent() {
 															onPress={() => {
 																openWindow(
 																	'ingredients',
-																	id,
-																	ingredient
+																	id
 																);
 															}}
 															aria-label={t(
@@ -411,8 +411,7 @@ function FoodTabContent() {
 												onPress={() => {
 													openWindow(
 														'ingredients',
-														id,
-														ingredient
+														id
 													);
 												}}
 												aria-label={ingredientLabel}
@@ -460,7 +459,12 @@ function FoodTabContent() {
 								trackEvent(
 									trackEvent.category.select,
 									'catalog.recipe.select',
-									`normalGuest:${name}`
+									createGuestEntityTrackLabel(
+										'normal',
+										currentNormalGuest,
+										'recipe',
+										recipeId
+									)
 								);
 								normalGuestStore.onFoodTableAction(recipeId);
 							}}

@@ -7,22 +7,17 @@ import {
 	ITEM_SHARE_PARAM_NAME,
 	type TItemRoutePath,
 	type TShareableItemId,
-	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 
 export function useViewInNewWindow() {
 	const windowObjectRef = useRef<Window | null>(null);
 
 	const openWindow = useCallback(
-		(
-			path: TItemRoutePath,
-			recordId: TShareableItemId,
-			name: TShareableItemName
-		) => {
+		(path: TItemRoutePath, recordId: TShareableItemId) => {
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.item.openWindow',
-				`${path}:${name}`
+				`${path}:${recordId}`
 			);
 			windowObjectRef.current?.close();
 			windowObjectRef.current = null;

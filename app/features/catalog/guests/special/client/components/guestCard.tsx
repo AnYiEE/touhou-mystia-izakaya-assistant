@@ -17,13 +17,14 @@ import Tooltip from '@/design/ui/components/tooltip';
 
 import { getDlcLabel } from '@/domain/availability/localizedLabels';
 import { DLC_LABEL_MAP } from '@/domain/availability/messages';
-import type { TSpecialGuestName } from '@/domain/data/guests/special/types';
+import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import type { TBeverageTagId, TFoodTagId } from '@/domain/data/tags/types';
 import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 import { getCollaborationLabel } from '@/domain/labels/localizedCollaborationLabels';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
+import { createGuestTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import { GuestCardSiteInfo } from '@/features/catalog/guests/shared/client/components/infoButtonBase';
 import RatingAvatarShell from '@/features/catalog/guests/shared/client/components/ratingAvatarShell';
 import SlidingSprite from '@/features/catalog/guests/shared/client/components/slidingSprite';
@@ -116,7 +117,7 @@ function GuestCard() {
 				isUnselect
 					? 'catalog.customerTag.unselect'
 					: 'catalog.customerTag.select',
-				`beverage:${getBeverageTagLabel(tag)}`
+				`beverage:${tag}`
 			);
 			specialGuestStore.onGuestOrderBeverageTag(tag);
 			if (isOrderLinkedFilter) {
@@ -147,7 +148,7 @@ function GuestCard() {
 				isUnselect
 					? 'catalog.customerTag.unselect'
 					: 'catalog.customerTag.select',
-				`food:${getFoodTagLabel(tag)}`
+				`food:${tag}`
 			);
 			specialGuestStore.onGuestOrderFoodTag(tag);
 			if (isOrderLinkedFilter) {
@@ -173,20 +174,20 @@ function GuestCard() {
 			trackEvent(
 				trackEvent.category.unselect,
 				'catalog.customer.unselect',
-				`specialGuest:${specialGuestCatalog.getPropsById(currentGuest, 'name')}`
+				createGuestTrackLabel('special', currentGuest)
 			);
 		}
 		specialGuestStore.onGuestSelectedChange(null);
 		pushState('/special-guests');
-	}, [pushState, specialGuestCatalog, vibrate]);
+	}, [pushState, vibrate]);
 
 	const handleRefreshSelectedItems = useCallback(
-		(guestName: TSpecialGuestName) => {
+		(guestId: TSpecialGuestId) => {
 			vibrate();
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.guest.reset',
-				`specialGuest:${guestName}`
+				createGuestTrackLabel('special', guestId)
 			);
 			specialGuestStore.refreshGuestSelectedItems();
 		},
@@ -749,7 +750,7 @@ function GuestCard() {
 							icon={faArrowsRotate}
 							variant="light"
 							onPress={() => {
-								handleRefreshSelectedItems(currentGuestName);
+								handleRefreshSelectedItems(currentSpecialGuest);
 							}}
 							aria-label={t('guests.guestCard.resetSelection')}
 							className="absolute right-1 top-1 h-4 w-4 min-w-0 text-default-400 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover data-[hover=true]:backdrop-blur-none data-[pressed=true]:backdrop-blur-none"

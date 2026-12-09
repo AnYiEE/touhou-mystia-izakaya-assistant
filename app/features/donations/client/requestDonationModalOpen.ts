@@ -33,7 +33,7 @@ export function requestDonationModalOpen(source: TDonationModalSource) {
 					return false;
 				}
 
-				trackEvent(
+				trackEvent.withoutInteractionCount(
 					trackEvent.category.show,
 					'donation.modal.shown',
 					source

@@ -7,6 +7,7 @@ import { type IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog'
 import type { TIngredientId } from '@/domain/data/ingredients/types';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import { createGuestEntityTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import IngredientTabContentSkeleton from '@/features/catalog/guests/shared/client/components/ingredientTabContentSkeleton';
 import IngredientTabItemPresenter from '@/features/catalog/guests/shared/client/components/ingredientTabItemPresenter';
 import type { IIngredientTabContentProps } from '@/features/catalog/guests/shared/ingredientTabContracts';
@@ -34,7 +35,6 @@ export default memo<IProps>(function IngredientTabContent({
 	const { changesById } = specialGuestStore.ingredientScoreChanges.use();
 
 	const foodCatalog = specialGuestStore.instances.recipe.get();
-	const ingredientCatalog = specialGuestStore.instances.ingredient.get();
 
 	const { mainItems, modSections } = useMemo(
 		() => groupItemsByContentDlc(sortedData, ({ dlc }) => dlc),
@@ -61,11 +61,18 @@ export default memo<IProps>(function IngredientTabContent({
 			trackEvent(
 				trackEvent.category.select,
 				'catalog.ingredient.select',
-				`specialGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+				currentSpecialGuest === null
+					? null
+					: createGuestEntityTrackLabel(
+							'special',
+							currentSpecialGuest,
+							'ingredient',
+							ingredient
+						)
 			);
 			specialGuestStore.onIngredientSelectedChange(ingredient);
 		},
-		[ingredientCatalog, vibrate]
+		[currentSpecialGuest, vibrate]
 	);
 
 	if (

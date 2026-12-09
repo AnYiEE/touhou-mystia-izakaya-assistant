@@ -80,7 +80,7 @@ export default memo<IProps>(function CurrencyItemsCatalog({ data }) {
 							trackEvent(
 								trackEvent.category.click,
 								'catalog.currencyCard.open',
-								`catalog:${name}`
+								id
 							);
 						}}
 					/>

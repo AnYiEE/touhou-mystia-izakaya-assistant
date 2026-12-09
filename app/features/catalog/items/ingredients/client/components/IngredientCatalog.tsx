@@ -99,7 +99,7 @@ export default memo<IProps>(function IngredientCatalog({ data }) {
 							trackEvent(
 								trackEvent.category.click,
 								'catalog.ingredientCard.open',
-								`catalog:${name}`
+								id
 							);
 						}}
 					/>

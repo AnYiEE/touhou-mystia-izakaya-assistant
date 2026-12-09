@@ -11,6 +11,7 @@ import type {
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { usePathname } from '@/features/appShell/client/navigation/usePathname';
+import { createGuestTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import GuestTabShell from '@/features/catalog/guests/shared/client/components/guestTabShell';
 import type { IGuestTabStyle } from '@/features/catalog/guests/shared/contracts';
 import { catalogGuestsMessages } from '@/features/catalog/guests/shared/messages';
@@ -74,7 +75,6 @@ export default memo<IProps>(
 		const vibrate = useVibrate();
 
 		const currentSpecialGuest = specialGuestStore.shared.guest.id.use();
-		const specialGuestCatalog = specialGuestStore.instances.guest.get();
 
 		const handleButtonPress = useCallback(() => {
 			vibrate();
@@ -89,18 +89,18 @@ export default memo<IProps>(
 					trackEvent(
 						trackEvent.category.unselect,
 						'catalog.customer.unselect',
-						`specialGuest:${specialGuestCatalog.getPropsById(previousGuest, 'name')}`
+						createGuestTrackLabel('special', previousGuest)
 					);
 				}
 				trackEvent(
 					trackEvent.category.select,
 					'catalog.customer.select',
-					`specialGuest:${specialGuestCatalog.getPropsById(id, 'name')}`
+					createGuestTrackLabel('special', id)
 				);
 				specialGuestStore.onGuestSelectedChange(id);
 				pushState('/special-guests', id.toString());
 			},
-			[pushState, specialGuestCatalog, vibrate]
+			[pushState, vibrate]
 		);
 		const renderAvatar = useCallback(
 			(id: TSpecialGuestId, name: TSpecialGuestName) => (

@@ -98,7 +98,7 @@ function CollectibleCatalog<
 								trackEvent(
 									trackEvent.category.click,
 									trackingEventId,
-									name
+									id
 								);
 							}}
 						/>

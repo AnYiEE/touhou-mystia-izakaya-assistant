@@ -37,6 +37,7 @@ import { getRecommendationSortProfileLabel } from '@/domain/recommendations/loca
 import { type TRecommendationSortProfile } from '@/domain/recommendations/sortProfiles';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import { createGuestMealTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import RatingAvatarShell from '@/features/catalog/guests/shared/client/components/ratingAvatarShell';
 import { Plus } from '@/features/catalog/guests/shared/client/components/resultCardAtoms';
 import TagGroup from '@/features/catalog/guests/shared/client/components/tagGroup';
@@ -879,8 +880,7 @@ function SuggestedMealCard() {
 															onPress={() => {
 																openWindow(
 																	'cookers',
-																	cooker.id,
-																	cooker.name
+																	cooker.id
 																);
 															}}
 															aria-label={
@@ -901,8 +901,7 @@ function SuggestedMealCard() {
 															onPress={() => {
 																openWindow(
 																	'foods',
-																	food.id,
-																	food.name
+																	food.id
 																);
 															}}
 															aria-label={
@@ -998,8 +997,7 @@ function SuggestedMealCard() {
 																				onPress={() => {
 																					openWindow(
 																						'beverages',
-																						beverage.id,
-																						beverage.name
+																						beverage.id
 																					);
 																				}}
 																				aria-label={
@@ -1086,8 +1084,7 @@ function SuggestedMealCard() {
 																									onPress={() => {
 																										openWindow(
 																											'beverages',
-																											alternativeBeverage,
-																											alternativeName
+																											alternativeBeverage
 																										);
 																									}}
 																									aria-label={
@@ -1164,8 +1161,7 @@ function SuggestedMealCard() {
 																onPress={() => {
 																	openWindow(
 																		'beverages',
-																		beverage.id,
-																		beverage.name
+																		beverage.id
 																	);
 																}}
 																aria-label={
@@ -1208,8 +1204,7 @@ function SuggestedMealCard() {
 																		onPress={() => {
 																			openWindow(
 																				'ingredients',
-																				id,
-																				name
+																				id
 																			);
 																		}}
 																		aria-label={
@@ -1363,8 +1358,7 @@ function SuggestedMealCard() {
 																												onPress={() => {
 																													openWindow(
 																														'ingredients',
-																														alternativeIngredient,
-																														altName
+																														alternativeIngredient
 																													);
 																												}}
 																												aria-label={
@@ -1403,7 +1397,26 @@ function SuggestedMealCard() {
 															trackEvent.category
 																.click,
 															'catalog.meal.select',
-															`suggestedMeal:${food.name} - ${beverage.name}${checkLengthEmpty(extraIngredients) ? '' : ` - ${extraIngredients.map(({ name }) => name).join(' ')}`}`
+															currentSpecialGuest ===
+																null
+																? null
+																: createGuestMealTrackLabel(
+																		'special',
+																		{
+																			beverageId:
+																				beverage.id,
+																			extraIngredientIds:
+																				extraIngredients.map(
+																					({
+																						id,
+																					}) =>
+																						id
+																				),
+																			foodId: food.id,
+																			guestId:
+																				currentSpecialGuest,
+																		}
+																	)
 														);
 														markSuggestedMealUserRequest();
 														specialGuestStore.applySuggestedMeal(

@@ -28,6 +28,7 @@ import {
 	type TAppShellMessageKey,
 	appShellMessages,
 } from '@/features/appShell/client/messages';
+import { createGuestTrackLabel } from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import InfoButtonBase, {
 	InfoSectionTitle,
 	type TGuestCardInfoSectionKey,
@@ -209,9 +210,9 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 		trackEvent(
 			trackEvent.category.click,
 			'catalog.guest.info',
-			`specialGuest:${specialGuestCatalog.getDisplayPropsById(currentSpecialGuest, 'name')}`
+			createGuestTrackLabel('special', currentSpecialGuest)
 		);
-	}, [currentSpecialGuest, specialGuestCatalog]);
+	}, [currentSpecialGuest]);
 
 	if (currentSpecialGuest === null || supportGuest === null) {
 		return null;
@@ -426,7 +427,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 									>
 										<PressElement
 											onPress={() => {
-												openWindow('foods', id, name);
+												openWindow('foods', id);
 											}}
 											aria-label={getLabel('料理')}
 											role="button"
@@ -468,7 +469,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 									>
 										<PressElement
 											onPress={() => {
-												openWindow('items', id, name);
+												openWindow('items', id);
 											}}
 											aria-label={getLabel('道具')}
 											role="button"
@@ -512,8 +513,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											onPress={() => {
 												openWindow(
 													'cookers',
-													bondCooker.id,
-													bondCooker.name
+													bondCooker.id
 												);
 											}}
 											aria-label={getLabel('厨具')}
@@ -558,8 +558,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											onPress={() => {
 												openWindow(
 													'clothes',
-													bondClothes.id,
-													bondClothes.name
+													bondClothes.id
 												);
 											}}
 											aria-label={getLabel('衣服')}
@@ -602,11 +601,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 									>
 										<PressElement
 											onPress={() => {
-												openWindow(
-													'decorations',
-													id,
-													name
-												);
+												openWindow('decorations', id);
 											}}
 											aria-label={getLabel('摆件')}
 											role="button"
@@ -662,8 +657,7 @@ export default memo<IProps>(function InfoButton({ cardInfoActionContainer }) {
 											onPress={() => {
 												openWindow(
 													'partners',
-													bondPartner.id,
-													bondPartner.name
+													bondPartner.id
 												);
 											}}
 											aria-label={getLabel('伙伴')}
