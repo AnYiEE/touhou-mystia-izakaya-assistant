@@ -18,6 +18,10 @@ import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
 import {
+	createGuestMealTrackLabel,
+	createGuestTrackLabel,
+} from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
+import {
 	type IMoveButtonProps,
 	MoveButton,
 } from '@/features/catalog/guests/shared/client/components/moveButton';
@@ -102,15 +106,6 @@ function NormalGuestSavedMealCard() {
 
 	const foodCatalog = normalGuestStore.instances.recipe.get();
 	const beverageCatalog = normalGuestStore.instances.beverage.get();
-	const normalGuestCatalog = normalGuestStore.instances.guest.get();
-	const ingredientCatalog = normalGuestStore.instances.ingredient.get();
-	const currentGuestName =
-		currentNormalGuest === null
-			? null
-			: normalGuestCatalog.getDisplayPropsById(
-					currentNormalGuest,
-					'name'
-				);
 
 	let content: IFadeMotionDivProps['children'];
 	let contentTarget: IFadeMotionDivProps['target'];
@@ -151,7 +146,11 @@ function NormalGuestSavedMealCard() {
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.meal.move',
-				`normalGuest:${direction === MoveButton.direction.down ? 'down' : 'up'}`
+				createGuestTrackLabel(
+					'normal',
+					currentNormalGuest,
+					direction === MoveButton.direction.down ? 'down' : 'up'
+				)
 			);
 			animateSavedMealSwap(currentEntry.dataIndex, nextEntry.dataIndex);
 
@@ -206,20 +205,16 @@ function NormalGuestSavedMealCard() {
 					newData
 				);
 			}
-			const foodName = foodCatalog.getRecipeOwnerById(foodData.recipeId)
-				.food.name;
-			const beverageName =
-				beverage === null
-					? null
-					: beverageCatalog.getDisplayPropsById(beverage, 'name');
-			const extraIngredientNames = foodData.extraIngredients.map(
-				(ingredient) =>
-					ingredientCatalog.getDisplayPropsById(ingredient, 'name')
-			);
+			const { food } = foodCatalog.getRecipeOwnerById(foodData.recipeId);
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.meal.remove',
-				`savedMeal:normalGuest:${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+				createGuestMealTrackLabel('normal', {
+					beverageId: beverage,
+					extraIngredientIds: foodData.extraIngredients,
+					foodId: food.id,
+					guestId: currentNormalGuest,
+				})
 			);
 		};
 
@@ -343,8 +338,7 @@ function NormalGuestSavedMealCard() {
 															onPress={() => {
 																openWindow(
 																	'cookers',
-																	baseCooker,
-																	cookerTypeLabel
+																	baseCooker
 																);
 															}}
 															aria-label={
@@ -378,8 +372,7 @@ function NormalGuestSavedMealCard() {
 															onPress={() => {
 																openWindow(
 																	'foods',
-																	food.id,
-																	foodName
+																	food.id
 																);
 															}}
 															aria-label={
@@ -420,8 +413,7 @@ function NormalGuestSavedMealCard() {
 																	onPress={() => {
 																		openWindow(
 																			'beverages',
-																			beverage,
-																			beverageName
+																			beverage
 																		);
 																	}}
 																	aria-label={
@@ -442,11 +434,7 @@ function NormalGuestSavedMealCard() {
 											onOpenIngredient={(ingredient) => {
 												openWindow(
 													'ingredients',
-													ingredient,
-													ingredientCatalog.getDisplayPropsById(
-														ingredient,
-														'name'
-													)
+													ingredient
 												);
 											}}
 											originalIngredients={
@@ -513,29 +501,24 @@ function NormalGuestSavedMealCard() {
 												beverage,
 												food: foodData,
 											});
-											const foodName =
+											const { food } =
 												foodCatalog.getRecipeOwnerById(
 													foodData.recipeId
-												).food.name;
-											const beverageName =
-												beverage === null
-													? null
-													: beverageCatalog.getDisplayPropsById(
-															beverage,
-															'name'
-														);
-											const extraIngredientNames =
-												foodData.extraIngredients.map(
-													(ingredient) =>
-														ingredientCatalog.getDisplayPropsById(
-															ingredient,
-															'name'
-														)
 												);
 											trackEvent(
 												trackEvent.category.click,
 												'catalog.meal.select',
-												`savedMeal:normalGuest:${foodName}${beverageName === null ? '' : ` - ${beverageName}`}${extraIngredientNames.length === 0 ? '' : ` - ${extraIngredientNames.join(' ')}`}`
+												createGuestMealTrackLabel(
+													'normal',
+													{
+														beverageId: beverage,
+														extraIngredientIds:
+															foodData.extraIngredients,
+														foodId: food.id,
+														guestId:
+															currentNormalGuest,
+													}
+												)
 											);
 										}}
 										reorderButtonsClassName="md:right-0.5 md:top-[unset] md:gap-5 xl:gap-4"
@@ -566,16 +549,13 @@ function NormalGuestSavedMealCard() {
 			{content !== null && (
 				<PipButton
 					onOpen={() => {
-						if (
-							currentGuestName === null ||
-							currentNormalGuest === null
-						) {
+						if (currentNormalGuest === null) {
 							return;
 						}
 						trackEvent(
 							trackEvent.category.click,
 							'catalog.meal.pictureInPicture',
-							`normalGuest:${currentGuestName}`
+							createGuestTrackLabel('normal', currentNormalGuest)
 						);
 						trackSupportPictureInPicture(
 							'normal',

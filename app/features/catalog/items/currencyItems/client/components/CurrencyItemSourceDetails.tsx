@@ -16,7 +16,6 @@ import Sprite from '@/features/catalog/shared/client/components/Sprite';
 import {
 	type TItemRoutePath,
 	type TShareableItemId,
-	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
@@ -31,11 +30,7 @@ import { useI18n } from '@/shared/i18n/useI18n';
 interface IProps {
 	from: ICurrencyItem['from'];
 	id: TCurrencyItemId;
-	openWindow: (
-		path: TItemRoutePath,
-		recordId: TShareableItemId,
-		name: TShareableItemName
-	) => void;
+	openWindow: (path: TItemRoutePath, recordId: TShareableItemId) => void;
 }
 
 const currencyItemCatalog = CurrencyItemCatalog.getInstance();
@@ -136,11 +131,7 @@ export default memo<IProps>(function CurrencyItemSourceDetails({
 									recordId={currencyItem}
 									size={1.25}
 									onPress={() => {
-										openWindow(
-											'currencies',
-											currencyItem,
-											currencyItemName
-										);
+										openWindow('currencies', currencyItem);
 									}}
 									aria-label={t(
 										'items.source.actionCurrency',

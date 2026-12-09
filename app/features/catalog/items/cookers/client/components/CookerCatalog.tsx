@@ -207,7 +207,7 @@ export default memo<IProps>(function CookerCatalog({ data }) {
 							trackEvent(
 								trackEvent.category.click,
 								'catalog.cookerCard.open',
-								name
+								id
 							);
 						}}
 					/>

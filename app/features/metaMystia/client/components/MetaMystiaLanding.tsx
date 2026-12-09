@@ -113,7 +113,7 @@ const COMMUNITY_LINKS = [
 		iconClassName: 'text-qq-blue',
 		labelKey: 'metaMystia.community.qqGroup',
 		params: { number: META_MYSTIA_QQ_GROUP_NUMBER },
-		trackName: 'QQ group',
+		trackName: 'qqGroup',
 	},
 	{
 		href: links.github.href,
@@ -121,7 +121,7 @@ const COMMUNITY_LINKS = [
 		iconClassName: 'text-foreground',
 		labelKey: 'metaMystia.community.github',
 		params: undefined,
-		trackName: 'GitHub',
+		trackName: 'github',
 	},
 ] as const satisfies ReadonlyArray<ICommunityLink>;
 
@@ -145,7 +145,7 @@ function LandingActions() {
 					trackEvent(
 						trackEvent.category.click,
 						'global.link.open',
-						'metaMystia:Download'
+						'metaMystia:download'
 					);
 				}}
 			>
@@ -166,7 +166,7 @@ function LandingActions() {
 					trackEvent(
 						trackEvent.category.click,
 						'global.link.open',
-						'metaMystia:Docs'
+						'metaMystia:docs'
 					);
 				}}
 			>

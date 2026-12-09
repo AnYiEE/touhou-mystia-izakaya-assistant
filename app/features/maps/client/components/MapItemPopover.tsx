@@ -143,7 +143,7 @@ const ItemDetails = memo(function ItemDetails({
 				</ItemPopoverCard>
 				<CatalogButton
 					onPress={() => {
-						openWindow('ingredients', productId, name);
+						openWindow('ingredients', productId);
 					}}
 				/>
 			</>
@@ -169,7 +169,7 @@ const ItemDetails = memo(function ItemDetails({
 				</ItemPopoverCard>
 				<CatalogButton
 					onPress={() => {
-						openWindow('beverages', productId, name);
+						openWindow('beverages', productId);
 					}}
 				/>
 			</>
@@ -189,7 +189,7 @@ const ItemDetails = memo(function ItemDetails({
 				/>
 				<CatalogButton
 					onPress={() => {
-						openWindow('currencies', productId, name);
+						openWindow('currencies', productId);
 					}}
 				/>
 			</>
@@ -209,7 +209,7 @@ const ItemDetails = memo(function ItemDetails({
 				/>
 				<CatalogButton
 					onPress={() => {
-						openWindow('fishing-collectibles', productId, name);
+						openWindow('fishing-collectibles', productId);
 					}}
 				/>
 			</>
@@ -315,28 +315,25 @@ export default memo<IProps>(function MapItemPopover({
 					trackEvent(
 						trackEvent.category.click,
 						'catalog.ingredientCard.open',
-						`map:${ingredientCatalog.getPropsById(productId, 'name')}`
+						productId
 					);
 				} else if (productType === 2 && checkBeverageId(productId)) {
 					trackEvent(
 						trackEvent.category.click,
 						'catalog.beverageCard.open',
-						`map:${beverageCatalog.getPropsById(productId, 'name')}`
+						productId
 					);
 				} else if (productType === 'currency') {
 					trackEvent(
 						trackEvent.category.click,
 						'catalog.currencyCard.open',
-						`map:${currencyItemCatalog.getPropsById(productId, 'name')}`
+						productId
 					);
 				} else if (productType === 'trophy') {
 					trackEvent(
 						trackEvent.category.click,
 						'catalog.fishingCollectibleCard.open',
-						`map:${fishingCollectibleCatalog.getPropsById(
-							productId,
-							'name'
-						)}`
+						productId
 					);
 				}
 			}

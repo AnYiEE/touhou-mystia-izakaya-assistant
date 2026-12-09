@@ -47,7 +47,7 @@ export default function Introduction() {
 							trackEvent(
 								trackEvent.category.click,
 								'global.link.open',
-								'about:gitHub'
+								'about:github'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -75,7 +75,7 @@ export default function Introduction() {
 					{t('about.introduction.p6.prefix', {
 						shortName: siteShortName,
 					})}
-					<SupportActionButton eventLabel="about:Donate">
+					<SupportActionButton eventLabel="about:donate">
 						{t('about.introduction.donateLink')}
 					</SupportActionButton>
 					{t('about.introduction.p6.suffix', {

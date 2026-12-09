@@ -6,11 +6,6 @@ import { type IPopoverProps } from '@/design/ui/components/popover';
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_S, MOTION_EASE } from '@/design/ui/motion';
 
-import { BeverageCatalog } from '@/domain/catalog/food/BeverageCatalog';
-import { FoodCatalog } from '@/domain/catalog/food/FoodCatalog';
-import { IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
-import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
-import { CookerCatalog } from '@/domain/catalog/items/CookerCatalog';
 import type { TBeverageId } from '@/domain/data/beverages/types';
 import type { TCookerId } from '@/domain/data/cookers/types';
 import type { TFoodId } from '@/domain/data/foods/types';
@@ -36,11 +31,6 @@ import { checkLengthEmpty } from '@/shared/utilities/collections/check';
 import GuestGroup from './GuestGroup';
 import { getDrawerResultsClassName } from './drawerLayout';
 
-const beverageCatalog = BeverageCatalog.getInstance();
-const cookerCatalog = CookerCatalog.getInstance();
-const foodCatalog = FoodCatalog.getInstance();
-const ingredientCatalog = IngredientCatalog.getInstance();
-const specialGuestCatalog = SpecialGuestCatalog.getInstance();
 const RESULTS_MOTION_ANIMATE = { opacity: 1, y: 0 } as const;
 
 export default function SpecialGuestPlanResults({
@@ -159,41 +149,25 @@ export default function SpecialGuestPlanResults({
 
 	const handleOpenBeverage = useCallback(
 		(id: TBeverageId) => {
-			openWindow(
-				'beverages',
-				id,
-				beverageCatalog.getDisplayPropsById(id, 'name')
-			);
+			openWindow('beverages', id);
 		},
 		[openWindow]
 	);
 	const handleOpenCooker = useCallback(
 		(id: TCookerId) => {
-			openWindow(
-				'cookers',
-				id,
-				cookerCatalog.getDisplayPropsById(id, 'name')
-			);
+			openWindow('cookers', id);
 		},
 		[openWindow]
 	);
 	const handleOpenIngredient = useCallback(
 		(id: TIngredientId) => {
-			openWindow(
-				'ingredients',
-				id,
-				ingredientCatalog.getDisplayPropsById(id, 'name')
-			);
+			openWindow('ingredients', id);
 		},
 		[openWindow]
 	);
 	const handleOpenFood = useCallback(
 		(id: TFoodId) => {
-			openWindow(
-				'foods',
-				id,
-				foodCatalog.getDisplayPropsById(id, 'name')
-			);
+			openWindow('foods', id);
 		},
 		[openWindow]
 	);
@@ -204,7 +178,7 @@ export default function SpecialGuestPlanResults({
 			trackEvent(
 				trackEvent.category.click,
 				'specialGuestPlans.navigation.open',
-				`Open Customer:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+				`openGuest:${specialGuest}`
 			);
 			specialGuestPlanCatalogPort.openGuest(specialGuest);
 			specialGuestPlansStore.closeDrawerForNavigation();
@@ -219,7 +193,7 @@ export default function SpecialGuestPlanResults({
 			trackEvent(
 				trackEvent.category.click,
 				'specialGuestPlans.navigation.open',
-				`Create Meal:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+				`createMeal:${specialGuest}`
 			);
 			specialGuestPlanCatalogPort.openGuest(specialGuest);
 			specialGuestPlansStore.closeDrawerForNavigation();
@@ -264,7 +238,7 @@ export default function SpecialGuestPlanResults({
 			trackEvent(
 				trackEvent.category.click,
 				'specialGuestPlans.group.toggle',
-				`${wasExpanded ? 'collapse' : 'expand'}:${specialGuestCatalog.getPropsById(specialGuest, 'name')}`
+				`${wasExpanded ? 'collapse' : 'expand'}:${specialGuest}`
 			);
 			specialGuestPlansStore.toggleSpecialGuestExpanded(specialGuest);
 

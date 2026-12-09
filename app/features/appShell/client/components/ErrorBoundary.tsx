@@ -110,7 +110,7 @@ export const ErrorFallback = memo<IErrorFallbackProps>(function ErrorFallback({
 						referrerPolicy="same-origin"
 						target="_blank"
 						onClick={() => {
-							handleLinkPress('QQ group 1');
+							handleLinkPress('qqGroup1');
 						}}
 						className="font-medium text-primary hover:underline hover:underline-offset-2 active:underline active:underline-offset-2"
 					>
@@ -122,7 +122,7 @@ export const ErrorFallback = memo<IErrorFallbackProps>(function ErrorFallback({
 						referrerPolicy="same-origin"
 						target="_blank"
 						onClick={() => {
-							handleLinkPress('QQ group 2');
+							handleLinkPress('qqGroup2');
 						}}
 						className="font-medium text-primary hover:underline hover:underline-offset-2 active:underline active:underline-offset-2"
 					>
@@ -138,7 +138,7 @@ export const ErrorFallback = memo<IErrorFallbackProps>(function ErrorFallback({
 						referrerPolicy="same-origin"
 						target="_blank"
 						onClick={() => {
-							handleLinkPress('GitHub issues');
+							handleLinkPress('githubIssues');
 						}}
 						className="font-medium text-primary hover:underline hover:underline-offset-2 active:underline active:underline-offset-2"
 					>

@@ -17,7 +17,6 @@ import FontAwesomeIconButton from '@/design/ui/components/fontAwesomeIconButton'
 import Link from '@/design/ui/components/link';
 
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
-import { PartnerCatalog } from '@/domain/catalog/items/PartnerCatalog';
 import { RecordItemCatalog } from '@/domain/catalog/items/RecordItemCatalog';
 import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import { PRAYER_REWARD_FACTS } from '@/domain/data/labels/prayerFacts';
@@ -111,7 +110,6 @@ interface IProps {
 	visibility: IDayMapVisibility;
 }
 
-const partnerCatalog = PartnerCatalog.getInstance();
 const recordItemCatalog = RecordItemCatalog.getInstance();
 const specialGuestCatalog = SpecialGuestCatalog.getInstance();
 
@@ -661,10 +659,9 @@ const PartnerDetail = memo(function PartnerDetail({
 	const { t } = useI18n(mapsMessages);
 	const openWindow = useViewInNewWindow();
 
-	const name = partnerCatalog.getDisplayPropsById(partner, 'name');
 	const handleViewPartner = useCallback(() => {
-		openWindow('partners', partner, name);
-	}, [name, openWindow, partner]);
+		openWindow('partners', partner);
+	}, [openWindow, partner]);
 
 	return (
 		<Button

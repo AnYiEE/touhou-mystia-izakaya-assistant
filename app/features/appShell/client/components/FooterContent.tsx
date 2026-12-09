@@ -24,7 +24,7 @@ const FOOTER_LINK_CLASS_NAMES = {
 	base: 'text-tiny text-primary',
 	underline: 'bottom-0',
 } as const;
-const FOOTER_GITHUB_COMMIT_EVENT = { click: 'footer:gitHubCommit' } as const;
+const FOOTER_GITHUB_COMMIT_EVENT = { click: 'footer:githubCommit' } as const;
 const FOOTER_ICP_FILING_EVENT = { click: 'footer:icpFiling' } as const;
 const FOOTER_STEAM_EVENT = { click: 'footer:steam' } as const;
 
@@ -96,7 +96,7 @@ export default function FooterContent({ sha }: IProps) {
 				)}
 				<SupportActionButton
 					classNames={FOOTER_LINK_CLASS_NAMES}
-					eventLabel="footer:Donate"
+					eventLabel="footer:donate"
 				>
 					{t('appShell.footer.support', {
 						name: tSite('site.shortName'),

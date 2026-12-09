@@ -62,7 +62,7 @@ export default function LegalStatement() {
 							trackEvent(
 								trackEvent.category.click,
 								'global.link.open',
-								'legal:gitHub'
+								'legal:github'
 							);
 						}}
 						className="rounded-small indent-0"
@@ -171,7 +171,7 @@ export default function LegalStatement() {
 							trackEvent(
 								trackEvent.category.click,
 								'global.link.open',
-								'legal:source:gitHub'
+								'legal:source:github'
 							);
 						}}
 						className="rounded-small indent-0"

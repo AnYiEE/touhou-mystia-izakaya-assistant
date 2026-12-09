@@ -183,8 +183,7 @@ export default memo<IProps>(function RecipesDetails({ recipes }) {
 												onPress={() => {
 													openWindow(
 														'ingredients',
-														ingredient,
-														ingredientName
+														ingredient
 													);
 												}}
 												aria-label={ingredientLabel}

@@ -316,7 +316,7 @@ export default function ChangeLog() {
 								trackEvent(
 									trackEvent.category.click,
 									'global.link.open',
-									'changeLog:gitHub'
+									'changeLog:github'
 								);
 							}}
 							className="rounded-small"

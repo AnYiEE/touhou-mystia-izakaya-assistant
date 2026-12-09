@@ -17,6 +17,10 @@ import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import { normalGuestStore } from '@/features/catalog/guests/normal/client/state/store';
+import {
+	createGuestEntityTrackLabel,
+	createGuestMealTrackLabel,
+} from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import CurrentMealIngredientsList from '@/features/catalog/guests/shared/client/components/currentMealIngredientsList';
 import {
 	Plus,
@@ -62,7 +66,6 @@ function NormalGuestResultCard() {
 
 	const foodCatalog = normalGuestStore.instances.recipe.get();
 	const beverageCatalog = normalGuestStore.instances.beverage.get();
-	const ingredientCatalog = normalGuestStore.instances.ingredient.get();
 	const currentBeverageName =
 		currentBeverage === null
 			? null
@@ -83,20 +86,19 @@ function NormalGuestResultCard() {
 	);
 	const currentSaveTrackLabel = useMemo(
 		() =>
-			[
-				currentFood?.name,
-				currentBeverageName,
-				...currentExtraIngredients.map((ingredient) =>
-					ingredientCatalog.getDisplayPropsById(ingredient, 'name')
-				),
-			]
-				.filter((part) => part !== null && part !== undefined)
-				.join(' - '),
+			currentNormalGuest === null || currentFood === null
+				? null
+				: createGuestMealTrackLabel('normal', {
+						beverageId: currentBeverage,
+						extraIngredientIds: currentExtraIngredients,
+						foodId: currentFood.id,
+						guestId: currentNormalGuest,
+					}),
 		[
-			currentBeverageName,
+			currentBeverage,
 			currentExtraIngredients,
 			currentFood,
-			ingredientCatalog,
+			currentNormalGuest,
 		]
 	);
 	const currentCookerLabel =
@@ -121,11 +123,18 @@ function NormalGuestResultCard() {
 			trackEvent(
 				trackEvent.category.unselect,
 				'catalog.ingredient.unselect',
-				`normalGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+				currentNormalGuest === null
+					? null
+					: createGuestEntityTrackLabel(
+							'normal',
+							currentNormalGuest,
+							'ingredient',
+							ingredient
+						)
 			);
 			normalGuestStore.removeMealIngredient(ingredient);
 		},
-		[ingredientCatalog, vibrate]
+		[currentNormalGuest, vibrate]
 	);
 
 	const executeSave = useCallback(() => {
@@ -133,7 +142,7 @@ function NormalGuestResultCard() {
 		trackEvent(
 			trackEvent.category.click,
 			'catalog.meal.save',
-			`normalGuest:${currentSaveTrackLabel}`
+			currentSaveTrackLabel
 		);
 		normalGuestStore.saveMealResult();
 	}, [currentSaveTrackLabel, vibrate]);

@@ -12,6 +12,10 @@ export const TRACK_CATEGORY_MAP = {
 export type TTrackCategory =
 	(typeof TRACK_CATEGORY_MAP)[keyof typeof TRACK_CATEGORY_MAP];
 
+/**
+ * @description Entity labels must use stable IDs. Status, source, route and
+ * error labels use stable machine-readable tokens; never pass localized copy.
+ */
 export type TAnalyticsEventLabel =
 	| number
 	| string

@@ -185,7 +185,7 @@ export function useGlobalSearchController() {
 				item.section === 'preferences'
 					? 'globalSearch.openPreference'
 					: 'globalSearch.openItem',
-				`${item.section}:${item.name}`
+				`${item.section}:${item.id}`
 			);
 			addOpenedItemToRecentState(item);
 			navigation.openItem(item, match);
@@ -199,7 +199,7 @@ export function useGlobalSearchController() {
 			trackEvent(
 				trackEvent.category.click,
 				'globalSearch.shareItem',
-				`${item.section}:${item.name}`
+				`${item.section}:${item.id}`
 			);
 			navigation.shareSearchItem(item);
 		},
@@ -212,7 +212,7 @@ export function useGlobalSearchController() {
 			trackEvent(
 				trackEvent.category.click,
 				'globalSearch.openItemInNewTab',
-				`${item.section}:${item.name}`
+				`${item.section}:${item.id}`
 			);
 			navigation.openSearchItemInNewTab(item, match);
 		},

@@ -20,7 +20,6 @@ import { useCatalogLocalizationRevision } from '@/features/catalog/shared/client
 import {
 	type TItemRoutePath,
 	type TShareableItemId,
-	type TShareableItemName,
 } from '@/features/itemSharing/contracts';
 import LoginGateProtectedContent from '@/features/loginGate/client/components/LoginGateProtectedContent';
 import LoginGateTooltip from '@/features/loginGate/client/components/LoginGateTooltip';
@@ -32,11 +31,7 @@ import { numberSort } from '@/shared/utilities/sort/numberSort';
 interface IProps {
 	hiddenDlcs: ReadonlySet<TDlc>;
 	ingredient: TIngredientId;
-	openWindow: (
-		path: TItemRoutePath,
-		recordId: TShareableItemId,
-		name: TShareableItemName
-	) => void;
+	openWindow: (path: TItemRoutePath, recordId: TShareableItemId) => void;
 }
 
 export default function IngredientRelatedFoods({
@@ -112,8 +107,7 @@ export default function IngredientRelatedFoods({
 														onPress={() => {
 															openWindow(
 																'foods',
-																id,
-																name
+																id
 															);
 														}}
 														aria-label={label}

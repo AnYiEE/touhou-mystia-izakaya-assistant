@@ -91,9 +91,9 @@ export const ItemShareButton = memo<IItemShareButtonProps>(
 			trackEvent(
 				trackEvent.category.click,
 				'catalog.item.share',
-				`${globalThis.location.pathname}:${name}`
+				`${globalThis.location.pathname}:${recordId}`
 			);
-		}, [isCanShare, name, recordId, shareObject]);
+		}, [isCanShare, recordId, shareObject]);
 
 		const label = t('itemSharing.shareLabel');
 

@@ -17,6 +17,11 @@ import { getEvaluationLabelByKey } from '@/domain/evaluation/localizedLabels';
 import { getMealCookerSeries } from '@/domain/meals/getMealCookerSeries';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import {
+	createGuestEntityTrackLabel,
+	createGuestMealTrackLabel,
+	createGuestTrackLabel,
+} from '@/features/catalog/guests/shared/client/analytics/guestTrackLabel';
 import CurrentMealIngredientsList from '@/features/catalog/guests/shared/client/components/currentMealIngredientsList';
 import {
 	Plus,
@@ -74,8 +79,6 @@ function ResultCard() {
 	const beverageCatalog = specialGuestStore.instances.beverage.get();
 	const cookerCatalog = specialGuestStore.instances.cooker.get();
 	const foodCatalog = specialGuestStore.instances.recipe.get();
-	const ingredientCatalog = specialGuestStore.instances.ingredient.get();
-	const specialGuestCatalog = specialGuestStore.instances.guest.get();
 	const currentBeverageName =
 		currentBeverage === null
 			? null
@@ -93,20 +96,19 @@ function ResultCard() {
 		currentMealFood?.extraIngredients ?? EMPTY_INGREDIENT_IDS;
 	const currentSaveTrackLabel = useMemo(
 		() =>
-			[
-				currentRecipeOwner?.food.name,
-				currentBeverageName,
-				...extraIngredients.map((ingredient) =>
-					ingredientCatalog.getDisplayPropsById(ingredient, 'name')
-				),
-			]
-				.filter((part) => part !== null && part !== undefined)
-				.join(' - '),
+			currentSpecialGuest === null || currentRecipeOwner === null
+				? null
+				: createGuestMealTrackLabel('special', {
+						beverageId: currentBeverage,
+						extraIngredientIds: extraIngredients,
+						foodId: currentRecipeOwner.food.id,
+						guestId: currentSpecialGuest,
+					}),
 		[
-			currentBeverageName,
+			currentBeverage,
+			currentSpecialGuest,
 			currentRecipeOwner,
 			extraIngredients,
-			ingredientCatalog,
 		]
 	);
 
@@ -136,10 +138,10 @@ function ResultCard() {
 				: 'catalog.mystiaCooker.select',
 			currentGuest === null
 				? null
-				: specialGuestCatalog.getPropsById(currentGuest, 'name')
+				: createGuestTrackLabel('special', currentGuest)
 		);
 		specialGuestStore.toggleMystiaCooker();
-	}, [isDarkMatter, specialGuestCatalog, vibrate]);
+	}, [isDarkMatter, vibrate]);
 
 	const handleRemoveIngredient = useCallback(
 		(ingredient: TIngredientId) => {
@@ -147,11 +149,18 @@ function ResultCard() {
 			trackEvent(
 				trackEvent.category.unselect,
 				'catalog.ingredient.unselect',
-				`specialGuest:${ingredientCatalog.getDisplayPropsById(ingredient, 'name')}`
+				currentSpecialGuest === null
+					? null
+					: createGuestEntityTrackLabel(
+							'special',
+							currentSpecialGuest,
+							'ingredient',
+							ingredient
+						)
 			);
 			specialGuestStore.removeMealIngredient(ingredient);
 		},
-		[ingredientCatalog, vibrate]
+		[currentSpecialGuest, vibrate]
 	);
 
 	const [isSaveGateOpen, setIsSaveGateOpen] = useState(false);
@@ -161,7 +170,7 @@ function ResultCard() {
 		trackEvent(
 			trackEvent.category.click,
 			'catalog.meal.save',
-			`specialGuest:${currentSaveTrackLabel}`
+			currentSaveTrackLabel
 		);
 		specialGuestStore.saveMealResult();
 	}, [currentSaveTrackLabel, vibrate]);

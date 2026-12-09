@@ -566,7 +566,7 @@ const CatalogItemPopover = memo(function CatalogItemPopover({
 						/>
 						<CatalogButton
 							onPress={() => {
-								openWindow(path, item.id, name);
+								openWindow(path, item.id);
 							}}
 						/>
 					</>
