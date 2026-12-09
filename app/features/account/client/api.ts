@@ -10,9 +10,9 @@ import { type TAccountSyncStatus } from '@/domain/account/contracts';
 import { type ACCOUNT_API_RESPONSE_CODE_MAP } from '@/features/account/apiResponseCodes';
 import type {
 	IAccountEmailVerificationState,
+	IAccountOAuthGrantListData,
 	IAccountProfileUpdateBody,
 	IAccountSessionListData,
-	IAccountSsoGrantListData,
 	IAuthChangePasswordBody,
 	IAuthInitialPasswordBody,
 	IAuthLoginBody,
@@ -54,7 +54,7 @@ import { FILE_TYPE_JSON } from '@/infrastructure/http/mediaTypes';
 
 export type {
 	IAccountSessionListData,
-	IAccountSsoGrantListData,
+	IAccountOAuthGrantListData,
 	IAccountProfileUpdateBody,
 	IAuthChangePasswordBody,
 	IAuthInitialPasswordBody,
@@ -74,10 +74,6 @@ export type TAccountApiResult<TData = Record<string, unknown>> =
 			message: string;
 			status: 'error';
 	  };
-
-export type TAuthLoginSuccessData = IAuthLoginSuccessResponse & {
-	redirect_to?: string;
-};
 
 type TEmailVerificationStatusResult = TAccountApiResult<{
 	email_verification: IAccountEmailVerificationState;
@@ -165,14 +161,14 @@ function createCsrfRequestInit(method: string, csrfToken: string): RequestInit {
 }
 
 export function loginAccount(body: IAuthLoginBody) {
-	return fetchAccountApiResult<TAuthLoginSuccessData>(
+	return fetchAccountApiResult<IAuthLoginSuccessResponse>(
 		'/api/v1/auth/login',
 		createJsonRequestInit('POST', body)
 	);
 }
 
 export function registerAccount(body: IAuthRegisterBody) {
-	return fetchAccountApiResult<TAuthLoginSuccessData>(
+	return fetchAccountApiResult<IAuthLoginSuccessResponse>(
 		'/api/v1/auth/register',
 		createJsonRequestInit('POST', body)
 	);
@@ -443,7 +439,7 @@ export async function startWebAuthnRegistration(
 
 export async function startWebAuthnAccountRegistration(
 	name = ''
-): Promise<TAccountApiResult<TAuthLoginSuccessData>> {
+): Promise<TAccountApiResult<IAuthLoginSuccessResponse>> {
 	const optionsResult = await fetchAccountApiResult<{
 		options: PublicKeyCredentialCreationOptionsJSON;
 	}>(
@@ -463,7 +459,7 @@ export async function startWebAuthnAccountRegistration(
 		return createWebAuthnCanceledResult(error);
 	}
 
-	return fetchAccountApiResult<TAuthLoginSuccessData>(
+	return fetchAccountApiResult<IAuthLoginSuccessResponse>(
 		'/api/v1/auth/webauthn/registration/verify',
 		createJsonRequestInit('POST', { name, response: attestationResponse })
 	);
@@ -510,7 +506,7 @@ interface IStartWebAuthnLoginOptions {
 export async function startWebAuthnLogin({
 	useBrowserAutofill = false,
 }: IStartWebAuthnLoginOptions = {}): Promise<
-	TAccountApiResult<TAuthLoginSuccessData>
+	TAccountApiResult<IAuthLoginSuccessResponse>
 > {
 	const optionsResult = await fetchAccountApiResult<{
 		options: PublicKeyCredentialRequestOptionsJSON;
@@ -532,7 +528,7 @@ export async function startWebAuthnLogin({
 		return createWebAuthnCanceledResult(error);
 	}
 
-	return fetchAccountApiResult<TAuthLoginSuccessData>(
+	return fetchAccountApiResult<IAuthLoginSuccessResponse>(
 		'/api/v1/auth/webauthn/authentication/verify',
 		createJsonRequestInit('POST', { response: assertionResponse })
 	);
@@ -563,20 +559,20 @@ export function deleteAccount(csrfToken: string) {
 	}>('/api/v1/account/delete', createCsrfRequestInit('DELETE', csrfToken));
 }
 
-export function refreshAccountSsoGrants() {
-	return fetchAccountApiResult<IAccountSsoGrantListData>(
-		'/api/v1/account/sso/grants'
+export function refreshAccountOAuthGrants() {
+	return fetchAccountApiResult<IAccountOAuthGrantListData>(
+		'/api/v1/account/oauth/grants'
 	);
 }
 
-export async function revokeAccountSsoGrant(
+export async function revokeAccountOAuthGrant(
 	clientId: string,
 	csrfToken: string
 ) {
 	const result = await fetchAccountApiResult<{
-		message: typeof ACCOUNT_API_RESPONSE_CODE_MAP.ssoGrantRevoked;
+		message: typeof ACCOUNT_API_RESPONSE_CODE_MAP.oauthGrantRevoked;
 	}>(
-		`/api/v1/account/sso/grants/${encodeURIComponent(clientId)}`,
+		`/api/v1/account/oauth/grants/${encodeURIComponent(clientId)}`,
 		createCsrfRequestInit('DELETE', csrfToken)
 	);
 	if (result.status === 'error') {

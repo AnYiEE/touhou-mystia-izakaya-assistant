@@ -4,8 +4,8 @@ import {
 	type IFeatureModuleDefinition,
 	type TFeatureModuleKey,
 	type TStaticFeatureModuleKey,
-	createSsoAppFeatureModuleKey,
-	isSsoAppFeatureModuleKey,
+	createOAuthAppFeatureModuleKey,
+	isOAuthAppFeatureModuleKey,
 } from '@/domain/featureAccess/contracts';
 import {
 	type IStaticFeatureModuleRegistration,
@@ -14,11 +14,11 @@ import {
 	isStaticFeatureModuleKey,
 } from '@/domain/featureAccess/registry';
 
-import { getAccountDatabase } from '@/features/account/server/persistence/database';
 import {
-	getLocalizedSsoClientName,
-	readSsoClientNameTranslations,
-} from '@/features/account/sso/server/validation';
+	getLocalizedOAuthClientName,
+	readOAuthClientNameTranslations,
+} from '@/features/account/oauth/server/validation';
+import { getAccountDatabase } from '@/features/account/server/persistence/database';
 import {
 	type TFeatureAccessMessageKey,
 	featureAccessMessages,
@@ -31,7 +31,7 @@ import { DEFAULT_LOCALE, type TLocale } from '@/shared/i18n/locale';
 import { translate } from '@/shared/i18n/messages';
 import { siteMessages } from '@/shared/site/messages';
 
-export interface ISsoFeatureModuleClient {
+export interface IOAuthFeatureModuleClient {
 	deleted_at: number | null;
 	disabled_at: number | null;
 	id: string;
@@ -51,9 +51,9 @@ const STATIC_FEATURE_MODULE_MESSAGE_KEYS = {
 		description: 'featureAccess.module.mapsPreview.description',
 		label: 'featureAccess.module.mapsPreview.label',
 	},
-	ssoUse: {
-		description: 'featureAccess.module.ssoUse.description',
-		label: 'featureAccess.module.ssoUse.label',
+	oauthUse: {
+		description: 'featureAccess.module.oauthUse.description',
+		label: 'featureAccess.module.oauthUse.label',
 	},
 } as const satisfies Record<
 	TStaticFeatureModuleLocalizationKey,
@@ -69,7 +69,7 @@ function createStaticFeatureModuleDefinition<
 	const messageKeys =
 		STATIC_FEATURE_MODULE_MESSAGE_KEYS[registration.localizationKey];
 	const descriptionParams =
-		registration.localizationKey === 'ssoUse'
+		registration.localizationKey === 'oauthUse'
 			? { shortName: translate(siteMessages, locale, 'site.shortName') }
 			: undefined;
 	return {
@@ -98,8 +98,8 @@ export function listStaticFeatureModuleDefinitions(
 	);
 }
 
-export function createSsoAppFeatureModuleDefinition(
-	client: ISsoFeatureModuleClient,
+export function createOAuthAppFeatureModuleDefinition(
+	client: IOAuthFeatureModuleClient,
 	locale: TLocale = DEFAULT_LOCALE
 ): IFeatureModuleDefinition {
 	return {
@@ -107,29 +107,29 @@ export function createSsoAppFeatureModuleDefinition(
 		description: translate(
 			featureAccessMessages,
 			locale,
-			'featureAccess.module.ssoApp.description',
+			'featureAccess.module.oauthApp.description',
 			{
 				client: client.name,
 				shortName: translate(siteMessages, locale, 'site.shortName'),
 			}
 		),
 		isAvailable: client.deleted_at === null && client.disabled_at === null,
-		key: createSsoAppFeatureModuleKey(client.id),
+		key: createOAuthAppFeatureModuleKey(client.id),
 		label: client.name,
 	};
 }
 
 export function mergeFeatureModuleDefinitions(
 	staticDefinitions: ReadonlyArray<IFeatureModuleDefinition>,
-	ssoClients: ReadonlyArray<ISsoFeatureModuleClient>,
+	oauthClients: ReadonlyArray<IOAuthFeatureModuleClient>,
 	locale: TLocale = DEFAULT_LOCALE
 ): ReadonlyArray<IFeatureModuleDefinition> {
 	return [
 		...staticDefinitions,
-		...ssoClients
+		...oauthClients
 			.filter(({ deleted_at: deletedAt }) => deletedAt === null)
 			.map((client) =>
-				createSsoAppFeatureModuleDefinition(client, locale)
+				createOAuthAppFeatureModuleDefinition(client, locale)
 			),
 	];
 }
@@ -138,8 +138,8 @@ export async function listFeatureModuleDefinitionsInTransaction(
 	trx: Transaction<TDatabase>,
 	locale: TLocale = DEFAULT_LOCALE
 ): Promise<ReadonlyArray<IFeatureModuleDefinition>> {
-	const ssoClients = await trx
-		.selectFrom(TABLE_NAME_MAP.ssoClient)
+	const oauthClients = await trx
+		.selectFrom(TABLE_NAME_MAP.oauthClient)
 		.select([
 			'deleted_at',
 			'disabled_at',
@@ -153,12 +153,12 @@ export async function listFeatureModuleDefinitionsInTransaction(
 		.execute();
 	return mergeFeatureModuleDefinitions(
 		listStaticFeatureModuleDefinitions(locale),
-		ssoClients.map((client) => ({
+		oauthClients.map((client) => ({
 			...client,
-			name: getLocalizedSsoClientName(
+			name: getLocalizedOAuthClientName(
 				{
 					name: client.name,
-					name_translations: readSsoClientNameTranslations(
+					name_translations: readOAuthClientNameTranslations(
 						client.name_translations_json
 					),
 				},
@@ -180,16 +180,16 @@ export async function resolveFeatureModuleDefinitionInTransaction(
 			locale
 		);
 	}
-	if (!isSsoAppFeatureModuleKey(moduleKey)) {
+	if (!isOAuthAppFeatureModuleKey(moduleKey)) {
 		return null;
 	}
 
-	const clientId = moduleKey.slice('sso.app:'.length);
+	const clientId = moduleKey.slice('oauth.app:'.length);
 	if (clientId === '') {
 		return null;
 	}
 	const client = await trx
-		.selectFrom(TABLE_NAME_MAP.ssoClient)
+		.selectFrom(TABLE_NAME_MAP.oauthClient)
 		.select([
 			'deleted_at',
 			'disabled_at',
@@ -203,13 +203,13 @@ export async function resolveFeatureModuleDefinitionInTransaction(
 	if (client === undefined) {
 		return null;
 	}
-	return createSsoAppFeatureModuleDefinition(
+	return createOAuthAppFeatureModuleDefinition(
 		{
 			...client,
-			name: getLocalizedSsoClientName(
+			name: getLocalizedOAuthClientName(
 				{
 					name: client.name,
-					name_translations: readSsoClientNameTranslations(
+					name_translations: readOAuthClientNameTranslations(
 						client.name_translations_json
 					),
 				},

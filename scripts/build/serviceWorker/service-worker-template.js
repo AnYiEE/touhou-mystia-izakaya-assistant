@@ -30,8 +30,8 @@
 		'/account/email-verification',
 		'/account/password-reset',
 		'/admin',
+		'/oauth',
 		'/preferences',
-		'/sso',
 	];
 
 	const CDN_URL = '{{cdnUrl}}';

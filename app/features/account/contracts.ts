@@ -1,12 +1,10 @@
 import {
-	type TAccountSsoCallbackEvent,
 	type TAccountSyncStatus,
 	type TEmailVerificationSendPurpose,
 	type TEmailVerificationSendSource,
 	type TEmailVerificationSendStatus,
-	type TSsoActorType,
-	type TSsoCallbackDeliveryStatus,
-	type TSsoGrantEvent,
+	type TOAuthActorType,
+	type TOAuthGrantEvent,
 	type TUserStatus,
 } from '@/domain/account/contracts';
 import { type IFeatureAccessResponse } from '@/domain/featureAccess/contracts';
@@ -18,7 +16,7 @@ import type { IAccountSyncMeta } from './sync/contracts';
 
 export type TAccountCookieNameMap = typeof ACCOUNT_COOKIE_NAME_MAP;
 
-export type TSsoClientNameTranslations = Partial<Record<TLocale, string>>;
+export type TOAuthClientNameTranslations = Partial<Record<TLocale, string>>;
 
 export interface IAuthRegisterBody {
 	nickname?: string | null;
@@ -223,9 +221,9 @@ export interface IAdminResetPasswordBody {
 	password: string;
 }
 
-export interface IAdminSsoClientProfile {
+export interface IAdminOAuthClientProfile {
 	active_secret_count: number;
-	cancel_redirect_uri: string | null;
+	backchannel_logout_uri: string | null;
 	created_at: number;
 	custom_scheme_redirect_uris: string[];
 	disabled_at: number | null;
@@ -233,64 +231,56 @@ export interface IAdminSsoClientProfile {
 	id: string;
 	loopback_redirect_paths: string[];
 	name: string;
-	name_translations: TSsoClientNameTranslations;
-	status_callback_url: string | null;
+	name_translations: TOAuthClientNameTranslations;
 	updated_at: number;
 }
 
-export interface IAdminSsoClientListRecord extends IAdminSsoClientProfile {
-	failed_callback_count: number;
+export interface IAdminOAuthClientListRecord extends IAdminOAuthClientProfile {
 	grant_count: number;
 	last_secret_used_at: number | null;
-	pending_callback_count: number;
-	pending_ticket_count: number;
 }
 
-export interface IAdminSsoClientListMetrics {
+export interface IAdminOAuthClientListMetrics {
 	active_client_count: number;
 	active_grant_count: number;
 	disabled_client_count: number;
-	failed_callback_count: number;
-	pending_callback_count: number;
-	pending_ticket_count: number;
 }
 
-export interface IAdminSsoClientListData {
-	clients: IAdminSsoClientListRecord[];
-	metrics: IAdminSsoClientListMetrics;
+export interface IAdminOAuthClientListData {
+	clients: IAdminOAuthClientListRecord[];
+	metrics: IAdminOAuthClientListMetrics;
 	page: number;
 	page_size: number;
 	total_count: number;
 	total_pages: number;
 }
 
-export interface IAdminSsoClientDetailData {
-	client: IAdminSsoClientProfile;
+export interface IAdminOAuthClientDetailData {
+	client: IAdminOAuthClientProfile;
 }
 
-export interface IAdminSsoClientCreateBody {
-	cancel_redirect_uri: string | null;
+export interface IAdminOAuthClientCreateBody {
+	backchannel_logout_uri: string | null;
 	custom_scheme_redirect_uris: string[];
 	https_redirect_uris: string[];
 	id: string;
 	loopback_redirect_paths: string[];
 	name: string;
-	name_translations: TSsoClientNameTranslations;
-	status_callback_url: string | null;
+	name_translations: TOAuthClientNameTranslations;
 }
 
-export interface IAdminSsoClientUpdateBody extends IAdminSsoClientCreateBody {
+export interface IAdminOAuthClientUpdateBody extends IAdminOAuthClientCreateBody {
 	disabled: boolean;
 }
 
-export interface IAdminSsoClientMutationData {
-	client: IAdminSsoClientProfile;
+export interface IAdminOAuthClientMutationData {
+	client: IAdminOAuthClientProfile;
 	client_secret?: string;
 }
 
-export type TAdminSsoClientSecretStatus = 'active' | 'disabled' | 'revoked';
+export type TAdminOAuthClientSecretStatus = 'active' | 'disabled' | 'revoked';
 
-export interface IAdminSsoClientSecretRecord {
+export interface IAdminOAuthClientSecretRecord {
 	client_id: string;
 	created_at: number;
 	created_by_admin: string | null;
@@ -301,45 +291,45 @@ export interface IAdminSsoClientSecretRecord {
 	position: number;
 	revoked_at: number | null;
 	secret_hash_prefix: string;
-	status: TAdminSsoClientSecretStatus;
+	status: TAdminOAuthClientSecretStatus;
 }
 
-export interface IAdminSsoClientSecretListData {
-	client: IAdminSsoClientProfile;
-	secrets: IAdminSsoClientSecretRecord[];
+export interface IAdminOAuthClientSecretListData {
+	client: IAdminOAuthClientProfile;
+	secrets: IAdminOAuthClientSecretRecord[];
 }
 
-export interface IAdminSsoClientSecretCreateBody {
+export interface IAdminOAuthClientSecretCreateBody {
 	label?: string;
 }
 
-export interface IAdminSsoClientSecretUpdateBody {
+export interface IAdminOAuthClientSecretUpdateBody {
 	disabled?: boolean;
 	label?: string | null;
 }
 
-export interface IAdminSsoClientSecretMutationData {
-	client: IAdminSsoClientProfile;
+export interface IAdminOAuthClientSecretMutationData {
+	client: IAdminOAuthClientProfile;
 	client_secret?: string;
 	message: string;
-	secret: IAdminSsoClientSecretRecord;
+	secret: IAdminOAuthClientSecretRecord;
 }
 
-export interface IAdminSsoClientUserGrant {
+export interface IAdminOAuthClientUserGrant {
 	created_at: number;
 	updated_at: number;
 	user: IAccountUserSummary;
 }
 
-export interface IAdminSsoClientUsersData {
-	grants: IAdminSsoClientUserGrant[];
+export interface IAdminOAuthClientUsersData {
+	grants: IAdminOAuthClientUserGrant[];
 	page: number;
 	page_size: number;
 	total_count: number;
 	total_pages: number;
 }
 
-export interface IAdminSsoUserClientGrant {
+export interface IAdminOAuthUserClientGrant {
 	client: {
 		disabled_at: number | null;
 		id: string;
@@ -350,15 +340,15 @@ export interface IAdminSsoUserClientGrant {
 	updated_at: number;
 }
 
-export interface IAdminSsoUserGrantsData {
-	grants: IAdminSsoUserClientGrant[];
+export interface IAdminOAuthUserGrantsData {
+	grants: IAdminOAuthUserClientGrant[];
 	page: number;
 	page_size: number;
 	total_count: number;
 	total_pages: number;
 }
 
-export interface IAdminSsoGrantRecord {
+export interface IAdminOAuthGrantRecord {
 	client: {
 		disabled_at: number | null;
 		id: string;
@@ -370,28 +360,28 @@ export interface IAdminSsoGrantRecord {
 	user: IAccountUserSummary;
 }
 
-export interface IAdminSsoGrantListData {
-	grants: IAdminSsoGrantRecord[];
+export interface IAdminOAuthGrantListData {
+	grants: IAdminOAuthGrantRecord[];
 	page: number;
 	page_size: number;
 	total_count: number;
 	total_pages: number;
 }
 
-export interface IAdminSsoGrantRevokeBody {
+export interface IAdminOAuthGrantRevokeBody {
 	reason?: string;
 }
 
-export interface IAdminSsoGrantMutationData {
+export interface IAdminOAuthGrantMutationData {
 	message: string;
 	revoked_count?: number;
 }
 
-export type TAdminSsoGrantEvent = TSsoGrantEvent;
+export type TAdminOAuthGrantEvent = TOAuthGrantEvent;
 
-export interface IAdminSsoGrantEventRecord {
+export interface IAdminOAuthGrantEventRecord {
 	actor_id: string | null;
-	actor_type: TSsoActorType;
+	actor_type: TOAuthActorType;
 	client: {
 		disabled_at: number | null;
 		id: string;
@@ -399,59 +389,24 @@ export interface IAdminSsoGrantEventRecord {
 		updated_at: number;
 	} | null;
 	created_at: number;
-	event: TAdminSsoGrantEvent;
+	event: TAdminOAuthGrantEvent;
 	id: number;
 	reason: string | null;
 	user: IAccountUserSummary | null;
 }
 
-export interface IAdminSsoGrantEventListData {
-	events: IAdminSsoGrantEventRecord[];
+export interface IAdminOAuthGrantEventListData {
+	events: IAdminOAuthGrantEventRecord[];
 	page: number;
 	page_size: number;
 	total_count: number;
 	total_pages: number;
-}
-
-export type TAdminSsoTicketStatus = 'expired' | 'pending' | 'revoked' | 'used';
-
-export interface IAdminSsoTicketRecord {
-	client: {
-		disabled_at: number | null;
-		id: string;
-		name: string;
-		updated_at: number;
-	};
-	created_at: number;
-	expires_at: number;
-	redirect_uri: string;
-	revoked_at: number | null;
-	revoked_reason: string | null;
-	status: TAdminSsoTicketStatus;
-	ticket_hash_prefix: string;
-	used_at: number | null;
-	user: IAccountUserSummary;
-}
-
-export interface IAdminSsoTicketListData {
-	cleanup_count: number;
-	page: number;
-	page_size: number;
-	tickets: IAdminSsoTicketRecord[];
-	total_count: number;
-	total_pages: number;
-}
-
-export interface IAdminSsoTicketMutationData {
-	deleted_count?: number;
-	message: string;
-	revoked_count?: number;
 }
 
 export interface IAdminAuditLogRecord {
 	action: string;
 	actor_id: string | null;
-	actor_type: TSsoActorType;
+	actor_type: TOAuthActorType;
 	created_at: number;
 	id: number;
 	metadata: Record<string, unknown>;
@@ -466,71 +421,6 @@ export interface IAdminAuditLogListData {
 	page_size: number;
 	total_count: number;
 	total_pages: number;
-}
-
-export type TAdminSsoCallbackEvent = TAccountSsoCallbackEvent;
-
-export type TAdminSsoCallbackQueueStatus =
-	'final_failed' | 'pending' | 'retrying';
-
-export interface IAdminSsoCallbackQueueRecord {
-	attempts: number;
-	client_id: string;
-	created_at: number;
-	event: TAdminSsoCallbackEvent;
-	id: number;
-	last_error: string | null;
-	metadata: Record<string, unknown>;
-	next_retry_at: number;
-	status: TAdminSsoCallbackQueueStatus;
-	timestamp: number;
-	user_id: string | null;
-}
-
-export interface IAdminSsoCallbackQueueListData {
-	callbacks: IAdminSsoCallbackQueueRecord[];
-	page: number;
-	page_size: number;
-	total_count: number;
-	total_pages: number;
-}
-
-export interface IAdminSsoCallbackQueueMutationData {
-	callback?: IAdminSsoCallbackQueueRecord;
-	message: string;
-}
-
-export type TAdminSsoCallbackDeliveryStatus = TSsoCallbackDeliveryStatus;
-
-export interface IAdminSsoCallbackDeliveryRecord {
-	attempt: number;
-	client_id: string;
-	created_at: number;
-	duration_ms: number | null;
-	error: string | null;
-	event: TAdminSsoCallbackEvent;
-	http_status: number | null;
-	id: number;
-	metadata: Record<string, unknown>;
-	queue_key: string;
-	status: TAdminSsoCallbackDeliveryStatus;
-	user_id: string | null;
-}
-
-export interface IAdminSsoCallbackDeliveryListData {
-	cleanup_count: number;
-	deliveries: IAdminSsoCallbackDeliveryRecord[];
-	page: number;
-	page_size: number;
-	total_count: number;
-	total_pages: number;
-}
-
-export interface IAdminSsoCallbackDeliveryCleanupData {
-	deleted_by_age: number;
-	deleted_by_cap: number;
-	deleted_count: number;
-	message: string;
 }
 
 export interface IAccountUserSummary {
@@ -592,8 +482,8 @@ export interface IAdminEmailVerificationSendRecord {
 	provider: string;
 	provider_event_id: string | null;
 	purpose: TEmailVerificationSendPurpose;
-	requested_at: number;
 	request_id: string | null;
+	requested_at: number;
 	source: TEmailVerificationSendSource;
 	status: TEmailVerificationSendStatus;
 }
@@ -613,32 +503,32 @@ export interface IAdminEmailVerificationMetrics {
 }
 
 export interface IAdminEmailVerificationListData {
+	enabled: boolean;
+	mail_configuration_ready: boolean;
 	metrics: IAdminEmailVerificationMetrics;
 	page: number;
 	page_size: number;
-	enabled: boolean;
-	mail_configuration_ready: boolean;
 	records: IAdminEmailVerificationRecord[];
 	total_count: number;
 	total_pages: number;
 }
 
-export interface IAccountSsoGrantClient {
+export interface IAccountOAuthGrantClient {
 	id: string;
 	name: string;
 }
 
-export interface IAccountSsoGrant {
-	client: IAccountSsoGrantClient;
+export interface IAccountOAuthGrant {
+	client: IAccountOAuthGrantClient;
 	created_at: number;
 	updated_at: number;
 }
 
-export interface IAccountSsoGrantListData {
-	grants: IAccountSsoGrant[];
+export interface IAccountOAuthGrantListData {
+	grants: IAccountOAuthGrant[];
 }
 
-export interface IAccountSsoGrantInitialData extends IAccountSsoGrantListData {
+export interface IAccountOAuthGrantInitialData extends IAccountOAuthGrantListData {
 	rendered_at: number;
 	user_id: string;
 }

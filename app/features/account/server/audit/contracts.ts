@@ -1,9 +1,9 @@
-import { type TSsoActorType } from '@/domain/account/contracts';
+import { type TOAuthActorType } from '@/domain/account/contracts';
 
 export interface IAuditLogWriteInput {
 	action: string;
 	actorId: string | null;
-	actorType: TSsoActorType;
+	actorType: TOAuthActorType;
 	ipAddress?: string | null;
 	metadata?: Record<string, unknown>;
 	scope: string;

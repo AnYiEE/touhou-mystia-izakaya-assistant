@@ -5,8 +5,8 @@ import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import Button from '@/design/ui/components/button';
 import Link from '@/design/ui/components/link';
 
+import { OAuthAuthorizePanel } from '@/features/account/oauth/authorize/client';
 import { passwordResetMessages } from '@/features/account/passwordReset/client/messages';
-import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -20,7 +20,7 @@ export default function PasswordResetUnavailablePageContent({
 
 	return (
 		<div className="min-h-main-content text-foreground">
-			<SsoAuthorizePanel
+			<OAuthAuthorizePanel
 				icon={faTriangleExclamation}
 				subtitle={
 					isOffline
@@ -51,7 +51,7 @@ export default function PasswordResetUnavailablePageContent({
 						{t('passwordReset.unavailable.back')}
 					</Button>
 				</div>
-			</SsoAuthorizePanel>
+			</OAuthAuthorizePanel>
 		</div>
 	);
 }

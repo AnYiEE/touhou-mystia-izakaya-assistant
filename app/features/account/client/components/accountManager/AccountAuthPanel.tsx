@@ -88,11 +88,11 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 		handleWebAuthnAccountRegistration,
 		handleWebAuthnLogin,
 		hasAcceptedAuthTerms,
+		isOAuthContext,
 		isPasskeyPreferredAuthAvailable,
 		isPasskeyRegistrationPromptVisible,
 		isRegistrationNicknameInvalid,
 		isRegistrationPasswordInvalid,
-		isSsoContext,
 		isWebauthnAccountRegistrationPending,
 		isWebauthnLoginPending,
 		isWebauthnSlow,
@@ -599,14 +599,14 @@ export default memo<IAccountAuthPanelProps>(function AccountAuthPanel({
 					icon={faShieldHalved}
 					iconClassName="text-default-500"
 				>
-					{isSsoContext
-						? t('account.manager.auth.sideTitleSso')
+					{isOAuthContext
+						? t('account.manager.auth.sideTitleOAuth')
 						: t('account.manager.auth.sideTitleSync')}
 				</AccountPanelTitle>
-				{isSsoContext ? (
+				{isOAuthContext ? (
 					<>
-						<p>{t('account.manager.auth.ssoDescription1')}</p>
-						<p>{t('account.manager.auth.ssoDescription2')}</p>
+						<p>{t('account.manager.auth.oauthDescription1')}</p>
+						<p>{t('account.manager.auth.oauthDescription2')}</p>
 					</>
 				) : (
 					<>

@@ -108,8 +108,8 @@ export default async function RootLayout({
 			? null
 			: {
 					account: accountFeatureInitialData.account,
+					oauthGrants: accountFeatureInitialData.oauthGrants,
 					sessions: accountFeatureInitialData.sessions,
-					ssoGrants: accountFeatureInitialData.ssoGrants,
 					webauthn: accountFeatureInitialData.webauthn,
 				};
 	const initialWorkspaceAuth: TInitialWorkspaceAuth =

@@ -20,12 +20,12 @@ import { useRemoveUrlSearchParam } from '@/features/account/client/useRemoveUrlS
 import type { TEmailVerificationLinkState } from '@/features/account/contracts';
 import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
 import {
-	SsoAuthorizeDetailList,
-	SsoAuthorizeDetailRow,
-	SsoAuthorizeNotice,
-	SsoAuthorizePanel,
+	OAuthAuthorizeDetailList,
+	OAuthAuthorizeDetailRow,
+	OAuthAuthorizeNotice,
+	OAuthAuthorizePanel,
 	authorizePanelIcons,
-} from '@/features/account/sso/authorize/client';
+} from '@/features/account/oauth/authorize/client';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -183,17 +183,17 @@ export default memo<IProps>(function EmailVerificationPageClient({
 	if (viewState.kind === 'success') {
 		return (
 			<div className="min-h-main-content text-foreground">
-				<SsoAuthorizePanel
+				<OAuthAuthorizePanel
 					icon={faCircleCheck}
 					subtitle={t('emailVerification.confirm.successBody')}
 					title={t('emailVerification.confirm.successTitle')}
 				>
-					<SsoAuthorizeDetailList>
-						<SsoAuthorizeDetailRow
+					<OAuthAuthorizeDetailList>
+						<OAuthAuthorizeDetailRow
 							label={t('emailVerification.confirm.username')}
 							value={viewState.username}
 						/>
-					</SsoAuthorizeDetailList>
+					</OAuthAuthorizeDetailList>
 					<div className="flex flex-col-reverse gap-2 border-t border-default-200/80 pt-4 sm:flex-row sm:justify-end">
 						<Button
 							className="w-full sm:w-auto sm:min-w-40"
@@ -209,7 +209,7 @@ export default memo<IProps>(function EmailVerificationPageClient({
 							})}
 						</Button>
 					</div>
-				</SsoAuthorizePanel>
+				</OAuthAuthorizePanel>
 			</div>
 		);
 	}
@@ -221,24 +221,24 @@ export default memo<IProps>(function EmailVerificationPageClient({
 
 		return (
 			<div className="min-h-main-content text-foreground">
-				<SsoAuthorizePanel
+				<OAuthAuthorizePanel
 					icon={faEnvelope}
 					subtitle={t('emailVerification.confirm.subtitle')}
 					title={t('emailVerification.confirm.title')}
 				>
-					<SsoAuthorizeDetailList>
-						<SsoAuthorizeDetailRow
+					<OAuthAuthorizeDetailList>
+						<OAuthAuthorizeDetailRow
 							label={t('emailVerification.confirm.username')}
 							value={confirmState?.username ?? ''}
 						/>
-						<SsoAuthorizeDetailRow
+						<OAuthAuthorizeDetailRow
 							label={t('emailVerification.confirm.email')}
 							value={confirmState?.email ?? ''}
 						/>
-					</SsoAuthorizeDetailList>
-					<SsoAuthorizeNotice>
+					</OAuthAuthorizeDetailList>
+					<OAuthAuthorizeNotice>
 						{t('emailVerification.confirm.safe')}
-					</SsoAuthorizeNotice>
+					</OAuthAuthorizeNotice>
 					<div className="flex flex-wrap-reverse gap-2 sm:justify-end [&>button]:grow [&>button]:basis-0 sm:[&>button]:grow-0 sm:[&>button]:basis-auto">
 						<Button
 							isDisabled={isSubmitting}
@@ -265,7 +265,7 @@ export default memo<IProps>(function EmailVerificationPageClient({
 							{t('emailVerification.confirm.action')}
 						</Button>
 					</div>
-				</SsoAuthorizePanel>
+				</OAuthAuthorizePanel>
 			</div>
 		);
 	}
@@ -345,18 +345,18 @@ export default memo<IProps>(function EmailVerificationPageClient({
 
 	return (
 		<div className="min-h-main-content text-foreground">
-			<SsoAuthorizePanel
+			<OAuthAuthorizePanel
 				icon={faTriangleExclamation}
 				subtitle={t('emailVerification.confirm.errorSubtitle')}
 				tone="warning"
 				title={errorCopy.title}
 			>
-				<SsoAuthorizeNotice
+				<OAuthAuthorizeNotice
 					icon={authorizePanelIcons.error}
 					tone="warning"
 				>
 					{errorCopy.body}
-				</SsoAuthorizeNotice>
+				</OAuthAuthorizeNotice>
 				{viewState.kind === 'temporary' ? (
 					<Button
 						color="primary"
@@ -374,7 +374,7 @@ export default memo<IProps>(function EmailVerificationPageClient({
 						{t('emailVerification.confirm.retry')}
 					</Button>
 				) : null}
-			</SsoAuthorizePanel>
+			</OAuthAuthorizePanel>
 		</div>
 	);
 });

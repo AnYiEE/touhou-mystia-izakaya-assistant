@@ -17,7 +17,7 @@ import {
 
 type TAdminAuditActorType =
 	IAdminAuditLogListData['logs'][number]['actor_type'];
-type TAdminAuditScope = 'account' | 'announcement' | 'sso';
+type TAdminAuditScope = 'account' | 'announcement' | 'oauth';
 
 interface IAdminAuditLogInitialOptions {
 	action?: string;
@@ -40,7 +40,7 @@ function getAdminAuditScopeFromSearchValue(
 	switch (searchValue) {
 		case 'account':
 		case 'announcement':
-		case 'sso':
+		case 'oauth':
 			return searchValue;
 		default:
 			return undefined;

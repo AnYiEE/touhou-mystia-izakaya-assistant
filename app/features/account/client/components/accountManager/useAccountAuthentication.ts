@@ -1,7 +1,7 @@
 'use client';
 
 import { WebAuthnAbortService } from '@simplewebauthn/browser';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
 	type ChangeEvent,
 	type PointerEvent,
@@ -17,7 +17,6 @@ import { ACCOUNT_API_RESPONSE_CODE_MAP } from '@/features/account/apiResponseCod
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import {
 	type TAccountApiResult,
-	type TAuthLoginSuccessData,
 	loginAccount,
 	registerAccount,
 	startWebAuthnAccountRegistration,
@@ -40,9 +39,11 @@ import {
 	checkPasswordPolicy,
 	normalizeNickname,
 } from '@/features/account/constants';
-import type { IAccountUserProfile } from '@/features/account/contracts';
+import type {
+	IAccountUserProfile,
+	IAuthLoginSuccessResponse,
+} from '@/features/account/contracts';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
-import { createRecommendationBridgeContinuationUrl } from '@/features/recommendations/client/bridge/launchDescriptor';
 
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
 
@@ -74,10 +75,10 @@ interface IUseAccountAuthenticationOptions {
 
 export interface IUseAccountAuthenticationResult {
 	accountManagerRootRef: RefObject<HTMLElement | null>;
-	canRegister: boolean;
 	authEntryMode: TAuthEntryMode;
 	authMode: TAuthMode;
 	authTermsCheckboxRef: RefObject<HTMLInputElement | null>;
+	canRegister: boolean;
 	handleAuthCredentialInputFocus: () => void;
 	handleAuthPasswordChange: (value: string) => void;
 	handleAuthSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
@@ -95,18 +96,18 @@ export interface IUseAccountAuthenticationResult {
 	handleWebAuthnAccountRegistration: () => void;
 	handleWebAuthnLogin: () => void;
 	hasAcceptedAuthTerms: boolean;
+	isOAuthContext: boolean;
 	isPasskeyPreferredAuthAvailable: boolean;
 	isPasskeyRegistrationPromptVisible: boolean;
 	isRegistrationNicknameInvalid: boolean;
 	isRegistrationPasswordInvalid: boolean;
-	isSsoContext: boolean;
 	isWebauthnAccountRegistrationPending: boolean;
 	isWebauthnLoginPending: boolean;
 	isWebauthnSlow: boolean;
 	password: string;
 	registrationNickname: string;
 	setRegistrationNickname: (value: string) => void;
-	shouldHideAfterSsoAuth: boolean;
+	shouldHideAfterOAuthAuth: boolean;
 	shouldHighlightAuthTerms: boolean;
 	shouldShowAuthTermsConfirmation: boolean;
 	shouldShowPasskeyPrimaryAuth: boolean;
@@ -123,7 +124,6 @@ export function useAccountAuthentication({
 	vibrate,
 }: IUseAccountAuthenticationOptions): IUseAccountAuthenticationResult {
 	const pathname = usePathname();
-	const router = useRouter();
 
 	const [authMode, setAuthMode] = useState<TAuthMode>('login');
 
@@ -141,7 +141,9 @@ export function useAccountAuthentication({
 
 	const [username, setUsername] = useState('');
 
-	const [shouldHideAfterSsoAuth, setShouldHideAfterSsoAuth] = useState(false);
+	const [shouldHideAfterOAuthAuth, setShouldHideAfterOAuthAuth] =
+		useState(false);
+	const wasAccountModalOpenRef = useRef(isAccountModalOpen);
 
 	const [isWebauthnLoginPending, setIsWebauthnLoginPending] = useState(false);
 
@@ -199,7 +201,7 @@ export function useAccountAuthentication({
 		authMode === 'register' &&
 		normalizedRegistrationNickname !== null &&
 		!checkNicknamePolicy(normalizedRegistrationNickname);
-	const isSsoContext = authPurpose === 'sso-authorize';
+	const isOAuthContext = authPurpose === 'oauth-authorize';
 	const canRegister = checkAccountAuthCanRegister(authPurpose);
 	const isPasskeyPreferredAuthAvailable =
 		bootstrapStatus === 'anonymous' && isWebauthnSupported && user === null;
@@ -213,14 +215,21 @@ export function useAccountAuthentication({
 		hasAcceptedAuthTerms &&
 		isWebauthnAutofillSupported &&
 		user === null &&
-		!shouldHideAfterSsoAuth;
+		!shouldHideAfterOAuthAuth;
 	const shouldShowAuthTermsConfirmation =
 		user === null &&
 		(shouldShowPasskeyPrimaryAuth || !isPasskeyPreferredAuthAvailable);
 
 	useEffect(() => {
-		setShouldHideAfterSsoAuth(false);
+		setShouldHideAfterOAuthAuth(false);
 	}, [pathname]);
+
+	useEffect(() => {
+		if (isAccountModalOpen && !wasAccountModalOpenRef.current) {
+			setShouldHideAfterOAuthAuth(false);
+		}
+		wasAccountModalOpenRef.current = isAccountModalOpen;
+	}, [isAccountModalOpen]);
 
 	useEffect(() => {
 		if (user !== null) {
@@ -337,7 +346,7 @@ export function useAccountAuthentication({
 						? 'account.auth.loginSucceeded'
 						: 'account.auth.registerSucceeded'
 				);
-				const { redirect_to: redirectTo, ...data } = result.data;
+				const { data } = result;
 				stabilizeFocusBeforeAuthStateChange(expectedAuthContext);
 				const completion = await completeAccountAuthenticationSuccess(
 					data,
@@ -364,16 +373,9 @@ export function useAccountAuthentication({
 					userId: data.user.id,
 				});
 
-				if (redirectTo !== undefined) {
-					location.assign(
-						createRecommendationBridgeContinuationUrl(redirectTo)
-					);
-					return;
-				}
-				if (isSsoContext) {
-					setShouldHideAfterSsoAuth(true);
+				if (isOAuthContext) {
+					setShouldHideAfterOAuthAuth(true);
 					accountStore.closeAccountModal();
-					router.refresh();
 					return;
 				}
 
@@ -414,12 +416,11 @@ export function useAccountAuthentication({
 		authMode,
 		hasAcceptedAuthTerms,
 		isRegistrationNicknameInvalid,
-		isSsoContext,
+		isOAuthContext,
 		isSubmitting,
 		normalizedRegistrationNickname,
 		password,
 		registrationNickname,
-		router,
 		setIsSubmitting,
 		setMessage,
 		stabilizeFocusBeforeAuthStateChange,
@@ -549,7 +550,7 @@ export function useAccountAuthentication({
 
 	const handleWebAuthnLoginResult = useCallback(
 		async (
-			result: TAccountApiResult<TAuthLoginSuccessData>,
+			result: TAccountApiResult<IAuthLoginSuccessResponse>,
 			expectedAuthContext: TAccountAuthContext,
 			source: 'autofill' | 'manual'
 		) => {
@@ -568,7 +569,7 @@ export function useAccountAuthentication({
 				return;
 			}
 
-			const { redirect_to: redirectTo, ...data } = result.data;
+			const { data } = result;
 			stabilizeFocusBeforeAuthStateChange(expectedAuthContext);
 			let completion: Awaited<
 				ReturnType<typeof completeAccountAuthenticationSuccess>
@@ -616,16 +617,9 @@ export function useAccountAuthentication({
 				userId: data.user.id,
 			});
 
-			if (redirectTo !== undefined) {
-				location.assign(
-					createRecommendationBridgeContinuationUrl(redirectTo)
-				);
-				return;
-			}
-			if (isSsoContext) {
-				setShouldHideAfterSsoAuth(true);
+			if (isOAuthContext) {
+				setShouldHideAfterOAuthAuth(true);
 				accountStore.closeAccountModal();
-				router.refresh();
 				return;
 			}
 
@@ -644,7 +638,7 @@ export function useAccountAuthentication({
 				);
 			});
 		},
-		[isSsoContext, router, setMessage, stabilizeFocusBeforeAuthStateChange]
+		[isOAuthContext, setMessage, stabilizeFocusBeforeAuthStateChange]
 	);
 
 	const startWebAuthnAutofillLogin = useCallback(() => {
@@ -892,7 +886,7 @@ export function useAccountAuthentication({
 					return;
 				}
 
-				const { redirect_to: redirectTo, ...data } = result.data;
+				const { data } = result;
 				stabilizeFocusBeforeAuthStateChange(expectedAuthContext);
 				const completion = await completeAccountAuthenticationSuccess(
 					data,
@@ -923,16 +917,9 @@ export function useAccountAuthentication({
 					userId: data.user.id,
 				});
 
-				if (redirectTo !== undefined) {
-					location.assign(
-						createRecommendationBridgeContinuationUrl(redirectTo)
-					);
-					return;
-				}
-				if (isSsoContext) {
-					setShouldHideAfterSsoAuth(true);
+				if (isOAuthContext) {
+					setShouldHideAfterOAuthAuth(true);
 					accountStore.closeAccountModal();
-					router.refresh();
 					return;
 				}
 
@@ -977,10 +964,9 @@ export function useAccountAuthentication({
 		canRegister,
 		cancelWebAuthnAutofillLogin,
 		hasAcceptedAuthTerms,
-		isSsoContext,
+		isOAuthContext,
 		isWebauthnAccountRegistrationPending,
 		isWebauthnLoginPending,
-		router,
 		setMessage,
 		stabilizeFocusBeforeAuthStateChange,
 		vibrate,
@@ -1005,18 +991,18 @@ export function useAccountAuthentication({
 		handleWebAuthnAccountRegistration,
 		handleWebAuthnLogin,
 		hasAcceptedAuthTerms,
+		isOAuthContext,
 		isPasskeyPreferredAuthAvailable,
 		isPasskeyRegistrationPromptVisible,
 		isRegistrationNicknameInvalid,
 		isRegistrationPasswordInvalid,
-		isSsoContext,
 		isWebauthnAccountRegistrationPending,
 		isWebauthnLoginPending,
 		isWebauthnSlow,
 		password,
 		registrationNickname,
 		setRegistrationNickname,
-		shouldHideAfterSsoAuth,
+		shouldHideAfterOAuthAuth,
 		shouldHighlightAuthTerms,
 		shouldShowAuthTermsConfirmation,
 		shouldShowPasskeyPrimaryAuth,

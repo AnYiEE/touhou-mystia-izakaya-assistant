@@ -294,8 +294,6 @@ export async function updateProfile({
 			typeof updateActiveUserProfile
 		>[0] = {
 			now,
-			oldNickname,
-			oldUsername,
 			session: {
 				id: account.session.id,
 				token_hash: account.session.token_hash,

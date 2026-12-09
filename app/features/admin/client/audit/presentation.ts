@@ -3,7 +3,7 @@ import type { IAdminAuditLogListData } from '@/features/account/contracts';
 export type TActorTypeFilter =
 	'' | IAdminAuditLogListData['logs'][number]['actor_type'];
 
-export type TScopeFilter = '' | 'account' | 'announcement' | 'sso';
+export type TScopeFilter = '' | 'account' | 'announcement' | 'oauth';
 
 export const actorTypeOptions = [
 	{ label: '全部操作者', value: '' },
@@ -17,13 +17,13 @@ export const scopeOptions = [
 	{ label: '全部范围', value: '' },
 	{ label: '账号', value: 'account' },
 	{ label: '通知', value: 'announcement' },
-	{ label: 'SSO', value: 'sso' },
+	{ label: 'OAuth', value: 'oauth' },
 ] as const;
 
 const auditScopeLabelMap = {
 	account: '账号',
 	announcement: '通知',
-	sso: 'SSO',
+	oauth: 'OAuth',
 } as const;
 
 const auditActorTypeLabelMap = {
@@ -39,11 +39,11 @@ const auditTargetTypeLabelMap: Record<string, string> = {
 	feature_access_group: '授权组',
 	feature_module: '功能模块',
 	login_gate: '登录门禁',
-	sso_callback_queue: 'SSO Callback队列',
-	sso_client: 'SSO客户端',
-	sso_client_secret: 'SSO客户端密钥',
-	sso_grant: 'SSO授权关系',
-	sso_ticket: 'SSO Ticket',
+	oauth_client: 'OAuth客户端',
+	oauth_client_secret: 'OAuth客户端密钥',
+	oauth_grant: 'OAuth授权关系',
+	sso_callback_queue: '历史SSO Callback队列',
+	sso_ticket: '历史SSO Ticket',
 	user: '用户',
 };
 
@@ -51,18 +51,18 @@ const auditActionLabelMap: Record<string, string> = {
 	'account-sync-rebuilt': '用户重建云端同步数据',
 	'admin-archive-announcement': '管理员归档站点通知',
 	'admin-cleanup-announcement-records': '管理员清理通知历史',
-	'admin-cleanup-expired-sso-tickets': '管理员清理过期SSO Ticket',
-	'admin-cleanup-sso-callback-deliveries': '管理员清理SSO Callback历史',
+	'admin-cleanup-expired-sso-tickets': '管理员清理历史SSO Ticket',
+	'admin-cleanup-sso-callback-deliveries': '管理员清理历史SSO Callback',
 	'admin-clear-user-data': '管理员清空用户云端数据',
 	'admin-create-announcement': '管理员创建站点通知',
-	'admin-create-sso-client': '管理员创建SSO客户端',
-	'admin-create-sso-client-secret': '管理员生成SSO客户端密钥',
-	'admin-delete-sso-client': '管理员删除SSO客户端',
+	'admin-create-oauth-client': '管理员创建OAuth客户端',
+	'admin-create-oauth-client-secret': '管理员生成OAuth客户端密钥',
+	'admin-delete-oauth-client': '管理员删除OAuth客户端',
 	'admin-delete-user-sessions': '管理员踢出用户登录设备',
 	'admin-disable-announcement': '管理员停用站点通知',
 	'admin-disable-user': '管理员禁用用户',
-	'admin-discard-sso-callback': '管理员丢弃SSO Callback队列项',
-	'admin-dispatch-sso-callbacks': '管理员立即投递SSO Callback',
+	'admin-discard-sso-callback': '管理员丢弃历史SSO Callback队列项',
+	'admin-dispatch-sso-callbacks': '管理员立即投递历史SSO Callback',
 	'admin-email-verification-bypass': '管理员人工通过邮箱验证',
 	'admin-email-verification-enabled': '管理员更新邮箱验证全局开关',
 	'admin-email-verification-resend': '管理员重新发送验证邮件',
@@ -80,22 +80,22 @@ const auditActionLabelMap: Record<string, string> = {
 	'admin-reset-user-password': '管理员重置用户密码',
 	'admin-restore-announcement': '管理员恢复站点通知',
 	'admin-restore-user': '管理员恢复用户',
-	'admin-retry-sso-callback': '管理员重试SSO Callback队列项',
-	'admin-revoke-sso-client-grants': '管理员撤销客户端全部授权',
-	'admin-revoke-sso-client-secret': '管理员撤销SSO客户端密钥',
-	'admin-revoke-sso-client-tickets': '管理员撤销客户端SSO Ticket',
-	'admin-revoke-sso-grant': '管理员撤销单个SSO授权',
-	'admin-revoke-user-sso-grants': '管理员撤销用户全部SSO授权',
-	'admin-revoke-user-sso-tickets': '管理员撤销用户SSO Ticket',
+	'admin-retry-sso-callback': '管理员重试历史SSO Callback队列项',
+	'admin-revoke-oauth-client-grants': '管理员撤销客户端全部授权',
+	'admin-revoke-oauth-client-secret': '管理员撤销OAuth客户端密钥',
+	'admin-revoke-oauth-grant': '管理员撤销单个OAuth授权',
+	'admin-revoke-sso-client-tickets': '管理员撤销历史SSO客户端Ticket',
+	'admin-revoke-user-oauth-grants': '管理员撤销用户全部OAuth授权',
+	'admin-revoke-user-sso-tickets': '管理员撤销历史用户SSO Ticket',
 	'admin-update-announcement': '管理员更新站点通知',
-	'admin-update-sso-client': '管理员更新SSO客户端',
-	'admin-update-sso-client-secret': '管理员更新SSO客户端密钥',
+	'admin-update-oauth-client': '管理员更新OAuth客户端',
+	'admin-update-oauth-client-secret': '管理员更新OAuth客户端密钥',
 	'admin-user-feature-access-updated': '管理员更新用户访问权限',
 	'email-verification-failed': '邮箱验证失败',
 	'email-verification-send-failed': '验证邮件发送失败',
 	'email-verification-sent': '验证邮件发送成功',
 	'email-verification-succeeded': '邮箱验证成功',
-	'user-authorize-sso-client': '用户授权SSO客户端',
+	'user-authorize-oauth-client': '用户授权OAuth客户端',
 	'user-change-nickname': '用户修改昵称',
 	'user-change-password': '用户修改密码',
 	'user-change-username': '用户修改用户名',
@@ -116,8 +116,8 @@ const auditActionLabelMap: Record<string, string> = {
 	'user-register-account': '用户注册账号',
 	'user-register-account-with-passkey': '用户使用通行密钥注册账号',
 	'user-register-passkey': '用户添加通行密钥',
+	'user-revoke-oauth-grant': '用户撤销OAuth授权',
 	'user-revoke-session': '用户撤销登录设备',
-	'user-revoke-sso-grant': '用户撤销SSO授权',
 	'user-set-initial-password': '用户设置初始密码',
 };
 

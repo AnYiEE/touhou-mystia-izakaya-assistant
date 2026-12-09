@@ -8,13 +8,13 @@ export interface IAdminLocationState {
 	action?: string;
 	actorId?: string;
 	actorType?: string;
-	callback?: string;
 	clientId?: string;
 	clientStatus?: string;
 	endTime?: number;
 	emailVerificationStatus?: TAdminEmailVerificationStatus | '';
 	event?: string;
 	grant?: '' | 'has' | 'none';
+	logout?: string;
 	page?: number;
 	query?: string;
 	scope?: string;
@@ -145,7 +145,7 @@ function createAdminSearchParams(state: IAdminLocationState) {
 	}
 	setTrimmedSearchParam(params, 'query', state.query);
 	setTrimmedSearchParam(params, 'status', state.status);
-	setTrimmedSearchParam(params, 'callback', state.callback);
+	setTrimmedSearchParam(params, 'logout', state.logout);
 	if (state.grant === 'has') {
 		params.set('has_grants', '1');
 	} else if (state.grant === 'none') {

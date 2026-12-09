@@ -1,6 +1,6 @@
 import { type Transaction } from 'kysely';
 
-import { type TSsoActorType } from '@/domain/account/contracts';
+import { type TOAuthActorType } from '@/domain/account/contracts';
 
 import type {
 	IAdminAuditLogListData,
@@ -49,7 +49,7 @@ export const ADMIN_AUDIT_SERVICE_ERROR_STATUS_MAP: Record<
 export interface IAdminAuditLogListOptions {
 	action?: string;
 	actorId?: string;
-	actorType?: TSsoActorType;
+	actorType?: TOAuthActorType;
 	endTime?: number;
 	page: number;
 	pageSize: number;
@@ -67,7 +67,7 @@ function checkSearchQuery(value: string | undefined) {
 	);
 }
 
-function checkActorType(value: TSsoActorType | undefined) {
+function checkActorType(value: TOAuthActorType | undefined) {
 	return [undefined, 'admin', 'client', 'system', 'user'].includes(value);
 }
 

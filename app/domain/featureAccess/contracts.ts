@@ -1,12 +1,12 @@
 export type TFeatureAccessLevel = 'authenticated' | 'granted' | 'public';
 
 export type TStaticFeatureModuleKey =
-	'account.sync' | 'maps.full' | 'maps.preview' | 'sso.use';
+	'account.sync' | 'maps.full' | 'maps.preview' | 'oauth.use';
 
-export type TSsoAppFeatureModuleKey = `sso.app:${string}`;
+export type TOAuthAppFeatureModuleKey = `oauth.app:${string}`;
 
 export type TFeatureModuleKey =
-	TSsoAppFeatureModuleKey | TStaticFeatureModuleKey;
+	TOAuthAppFeatureModuleKey | TStaticFeatureModuleKey;
 
 export type TFeatureAccessReason =
 	'allowed' | 'denied' | 'grant-required' | 'login-required' | 'unavailable';
@@ -64,19 +64,19 @@ export interface IEffectiveFeatureAccess<
 	sources: TFeatureAccessSource[];
 }
 
-const SSO_APP_FEATURE_MODULE_PREFIX = 'sso.app:';
+const OAUTH_APP_FEATURE_MODULE_PREFIX = 'oauth.app:';
 
-export function createSsoAppFeatureModuleKey(
+export function createOAuthAppFeatureModuleKey(
 	clientId: string
-): TSsoAppFeatureModuleKey {
-	return `${SSO_APP_FEATURE_MODULE_PREFIX}${clientId}`;
+): TOAuthAppFeatureModuleKey {
+	return `${OAUTH_APP_FEATURE_MODULE_PREFIX}${clientId}`;
 }
 
-export function isSsoAppFeatureModuleKey(
+export function isOAuthAppFeatureModuleKey(
 	value: string
-): value is TSsoAppFeatureModuleKey {
+): value is TOAuthAppFeatureModuleKey {
 	return (
-		value.startsWith(SSO_APP_FEATURE_MODULE_PREFIX) &&
-		value.length > SSO_APP_FEATURE_MODULE_PREFIX.length
+		value.startsWith(OAUTH_APP_FEATURE_MODULE_PREFIX) &&
+		value.length > OAUTH_APP_FEATURE_MODULE_PREFIX.length
 	);
 }

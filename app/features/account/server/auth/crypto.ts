@@ -11,10 +11,10 @@ export type TAccountSecretDomain =
 	| 'csrf:v1'
 	| 'email-verification-reauth:v1'
 	| 'email-verification-token:v1'
+	| 'oauth-code:v1'
+	| 'oauth-token:v1'
 	| 'password-reset-token:v1'
-	| 'session:v1'
-	| 'sso-context:v1'
-	| 'sso-ticket:v1';
+	| 'session:v1';
 
 function getAppSecret() {
 	const secret = process.env.APP_SECRET;

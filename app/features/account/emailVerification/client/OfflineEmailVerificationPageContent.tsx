@@ -4,7 +4,7 @@ import Button from '@/design/ui/components/button';
 import Link from '@/design/ui/components/link';
 
 import { emailVerificationMessages } from '@/features/account/emailVerification/client/messages';
-import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
+import { OAuthAuthorizePanel } from '@/features/account/oauth/authorize/client';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -14,7 +14,7 @@ export default function OfflineEmailVerificationPageContent() {
 
 	return (
 		<div className="min-h-main-content text-foreground">
-			<SsoAuthorizePanel
+			<OAuthAuthorizePanel
 				subtitle={t('emailVerification.offline.body')}
 				tone="warning"
 				title={t('emailVerification.offline.title')}
@@ -39,7 +39,7 @@ export default function OfflineEmailVerificationPageContent() {
 						{t('emailVerification.offline.back')}
 					</Button>
 				</div>
-			</SsoAuthorizePanel>
+			</OAuthAuthorizePanel>
 		</div>
 	);
 }

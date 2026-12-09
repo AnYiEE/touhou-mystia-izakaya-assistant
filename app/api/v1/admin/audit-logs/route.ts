@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server';
 
-import { type TSsoActorType } from '@/domain/account/contracts';
+import { type TOAuthActorType } from '@/domain/account/contracts';
 
 import { checkAdminRequest } from '@/features/admin/server/http/requestGuard';
 
@@ -30,7 +30,7 @@ function parseActorType(value: string | undefined) {
 	}
 
 	return ['admin', 'client', 'system', 'user'].includes(value)
-		? (value as TSsoActorType)
+		? (value as TOAuthActorType)
 		: null;
 }
 

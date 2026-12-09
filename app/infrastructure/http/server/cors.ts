@@ -8,7 +8,7 @@ const SERVICE_CORS_ALLOWED_HEADERS = [
 	'X-CSRF-Token',
 	'X-Requested-With',
 	'X-Cleanup-Secret',
-	'X-Sso-Dispatch-Secret',
+	'X-Dispatch-Secret',
 ].join(', ');
 const SERVICE_CORS_EXPOSE_HEADERS = 'Retry-After';
 const SERVICE_CORS_MAX_AGE = '86400';

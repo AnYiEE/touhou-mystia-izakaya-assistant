@@ -5,8 +5,8 @@ import { type IFeatureAccessResponse } from '@/domain/featureAccess/contracts';
 
 import { type TAccountAuthPurpose } from '@/features/account/client/workspace/authContracts';
 import type {
+	IAccountOAuthGrantInitialData,
 	IAccountSessionInitialData,
-	IAccountSsoGrantInitialData,
 	IAccountUserProfile,
 	IAccountWebauthnInitialData,
 } from '@/features/account/contracts';
@@ -65,9 +65,9 @@ const state = {
 		hasPassword: false,
 		isBootstrapped: false,
 		isLoggedIn: false,
+		oauthGrantInitialData: null as IAccountOAuthGrantInitialData | null,
 		passwordMustChange: false,
 		sessionInitialData: null as IAccountSessionInitialData | null,
-		ssoGrantInitialData: null as IAccountSsoGrantInitialData | null,
 		sync: {
 			autoResolvingNamespaces: [] as TSyncNamespace[],
 			canRetry: false,

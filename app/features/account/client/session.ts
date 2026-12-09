@@ -68,8 +68,8 @@ export function resetAccountSyncRuntime() {
 }
 
 export function clearAccountSessionInitialData() {
+	accountStore.shared.oauthGrantInitialData.set(null);
 	accountStore.shared.sessionInitialData.set(null);
-	accountStore.shared.ssoGrantInitialData.set(null);
 	accountStore.shared.webauthnInitialData.set(null);
 }
 

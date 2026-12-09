@@ -17,8 +17,8 @@ const PREFIX_BLOCKED_SEGMENTS: ReadonlySet<string> = new Set([
 	'_next',
 	'admin',
 	'api',
+	'oauth',
 	'preferences',
-	'sso',
 ]);
 
 /**

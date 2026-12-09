@@ -19,10 +19,10 @@ import Input from '@/design/ui/components/input';
 import Link from '@/design/ui/components/link';
 
 import { requestAccountPasswordReset } from '@/features/account/client/api';
+import { OAuthAuthorizePanel } from '@/features/account/oauth/authorize/client';
 import PasswordResetSupport from '@/features/account/passwordReset/client/PasswordResetSupport';
 import PasswordResetUnavailablePageContent from '@/features/account/passwordReset/client/PasswordResetUnavailablePageContent';
 import { passwordResetMessages } from '@/features/account/passwordReset/client/messages';
-import { SsoAuthorizePanel } from '@/features/account/sso/authorize/client';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -94,7 +94,7 @@ export default memo(function PasswordResetPageClient({
 
 	return (
 		<div className="min-h-main-content text-foreground">
-			<SsoAuthorizePanel
+			<OAuthAuthorizePanel
 				icon={isSent ? faCircleCheck : faEnvelope}
 				subtitle={
 					isSent ? undefined : t('passwordReset.request.subtitle')
@@ -175,7 +175,7 @@ export default memo(function PasswordResetPageClient({
 						{t('passwordReset.unavailable.back')}
 					</Button>
 				</div>
-			</SsoAuthorizePanel>
+			</OAuthAuthorizePanel>
 		</div>
 	);
 });

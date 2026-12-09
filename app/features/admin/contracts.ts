@@ -4,7 +4,7 @@ import type {
 	IAdminAuditLogListData,
 	IAdminEmailVerificationListData,
 	IAdminMeData,
-	IAdminSsoUserGrantsData,
+	IAdminOAuthUserGrantsData,
 	IAdminUserDetailData,
 	IAdminUserListData,
 	TAdminEmailVerificationStatus,
@@ -77,7 +77,7 @@ export interface IAdminAuditInitialData {
 	message: string | null;
 	query: string;
 	renderedAt: number;
-	scope: '' | 'account' | 'announcement' | 'sso';
+	scope: '' | 'account' | 'announcement' | 'oauth';
 	startTime?: number;
 	targetId: string;
 	targetType: string;
@@ -91,8 +91,8 @@ export interface IAdminUserDetailInitialData {
 	listHref: string;
 	listLabel: string;
 	message: string | null;
+	oauthGrants: IAdminOAuthUserGrantsData | null;
 	renderedAt: number;
-	ssoGrants: IAdminSsoUserGrantsData | null;
 	userId: string;
 }
 
