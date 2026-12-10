@@ -97,15 +97,21 @@ export async function validatePublishedRelease(releaseDirectory, buildId) {
 		throw createError('release-build-id-mismatch');
 	}
 	const releaseRequire = createRequire(serverPath);
-	for (const packageName of ['next', '@next/env']) {
-		let modulePath;
-		try {
-			modulePath = releaseRequire.resolve(packageName);
-		} catch (error) {
-			throw createError('release-module-not-resolvable', error);
-		}
-		checkResolvedModuleInsideRelease(releaseDirectory, modulePath);
+	let nextPath;
+	try {
+		nextPath = releaseRequire.resolve('next');
+	} catch (error) {
+		throw createError('release-module-not-resolvable', error);
 	}
+	checkResolvedModuleInsideRelease(releaseDirectory, nextPath);
+	const nextRequire = createRequire(nextPath);
+	let nextEnvironmentPath;
+	try {
+		nextEnvironmentPath = nextRequire.resolve('@next/env');
+	} catch (error) {
+		throw createError('release-module-not-resolvable', error);
+	}
+	checkResolvedModuleInsideRelease(releaseDirectory, nextEnvironmentPath);
 }
 
 /** @param {string} releaseDirectory */
