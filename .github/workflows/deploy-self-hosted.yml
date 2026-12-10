@@ -31,7 +31,7 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7.0.1
+              uses: actions/checkout@v7
               with:
                   fetch-depth: 0
                   persist-credentials: false
@@ -74,8 +74,11 @@ jobs:
                   echo "commit=${commit}" >> "$GITHUB_OUTPUT"
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6.1.0
+              uses: pnpm/action-setup@v6
               with:
+                  version: 12
+                  cache: true
+                  cache_dependency_path: pnpm-lock.yaml
                   run_install: false
 
             - name: Check version consistency
@@ -96,11 +99,10 @@ jobs:
                   fi
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7.1.0
+              uses: actions/setup-node@v7
               with:
                   node-version: '26'
-                  cache: pnpm
-                  cache-dependency-path: pnpm-lock.yaml
+                  package-manager-cache: false
 
             - name: Show tool versions
               run: |
@@ -119,12 +121,12 @@ jobs:
                   printf '%s' "$CI_ENV_FILE_B64" | base64 --decode > .env.local
 
             - name: Cache Next.js
-              uses: actions/cache@v6.1.0
+              uses: actions/cache@v6
               with:
                   path: .next/cache
-                  key: next-assistant-ubuntu-26.04-node26-pnpm10.34.9-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+                  key: next-assistant-ubuntu-26.04-node26-pnpm12-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
                   restore-keys: |
-                      next-assistant-ubuntu-26.04-node26-pnpm10.34.9-${{ hashFiles('pnpm-lock.yaml') }}-
+                      next-assistant-ubuntu-26.04-node26-pnpm12-${{ hashFiles('pnpm-lock.yaml') }}-
 
             - name: Prepare temporary SQLite
               shell: bash
