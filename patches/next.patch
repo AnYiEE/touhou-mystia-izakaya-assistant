@@ -1,3 +1,64 @@
+diff --git a/dist/build/utils.js b/dist/build/utils.js
+index 7e665b863da5ff4fcc0eccdef0987f6092e24ec0..e4b46d18573e412c53e5540123353b0e11efd486 100644
+--- a/dist/build/utils.js
++++ b/dist/build/utils.js
+@@ -1201,6 +1201,37 @@ async function copyTracedFiles(dir, distDir, pageKeys, appPageKeys, tracingRoot,
+         await _fs.promises.writeFile(packageJsonOutputPath, packageJsonContent);
+     } catch  {}
+     const copiedFiles = new Set();
++    const isInsideTracingRoot = (filePath)=>{
++        const relativePath = _path.default.relative(tracingRoot, filePath);
++        return relativePath === '' || !relativePath.startsWith('..') && !_path.default.isAbsolute(relativePath);
++    };
++    async function createTracedSymlink(target, linkPath, sourcePath) {
++        let isDirectory = false;
++        if (process.platform === 'win32') {
++            try {
++                isDirectory = (await _fs.promises.stat(sourcePath)).isDirectory();
++            } catch (err) {
++                if (err.code !== 'ENOENT' && err.code !== 'ELOOP') {
++                    throw err;
++                }
++            }
++        }
++        try {
++            await _fs.promises.symlink(target, linkPath, isDirectory ? 'dir' : 'file');
++        } catch (err) {
++            if (process.platform === 'win32' && err.code === 'EPERM' && isDirectory) {
++                try {
++                    await _fs.promises.symlink(_path.default.resolve(_path.default.dirname(linkPath), target), linkPath, 'junction');
++                } catch (junctionErr) {
++                    if (junctionErr.code !== 'EEXIST') {
++                        throw junctionErr;
++                    }
++                }
++            } else if (err.code !== 'EEXIST') {
++                throw err;
++            }
++        }
++    }
+     async function handleTraceFiles(traceFilePath) {
+         const traceData = JSON.parse(await _fs.promises.readFile(traceFilePath, 'utf8'));
+         const copySema = new _asyncsema.Sema(10, {
+@@ -1218,13 +1249,11 @@ async function copyTracedFiles(dir, distDir, pageKeys, appPageKeys, tracingRoot,
+                 });
+                 const symlink = await _fs.promises.readlink(tracedFilePath).catch(()=>null);
+                 if (symlink) {
+-                    try {
+-                        await _fs.promises.symlink(symlink, fileOutputPath);
+-                    } catch (e) {
+-                        if (e.code !== 'EEXIST') {
+-                            throw e;
+-                        }
+-                    }
++                    const resolvedTargetPath = _path.default.resolve(_path.default.dirname(tracedFilePath), symlink);
++                    const symlinkTarget = isInsideTracingRoot(resolvedTargetPath) ? _path.default.relative(_path.default.dirname(fileOutputPath), _path.default.join(outputPath, _path.default.relative(tracingRoot, resolvedTargetPath))) || '.' : symlink;
++                    // The release is moved out of the build directory, so links
++                    // inside the tracing root must not retain absolute targets.
++                    await createTracedSymlink(symlinkTarget, fileOutputPath, tracedFilePath);
+                 } else {
+                     await _fs.promises.copyFile(tracedFilePath, fileOutputPath);
+                 }
 diff --git a/dist/compiled/@next/font/dist/google/fetch-font-file.js b/dist/compiled/@next/font/dist/google/fetch-font-file.js
 index dad5a3795e52271b7b602814ac987dcfef48b03f..ebf8132e06bfb94f3eb17fcb04e84162bdce9d3b 100644
 --- a/dist/compiled/@next/font/dist/google/fetch-font-file.js

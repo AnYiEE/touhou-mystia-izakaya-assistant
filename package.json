@@ -146,6 +146,7 @@
 		"react-transition-progress": "github:AnYiEE/react-transition-progress",
 		"sanitize-html": "^2.18.2",
 		"ua-parser-js": "^2.0.11",
+		"use-sync-external-store": "^1.7.0",
 		"uuid": "^14.0.3",
 		"wicg-inert": "^3.1.3"
 	},

@@ -137,9 +137,16 @@ async function validateStoragePathOutsideReleases(
 export function loadProjectEnvironment(rootDirectory, serverPath) {
 	const releaseDirectory = dirname(serverPath);
 	const releaseRequire = createRequire(serverPath);
+	let nextPath;
+	try {
+		nextPath = releaseRequire.resolve('next');
+	} catch (error) {
+		throw createError('release-next-not-loadable', error);
+	}
+	const nextRequire = createRequire(nextPath);
 	let nextEnvironmentPath;
 	try {
-		nextEnvironmentPath = releaseRequire.resolve('@next/env');
+		nextEnvironmentPath = nextRequire.resolve('@next/env');
 	} catch (error) {
 		throw createError('release-next-environment-not-loadable', error);
 	}
@@ -148,7 +155,7 @@ export function loadProjectEnvironment(rootDirectory, serverPath) {
 	}
 	let nextEnvironment;
 	try {
-		nextEnvironment = releaseRequire('@next/env');
+		nextEnvironment = nextRequire('@next/env');
 	} catch (error) {
 		throw createError('release-next-environment-not-loadable', error);
 	}
