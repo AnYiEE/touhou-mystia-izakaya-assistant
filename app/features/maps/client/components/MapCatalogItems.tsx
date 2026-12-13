@@ -521,20 +521,13 @@ const CatalogItemPopover = memo(function CatalogItemPopover({
 				>
 					{layout === 'rows' ? (
 						<>
-							<Tooltip
-								showArrow
-								content={name}
-								offset={1}
-								size="sm"
-							>
-								<Sprite
-									aria-hidden
-									target={item.target}
-									recordId={item.id}
-									size={1.25}
-									title=""
-								/>
-							</Tooltip>
+							<Sprite
+								aria-hidden
+								target={item.target}
+								recordId={item.id}
+								size={1.25}
+								title=""
+							/>
 							<span className="min-w-0 flex-1 truncate">
 								{name}
 							</span>
