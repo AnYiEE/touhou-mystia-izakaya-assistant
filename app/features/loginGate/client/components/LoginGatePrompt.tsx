@@ -6,8 +6,8 @@ import { cn } from '@heroui/theme';
 import { memo, useCallback, useEffect, useId } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
-import { getBottomNudgeSurfaceClassName } from '@/design/ui/components/bottomNudgeStyles';
 import Button from '@/design/ui/components/button';
+import { getModalFooterSurfaceClassName } from '@/design/ui/components/modalFooterStyles';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
 import {
@@ -32,13 +32,6 @@ const TITLE_MESSAGE_KEYS = {
 	'recommendation.specialGuestPlans': 'loginGate.title.specialGuestPlans',
 	'recommendation.suggestedMeals': 'loginGate.title.suggestedMeals',
 } as const satisfies Record<TLoginGateModuleKey, TLoginGateMessageKey>;
-
-function getLoginGateNudgeSurfaceClassName(isHighAppearance: boolean) {
-	return cn(
-		getBottomNudgeSurfaceClassName(isHighAppearance),
-		isHighAppearance && '!bg-content1/90 dark:!bg-content1/95'
-	);
-}
 
 /**
  * - `plain`: no surface of its own; for a section inside a host card.
@@ -216,10 +209,7 @@ export default memo<IProps>(function LoginGatePrompt({
 							: 'bg-content1'
 					),
 				variant === 'bar' &&
-					cn(
-						getLoginGateNudgeSurfaceClassName(isHighAppearance),
-						'!max-w-none !flex-col !items-stretch !gap-3'
-					),
+					cn(getModalFooterSurfaceClassName(isHighAppearance)),
 				isRevealing && 'pointer-events-none opacity-0',
 				className
 			)}

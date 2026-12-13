@@ -2,6 +2,7 @@ import { PACKAGE_METADATA } from './packageMetadata';
 
 export const SITE_METADATA = {
 	author: {
+		email: PACKAGE_METADATA.author.email,
 		name: PACKAGE_METADATA.author.name,
 		url: PACKAGE_METADATA.author.url,
 	},
