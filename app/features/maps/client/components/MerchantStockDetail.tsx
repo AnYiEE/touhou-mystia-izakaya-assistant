@@ -153,7 +153,7 @@ export default memo<IProps>(function MerchantStockDetail({
 		<>
 			{groups.map(({ items, label }) => (
 				<div key={label} className="space-y-1">
-					<div className="flex items-baseline justify-between gap-2 px-1.5">
+					<div className="flex items-baseline justify-between gap-2">
 						<p className="font-semibold">{label}</p>
 						<p className="text-right text-tiny text-default-700">
 							{t('maps.detail.stockProbability')} /{' '}
