@@ -216,6 +216,7 @@ export type TClickEventId =
 	| 'admin.user.pagePrevious'
 	| 'admin.user.refresh'
 	| 'admin.user.search'
+	| 'announcement.action.openDonation'
 	| 'announcement.carousel.close'
 	| 'announcement.carousel.next'
 	| 'announcement.carousel.previous'

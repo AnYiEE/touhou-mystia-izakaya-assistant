@@ -91,6 +91,10 @@ import {
 	ADMIN_STATUS_LABEL_MAP,
 } from '@/features/admin/copy';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import {
+	ANNOUNCEMENT_ACTION_ATTRIBUTE,
+	ANNOUNCEMENT_OPEN_DONATION_ACTION,
+} from '@/features/announcements/actions';
 import type { IAdminAnnouncementFormInitialData } from '@/features/announcements/admin/contracts';
 import {
 	ADMIN_ANNOUNCEMENT_MESSAGE_MAP,
@@ -129,7 +133,8 @@ import {
 } from './api';
 import { AdminAnnouncementStatusBadge } from './statusBadges';
 
-const emptyBody = '<p>您好，{{user.display_name}}</p>';
+const emptyBody =
+	'<p>您好，{{user.display_name}}！欢迎使用{{site.shortName}}。</p>';
 
 interface ITargetUserOption {
 	id: string;
@@ -1557,7 +1562,7 @@ export default function AdminAnnouncementForm({
 						onValueChange={setTitle}
 					/>
 					<Textarea
-						description="支持常见文字style；用户变量：{{user.display_name}}、{{user.nickname}}、{{user.username}}、{{user.id}}"
+						description={`支持常见文字style；站点变量：{{site.name}}、{{site.shortName}}；用户变量：{{user.display_name}}、{{user.nickname}}、{{user.username}}、{{user.id}}；使用 <button type="button" ${ANNOUNCEMENT_ACTION_ATTRIBUTE}="${ANNOUNCEMENT_OPEN_DONATION_ACTION}">…</button> 可打开捐赠弹窗`}
 						isDisabled={isSaving}
 						label="HTML内容"
 						minRows={8}

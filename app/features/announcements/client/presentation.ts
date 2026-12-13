@@ -20,7 +20,7 @@ interface IAnnouncementLevelPresentation {
 }
 
 export const ANNOUNCEMENT_HTML_CLASS_NAME =
-	'announcement-html min-w-0 break-words text-small leading-6 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded-small [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.82em] [&_li+li]:mt-0.5 [&_li]:pl-0.5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-1.5 [&_p]:my-0 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5';
+	'announcement-html min-w-0 break-words text-small leading-6 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2 [&_button]:inline [&_button]:cursor-pointer [&_button]:border-0 [&_button]:bg-transparent [&_button]:p-0 [&_button]:text-small [&_button]:font-medium [&_button]:leading-6 [&_button]:text-inherit [&_button]:underline [&_button]:underline-offset-2 [&_button]:focus-visible:rounded-small [&_button]:focus-visible:outline [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-focus [&_code]:rounded-small [&_code]:bg-foreground/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.82em] [&_li+li]:mt-0.5 [&_li]:pl-0.5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-1.5 [&_p]:my-0 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5';
 
 const INFO_BUTTON_CLASS_NAME =
 	'text-foreground-600 data-[hover=true]:!bg-default/40 data-[hover=true]:text-foreground data-[hover=true]:brightness-100 data-[pressed=true]:!bg-default/50 data-[pressed=true]:text-foreground data-[pressed=true]:brightness-100 dark:text-foreground-500';

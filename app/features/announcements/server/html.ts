@@ -1,5 +1,17 @@
 import sanitizeHtml from 'sanitize-html';
 
+import {
+	ANNOUNCEMENT_ACTION_ATTRIBUTE,
+	checkAnnouncementAction,
+} from '@/features/announcements/actions';
+
+import { type TLocale } from '@/shared/i18n/locale';
+import { translate } from '@/shared/i18n/messages';
+import { siteMessages } from '@/shared/site/messages';
+
+const ANNOUNCEMENT_SITE_NAME_TEMPLATE_REGEXP = /\{\{\s*site\.name\s*\}\}/gu;
+const ANNOUNCEMENT_SITE_SHORT_NAME_TEMPLATE_REGEXP =
+	/\{\{\s*site\.shortName\s*\}\}/gu;
 const ANNOUNCEMENT_USER_ID_TEMPLATE_REGEXP = /\{\{\s*user\.id\s*\}\}/gu;
 const ANNOUNCEMENT_USER_DISPLAY_NAME_TEMPLATE_REGEXP =
 	/\{\{\s*user\.display_name\s*\}\}/gu;
@@ -11,6 +23,7 @@ const ANNOUNCEMENT_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 	allowedAttributes: {
 		a: ['href', 'rel', 'style', 'target'],
 		b: ['style'],
+		button: [ANNOUNCEMENT_ACTION_ATTRIBUTE, 'type'],
 		code: ['style'],
 		em: ['style'],
 		i: ['style'],
@@ -44,6 +57,7 @@ const ANNOUNCEMENT_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 	},
 	allowedTags: [
 		'a',
+		'button',
 		'strong',
 		'b',
 		'em',
@@ -70,6 +84,20 @@ const ANNOUNCEMENT_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 					target: '_blank',
 				},
 				tagName: 'a',
+			};
+		},
+		button: (_tagName, attribs) => {
+			const action = attribs[ANNOUNCEMENT_ACTION_ATTRIBUTE];
+			if (!checkAnnouncementAction(action)) {
+				return { attribs: {}, tagName: 'span' };
+			}
+
+			return {
+				attribs: {
+					[ANNOUNCEMENT_ACTION_ATTRIBUTE]: action,
+					type: 'button',
+				},
+				tagName: 'button',
 			};
 		},
 	},
@@ -107,11 +135,22 @@ export function renderAnnouncementHtmlTemplate(
 		nickname: string | null;
 		userId: string | null;
 		username: string | null;
-	}
+	},
+	locale: TLocale
 ) {
 	const displayName = context.nickname ?? context.username ?? '游客';
+	const siteName = translate(siteMessages, locale, 'site.name');
+	const siteShortName = translate(siteMessages, locale, 'site.shortName');
 
 	return html
+		.replaceAll(
+			ANNOUNCEMENT_SITE_NAME_TEMPLATE_REGEXP,
+			escapeHtmlText(siteName)
+		)
+		.replaceAll(
+			ANNOUNCEMENT_SITE_SHORT_NAME_TEMPLATE_REGEXP,
+			escapeHtmlText(siteShortName)
+		)
 		.replaceAll(
 			ANNOUNCEMENT_USER_DISPLAY_NAME_TEMPLATE_REGEXP,
 			escapeHtmlText(displayName)

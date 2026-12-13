@@ -196,7 +196,8 @@ function createPreviewProfile(body: IAdminAnnouncementBody) {
 			...body,
 			html: renderAnnouncementHtmlTemplate(
 				body.html,
-				PREVIEW_SAMPLE_CONTEXT
+				PREVIEW_SAMPLE_CONTEXT,
+				body.preview_locale ?? DEFAULT_LOCALE
 			),
 		},
 		now
@@ -321,7 +322,11 @@ export function previewAnnouncement(
 	}
 
 	const sanitizedHtml = sanitizeAnnouncementHtml(
-		renderAnnouncementHtmlTemplate(localized.html, PREVIEW_SAMPLE_CONTEXT)
+		renderAnnouncementHtmlTemplate(
+			localized.html,
+			PREVIEW_SAMPLE_CONTEXT,
+			previewLocale
+		)
 	);
 	const visibleTextLength = getAnnouncementVisibleText(sanitizedHtml).length;
 	if (visibleTextLength === 0) {
