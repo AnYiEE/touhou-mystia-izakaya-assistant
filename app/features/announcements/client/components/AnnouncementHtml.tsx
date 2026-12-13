@@ -13,7 +13,12 @@ import {
 } from 'react';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
+import {
+	ANNOUNCEMENT_ACTION_ATTRIBUTE,
+	ANNOUNCEMENT_OPEN_DONATION_ACTION,
+} from '@/features/announcements/actions';
 import { ANNOUNCEMENT_HTML_CLASS_NAME } from '@/features/announcements/client/presentation';
+import { requestDonationModalOpen } from '@/features/donations/client/requestDonationModalOpen';
 
 const ANNOUNCEMENT_MARQUEE_DELAY_MS = 180;
 const ANNOUNCEMENT_MARQUEE_END_PADDING_PX = 24;
@@ -218,10 +223,24 @@ export const AnnouncementHtml = memo<IAnnouncementHtmlProps>(
 		const sanitizedHtml = useMemo(() => ({ __html: html }), [html]);
 		const handleContentClick = useCallback(
 			(event: ReactMouseEvent<HTMLDivElement>) => {
-				const target =
-					event.target instanceof Element
-						? event.target.closest('a')
-						: null;
+				const eventTarget =
+					event.target instanceof Element ? event.target : null;
+				const actionTarget = eventTarget?.closest('button');
+				if (
+					actionTarget instanceof HTMLButtonElement &&
+					actionTarget.getAttribute(ANNOUNCEMENT_ACTION_ATTRIBUTE) ===
+						ANNOUNCEMENT_OPEN_DONATION_ACTION
+				) {
+					event.preventDefault();
+					trackEvent.withoutInteractionCount(
+						trackEvent.category.click,
+						'announcement.action.openDonation'
+					);
+					void requestDonationModalOpen('announcement');
+					return;
+				}
+
+				const target = eventTarget?.closest('a');
 				if (!(target instanceof HTMLAnchorElement)) {
 					return;
 				}

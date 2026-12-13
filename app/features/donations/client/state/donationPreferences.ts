@@ -43,7 +43,7 @@ export function closeDonationModal() {
 		suppressSupportNudgeUntil(
 			Date.now() + SUPPORT_MILESTONE_NUDGE_SUPPRESSION_MS
 		);
-	} else if (source === 'manual' || source === 'nudge') {
+	} else if (source !== null) {
 		deferMilestoneUntilNextInteraction(readTrackedInteractionCount());
 	}
 	closeActiveDonationModal();

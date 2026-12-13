@@ -243,11 +243,15 @@ export async function getVisibleAnnouncementsForRequestContext({
 			}
 
 			const sanitizedHtml = sanitizeAnnouncementHtml(
-				renderAnnouncementHtmlTemplate(localized.html, {
-					nickname: nickname ?? null,
-					userId: userId ?? null,
-					username: username ?? null,
-				})
+				renderAnnouncementHtmlTemplate(
+					localized.html,
+					{
+						nickname: nickname ?? null,
+						userId: userId ?? null,
+						username: username ?? null,
+					},
+					locale
+				)
 			);
 			if (getAnnouncementVisibleText(sanitizedHtml).length === 0) {
 				continue;

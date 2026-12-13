@@ -1,6 +1,7 @@
 import { store } from '@davstack/store';
 
-export type TDonationModalSource = 'manual' | 'milestone' | 'nudge';
+export type TDonationModalSource =
+	'announcement' | 'manual' | 'milestone' | 'nudge';
 
 export const donationModalStore = store({
 	isOpen: false,
