@@ -219,6 +219,7 @@ export default function MetaMystiaLanding() {
 								<Tachie
 									key={id}
 									aria-hidden
+									disableAnimation
 									alt={name}
 									src={src}
 									className={cn(

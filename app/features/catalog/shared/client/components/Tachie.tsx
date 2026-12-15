@@ -12,12 +12,13 @@ import { useI18n } from '@/shared/i18n/useI18n';
 
 interface IProps extends Pick<
 	ImageProps,
-	'alt' | 'aria-hidden' | 'className' | 'src' | 'width'
+	'alt' | 'aria-hidden' | 'className' | 'disableAnimation' | 'src' | 'width'
 > {}
 
 export default memo<IProps>(function Tachie({
 	alt,
 	className,
+	disableAnimation,
 	src,
 	width,
 	...props
@@ -28,7 +29,7 @@ export default memo<IProps>(function Tachie({
 	return (
 		<Image
 			removeWrapper
-			disableAnimation={isReducedMotion}
+			disableAnimation={isReducedMotion || disableAnimation}
 			draggable={false}
 			alt={alt}
 			src={src}

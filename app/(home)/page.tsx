@@ -1,254 +1,351 @@
 'use client';
 
-import { faGithub, faQq } from '@fortawesome/free-brands-svg-icons';
+import {
+	faArrowRight,
+	faMagnifyingGlass,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
-import { useMemo } from 'react';
+import { useProgress } from 'react-transition-progress';
 
+import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Button from '@/design/ui/components/button';
 import Link from '@/design/ui/components/link';
-import Placeholder from '@/design/ui/components/placeholder';
-import Popover, {
-	PopoverContent,
-	PopoverTrigger,
-} from '@/design/ui/components/popover';
-import QRCode from '@/design/ui/components/qrCode';
-import Tooltip from '@/design/ui/components/tooltip';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
-import { appShellMessages } from '@/features/appShell/client/messages';
-import { SITE_LINKS } from '@/features/appShell/links';
-import InstallEntry from '@/features/pwa/client/components/InstallEntry';
+import { MOBILE_QUERY_NAV_GROUPS } from '@/features/appShell/client/components/navbar/navigationItems';
+import {
+	APP_SHELL_NAV_LABEL_KEYS,
+	appShellMessages,
+} from '@/features/appShell/client/messages';
+import { showProgress } from '@/features/appShell/client/progress';
+import {
+	getClothesTachiePath,
+	getSpecialGuestTachiePath,
+} from '@/features/catalog/presentation/tachiePaths';
+import Sprite from '@/features/catalog/shared/client/components/Sprite';
+import Tachie from '@/features/catalog/shared/client/components/Tachie';
+import { openGlobalSearch } from '@/features/globalSearch/client/commands';
+import { globalSearchMessages } from '@/features/globalSearch/client/messages';
+import { mapsMessages } from '@/features/maps/client/messages';
+import { getWorldMapImageUrl } from '@/features/maps/client/model/assets';
+import { useVibrate } from '@/features/preferences/client/useVibrate';
+
+import { checkIsApplePlatform } from '@/infrastructure/browser/capabilities/platform';
 
 import { isChineseLocale } from '@/shared/i18n/locale';
+import { type TLocalizedMessageTable } from '@/shared/i18n/messages';
 import { useI18n } from '@/shared/i18n/useI18n';
-import { isChinaSurfaceLocale } from '@/shared/site/chinaSurfaces';
+import { useHydrated } from '@/shared/react/useHydrated';
 import { siteMessages } from '@/shared/site/messages';
 
-const links = SITE_LINKS;
+import HomeCommunityLinks from './HomeCommunityLinks';
+import LegacyHome from './LegacyHome';
 
-const QQ_GROUP_LINK_CLASS_NAMES = {
-	base: 'text-tiny text-foreground',
-	underline: 'bottom-0',
+const homeMessages = {
+	en: {
+		'/maps': 'Find gathering spots, merchants, and facilities',
+		'/normal-guests': 'Build and save meal pairings',
+		'/special-guests': 'Look up guests and get meal suggestions',
+		catalog: 'Encyclopedia',
+		search: 'Search for guests, foods, or beverages…',
+	},
+	ja: {
+		'/maps': '採取ポイントや商人、施設を探す',
+		'/normal-guests': 'セットメニューを組んで保存',
+		'/special-guests': 'レア客の情報とおすすめのセットメニュー',
+		catalog: '図鑑',
+		search: 'お客さん、料理、飲み物などを検索…',
+	},
+	ko: {
+		'/maps': '채집 지점, 상인, 시설 찾기',
+		'/normal-guests': '세트 메뉴 구성 및 저장',
+		'/special-guests': '손님 정보와 추천 세트 메뉴 보기',
+		catalog: '도감',
+		search: '손님, 요리, 음료 검색…',
+	},
+	'zh-CN': {
+		'/maps': '查采集点、商人和设施',
+		'/normal-guests': '搭配并保存套餐',
+		'/special-guests': '查稀客资料，找推荐套餐',
+		catalog: '图鉴查询',
+		search: '搜索顾客、料理或酒水…',
+	},
+	'zh-TW': {
+		'/maps': '查採集點、商人和設施',
+		'/normal-guests': '搭配並儲存套餐',
+		'/special-guests': '查稀客資料，找推薦套餐',
+		catalog: '圖鑑查詢',
+		search: '搜尋顧客、料理或酒水…',
+	},
+} as const satisfies TLocalizedMessageTable;
+
+const HOME_CAST = [28, 1, 10, 7, -1, 2, 3, 0, 9] as const;
+const MAIN_LINKS = ['/special-guests', '/normal-guests', '/maps'] as const;
+const QUERY_ITEMS = MOBILE_QUERY_NAV_GROUPS.flatMap(({ items }) => items);
+
+const HOME_BUTTON_SURFACE =
+	'rounded-large border border-default-300/60 text-foreground shadow-small dark:text-foreground';
+
+const MAIN_LINK_COLORS = {
+	'/maps':
+		'border-white/15 from-[#38354a] to-[#52516a] text-[#fff6e5] dark:from-[#343446] dark:to-[#494963] dark:text-[#fff6e5] [.green_&]:from-[#30443b] [.green_&]:to-[#4b6054] [.izakaya_&]:from-[#483331] [.izakaya_&]:to-[#684935] [.pink_&]:from-[#4a3848] [.pink_&]:to-[#695067]',
+	'/normal-guests':
+		'from-[#eaf0fa] to-[#c6d4eb] dark:from-[#303b4b] dark:to-[#485975] [.green_&]:from-[#e4eaf5] [.green_&]:to-[#c3cfdf] [.pink_&]:from-[#efe9f8] [.pink_&]:to-[#d6c8e7]',
+	'/special-guests':
+		'from-[#fbe8d9] to-[#ecc2a6] dark:from-[#48353b] dark:to-[#6a4650] [.green_&]:from-[#e6edce] [.green_&]:to-[#c5d7a9] [.pink_&]:from-[#fbe4e8] [.pink_&]:to-[#efbdcb]',
 } as const;
-const QQ_OVERLAY_CLASS_NAMES = { content: 'px-0 pb-1' } as const;
 
-export default function Home() {
+function DesktopHome() {
 	const { locale, t } = useI18n(appShellMessages);
 	const { t: tSite } = useI18n(siteMessages);
 
 	const isChinese = isChineseLocale(locale);
-	const shouldShowChinaSurfaces = isChinaSurfaceLocale(locale);
+	const isEnglish = locale === 'en';
 
-	const welcomePrefix = t('appShell.home.welcomePrefix');
-	const welcomeSuffix = t('appShell.home.welcomeSuffix');
-	const isMultilineWelcome =
-		welcomePrefix.includes('\n') || welcomeSuffix.includes('\n');
-
-	const qqCodeContent = useMemo(
-		() => (
-			<div className="flex flex-col items-center">
-				<p className="pt-1 text-tiny leading-none">
-					{t('appShell.home.qqHint')}
-				</p>
-				<div className="flex">
-					<QRCode text={links.qqGroup1.href}>
-						<Link
-							isExternal
-							showAnchorIcon
-							href={links.qqGroup1.href}
-							title={t('appShell.links.qqGroup1')}
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'global.link.open',
-									'index:qqGroup1'
-								);
-							}}
-							classNames={QQ_GROUP_LINK_CLASS_NAMES}
-						>
-							{t('appShell.home.joinGroup', {
-								label: t('appShell.links.qqGroup1'),
-							})}
-						</Link>
-					</QRCode>
-					<QRCode text={links.qqGroup2.href}>
-						<Link
-							isExternal
-							showAnchorIcon
-							href={links.qqGroup2.href}
-							title={t('appShell.links.qqGroup2')}
-							onPress={() => {
-								trackEvent(
-									trackEvent.category.click,
-									'global.link.open',
-									'index:qqGroup2'
-								);
-							}}
-							classNames={QQ_GROUP_LINK_CLASS_NAMES}
-						>
-							{t('appShell.home.joinGroup', {
-								label: t('appShell.links.qqGroup2'),
-							})}
-						</Link>
-					</QRCode>
-				</div>
-			</div>
-		),
-		[t]
-	);
-	const githubLink = (
-		<Button
-			as={Link}
-			isExternal
-			animationUnderline={false}
-			variant="light"
-			href={links.github.href}
-			role="link"
-			startContent={<FontAwesomeIcon icon={faGithub} size="lg" />}
-			onPress={() => {
-				trackEvent(
-					trackEvent.category.click,
-					'global.link.open',
-					'index:github'
-				);
-			}}
-			className="h-auto w-auto min-w-0 gap-0.5 px-0 text-base text-foreground-500 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
-		>
-			<span className="text-small">{t('appShell.home.githubStar')}</span>
-		</Button>
-	);
+	const { t: tHome } = useI18n(homeMessages);
+	const { t: tSearch } = useI18n(globalSearchMessages);
+	const { t: tMaps } = useI18n(mapsMessages);
+	const { isHighAppearance } = useDesignPreferences();
+	const surface = isHighAppearance
+		? 'bg-content1/75 dark:bg-content2/75'
+		: 'bg-content1 dark:bg-content2';
+	const startProgress = useProgress();
+	const vibrate = useVibrate();
+	const isHydrated = useHydrated();
+	const mapPreview = isHydrated ? getWorldMapImageUrl(true) : null;
+	const handleNavigate = (href: string) => {
+		vibrate();
+		trackEvent(
+			trackEvent.category.click,
+			'global.link.open',
+			`index:${href}`
+		);
+		showProgress(startProgress);
+	};
 
 	return (
-		<div className="grid min-h-main-content grid-cols-1 lg:grid-cols-2 xl:pt-8">
-			<div className="flex items-center justify-center">
-				<div className="flex flex-col gap-6">
-					<div
-						className={cn('-mt-4 mb-8', {
-							'lg:-mt-[5.5rem]': isMultilineWelcome,
-							'whitespace-nowrap': isChinese,
-						})}
-					>
-						<p
-							className={cn('tracking-wider md:text-5xl', {
-								'!leading-tight': isMultilineWelcome,
-								'text-4xl': isChinese,
-								'whitespace-pre-line text-3xl sm:text-4xl':
-									!isChinese,
-							})}
-						>
-							{welcomePrefix}
-							<strong>{tSite('site.shortName')}</strong>
-							{welcomeSuffix}
-						</p>
-						<p className="hidden text-large md:inline-block lg:hidden">
-							{t('appShell.home.hintTop')}
-						</p>
-						<p
-							className={cn('md:hidden', {
-								'inline-flex items-center': isChinese,
-							})}
-						>
-							{t('appShell.home.hintMenuPrefix')}
-							<span
-								aria-label={t('appShell.home.menuIconLabel')}
-								role="img"
+		<div className="row-start-1 mx-auto hidden min-h-main-content w-full max-w-[65rem] flex-col pb-4 pt-[clamp(0rem,calc(12vh-5rem),1.75rem)] md:flex">
+			<h1 className="sr-only">{tSite('site.shortName')}</h1>
+			<div className="relative mx-auto w-full max-w-[50rem]">
+				<div
+					aria-hidden
+					className="pointer-events-none absolute inset-x-0 top-0 h-3/4 select-none text-primary-600/70"
+				>
+					<span className="absolute left-[-4%] top-[55%] hidden text-2xl lg:block">
+						♪
+					</span>
+					<span className="absolute left-[11%] top-[24%] text-lg">
+						✦
+					</span>
+					<span className="absolute left-[24%] top-[8%] text-sm">
+						✦
+					</span>
+					<span className="absolute right-[14%] top-[14%] text-xl">
+						♪
+					</span>
+					<span className="absolute right-[-3%] top-[44%] hidden text-2xl lg:block">
+						✦
+					</span>
+				</div>
+				<div
+					aria-hidden
+					className="pointer-events-none flex h-[min(25vw,clamp(6rem,calc(37vh-7.75rem),14rem))] items-end justify-center overflow-hidden"
+				>
+					{HOME_CAST.map((id, index) => {
+						const distance = Math.abs(
+							index - Math.floor(HOME_CAST.length / 2)
+						);
+						return (
+							<Tachie
+								disableAnimation
+								key={id}
+								alt=""
+								aria-hidden
+								src={
+									id === -1
+										? getClothesTachiePath(id)
+										: getSpecialGuestTachiePath(id)
+								}
 								className={cn(
-									'mx-0.5 h-4 rounded bg-content2',
-									{
-										block: isChinese,
-										'inline-block align-middle': !isChinese,
-									}
+									'-mx-[1.5%] -mb-[4.75%] w-auto shrink-0 rounded-none drop-shadow-[0_0_5px_rgba(255,255,255,0.5)] dark:drop-shadow-none',
+									[
+										'z-30 h-[114%]',
+										'z-20 h-[96%]',
+										'z-10 h-[89%]',
+										'h-[78%]',
+										'h-[68%]',
+									][distance]
+								)}
+							/>
+						);
+					})}
+				</div>
+				<Button
+					fullWidth
+					aria-haspopup="dialog"
+					aria-label={tSearch('spotlight.input.searchAria')}
+					variant="flat"
+					className={cn(
+						HOME_BUTTON_SURFACE,
+						surface,
+						'relative z-30 h-[clamp(3.5rem,7.78vh,4.25rem)] justify-start gap-4 border-primary/50 px-5 text-lg font-normal text-foreground-700 shadow-medium dark:text-foreground-700'
+					)}
+					onPress={() => {
+						vibrate();
+						trackEvent(
+							trackEvent.category.click,
+							'global.search.open',
+							'index'
+						);
+						openGlobalSearch();
+					}}
+				>
+					<FontAwesomeIcon
+						icon={faMagnifyingGlass}
+						className="shrink-0 text-primary-600"
+					/>
+					<span className="truncate">{tHome('search')}</span>
+					<kbd className="ml-auto rounded-small border border-default-300/70 bg-content2/65 px-2.5 py-1 text-small">
+						{isHydrated && checkIsApplePlatform()
+							? '⌘ K'
+							: 'Ctrl K'}
+					</kbd>
+				</Button>
+			</div>
+			<div className="mt-[clamp(1.5rem,4vh,2.25rem)] grid grid-cols-3 gap-3 lg:gap-4">
+				{MAIN_LINKS.map((href) => (
+					<Button
+						key={href}
+						as={Link}
+						animationUnderline={false}
+						href={href}
+						role="link"
+						variant="flat"
+						onPress={() => {
+							handleNavigate(href);
+						}}
+						className={cn(
+							HOME_BUTTON_SURFACE,
+							'relative isolate h-auto min-h-[clamp(6rem,calc(21vh-3.4rem),8rem)] min-w-0 justify-start overflow-hidden whitespace-normal bg-gradient-to-br px-0 py-3 text-left [--home-card-art-width:42%] max-lg:items-start lg:px-5',
+							MAIN_LINK_COLORS[href]
+						)}
+					>
+						<span className="relative z-10 grid w-full min-w-0 grid-cols-[minmax(0,1fr)_var(--home-card-art-width)] gap-y-1.5 lg:w-auto lg:max-w-[62%] lg:grid-cols-1">
+							<span
+								className={cn(
+									'col-span-full flex items-center gap-2 whitespace-nowrap px-3.5 text-lg font-semibold leading-tight lg:gap-2.5 lg:px-0 lg:text-xl',
+									isChinese && 'text-xl lg:text-2xl'
 								)}
 							>
-								<span className="flex h-full flex-col justify-center p-1 before:h-px before:w-4 before:-translate-y-1 before:bg-current after:h-px after:w-4 after:translate-y-1 after:bg-current" />
+								{href === '/maps'
+									? tMaps('maps.world.title')
+									: t(APP_SHELL_NAV_LABEL_KEYS[href])}
+								<span aria-hidden className="shrink-0 text-sm">
+									<FontAwesomeIcon icon={faArrowRight} />
+								</span>
 							</span>
-							{t('appShell.home.hintMenuSuffix')}
-						</p>
-						<p
+							<span
+								className={cn(
+									'pl-3.5 pr-1 text-small font-normal leading-snug opacity-80 lg:px-0',
+									!isChinese && 'min-h-[2.75em]'
+								)}
+							>
+								{tHome(href)}
+							</span>
+						</span>
+						<span
+							aria-hidden
+							className="pointer-events-none absolute inset-y-0 right-0 flex w-[var(--home-card-art-width)] items-center justify-center overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40%)] lg:w-[44%] lg:[mask-image:none]"
+						>
+							{href === '/special-guests' ? (
+								<Tachie
+									disableAnimation
+									alt=""
+									aria-hidden
+									src={getSpecialGuestTachiePath(7)}
+									className="h-[120%] w-auto translate-x-[7%] translate-y-[12%] rotate-6 rounded-none max-lg:max-w-none max-lg:shrink-0 lg:h-[155%] lg:translate-y-[20%]"
+								/>
+							) : href === '/normal-guests' ? (
+								<Tachie
+									disableAnimation
+									alt=""
+									aria-hidden
+									src={getClothesTachiePath(-2)}
+									className="h-[120%] w-auto translate-x-[7%] translate-y-[12%] rounded-none max-lg:max-w-none max-lg:shrink-0 lg:h-[155%] lg:translate-y-[20%]"
+								/>
+							) : (
+								<span
+									className="h-full w-full bg-cover bg-center bg-no-repeat opacity-80 mix-blend-screen lg:scale-[1.5] lg:[mask-image:linear-gradient(to_right,transparent_24%,black_56%)]"
+									style={
+										mapPreview === null
+											? undefined
+											: {
+													backgroundImage: `url(${mapPreview})`,
+												}
+									}
+								/>
+							)}
+						</span>
+					</Button>
+				))}
+			</div>
+			<section className="mt-[clamp(1rem,calc(10vh-3.5rem),2rem)]">
+				<div className="mb-2.5 flex items-center gap-3">
+					<h2 className="shrink-0 text-lg font-semibold">
+						{tHome('catalog')}
+					</h2>
+					<span aria-hidden className="h-px grow bg-divider" />
+					<div className="flex items-center gap-1">
+						<HomeCommunityLinks isCompact />
+					</div>
+				</div>
+				<div className="grid grid-cols-4 gap-3 lg:grid-cols-6">
+					{QUERY_ITEMS.map(({ href, sprite, spriteRecordId }) => (
+						<Button
+							key={href}
+							as={Link}
+							href={href}
+							role="link"
+							animationUnderline={false}
+							variant="flat"
+							onPress={() => {
+								handleNavigate(href);
+							}}
 							className={cn(
-								'text-small text-foreground-500 lg:text-large',
-								{ 'hidden lg:block': isChinese }
+								HOME_BUTTON_SURFACE,
+								surface,
+								'h-auto min-h-14 min-w-0 justify-start gap-2.5 whitespace-normal px-3 py-2 text-left text-small font-medium',
+								isEnglish && 'gap-2'
 							)}
 						>
-							{tSite('site.tagline')}
-						</p>
-						{isChinese && <InstallEntry />}
-					</div>
-					{shouldShowChinaSurfaces && (
-						<div className="mt-2 flex flex-wrap items-center gap-4 lg:gap-6">
-							<Popover
-								showArrow
-								onOpenChange={(isOpen) => {
-									if (isOpen) {
-										trackEvent.withoutInteractionCount(
-											trackEvent.category.show,
-											'global.qqGroups.shown'
-										);
-									}
-								}}
-								classNames={QQ_OVERLAY_CLASS_NAMES}
-							>
-								<Tooltip
-									showArrow
-									content={qqCodeContent}
-									onOpenChange={(isOpen) => {
-										if (isOpen) {
-											trackEvent.withoutInteractionCount(
-												trackEvent.category.show,
-												'global.qqGroups.tooltipShown'
-											);
-										}
-									}}
-									classNames={QQ_OVERLAY_CLASS_NAMES}
-								>
-									<span className="inline-flex">
-										<PopoverTrigger>
-											<Button
-												variant="light"
-												aria-label={t(
-													'appShell.home.qqIconLabel',
-													{
-														name: tSite(
-															'site.shortName'
-														),
-													}
-												)}
-												startContent={
-													<FontAwesomeIcon
-														icon={faQq}
-														size="lg"
-														className="text-qq-blue"
-													/>
-												}
-												className="h-auto w-auto min-w-0 gap-0 px-0 text-base text-foreground-500 data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
-											>
-												<span className="text-small">
-													{t('appShell.home.qqGroup')}
-												</span>
-											</Button>
-										</PopoverTrigger>
-									</span>
-								</Tooltip>
-								<PopoverContent>{qqCodeContent}</PopoverContent>
-							</Popover>
-							{githubLink}
-						</div>
-					)}
-					{!shouldShowChinaSurfaces && (
-						<div className="mt-2 flex flex-wrap items-center gap-2 leading-none">
-							{githubLink}
-						</div>
-					)}
+							<Sprite
+								aria-hidden
+								target={sprite}
+								recordId={spriteRecordId}
+								title=""
+								size={2}
+								className={cn(
+									'shrink-0',
+									href === '/partners' && 'rounded-full'
+								)}
+							/>
+							<span className="min-w-0 leading-tight">
+								{t(APP_SHELL_NAV_LABEL_KEYS[href])}
+							</span>
+						</Button>
+					))}
 				</div>
-			</div>
-			<Placeholder className="m-auto hidden lg:flex">
-				<span
-					aria-hidden
-					className="image-rendering-pixelated block h-loading w-loading bg-loading"
-				/>
-				<p>{t('appShell.home.hintTop')}</p>
-			</Placeholder>
+			</section>
 		</div>
+	);
+}
+
+export default function Home() {
+	return (
+		<>
+			<LegacyHome />
+			<DesktopHome />
+		</>
 	);
 }
