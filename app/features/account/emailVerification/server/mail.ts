@@ -448,8 +448,6 @@ export function createAliyunMailDeliveryAdapter(): IMailDeliveryAdapter {
 							UnSubscribeLinkType: 'disabled',
 						},
 					}),
-					// The class identity is unavailable through a dynamic import.
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
 					new RuntimeOptions({})
 				);
 				if (!checkIsRecord(rawResponse)) {

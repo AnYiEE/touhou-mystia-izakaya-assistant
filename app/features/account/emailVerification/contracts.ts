@@ -50,6 +50,7 @@ export type TEmailVerificationMailProvider =
 export const EMAIL_VERIFICATION_ERROR_CODE_MAP = {
 	accountDisabled: 'account-disabled',
 	cooldown: 'email-verification-cooldown',
+	domainBlocked: 'email-verification-domain-blocked',
 	emailAlreadyVerified: 'email-verification-email-already-verified',
 	emailConflict: 'email-verification-email-conflict',
 	emailInvalid: 'email-verification-invalid-email',

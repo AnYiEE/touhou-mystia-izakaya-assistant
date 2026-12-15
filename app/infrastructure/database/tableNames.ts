@@ -3,6 +3,7 @@ export const TABLE_NAME_MAP = {
 	announcement: 'announcements',
 	announcementDismissal: 'announcement_dismissals',
 	announcementVersion: 'announcement_versions',
+	emailVerificationBlockedDomain: 'email_verification_blocked_domains',
 	emailVerificationPolicy: 'email_verification_policy',
 	emailVerificationSend: 'email_verification_sends',
 	featureAccessGroup: 'feature_access_groups',

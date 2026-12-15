@@ -503,6 +503,7 @@ export interface IAdminEmailVerificationMetrics {
 }
 
 export interface IAdminEmailVerificationListData {
+	blocked_domains: string[];
 	enabled: boolean;
 	mail_configuration_ready: boolean;
 	metrics: IAdminEmailVerificationMetrics;

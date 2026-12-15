@@ -1657,7 +1657,11 @@ async function reconcilePendingAccountWorkspaceTransition(
 			if (
 				pending?.reason !== 'guest-adoption' ||
 				pending.user.id !== authOutcome.result.user.id ||
-				pending.expectedWorkspaceGeneration !== owner.generation
+				pending.expectedWorkspaceGeneration !== owner.generation ||
+				pending.emailVerificationEnabled !==
+					authOutcome.result.email_verification_enabled ||
+				pending.user.email_verification.revision !==
+					authOutcome.result.user.email_verification.revision
 			) {
 				setAccountWorkspacePendingAuth({
 					authOperationId: createAccountClientId(),

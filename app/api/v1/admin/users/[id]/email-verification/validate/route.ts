@@ -42,6 +42,12 @@ export async function POST(
 			409
 		);
 	}
+	if (result.status === 'domain-blocked') {
+		return createNoStoreErrorResponse(
+			'email-verification-domain-blocked',
+			422
+		);
+	}
 	if (result.status === 'email-unavailable') {
 		return createNoStoreErrorResponse(
 			'email-verification-email-unavailable',

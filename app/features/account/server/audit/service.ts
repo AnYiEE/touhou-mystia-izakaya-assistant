@@ -30,6 +30,8 @@ export const ACCOUNT_AUDIT_ACTION_MAP = {
 	adminDeleteUserSessions: 'admin-delete-user-sessions',
 	adminDisableUser: 'admin-disable-user',
 	adminEmailVerificationBypass: 'admin-email-verification-bypass',
+	adminEmailVerificationDomainUpdated:
+		'admin-email-verification-domain-updated',
 	adminEmailVerificationEnabled: 'admin-email-verification-enabled',
 	adminEmailVerificationResend: 'admin-email-verification-resend',
 	adminEmailVerificationRevoke: 'admin-email-verification-revoke',

@@ -149,6 +149,20 @@ interface ITableUser {
 	username_normalized: string;
 }
 
+interface ITableEmailVerificationBlockedDomain {
+	blocked: Generated<number>;
+	domain: string;
+	revision: Generated<number>;
+}
+
+interface ITableEmailVerificationPolicy {
+	key: string;
+	enabled: number;
+	revision: number;
+	updated_at: number;
+	updated_by_admin: string | null;
+}
+
 interface ITableEmailVerificationSend {
 	completed_at: number | null;
 	email: string;
@@ -164,14 +178,6 @@ interface ITableEmailVerificationSend {
 	source: TEmailVerificationSendSource;
 	status: TEmailVerificationSendStatus;
 	user_id: string;
-}
-
-interface ITableEmailVerificationPolicy {
-	key: string;
-	enabled: number;
-	revision: number;
-	updated_at: number;
-	updated_by_admin: string | null;
 }
 
 interface ITableUserCredential {
@@ -407,10 +413,12 @@ export type TUser = Selectable<ITableUser>;
 export type TUserNew = Insertable<ITableUser>;
 export type TUserUpdate = Updateable<ITableUser>;
 
-export type TEmailVerificationSend = Selectable<ITableEmailVerificationSend>;
-export type TEmailVerificationSendNew = Insertable<ITableEmailVerificationSend>;
-export type TEmailVerificationSendUpdate =
-	Updateable<ITableEmailVerificationSend>;
+export type TEmailVerificationBlockedDomain =
+	Selectable<ITableEmailVerificationBlockedDomain>;
+export type TEmailVerificationBlockedDomainNew =
+	Insertable<ITableEmailVerificationBlockedDomain>;
+export type TEmailVerificationBlockedDomainUpdate =
+	Updateable<ITableEmailVerificationBlockedDomain>;
 
 export type TEmailVerificationPolicy =
 	Selectable<ITableEmailVerificationPolicy>;
@@ -418,6 +426,11 @@ export type TEmailVerificationPolicyNew =
 	Insertable<ITableEmailVerificationPolicy>;
 export type TEmailVerificationPolicyUpdate =
 	Updateable<ITableEmailVerificationPolicy>;
+
+export type TEmailVerificationSend = Selectable<ITableEmailVerificationSend>;
+export type TEmailVerificationSendNew = Insertable<ITableEmailVerificationSend>;
+export type TEmailVerificationSendUpdate =
+	Updateable<ITableEmailVerificationSend>;
 
 export type TUserCredential = Selectable<ITableUserCredential>;
 export type TUserCredentialNew = Insertable<ITableUserCredential>;
@@ -491,8 +504,9 @@ export interface TDatabase {
 	announcement_dismissals: ITableAnnouncementDismissal;
 	announcement_versions: ITableAnnouncementVersion;
 	announcements: ITableAnnouncement;
-	email_verification_sends: ITableEmailVerificationSend;
+	email_verification_blocked_domains: ITableEmailVerificationBlockedDomain;
 	email_verification_policy: ITableEmailVerificationPolicy;
+	email_verification_sends: ITableEmailVerificationSend;
 	feature_access_group_members: ITableFeatureAccessGroupMember;
 	feature_access_group_modules: ITableFeatureAccessGroupModule;
 	feature_access_groups: ITableFeatureAccessGroup;

@@ -77,6 +77,9 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 		keys: ['next_status', 'previous_status', ...TARGET_USER_METADATA_KEYS],
 	},
 	'admin-email-verification-bypass': { keys: ['enabled'] },
+	'admin-email-verification-domain-updated': {
+		keys: ['blocked', 'domain', 'revoked_count', 'cancelled_count'],
+	},
 	'admin-email-verification-enabled': { keys: ['enabled'] },
 	'admin-email-verification-resend': {
 		keys: ['locale', 'pending_email', 'purpose', 'source'],

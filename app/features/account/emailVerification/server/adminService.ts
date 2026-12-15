@@ -6,6 +6,7 @@ import type {
 	IAdminEmailVerificationSendRecord,
 	TAdminEmailVerificationStatus,
 } from '@/features/account/contracts';
+import { listBlockedEmailDomains } from '@/features/account/emailVerification/server/domainBlocklist';
 import { createAccountEmailVerificationState } from '@/features/account/emailVerification/server/presentation';
 import {
 	getEmailVerificationAdminMetrics,
@@ -76,22 +77,26 @@ export async function listAdminEmailVerifications({
 	const db = await getAccountDatabase();
 	const now = Date.now();
 	await recoverStaleEmailVerificationSends(db, now);
-	const [{ totalCount, users }, metrics, policy, mailConfiguration] =
-		await Promise.all([
-			listUsers({
-				excludeDeleted: true,
-				limit: pageSize,
-				offset: (page - 1) * pageSize,
-				...(query === undefined ? {} : { query }),
-				...(sendStatus === undefined ? {} : { sendStatus }),
-				...(verificationStatus === undefined
-					? {}
-					: { verificationStatus }),
-			}),
-			getEmailVerificationAdminMetrics(),
-			getEmailVerificationPolicyInTransaction(db),
-			getEmailVerificationDependencies().mailAdapter.checkConfiguration(),
-		]);
+	const [
+		{ totalCount, users },
+		metrics,
+		policy,
+		mailConfiguration,
+		blockedDomains,
+	] = await Promise.all([
+		listUsers({
+			excludeDeleted: true,
+			limit: pageSize,
+			offset: (page - 1) * pageSize,
+			...(query === undefined ? {} : { query }),
+			...(sendStatus === undefined ? {} : { sendStatus }),
+			...(verificationStatus === undefined ? {} : { verificationStatus }),
+		}),
+		getEmailVerificationAdminMetrics(),
+		getEmailVerificationPolicyInTransaction(db),
+		getEmailVerificationDependencies().mailAdapter.checkConfiguration(),
+		listBlockedEmailDomains(db),
+	]);
 	const { latestByUser, latestUserByUser } =
 		await listLatestEmailVerificationSendMapsForUsersInTransaction(
 			db,
@@ -117,6 +122,7 @@ export async function listAdminEmailVerifications({
 	});
 
 	return {
+		blocked_domains: blockedDomains,
 		enabled: policy.enabled === 1,
 		mail_configuration_ready: mailConfiguration.status === 'ready',
 		metrics: {

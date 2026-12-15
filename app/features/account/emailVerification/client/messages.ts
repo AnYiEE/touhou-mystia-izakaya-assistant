@@ -39,6 +39,7 @@ export type TEmailVerificationMessageKey =
 	| 'emailVerification.confirm.usedTitle'
 	| 'emailVerification.error.accountDisabled'
 	| 'emailVerification.error.cooldown'
+	| 'emailVerification.error.domainBlocked'
 	| 'emailVerification.error.emailAlreadyVerified'
 	| 'emailVerification.error.emailConflict'
 	| 'emailVerification.error.emailInvalid'
@@ -129,6 +130,8 @@ const zhCN = {
 		'该账号当前不可用，无法验证邮箱，请联系维护者',
 	'emailVerification.error.cooldown':
 		'发送验证邮件过于频繁，请{seconds}秒后重试',
+	'emailVerification.error.domainBlocked':
+		'暂不支持该邮箱域名，请更换其他域名的邮箱',
 	'emailVerification.error.emailAlreadyVerified':
 		'该邮箱已绑定到当前账号，无需重复验证',
 	'emailVerification.error.emailConflict':
@@ -243,6 +246,8 @@ export const emailVerificationMessages = {
 			'This account is unavailable, so its email cannot be verified. Contact the maintainer',
 		'emailVerification.error.cooldown':
 			'Please wait {seconds} seconds before sending again',
+		'emailVerification.error.domainBlocked':
+			'This email domain is not supported. Use an address with a different domain',
 		'emailVerification.error.emailAlreadyVerified':
 			'This email is already bound to your account and does not need to be verified again',
 		'emailVerification.error.emailConflict':
@@ -367,6 +372,8 @@ export const emailVerificationMessages = {
 			'このアカウントは現在利用できないため、メールアドレスを認証できません。メンテナーに連絡してください',
 		'emailVerification.error.cooldown':
 			'送信頻度が高すぎます。{seconds}秒後にもう一度お試しください',
+		'emailVerification.error.domainBlocked':
+			'このドメインは利用できません。別のドメインのメールアドレスを入力してください',
 		'emailVerification.error.emailAlreadyVerified':
 			'このメールアドレスは現在のアカウントに登録済みです。再認証は不要です',
 		'emailVerification.error.emailConflict':
@@ -489,6 +496,8 @@ export const emailVerificationMessages = {
 			'이 계정은 현재 사용할 수 없어 이메일을 인증할 수 없습니다. 메인테이너에게 문의하세요',
 		'emailVerification.error.cooldown':
 			'시도가 너무 많습니다. {seconds}초 후 다시 시도하세요',
+		'emailVerification.error.domainBlocked':
+			'이 도메인은 사용할 수 없습니다. 다른 도메인의 이메일 주소를 입력하세요',
 		'emailVerification.error.emailAlreadyVerified':
 			'이 이메일은 현재 계정에 이미 연결되어 있으며 다시 인증할 필요가 없습니다',
 		'emailVerification.error.emailConflict':
@@ -604,6 +613,8 @@ export const emailVerificationMessages = {
 			'此帳號目前無法使用，無法完成電子郵件驗證，請聯絡維護者',
 		'emailVerification.error.cooldown':
 			'傳送驗證郵件過於頻繁，請{seconds}秒後重試',
+		'emailVerification.error.domainBlocked':
+			'不支援此電子郵件網域，請改用其他網域的電子郵件地址',
 		'emailVerification.error.emailAlreadyVerified':
 			'此電子郵件已綁定到目前帳號，無需重複驗證',
 		'emailVerification.error.emailConflict':

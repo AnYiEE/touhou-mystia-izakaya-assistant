@@ -35,6 +35,7 @@ function getFailureHttpStatus(code: TEmailVerificationErrorCode) {
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.sendInProgress:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.tokenUsed:
 			return 409;
+		case EMAIL_VERIFICATION_ERROR_CODE_MAP.domainBlocked:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.emailInvalid:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.emailUnavailable:
 		case EMAIL_VERIFICATION_ERROR_CODE_MAP.policyQuotaExceeded:

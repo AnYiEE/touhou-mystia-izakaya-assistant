@@ -53,6 +53,9 @@ export const ADMIN_CLIENT_ERROR_MESSAGE_MAP: Record<string, string> = {
 	'announcement-not-visible':
 		'通知当前不可见，请检查启用状态、时间和受众设置',
 	'client-disabled': ADMIN_MESSAGE_MAP.oauthClientDisabled,
+	'email-verification-domain-blocked': '该邮箱域名已加入黑名单',
+	'email-verification-domain-invalid':
+		'请输入有效的邮箱域名，例如example.com',
 	'email-verification-email-conflict': '该邮箱已被其他账号使用',
 	'email-verification-email-unavailable': '该邮箱域名无法接收验证邮件',
 	'email-verification-mail-not-configured':
