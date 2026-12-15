@@ -1,13 +1,16 @@
 'use client';
 
 import {
+	faBan,
 	faEnvelope,
 	faMagnifyingGlass,
 	faPause,
 	faPlay,
 	faShieldHalved,
+	faTrash,
 	faUser,
 } from '@fortawesome/free-solid-svg-icons';
+import { Textarea } from '@heroui/input';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -21,8 +24,10 @@ import {
 	fetchAdminMe,
 	listAdminEmailVerifications,
 	loginAdmin,
+	updateAdminEmailDomainBlocklist,
 	updateAdminEmailVerificationEnabled,
 } from '@/features/admin/client/api';
+import { AdminConfirmButton } from '@/features/admin/client/components/confirmation';
 import {
 	AdminEmptyState,
 	AdminErrorRetryState,
@@ -34,6 +39,7 @@ import {
 	AdminDropdownFilter,
 	AdminFilterActionButton,
 	AdminSearchInput,
+	adminTextareaClassNames,
 } from '@/features/admin/client/components/filters';
 import { AdminPagination } from '@/features/admin/client/components/pagination';
 import {
@@ -131,6 +137,11 @@ export default function AdminEmailVerificationClient({
 	const [sendStatus, setSendStatus] = useState<'' | 'failed' | 'succeeded'>(
 		initialData.sendStatus
 	);
+	const [domainInput, setDomainInput] = useState('');
+	const [domainError, setDomainError] = useState<string | null>(null);
+	const [confirmDomain, setConfirmDomain] = useState<string | null>(null);
+	const [savingAction, setSavingAction] = useState<string | null>(null);
+	const isSavingDomain = savingAction !== null;
 	const [isLoading, setIsLoading] = useState(false);
 	const requestIdRef = useRef(0);
 	const queryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -265,6 +276,73 @@ export default function AdminEmailVerificationClient({
 			});
 	}, [admin, list, requestList]);
 
+	const handleDomainChange = useCallback(
+		async (domain: string, blocked: boolean) => {
+			if (admin === null || isSavingDomain) {
+				return;
+			}
+			setConfirmDomain(null);
+			setDomainError(null);
+			setMessage(null);
+			setSavingAction(blocked ? 'add' : domain);
+			trackEvent(
+				trackEvent.category.click,
+				blocked
+					? 'admin.emailVerification.blockDomain'
+					: 'admin.emailVerification.unblockDomain'
+			);
+			try {
+				const result = await updateAdminEmailDomainBlocklist(
+					domain.split(/\r\n?|\n/u),
+					blocked,
+					admin.csrf_token
+				);
+				if (result.status === 'error') {
+					if (isAdminSessionInvalidResult(result)) {
+						clearAdminSession();
+						setAdmin(null);
+						setList(null);
+						setAuthStatus('unauthenticated');
+					}
+					const invalidLines = result.data?.['invalid_lines'];
+					if (
+						blocked &&
+						Array.isArray(invalidLines) &&
+						invalidLines.length > 0
+					) {
+						setDomainError(
+							`第${invalidLines.join('、')}行域名格式无效，请修改后重新提交`
+						);
+						return;
+					}
+					setMessage(result.displayMessage);
+					return;
+				}
+				if (blocked) {
+					setDomainInput('');
+				}
+				if (await requestList()) {
+					if (result.data.changed_count === 0) {
+						setMessage(
+							blocked
+								? '这些域名已在黑名单中'
+								: '该域名已移出黑名单'
+						);
+						return;
+					}
+					setMessage(
+						blocked
+							? `新增黑名单域名${result.data.changed_count}个。已撤销验证的邮箱：${result.data.revoked_count}个，已清除的待验证邮箱：${result.data.cancelled_count}个`
+							: '已移出黑名单，用户可重新验证邮箱'
+					);
+				}
+			} finally {
+				setSavingAction(null);
+			}
+		},
+		[admin, isSavingDomain, requestList]
+	);
+
 	const handleQueryChange = useCallback(
 		(value: string) => {
 			setQueryInput(value);
@@ -379,7 +457,7 @@ export default function AdminEmailVerificationClient({
 			<AdminShell>
 				<AdminHeader
 					icon={faEnvelope}
-					subtitle="管理邮箱验证状态、发送记录和全局开关"
+					subtitle="管理邮箱验证状态、域名黑名单、发送记录和全局开关"
 					title="邮箱验证"
 				/>
 				{initialData.credentialLoginEnabled ? (
@@ -438,7 +516,7 @@ export default function AdminEmailVerificationClient({
 						<AdminBadge tone="danger">配置不可用</AdminBadge>
 					)
 				}
-				subtitle="管理邮箱验证状态、发送记录和全局开关"
+				subtitle="管理邮箱验证状态、域名黑名单、发送记录和全局开关"
 				title="邮箱验证"
 			/>
 			{list !== null &&
@@ -469,6 +547,87 @@ export default function AdminEmailVerificationClient({
 				/>
 			</AdminMetricPanel>
 
+			{list !== null && (
+				<AdminPanel className="space-y-3">
+					<AdminPanelTitle icon={faBan} className="mb-0">
+						邮箱域名黑名单
+					</AdminPanelTitle>
+					<p className="text-small text-foreground-500">
+						每行一个域名，自动忽略空行和重复项。按完整域名匹配，不含子域名。加入后将停止向该域名发送验证邮件，立即撤销已有验证并作废相关链接。移出后需重新验证。
+					</p>
+					<div className="flex flex-wrap items-start gap-2">
+						<Textarea
+							classNames={adminTextareaClassNames}
+							minRows={1}
+							maxRows={6}
+							isInvalid={domainError !== null}
+							errorMessage={domainError ?? undefined}
+							aria-label="邮箱域名"
+							className="min-w-0 flex-[1_1_12rem]"
+							isDisabled={isSavingDomain}
+							placeholder="example.com"
+							value={domainInput}
+							onValueChange={(value) => {
+								setDomainInput(value);
+								setDomainError(null);
+							}}
+						/>
+						<AdminConfirmButton
+							color="danger"
+							confirmAction="add"
+							confirmLabel="确认加入并撤销相关验证"
+							icon={faBan}
+							isDisabled={
+								isLoading ||
+								isSavingDomain ||
+								domainInput.trim() === ''
+							}
+							isLoading={savingAction === 'add'}
+							openAction={confirmDomain}
+							onOpenChange={setConfirmDomain}
+							onConfirm={() => {
+								void handleDomainChange(domainInput, true);
+							}}
+						>
+							加入黑名单
+						</AdminConfirmButton>
+					</div>
+					{list.blocked_domains.length > 0 && (
+						<div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
+							{list.blocked_domains.map((domain) => (
+								<div
+									key={domain}
+									className="flex min-w-0 items-center gap-2 rounded-small bg-default-100 py-1 pl-3 pr-1 text-small"
+								>
+									<span className="break-all">{domain}</span>
+									<AdminConfirmButton
+										className="w-8 min-w-8 px-0"
+										color="default"
+										confirmAction={domain}
+										confirmLabel="确认移出黑名单"
+										icon={faTrash}
+										isDisabled={isLoading || isSavingDomain}
+										isLoading={savingAction === domain}
+										openAction={confirmDomain}
+										onOpenChange={setConfirmDomain}
+										size="sm"
+										onConfirm={() => {
+											void handleDomainChange(
+												domain,
+												false
+											);
+										}}
+									>
+										<span className="sr-only">
+											将{domain}移出黑名单
+										</span>
+									</AdminConfirmButton>
+								</div>
+							))}
+						</div>
+					)}
+				</AdminPanel>
+			)}
 			<AdminFilterPanel icon={faMagnifyingGlass}>
 				<AdminSearchInput
 					ariaLabel="搜索用户名、昵称或完整邮箱"

@@ -7,6 +7,8 @@ import {
 } from '@/domain/account/contracts';
 
 import type { TDatabase } from '@/infrastructure/database/schema';
+import { addMissingSqliteColumn } from '@/infrastructure/database/sqlite/migrationColumns';
+import { getTableColumns } from '@/infrastructure/database/sqlite/tableIntrospection';
 import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
 
 export const EMAIL_VERIFICATION_POLICY_KEY = 'global';
@@ -14,6 +16,26 @@ export const EMAIL_VERIFICATION_POLICY_KEY = 'global';
 export async function migrateEmailVerificationTables(
 	database: Kysely<TDatabase>
 ) {
+	await database.schema
+		.createTable(TABLE_NAME_MAP.emailVerificationBlockedDomain)
+		.ifNotExists()
+		.addColumn('domain', 'text', (col) => col.notNull().primaryKey())
+		.addColumn('blocked', 'integer', (col) => col.notNull().defaultTo(1))
+		.addColumn('revision', 'integer', (col) => col.notNull().defaultTo(1))
+		.execute();
+
+	const domainTable = TABLE_NAME_MAP.emailVerificationBlockedDomain;
+	const columns = await getTableColumns(database, domainTable);
+	for (const column of ['blocked', 'revision']) {
+		if (!columns.includes(column)) {
+			await addMissingSqliteColumn(database, domainTable, column, {
+				dataType: 'integer',
+				defaultTo: 1,
+				notNull: true,
+			});
+		}
+	}
+
 	await database.schema
 		.createTable(TABLE_NAME_MAP.emailVerificationSend)
 		.ifNotExists()

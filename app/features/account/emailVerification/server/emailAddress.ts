@@ -17,6 +17,19 @@ export interface INormalizedEmail {
 	value: string;
 }
 
+export function isValidEmailDomain(domain: string) {
+	if (domain.length === 0 || domain.length > EMAIL_DOMAIN_MAX_LENGTH) {
+		return false;
+	}
+	const labels = domain.split('.');
+	return (
+		labels.length >= 2 &&
+		labels.every(
+			(label) => label.length > 0 && EMAIL_DOMAIN_LABEL_REGEXP.test(label)
+		)
+	);
+}
+
 function checkEmailAddressParts(value: string) {
 	if (
 		value.length === 0 ||
@@ -36,8 +49,6 @@ function checkEmailAddressParts(value: string) {
 	if (
 		localPart.length === 0 ||
 		localPart.length > EMAIL_LOCAL_MAX_LENGTH ||
-		domain.length === 0 ||
-		domain.length > EMAIL_DOMAIN_MAX_LENGTH ||
 		!EMAIL_LOCAL_REGEXP.test(localPart) ||
 		localPart.startsWith('.') ||
 		localPart.endsWith('.') ||
@@ -46,13 +57,7 @@ function checkEmailAddressParts(value: string) {
 		return false;
 	}
 
-	const labels = domain.split('.');
-	return (
-		labels.length >= 2 &&
-		labels.every(
-			(label) => label.length > 0 && EMAIL_DOMAIN_LABEL_REGEXP.test(label)
-		)
-	);
+	return isValidEmailDomain(domain);
 }
 
 export function normalizeEmail(value: string): INormalizedEmail | null {

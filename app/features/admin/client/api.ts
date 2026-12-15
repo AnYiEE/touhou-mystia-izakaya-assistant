@@ -347,6 +347,21 @@ export function listAdminEmailVerifications({
 	);
 }
 
+export function updateAdminEmailDomainBlocklist(
+	domains: string[],
+	blocked: boolean,
+	csrfToken: string
+) {
+	return fetchAdminApiResult<{
+		cancelled_count: number;
+		changed_count: number;
+		revoked_count: number;
+	}>(
+		'/api/v1/admin/email-verification/blocked-domains',
+		createJsonRequestInit('PATCH', { blocked, domains }, csrfToken)
+	);
+}
+
 export function updateAdminEmailVerificationEnabled(
 	enabled: boolean,
 	csrfToken: string

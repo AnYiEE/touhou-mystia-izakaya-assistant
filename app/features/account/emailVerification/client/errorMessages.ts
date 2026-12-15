@@ -16,6 +16,8 @@ const ERROR_MESSAGE_KEY_MAP = {
 		'emailVerification.error.accountDisabled',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.cooldown]:
 		'emailVerification.error.cooldown',
+	[EMAIL_VERIFICATION_ERROR_CODE_MAP.domainBlocked]:
+		'emailVerification.error.domainBlocked',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailAlreadyVerified]:
 		'emailVerification.error.emailAlreadyVerified',
 	[EMAIL_VERIFICATION_ERROR_CODE_MAP.emailConflict]:

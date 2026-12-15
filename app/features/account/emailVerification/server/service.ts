@@ -31,10 +31,18 @@ import {
 import { checkEmailVerificationSendIdentityRequirement } from '@/features/account/emailVerification/sendPolicy';
 import { checkEmailDomain } from '@/features/account/emailVerification/server/dns';
 import {
+	getEmailDomainPolicy,
+	isEmailDomainBlocked,
+} from '@/features/account/emailVerification/server/domainBlocklist';
+import {
 	createEmailVerificationToken,
 	hashEmailVerificationToken,
 	normalizeEmail,
 } from '@/features/account/emailVerification/server/emailAddress';
+import {
+	CLEARED_PENDING_EMAIL,
+	CLEARED_VERIFIED_EMAIL,
+} from '@/features/account/emailVerification/server/emailReset';
 import { createLocalizedEmailVerificationMail } from '@/features/account/emailVerification/server/mailCopy';
 import { createAccountEmailVerificationState } from '@/features/account/emailVerification/server/presentation';
 import {
@@ -416,12 +424,19 @@ async function recordEmailVerificationPreflightFailure({
 	});
 }
 
+interface IPendingDomainSnapshot {
+	domain: string;
+	revision: number;
+}
+
 async function restorePendingEmailAfterFailedSend({
 	now,
+	previousDomain,
 	previousUser,
 	tokenHash,
 }: {
 	now: number;
+	previousDomain: IPendingDomainSnapshot | null;
 	previousUser: TUser;
 	tokenHash: string;
 }) {
@@ -440,16 +455,30 @@ async function restorePendingEmailAfterFailedSend({
 			return currentUser ?? previousUser;
 		}
 
+		let shouldRestore =
+			previousUser.email_pending === null &&
+			previousUser.email_normalized === currentUser.email_normalized;
+		if (previousDomain !== null) {
+			const policy = await getEmailDomainPolicy(
+				trx,
+				previousDomain.domain
+			);
+			shouldRestore =
+				!policy.blocked && policy.revision === previousDomain.revision;
+		}
+		const previous = shouldRestore ? previousUser : null;
 		return trx
 			.updateTable(USER_TABLE_NAME)
 			.set(({ eb, ref }) => ({
-				email_pending: previousUser.email_pending,
-				email_pending_normalized: previousUser.email_pending_normalized,
-				email_token_hash: previousUser.email_token_hash,
+				email_pending: previous?.email_pending ?? null,
+				email_pending_normalized:
+					previous?.email_pending_normalized ?? null,
+				email_token_hash: previous?.email_token_hash ?? null,
 				email_token_invalidated_reason:
-					previousUser.email_token_invalidated_reason,
-				email_token_state: previousUser.email_token_state,
-				email_token_updated_at: previousUser.email_token_updated_at,
+					previous?.email_token_invalidated_reason ?? null,
+				email_token_state: previous?.email_token_state ?? null,
+				email_token_updated_at:
+					previous?.email_token_updated_at ?? null,
 				email_verification_revision: eb(
 					ref('email_verification_revision'),
 					'+',
@@ -494,6 +523,9 @@ export async function sendEmailVerification({
 	}
 
 	const db = await getAccountDatabase();
+	if (await isEmailDomainBlocked(db, email.domain)) {
+		return createFailure(EMAIL_VERIFICATION_ERROR_CODE_MAP.domainBlocked);
+	}
 	await recoverStaleEmailVerificationSends(db, now);
 	const initialUser = await db
 		.selectFrom(USER_TABLE_NAME)
@@ -581,8 +613,9 @@ export async function sendEmailVerification({
 
 	let transactionResult:
 		| {
-				purpose: TEmailVerificationSendPurpose;
+				previousDomain: IPendingDomainSnapshot | null;
 				previousUser: TUser;
+				purpose: TEmailVerificationSendPurpose;
 				sendId: number;
 				status: 'ok';
 				user: TUser;
@@ -595,6 +628,12 @@ export async function sendEmailVerification({
 			if (user?.status !== USER_STATUS_MAP.active) {
 				return createFailure(
 					EMAIL_VERIFICATION_ERROR_CODE_MAP.accountDisabled
+				);
+			}
+			const targetPolicy = await getEmailDomainPolicy(trx, email.domain);
+			if (targetPolicy.blocked) {
+				return createFailure(
+					EMAIL_VERIFICATION_ERROR_CODE_MAP.domainBlocked
 				);
 			}
 			if (source === 'user') {
@@ -726,7 +765,23 @@ export async function sendEmailVerification({
 				}
 			}
 
+			const previousEmail =
+				user.email_pending === null
+					? null
+					: normalizeEmail(user.email_pending);
+			let previousDomain: IPendingDomainSnapshot | null = null;
+			if (previousEmail !== null) {
+				const { domain } = previousEmail;
+				const policy =
+					domain === email.domain
+						? targetPolicy
+						: await getEmailDomainPolicy(trx, domain);
+				if (!policy.blocked) {
+					previousDomain = { domain, revision: policy.revision };
+				}
+			}
 			return {
+				previousDomain,
 				previousUser: user,
 				purpose,
 				sendId: send.id,
@@ -865,6 +920,7 @@ export async function sendEmailVerification({
 			? null
 			: await restorePendingEmailAfterFailedSend({
 					now: completedAt,
+					previousDomain: transactionResult.previousDomain,
 					previousUser: transactionResult.previousUser,
 					tokenHash,
 				});
@@ -943,6 +999,13 @@ export async function inspectEmailVerificationToken(
 		return { kind: 'invalid' };
 	}
 	if (user.email_pending === null || user.email_pending_normalized === null) {
+		return { kind: 'invalid' };
+	}
+	const pendingEmail = normalizeEmail(user.email_pending);
+	if (
+		pendingEmail === null ||
+		(await isEmailDomainBlocked(db, pendingEmail.domain))
+	) {
 		return { kind: 'invalid' };
 	}
 	const conflictingUser =
@@ -1030,6 +1093,13 @@ export async function confirmEmailVerification({
 				return { status: 'invalid' as const };
 			}
 
+			const pendingEmail = normalizeEmail(user.email_pending);
+			if (
+				pendingEmail === null ||
+				(await isEmailDomainBlocked(trx, pendingEmail.domain))
+			) {
+				return { status: 'invalid' as const };
+			}
 			const conflictingUser =
 				await findUserByVerifiedEmailNormalizedInTransaction(
 					trx,
@@ -1190,24 +1260,13 @@ export async function removeVerifiedEmail({
 		const updatedUser = await trx
 			.updateTable(USER_TABLE_NAME)
 			.set(({ eb, ref }) => ({
-				email: null,
-				email_normalized: null,
-				email_pending: null,
-				email_pending_normalized: null,
-				email_token_hash: null,
-				email_token_invalidated_reason: null,
-				email_token_state: null,
-				email_token_updated_at: null,
+				...CLEARED_VERIFIED_EMAIL,
+				...CLEARED_PENDING_EMAIL,
 				email_verification_revision: eb(
 					ref('email_verification_revision'),
 					'+',
 					1
 				),
-				email_verified_at: null,
-				password_reset_email_normalized: null,
-				password_reset_expires_at: null,
-				password_reset_requested_at: null,
-				password_reset_token_hash: null,
 				updated_at: now,
 			}))
 			.where('id', '=', userId)
@@ -1263,6 +1322,9 @@ export async function verifyPendingEmailAsAdmin({
 	if (pendingEmail === null) {
 		return { status: 'missing-pending' as const };
 	}
+	if (await isEmailDomainBlocked(db, pendingEmail.domain)) {
+		return { status: 'domain-blocked' as const };
+	}
 	const dnsResult = await checkEmailDomain({
 		domain: pendingEmail.domain,
 		now,
@@ -1281,6 +1343,9 @@ export async function verifyPendingEmailAsAdmin({
 				user.email_pending_normalized !== pendingEmail.normalized
 			) {
 				return { status: 'missing-pending' as const };
+			}
+			if (await isEmailDomainBlocked(trx, pendingEmail.domain)) {
+				return { status: 'domain-blocked' as const };
 			}
 			const owner = await trx
 				.selectFrom(USER_TABLE_NAME)
@@ -1373,24 +1438,15 @@ export async function revokeEmailVerificationAsAdmin({
 		await trx
 			.updateTable(USER_TABLE_NAME)
 			.set(({ eb, ref }) => ({
-				email: null,
-				email_normalized: null,
+				...CLEARED_VERIFIED_EMAIL,
+				...CLEARED_PENDING_EMAIL,
 				email_pending: pendingEmail,
 				email_pending_normalized: pendingEmailNormalized,
-				email_token_hash: null,
-				email_token_invalidated_reason: null,
-				email_token_state: null,
-				email_token_updated_at: null,
 				email_verification_revision: eb(
 					ref('email_verification_revision'),
 					'+',
 					1
 				),
-				email_verified_at: null,
-				password_reset_email_normalized: null,
-				password_reset_expires_at: null,
-				password_reset_requested_at: null,
-				password_reset_token_hash: null,
 				updated_at: now,
 			}))
 			.where('id', '=', userId)
