@@ -14,6 +14,8 @@ import { Textarea } from '@heroui/input';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import Button from '@/design/ui/components/button';
+
 import { accountStore } from '@/features/account/client/state/accountStore';
 import type {
 	IAdminEmailVerificationListData,
@@ -22,6 +24,7 @@ import type {
 } from '@/features/account/contracts';
 import {
 	fetchAdminMe,
+	listAdminEmailBlockedDomains,
 	listAdminEmailVerifications,
 	loginAdmin,
 	updateAdminEmailDomainBlocklist,
@@ -137,6 +140,9 @@ export default function AdminEmailVerificationClient({
 	const [sendStatus, setSendStatus] = useState<'' | 'failed' | 'succeeded'>(
 		initialData.sendStatus
 	);
+	const [blockedDomains, setBlockedDomains] = useState<string[] | null>(null);
+	const [isLoadingBlockedDomains, setIsLoadingBlockedDomains] =
+		useState(false);
 	const [domainInput, setDomainInput] = useState('');
 	const [domainError, setDomainError] = useState<string | null>(null);
 	const [confirmDomain, setConfirmDomain] = useState<string | null>(null);
@@ -276,9 +282,45 @@ export default function AdminEmailVerificationClient({
 			});
 	}, [admin, list, requestList]);
 
+	const requestBlockedDomains = useCallback(async () => {
+		setIsLoadingBlockedDomains(true);
+		try {
+			const result = await listAdminEmailBlockedDomains();
+			if (result.status === 'ok') {
+				setBlockedDomains(result.data.blocked_domains);
+				return;
+			}
+			setBlockedDomains(null);
+			if (isAdminSessionInvalidResult(result)) {
+				clearAdminSession();
+				setAdmin(null);
+				setList(null);
+				setAuthStatus('unauthenticated');
+			}
+			setMessage(result.displayMessage);
+		} finally {
+			setIsLoadingBlockedDomains(false);
+		}
+	}, []);
+
+	const handleToggleBlocklist = useCallback(() => {
+		trackEvent(
+			trackEvent.category.click,
+			'admin.emailVerification.toggleBlocklist',
+			blockedDomains === null ? 'open' : 'close'
+		);
+		if (blockedDomains !== null) {
+			setBlockedDomains(null);
+			setConfirmDomain(null);
+			return;
+		}
+		setMessage(null);
+		void requestBlockedDomains();
+	}, [blockedDomains, requestBlockedDomains]);
+
 	const handleDomainChange = useCallback(
 		async (domain: string, blocked: boolean) => {
-			if (admin === null || isSavingDomain) {
+			if (admin === null || isSavingDomain || isLoadingBlockedDomains) {
 				return;
 			}
 			setConfirmDomain(null);
@@ -321,7 +363,8 @@ export default function AdminEmailVerificationClient({
 				if (blocked) {
 					setDomainInput('');
 				}
-				if (await requestList()) {
+				const didRefreshList = await requestList();
+				if (didRefreshList) {
 					if (result.data.changed_count === 0) {
 						setMessage(
 							blocked
@@ -336,11 +379,21 @@ export default function AdminEmailVerificationClient({
 							: '已移出黑名单，用户可重新验证邮箱'
 					);
 				}
+				if (blockedDomains !== null && result.data.changed_count > 0) {
+					await requestBlockedDomains();
+				}
 			} finally {
 				setSavingAction(null);
 			}
 		},
-		[admin, isSavingDomain, requestList]
+		[
+			admin,
+			blockedDomains,
+			isLoadingBlockedDomains,
+			isSavingDomain,
+			requestBlockedDomains,
+			requestList,
+		]
 	);
 
 	const handleQueryChange = useCallback(
@@ -580,6 +633,7 @@ export default function AdminEmailVerificationClient({
 							isDisabled={
 								isLoading ||
 								isSavingDomain ||
+								isLoadingBlockedDomains ||
 								domainInput.trim() === ''
 							}
 							isLoading={savingAction === 'add'}
@@ -592,9 +646,24 @@ export default function AdminEmailVerificationClient({
 							加入黑名单
 						</AdminConfirmButton>
 					</div>
-					{list.blocked_domains.length > 0 && (
+					<Button
+						aria-expanded={blockedDomains !== null}
+						isDisabled={isSavingDomain || isLoadingBlockedDomains}
+						isLoading={isLoadingBlockedDomains}
+						size="sm"
+						variant="flat"
+						onPress={handleToggleBlocklist}
+					>
+						{blockedDomains === null ? '查看黑名单' : '收起黑名单'}
+					</Button>
+					{blockedDomains?.length === 0 && (
+						<p className="text-small text-foreground-500">
+							黑名单中暂无域名
+						</p>
+					)}
+					{blockedDomains !== null && blockedDomains.length > 0 && (
 						<div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
-							{list.blocked_domains.map((domain) => (
+							{blockedDomains.map((domain) => (
 								<div
 									key={domain}
 									className="flex min-w-0 items-center gap-2 rounded-small bg-default-100 py-1 pl-3 pr-1 text-small"

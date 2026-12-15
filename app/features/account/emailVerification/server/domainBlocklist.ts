@@ -1,5 +1,6 @@
 import { type Kysely, type Transaction, sql } from 'kysely';
 import { type NextRequest } from 'next/server';
+import { randomUUID } from 'node:crypto';
 
 import { isValidEmailDomain } from '@/features/account/emailVerification/server/emailAddress';
 import {
@@ -56,12 +57,15 @@ interface IDomainCounts {
 
 async function resetBlockedEmails(
 	trx: Transaction<TDatabase>,
-	counts: Map<string, IDomainCounts>,
+	domains: string[],
+	batchId: string,
 	adminId: string,
 	request: NextRequest,
 	now: number
 ) {
-	const domains = [...counts.keys()];
+	const blockedDomains = new Set(domains);
+	let cancelledCount = 0;
+	let revokedCount = 0;
 	const candidates = trx
 		.selectFrom(USER_TABLE_NAME)
 		.select([
@@ -91,14 +95,16 @@ async function resetBlockedEmails(
 		)
 		.execute();
 	for (const user of users) {
-		const verified = counts.get(user.verified_domain ?? '');
-		const pending = counts.get(user.pending_domain ?? '');
+		const isVerifiedBlocked = blockedDomains.has(
+			user.verified_domain ?? ''
+		);
+		const isPendingBlocked = blockedDomains.has(user.pending_domain ?? '');
 		const shouldKeepPending =
-			pending === undefined && user.pending_domain !== null;
+			!isPendingBlocked && user.pending_domain !== null;
 		await trx
 			.updateTable(USER_TABLE_NAME)
 			.set(({ eb, ref }) => ({
-				...(verified === undefined ? {} : CLEARED_VERIFIED_EMAIL),
+				...(isVerifiedBlocked ? CLEARED_VERIFIED_EMAIL : {}),
 				...(shouldKeepPending ? {} : CLEARED_PENDING_EMAIL),
 				email_verification_revision: eb(
 					ref('email_verification_revision'),
@@ -109,32 +115,35 @@ async function resetBlockedEmails(
 			}))
 			.where('id', '=', user.id)
 			.execute();
-		if (pending !== undefined) {
-			pending.cancelled_count++;
+		if (isPendingBlocked) {
+			cancelledCount++;
 		}
-		if (verified !== undefined) {
-			verified.revoked_count++;
-			await writeAccountAuditLogInTransaction(
-				trx,
-				createAccountAdminAuditLogInput({
-					action: ACCOUNT_AUDIT_ACTION_MAP.adminEmailVerificationRevokeEmail,
-					adminId,
-					metadata: {
-						invalidated_pending_email:
-							pending === undefined ? null : user.email_pending,
-						pending_email: shouldKeepPending
-							? user.email_pending
-							: null,
-						revoked_email: user.email,
-					},
-					request,
-					targetId: user.id,
-					targetType: 'user',
-				}),
-				now
-			);
+		if (isVerifiedBlocked) {
+			revokedCount++;
 		}
+		await writeAccountAuditLogInTransaction(
+			trx,
+			createAccountAdminAuditLogInput({
+				action: ACCOUNT_AUDIT_ACTION_MAP.adminEmailVerificationDomainReset,
+				adminId,
+				metadata: {
+					batch_id: batchId,
+					invalidated_pending_email: isPendingBlocked
+						? user.email_pending
+						: null,
+					revoked_email: isVerifiedBlocked ? user.email : null,
+				},
+				request,
+				targetId: user.id,
+				targetType: 'user',
+			}),
+			now
+		);
 	}
+	return {
+		cancelled_count: cancelledCount,
+		revoked_count: revokedCount,
+	} satisfies IDomainCounts;
 }
 
 export async function updateEmailDomainBlocklist({
@@ -190,27 +199,34 @@ export async function updateEmailDomainBlocklist({
 					.where('domain', 'in', [...domains])
 					.returning('domain')
 					.execute();
-		const counts = new Map<string, IDomainCounts>();
-		for (const { domain } of changed) {
-			counts.set(domain, { cancelled_count: 0, revoked_count: 0 });
-		}
-		if (blocked && counts.size > 0) {
-			await resetBlockedEmails(trx, counts, adminId, request, now);
-		}
-		const totals = {
-			cancelled_count: 0,
-			changed_count: changed.length,
-			revoked_count: 0,
-		};
-		for (const [domain, affected] of counts) {
-			totals.cancelled_count += affected.cancelled_count;
-			totals.revoked_count += affected.revoked_count;
+		const batchId = randomUUID();
+		const affected =
+			blocked && changed.length > 0
+				? await resetBlockedEmails(
+						trx,
+						changed.map(({ domain }) => domain),
+						batchId,
+						adminId,
+						request,
+						now
+					)
+				: { cancelled_count: 0, revoked_count: 0 };
+		const totals = { ...affected, changed_count: changed.length };
+		const [firstChanged] = changed;
+		if (firstChanged !== undefined) {
 			await writeAccountAuditLogInTransaction(
 				trx,
 				createAccountAdminAuditLogInput({
 					action: ACCOUNT_AUDIT_ACTION_MAP.adminEmailVerificationDomainUpdated,
 					adminId,
-					metadata: { blocked, domain, ...affected },
+					metadata: {
+						batch_id: batchId,
+						blocked,
+						...(changed.length === 1
+							? { domain: firstChanged.domain }
+							: {}),
+						...totals,
+					},
 					request,
 					targetId: null,
 					targetType: 'email_verification_policy',

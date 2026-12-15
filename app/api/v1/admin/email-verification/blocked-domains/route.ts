@@ -1,6 +1,7 @@
 import { type NextRequest } from 'next/server';
 
 import { readJsonBodyResult } from '@/features/account/server/http/jsonBody';
+import { getAccountDatabase } from '@/features/account/server/persistence/database';
 import { checkAdminRequest } from '@/features/admin/server/http/requestGuard';
 
 import { HTTP_API_RESPONSE_CODE_MAP } from '@/infrastructure/http/apiResponseCodes';
@@ -11,6 +12,22 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+	const check = await checkAdminRequest(
+		request,
+		'admin-list-email-verification-blocked-domains'
+	);
+	if (check.status === 'error') {
+		return check.response;
+	}
+	const { listBlockedEmailDomains } =
+		await import('@/features/account/emailVerification/server/domainBlocklist');
+	const db = await getAccountDatabase();
+	return createNoStoreJsonResponse({
+		blocked_domains: await listBlockedEmailDomains(db),
+	});
+}
 
 export async function PATCH(request: NextRequest) {
 	const check = await checkAdminRequest(

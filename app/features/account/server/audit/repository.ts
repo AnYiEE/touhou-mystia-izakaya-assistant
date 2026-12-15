@@ -77,8 +77,18 @@ const AUDIT_METADATA_POLICY_MAP: Record<string, IAuditMetadataPolicy> = {
 		keys: ['next_status', 'previous_status', ...TARGET_USER_METADATA_KEYS],
 	},
 	'admin-email-verification-bypass': { keys: ['enabled'] },
+	'admin-email-verification-domain-reset': {
+		keys: ['batch_id', 'invalidated_pending_email', 'revoked_email'],
+	},
 	'admin-email-verification-domain-updated': {
-		keys: ['blocked', 'domain', 'revoked_count', 'cancelled_count'],
+		keys: [
+			'batch_id',
+			'blocked',
+			'cancelled_count',
+			'changed_count',
+			'domain',
+			'revoked_count',
+		],
 	},
 	'admin-email-verification-enabled': { keys: ['enabled'] },
 	'admin-email-verification-resend': {
