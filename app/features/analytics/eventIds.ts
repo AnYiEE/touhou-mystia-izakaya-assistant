@@ -139,6 +139,7 @@ export type TClickEventId =
 	| 'admin.emailVerification.refresh'
 	| 'admin.emailVerification.search'
 	| 'admin.emailVerification.toggle'
+	| 'admin.emailVerification.toggleBlocklist'
 	| 'admin.emailVerification.unblockDomain'
 	| 'admin.loginGate.changeGlobalSetting'
 	| 'admin.loginGate.resetUsage'

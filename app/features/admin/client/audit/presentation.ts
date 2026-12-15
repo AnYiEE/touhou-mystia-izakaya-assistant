@@ -64,6 +64,7 @@ const auditActionLabelMap: Record<string, string> = {
 	'admin-discard-sso-callback': '管理员丢弃历史SSO Callback队列项',
 	'admin-dispatch-sso-callbacks': '管理员立即投递历史SSO Callback',
 	'admin-email-verification-bypass': '管理员人工通过邮箱验证',
+	'admin-email-verification-domain-reset': '邮箱验证因域名黑名单被重置',
 	'admin-email-verification-domain-updated': '管理员更新邮箱域名黑名单',
 	'admin-email-verification-enabled': '管理员更新邮箱验证全局开关',
 	'admin-email-verification-resend': '管理员重新发送验证邮件',

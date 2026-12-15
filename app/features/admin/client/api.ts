@@ -347,6 +347,12 @@ export function listAdminEmailVerifications({
 	);
 }
 
+export function listAdminEmailBlockedDomains() {
+	return fetchAdminApiResult<{ blocked_domains: string[] }>(
+		'/api/v1/admin/email-verification/blocked-domains'
+	);
+}
+
 export function updateAdminEmailDomainBlocklist(
 	domains: string[],
 	blocked: boolean,
