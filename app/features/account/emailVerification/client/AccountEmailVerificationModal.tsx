@@ -27,6 +27,11 @@ import Button from '@/design/ui/components/button';
 import Heading from '@/design/ui/components/heading';
 import Input from '@/design/ui/components/input';
 
+import {
+	getEmailIdentity,
+	normalizeEmail,
+} from '@/domain/account/emailAddress';
+
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import {
 	cancelEmailVerification,
@@ -221,7 +226,8 @@ export default memo(function AccountEmailVerificationModal() {
 
 	const extendTargetCooldown = useCallback(
 		(email: string, seconds: number) => {
-			if (email === '' || seconds <= 0) {
+			const identity = getEmailIdentity(email);
+			if (!identity || seconds <= 0) {
 				return;
 			}
 			const nextCooldownEndsAt = Date.now() + seconds * 1000;
@@ -230,7 +236,7 @@ export default memo(function AccountEmailVerificationModal() {
 			}
 			targetCooldownEndsAtRef.current = nextCooldownEndsAt;
 			setTargetCooldown({
-				email: email.toLowerCase(),
+				email: identity,
 				endsAt: nextCooldownEndsAt,
 				seconds,
 			});
@@ -281,8 +287,8 @@ export default memo(function AccountEmailVerificationModal() {
 			const isRecentSendForPendingEmail =
 				nextState.recent_send === null ||
 				(nextState.pending_email !== null &&
-					nextState.recent_send.email.toLowerCase() ===
-						nextState.pending_email.toLowerCase());
+					getEmailIdentity(nextState.recent_send.email) ===
+						getEmailIdentity(nextState.pending_email));
 			setIsShowingSent(
 				!isEditingEmailRef.current &&
 					nextState.has_active_link &&
@@ -475,24 +481,23 @@ export default memo(function AccountEmailVerificationModal() {
 
 	const pendingEmail = state?.pending_email ?? null;
 	const displayEmail = email.trim();
-	const displayEmailNormalized = displayEmail.toLowerCase();
+	const deliveryEmail = normalizeEmail(displayEmail);
+	const displayEmailNormalized =
+		deliveryEmail?.normalized ?? displayEmail.toLowerCase();
 	const currentTargetCooldownSeconds =
 		targetCooldown?.email === displayEmailNormalized
 			? targetCooldown.seconds
 			: 0;
-	const isEmailInvalid =
-		displayEmail.length > 0 &&
-		!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(displayEmail);
+	const isEmailInvalid = displayEmail.length > 0 && deliveryEmail === null;
 	const sendRequiresReauthentication =
 		!checkEmailVerificationTargetIsVerifiedEmail({
 			emailNormalized: displayEmailNormalized,
-			verifiedEmailNormalized:
-				state?.verified_email?.toLowerCase() ?? null,
+			verifiedEmailNormalized: state?.verified_email ?? null,
 		}) &&
 		checkEmailVerificationSendRequiresReauthentication({
 			emailNormalized: displayEmailNormalized,
 			hasActiveLink,
-			pendingEmailNormalized: pendingEmail?.toLowerCase() ?? null,
+			pendingEmailNormalized: pendingEmail,
 		});
 	const hasSendReauthentication =
 		!sendRequiresReauthentication ||
@@ -1188,9 +1193,20 @@ export default memo(function AccountEmailVerificationModal() {
 										>
 											<Input
 												autoComplete="email"
-												description={t(
-													'emailVerification.input.description'
-												)}
+												description={
+													deliveryEmail !== null &&
+													deliveryEmail.value.toLowerCase() !==
+														displayEmail.toLowerCase()
+														? t(
+																'emailVerification.input.deliveryAddress',
+																{
+																	email: deliveryEmail.value,
+																}
+															)
+														: t(
+																'emailVerification.input.description'
+															)
+												}
 												errorMessage={
 													isEmailInvalid
 														? t(

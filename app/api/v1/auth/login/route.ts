@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 		const failureRateLimitResponse = checkAccountRateLimitRouteResponse(
 			request,
 			'login-failure',
-			usernameNormalized,
+			result.rateLimitKey,
 			{ noTrustedIpGate: true }
 		);
 		if (failureRateLimitResponse !== null) {

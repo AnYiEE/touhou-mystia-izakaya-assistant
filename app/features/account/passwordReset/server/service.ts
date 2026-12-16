@@ -1,9 +1,12 @@
 import { type NextRequest } from 'next/server';
 
 import { USER_STATUS_MAP } from '@/domain/account/contracts';
+import {
+	getEmailIdentity,
+	normalizeEmail,
+} from '@/domain/account/emailAddress';
 
 import { checkEmailDomain } from '@/features/account/emailVerification/server/dns';
-import { normalizeEmail } from '@/features/account/emailVerification/server/emailAddress';
 import {
 	findUserByVerifiedEmailNormalizedInTransaction,
 	lockUserForUpdateInTransaction,
@@ -214,7 +217,9 @@ export async function requestPasswordReset({
 		if (
 			currentUser?.status !== USER_STATUS_MAP.active ||
 			currentUser.email === null ||
-			currentUser.email_normalized !== email.normalized ||
+			currentUser.email_normalized === null ||
+			getEmailIdentity(currentUser.email_normalized) !==
+				email.normalized ||
 			currentUser.email_verified_at === null ||
 			(currentUser.password_reset_requested_at !== null &&
 				now - currentUser.password_reset_requested_at <
@@ -234,7 +239,7 @@ export async function requestPasswordReset({
 		await trx
 			.updateTable(USER_TABLE_NAME)
 			.set({
-				password_reset_email_normalized: email.normalized,
+				password_reset_email_normalized: currentUser.email_normalized,
 				password_reset_expires_at:
 					now + PASSWORD_RESET_TOKEN_MAX_AGE_MS,
 				password_reset_requested_at: now,
