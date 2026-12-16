@@ -375,7 +375,7 @@ export default function AdminEmailVerificationClient({
 					}
 					setMessage(
 						blocked
-							? `新增黑名单域名${result.data.changed_count}个。已撤销验证的邮箱：${result.data.revoked_count}个，已清除的待验证邮箱：${result.data.cancelled_count}个`
+							? `已更新${result.data.changed_count}条黑名单规则。已撤销${result.data.revoked_count}个邮箱的验证，已清除${result.data.cancelled_count}个待验证邮箱`
 							: '已移出黑名单，用户可重新验证邮箱'
 					);
 				}
@@ -606,9 +606,9 @@ export default function AdminEmailVerificationClient({
 						邮箱域名黑名单
 					</AdminPanelTitle>
 					<p className="text-small text-foreground-500">
-						每行一个域名，自动忽略空行和重复项。按完整域名匹配，不含子域名。加入后将停止向该域名发送验证邮件，立即撤销已有验证并作废相关链接。移出后需重新验证。
+						每行一个域名，自动忽略空行和重复项。按完整域名匹配，不含子域名。加入后将停止向相关域名发送验证邮件，立即撤销已有验证并作废相关链接。移出后需重新验证。
 					</p>
-					<div className="flex flex-wrap items-start gap-2">
+					<div className="flex flex-col items-start gap-2 sm:flex-row">
 						<Textarea
 							classNames={adminTextareaClassNames}
 							minRows={1}
@@ -616,7 +616,7 @@ export default function AdminEmailVerificationClient({
 							isInvalid={domainError !== null}
 							errorMessage={domainError ?? undefined}
 							aria-label="邮箱域名"
-							className="min-w-0 flex-[1_1_12rem]"
+							className="w-full min-w-0 sm:flex-1"
 							isDisabled={isSavingDomain}
 							placeholder="example.com"
 							value={domainInput}
@@ -626,6 +626,7 @@ export default function AdminEmailVerificationClient({
 							}}
 						/>
 						<AdminConfirmButton
+							className="w-full sm:w-auto sm:shrink-0"
 							color="danger"
 							confirmAction="add"
 							confirmLabel="确认加入并撤销相关验证"

@@ -271,7 +271,7 @@ export const AdminHeaderActionLink = memo<IAdminHeaderActionLinkProps>(
 			<AdminLink
 				animationUnderline={false}
 				className={cn(
-					'inline-flex h-10 min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-medium px-2.5 text-small font-medium transition-colors motion-reduce:transition-none sm:px-4',
+					'inline-flex h-10 min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-medium px-2.5 text-small font-medium transition-colors motion-reduce:transition-none sm:px-4',
 					color === 'primary'
 						? 'bg-primary/40 text-primary-700 dark:text-primary'
 						: 'bg-default/40 text-default-700 hover:bg-default/60 dark:text-default-600'

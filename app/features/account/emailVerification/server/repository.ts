@@ -19,6 +19,7 @@ import type {
 	TEmailVerificationSend,
 	TUser,
 } from '@/infrastructure/database/schema';
+import { sqliteEmailIdentity } from '@/infrastructure/database/sqlite/emailIdentity';
 import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
 
 type TQueryExecutor = Kysely<TDatabase> | Transaction<TDatabase>;
@@ -38,7 +39,11 @@ export async function findUserByVerifiedEmailNormalizedInTransaction(
 		(await trx
 			.selectFrom(USER_TABLE_NAME)
 			.selectAll()
-			.where('email_normalized', '=', emailNormalized)
+			.where(
+				sqliteEmailIdentity(sql.ref('email_normalized')),
+				'=',
+				emailNormalized
+			)
 			.executeTakeFirst()) ?? null
 	);
 }
@@ -111,7 +116,11 @@ export async function getLatestEmailVerificationSendForTargetInTransaction(
 	const send = await trx
 		.selectFrom(SEND_TABLE_NAME)
 		.select('requested_at')
-		.where('email_normalized', '=', emailNormalized)
+		.where(
+			sqliteEmailIdentity(sql.ref('email_normalized')),
+			'=',
+			emailNormalized
+		)
 		.where('source', '=', 'user')
 		.where('status', 'in', [
 			...EMAIL_VERIFICATION_TARGET_COOLDOWN_SEND_STATUSES,
@@ -215,7 +224,11 @@ export async function getEmailVerificationSendRateSnapshotInTransaction(
 			trx
 				.selectFrom(SEND_TABLE_NAME)
 				.select('requested_at')
-				.where('email_normalized', '=', emailNormalized)
+				.where(
+					sqliteEmailIdentity(sql.ref('email_normalized')),
+					'=',
+					emailNormalized
+				)
 				.where('source', '=', 'user')
 				.where('status', 'in', [
 					...EMAIL_VERIFICATION_TARGET_COOLDOWN_SEND_STATUSES,

@@ -22,6 +22,11 @@ import {
 import Button from '@/design/ui/components/button';
 import Input from '@/design/ui/components/input';
 
+import {
+	getEmailIdentity,
+	normalizeEmail,
+} from '@/domain/account/emailAddress';
+
 import { publishAccountRuntimeInvalidation } from '@/features/account/client/accountRuntimeInvalidation';
 import {
 	cancelEmailVerification,
@@ -116,8 +121,8 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 
 	const extendTargetCooldown = useCallback(
 		(emailValue: string, seconds: number) => {
-			const normalizedEmail = emailValue.trim().toLowerCase();
-			if (normalizedEmail === '' || seconds <= 0) {
+			const normalizedEmail = getEmailIdentity(emailValue);
+			if (!normalizedEmail || seconds <= 0) {
 				return;
 			}
 			const endsAt = Date.now() + seconds * 1000;
@@ -302,20 +307,19 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 				return;
 			}
 			const expectedRevision = user.email_verification.revision;
-			const normalizedTargetEmail = normalizedEmail.toLowerCase();
+			const normalizedTargetEmail =
+				getEmailIdentity(normalizedEmail) ?? normalizedEmail;
 			const targetIsVerifiedEmail =
 				checkEmailVerificationTargetIsVerifiedEmail({
 					emailNormalized: normalizedTargetEmail,
-					verifiedEmailNormalized:
-						state.verified_email?.toLowerCase() ?? null,
+					verifiedEmailNormalized: state.verified_email,
 				});
 			const requiresReauthentication =
 				!targetIsVerifiedEmail &&
 				checkEmailVerificationSendRequiresReauthentication({
 					emailNormalized: normalizedTargetEmail,
 					hasActiveLink: state.has_active_link,
-					pendingEmailNormalized:
-						state.pending_email?.toLowerCase() ?? null,
+					pendingEmailNormalized: state.pending_email,
 				});
 			statusRequestIdRef.current += 1;
 			setIsSubmitting(true);
@@ -754,7 +758,9 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 	const hasPendingEmail = state.pending_email !== null;
 	const hasActiveLink = state.has_active_link;
 	const isUnverified = !hasVerifiedEmail;
-	const normalizedEmail = email.trim().toLowerCase();
+	const deliveryEmail = normalizeEmail(email);
+	const normalizedEmail =
+		deliveryEmail?.normalized ?? email.trim().toLowerCase();
 	const currentTargetCooldownSeconds =
 		targetCooldown?.email === normalizedEmail ? targetCooldown.seconds : 0;
 	const sendCooldownSeconds = Math.max(
@@ -765,13 +771,12 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 	const sendRequiresReauthentication =
 		!checkEmailVerificationTargetIsVerifiedEmail({
 			emailNormalized: normalizedEmail,
-			verifiedEmailNormalized:
-				state.verified_email?.toLowerCase() ?? null,
+			verifiedEmailNormalized: state.verified_email,
 		}) &&
 		checkEmailVerificationSendRequiresReauthentication({
 			emailNormalized: normalizedEmail,
 			hasActiveLink,
-			pendingEmailNormalized: state.pending_email?.toLowerCase() ?? null,
+			pendingEmailNormalized: state.pending_email,
 		});
 	const hasSendReauthentication =
 		!sendRequiresReauthentication ||
@@ -934,9 +939,20 @@ export default memo<IProps>(function AccountEmailVerificationPanel({
 								{shouldShowEmailInput ? (
 									<Input
 										autoComplete="email"
-										description={t(
-											'emailVerification.input.description'
-										)}
+										description={
+											deliveryEmail !== null &&
+											deliveryEmail.value.toLowerCase() !==
+												email.trim().toLowerCase()
+												? t(
+														'emailVerification.input.deliveryAddress',
+														{
+															email: deliveryEmail.value,
+														}
+													)
+												: t(
+														'emailVerification.input.description'
+													)
+										}
 										errorMessage={
 											emailInputError ?? undefined
 										}

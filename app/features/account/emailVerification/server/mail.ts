@@ -1,3 +1,5 @@
+import { isValidEmailAddress } from '@/domain/account/emailAddress';
+
 import type { TEmailVerificationSendErrorCategory } from '@/features/account/contracts';
 import {
 	EMAIL_VERIFICATION_MAIL_PROVIDER_MAP,
@@ -7,8 +9,6 @@ import {
 } from '@/features/account/emailVerification/contracts';
 
 import { checkIsRecord } from '@/shared/utilities/objects/checkIsRecord';
-
-import { normalizeEmail } from './emailAddress';
 
 const RECIPIENT_ERROR_CODES = new Set([
 	'InvalidReceiver.NotFound',
@@ -267,7 +267,7 @@ function readAliyunMailConfiguration():
 	if (accountName === '') {
 		return { errorCode: 'missing-account-name', status: 'error' };
 	}
-	if (normalizeEmail(accountName) === null) {
+	if (!isValidEmailAddress(accountName)) {
 		return { errorCode: 'invalid-account-name', status: 'error' };
 	}
 	if (tagName !== '' && !ALIYUN_TAG_NAME_REGEXP.test(tagName)) {

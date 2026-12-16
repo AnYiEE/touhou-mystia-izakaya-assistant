@@ -1,6 +1,7 @@
 import { type NextRequest } from 'next/server';
 
 import { USER_STATUS_MAP } from '@/domain/account/contracts';
+import { getEmailIdentity } from '@/domain/account/emailAddress';
 
 import {
 	ACCOUNT_AUDIT_ACTION_MAP,
@@ -26,11 +27,20 @@ import {
 
 import type { TUser } from '@/infrastructure/database/schema';
 
+type TLoginWithPasswordErrorMessage =
+	| 'credential-state-stale'
+	| 'invalid-credentials'
+	| 'user-deleted'
+	| 'user-disabled';
+
+interface ILoginWithPasswordFailure {
+	message: TLoginWithPasswordErrorMessage;
+	rateLimitKey: string;
+	status: 'error';
+}
+
 export type TLoginWithPasswordResult =
-	| { message: 'credential-state-stale'; status: 'error' }
-	| { message: 'invalid-credentials'; status: 'error' }
-	| { message: 'user-deleted'; status: 'error' }
-	| { message: 'user-disabled'; status: 'error' }
+	| ILoginWithPasswordFailure
 	| {
 			passwordMustChange: boolean;
 			session: Extract<
@@ -109,11 +119,22 @@ export async function loginWithPassword({
 	usernameNormalized: string;
 }): Promise<TLoginWithPasswordResult> {
 	const usernameUser = await findUserByUsernameNormalized(usernameNormalized);
+	const emailIdentity =
+		getEmailIdentity(usernameNormalized) ?? usernameNormalized;
 	const emailUser =
 		usernameUser === null
-			? await findUserByVerifiedEmailNormalized(usernameNormalized)
+			? await findUserByVerifiedEmailNormalized(emailIdentity)
 			: null;
 	const user = usernameUser ?? emailUser;
+	const rateLimitKey =
+		user === null ? `identifier:${emailIdentity}` : `user:${user.id}`;
+	const failure = (
+		message: TLoginWithPasswordErrorMessage
+	): ILoginWithPasswordFailure => ({
+		message,
+		rateLimitKey,
+		status: 'error',
+	});
 
 	let identifierType: 'email' | 'username' | 'username-or-email';
 	if (usernameUser !== null) {
@@ -136,7 +157,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'invalid-credentials', status: 'error' };
+		return failure('invalid-credentials');
 	}
 	if (user.status === USER_STATUS_MAP.deleted) {
 		await consumePasswordVerificationCost(password);
@@ -148,7 +169,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'user-deleted', status: 'error' };
+		return failure('user-deleted');
 	}
 	if (user.status === USER_STATUS_MAP.disabled) {
 		await consumePasswordVerificationCost(password);
@@ -160,7 +181,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'user-disabled', status: 'error' };
+		return failure('user-disabled');
 	}
 
 	const credential = await getCredentialByUserId(user.id);
@@ -175,7 +196,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'invalid-credentials', status: 'error' };
+		return failure('invalid-credentials');
 	}
 	if (credential.password_set !== 1) {
 		await consumePasswordVerificationCost(password);
@@ -187,7 +208,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'invalid-credentials', status: 'error' };
+		return failure('invalid-credentials');
 	}
 
 	const now = Date.now();
@@ -200,7 +221,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'invalid-credentials', status: 'error' };
+		return failure('invalid-credentials');
 	}
 
 	const resetState = await resetFailedAttemptsForCredential({
@@ -217,7 +238,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'credential-state-stale', status: 'error' };
+		return failure('credential-state-stale');
 	}
 
 	const currentUser = { ...user, last_login_at: now, updated_at: now };
@@ -253,7 +274,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'credential-state-stale', status: 'error' };
+		return failure('credential-state-stale');
 	}
 	if (session.status === 'user-unavailable') {
 		await writeLoginFailure({
@@ -264,7 +285,7 @@ export async function loginWithPassword({
 			username,
 			usernameNormalized,
 		});
-		return { message: 'invalid-credentials', status: 'error' };
+		return failure('invalid-credentials');
 	}
 
 	return {

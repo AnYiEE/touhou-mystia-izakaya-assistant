@@ -1,9 +1,10 @@
 import { type NextRequest } from 'next/server';
 
+import { normalizeEmail } from '@/domain/account/emailAddress';
+
 import type { IEmailVerificationSendBody } from '@/features/account/contracts';
 import { EMAIL_VERIFICATION_ERROR_CODE_MAP } from '@/features/account/emailVerification/contracts';
 import { checkEmailVerificationSendIdentityRequirement } from '@/features/account/emailVerification/sendPolicy';
-import { normalizeEmail } from '@/features/account/emailVerification/server/emailAddress';
 import { readJsonBodyResult } from '@/features/account/server/http/jsonBody';
 import {
 	checkAccountCookieSecurityRouteResponse,

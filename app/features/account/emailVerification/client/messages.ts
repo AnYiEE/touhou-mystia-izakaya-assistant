@@ -56,6 +56,7 @@ export type TEmailVerificationMessageKey =
 	| 'emailVerification.error.sendUnknown'
 	| 'emailVerification.error.targetCooldown'
 	| 'emailVerification.error.unknown'
+	| 'emailVerification.input.deliveryAddress'
 	| 'emailVerification.input.description'
 	| 'emailVerification.input.label'
 	| 'emailVerification.input.placeholder'
@@ -160,6 +161,8 @@ const zhCN = {
 	'emailVerification.error.targetCooldown':
 		'该邮箱近期已收到验证邮件，请{seconds}秒后重试，或更换邮箱',
 	'emailVerification.error.unknown': '操作未能完成，请稍后重试',
+	'emailVerification.input.deliveryAddress':
+		'已识别邮箱别名，验证邮件将发送至{email}',
 	'emailVerification.input.description': '请填写可正常接收邮件的邮箱',
 	'emailVerification.input.label': '邮箱地址',
 	'emailVerification.input.placeholder': 'name@example.com',
@@ -279,6 +282,8 @@ export const emailVerificationMessages = {
 			'This email recently received a verification message. Try again in {seconds} seconds, or use another email.',
 		'emailVerification.error.unknown':
 			'The request could not be completed. Try again later',
+		'emailVerification.input.deliveryAddress':
+			'We’ll send the verification email to the base address {email}.',
 		'emailVerification.input.description':
 			'Use an email address that can receive messages',
 		'emailVerification.input.label': 'Email address',
@@ -406,6 +411,8 @@ export const emailVerificationMessages = {
 			'このメールアドレスには最近認証メールを送信しています。{seconds}秒後にもう一度お試しください。別のメールアドレスを利用することもできます',
 		'emailVerification.error.unknown':
 			'操作を完了できませんでした。しばらくしてから再試行してください',
+		'emailVerification.input.deliveryAddress':
+			'確認メールは元のアドレス（{email}）に送信されます。',
 		'emailVerification.input.description':
 			'メールを受信できるアドレスを入力してください',
 		'emailVerification.input.label': 'メールアドレス',
@@ -530,6 +537,8 @@ export const emailVerificationMessages = {
 			'이 이메일 주소로 최근 인증 메일을 보냈습니다. {seconds}초 후 다시 시도하거나 다른 이메일을 사용할 수 있습니다.',
 		'emailVerification.error.unknown':
 			'작업을 완료하지 못했습니다. 잠시 후 다시 시도하세요',
+		'emailVerification.input.deliveryAddress':
+			'인증 메일은 기본 주소 {email}(으)로 발송됩니다.',
 		'emailVerification.input.description':
 			'메일을 받을 수 있는 이메일 주소를 입력하세요',
 		'emailVerification.input.label': '이메일 주소',
@@ -643,6 +652,8 @@ export const emailVerificationMessages = {
 		'emailVerification.error.targetCooldown':
 			'此電子郵件近期已收到驗證郵件，請{seconds}秒後重試，或更換電子郵件',
 		'emailVerification.error.unknown': '操作未能完成，請稍後重試',
+		'emailVerification.input.deliveryAddress':
+			'已辨識電子郵件別名，驗證郵件將寄至{email}',
 		'emailVerification.input.description': '請填寫可正常接收郵件的電子郵件',
 		'emailVerification.input.label': '電子郵件地址',
 		'emailVerification.input.placeholder': 'name@example.com',

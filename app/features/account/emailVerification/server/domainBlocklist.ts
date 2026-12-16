@@ -2,11 +2,16 @@ import { type Kysely, type Transaction, sql } from 'kysely';
 import { type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 
-import { isValidEmailDomain } from '@/features/account/emailVerification/server/emailAddress';
+import {
+	getEmailDomainIdentity,
+	getEquivalentEmailDomains,
+	isValidEmailDomain,
+} from '@/domain/account/emailAddress';
 import {
 	CLEARED_PENDING_EMAIL,
 	CLEARED_VERIFIED_EMAIL,
-} from '@/features/account/emailVerification/server/emailReset';
+} from '@/domain/account/emailReset';
+
 import {
 	ACCOUNT_AUDIT_ACTION_MAP,
 	createAccountAdminAuditLogInput,
@@ -25,21 +30,29 @@ export async function listBlockedEmailDomains(db: Kysely<TDatabase>) {
 		.selectFrom(BLOCKED_DOMAIN_TABLE_NAME)
 		.select('domain')
 		.where('blocked', '=', 1)
-		.orderBy('domain')
 		.execute();
-	return rows.map(({ domain }) => domain);
+	return [
+		...new Set(rows.map(({ domain }) => getEmailDomainIdentity(domain))),
+	].sort();
 }
 
 export async function getEmailDomainPolicy(
 	db: Kysely<TDatabase>,
 	domain: string
 ) {
-	const row = await db
+	const domains = getEquivalentEmailDomains(domain);
+	const rows = await db
 		.selectFrom(BLOCKED_DOMAIN_TABLE_NAME)
-		.select(['blocked', 'revision'])
-		.where('domain', '=', domain)
-		.executeTakeFirst();
-	return { blocked: row?.blocked === 1, revision: row?.revision ?? 0 };
+		.select(['blocked', 'domain', 'revision'])
+		.where('domain', 'in', domains)
+		.orderBy('domain')
+		.execute();
+	return {
+		blocked: rows.some(({ blocked }) => blocked === 1),
+		revision: rows
+			.map(({ domain, revision }) => `${domain}:${revision}`)
+			.join(','),
+	};
 }
 
 export async function isEmailDomainBlocked(
@@ -166,7 +179,7 @@ export async function updateEmailDomainBlocklist({
 		}
 		const domain = trimmed.replace(/^@/u, '');
 		if (isValidEmailDomain(domain)) {
-			domains.add(domain.toLowerCase());
+			domains.add(getEmailDomainIdentity(domain.toLowerCase()));
 		} else {
 			invalidLines.push(index + 1);
 		}
@@ -175,12 +188,14 @@ export async function updateEmailDomainBlocklist({
 		return { invalidLines, status: 'invalid' as const };
 	}
 	const db = await getAccountDatabase();
+	// Write both Gmail domains so older processes also enforce the grouped rule.
+	const affectedDomains = [...domains].flatMap(getEquivalentEmailDomains);
 	return db.transaction().execute(async (trx) => {
 		const now = Date.now();
 		const changed = blocked
 			? await trx
 					.insertInto(BLOCKED_DOMAIN_TABLE_NAME)
-					.values([...domains].map((domain) => ({ domain })))
+					.values(affectedDomains.map((domain) => ({ domain })))
 					.onConflict((conflict) =>
 						conflict
 							.column('domain')
@@ -196,23 +211,28 @@ export async function updateEmailDomainBlocklist({
 					.updateTable(BLOCKED_DOMAIN_TABLE_NAME)
 					.set({ blocked: 0 })
 					.where('blocked', '=', 1)
-					.where('domain', 'in', [...domains])
+					.where('domain', 'in', affectedDomains)
 					.returning('domain')
 					.execute();
 		const batchId = randomUUID();
+		const changedGroups = [
+			...new Set(
+				changed.map(({ domain }) => getEmailDomainIdentity(domain))
+			),
+		];
 		const affected =
-			blocked && changed.length > 0
+			blocked && changedGroups.length > 0
 				? await resetBlockedEmails(
 						trx,
-						changed.map(({ domain }) => domain),
+						changedGroups.flatMap(getEquivalentEmailDomains),
 						batchId,
 						adminId,
 						request,
 						now
 					)
 				: { cancelled_count: 0, revoked_count: 0 };
-		const totals = { ...affected, changed_count: changed.length };
-		const [firstChanged] = changed;
+		const totals = { ...affected, changed_count: changedGroups.length };
+		const [firstChanged] = changedGroups;
 		if (firstChanged !== undefined) {
 			await writeAccountAuditLogInTransaction(
 				trx,
@@ -222,8 +242,8 @@ export async function updateEmailDomainBlocklist({
 					metadata: {
 						batch_id: batchId,
 						blocked,
-						...(changed.length === 1
-							? { domain: firstChanged.domain }
+						...(changedGroups.length === 1
+							? { domain: firstChanged }
 							: {}),
 						...totals,
 					},

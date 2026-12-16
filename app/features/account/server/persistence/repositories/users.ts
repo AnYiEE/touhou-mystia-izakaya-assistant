@@ -6,6 +6,7 @@ import {
 	EMAIL_VERIFICATION_TOKEN_STATE_MAP,
 	type TUserStatus,
 } from '@/domain/account/contracts';
+import { normalizeEmail } from '@/domain/account/emailAddress';
 
 import type { TAdminEmailVerificationStatus } from '@/features/account/contracts';
 import { enqueueOidcLogoutForUserInTransaction } from '@/features/account/oauth/server/logout';
@@ -26,6 +27,7 @@ import type {
 	TUserUpdate,
 	TUserWebauthnCredentialNew,
 } from '@/infrastructure/database/schema';
+import { sqliteEmailIdentity } from '@/infrastructure/database/sqlite/emailIdentity';
 import { escapeSqliteLikePattern } from '@/infrastructure/database/sqlite/queryValues';
 import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
 
@@ -124,7 +126,11 @@ export async function findUserByVerifiedEmailNormalized(
 		(await db
 			.selectFrom(TABLE_NAME)
 			.selectAll()
-			.where('email_normalized', '=', emailNormalized)
+			.where(
+				sqliteEmailIdentity(sql.ref('email_normalized')),
+				'=',
+				emailNormalized
+			)
 			.executeTakeFirst()) ?? null
 	);
 }
@@ -175,24 +181,37 @@ export async function listUsers({
 		const normalizedLikePattern = `%${escapeSqliteLikePattern(
 			trimmedSearchQuery.toLowerCase()
 		)}%`;
-		usersQuery = usersQuery.where((eb) =>
+		const emailIdentity = normalizeEmail(trimmedSearchQuery)?.normalized;
+		const matchesSearch = (
+			eb: ExpressionBuilder<TDatabase, typeof TABLE_NAME>
+		) =>
 			eb.or([
 				sql<boolean>`${sql.ref('username_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('nickname_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('email_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('email_pending_normalized')} like ${normalizedLikePattern} escape '\\'`,
 				sql<boolean>`${sql.ref('id')} like ${normalizedLikePattern} escape '\\'`,
-			])
-		);
-		totalCountQuery = totalCountQuery.where((eb) =>
-			eb.or([
-				sql<boolean>`${sql.ref('username_normalized')} like ${normalizedLikePattern} escape '\\'`,
-				sql<boolean>`${sql.ref('nickname_normalized')} like ${normalizedLikePattern} escape '\\'`,
-				sql<boolean>`${sql.ref('email_normalized')} like ${normalizedLikePattern} escape '\\'`,
-				sql<boolean>`${sql.ref('email_pending_normalized')} like ${normalizedLikePattern} escape '\\'`,
-				sql<boolean>`${sql.ref('id')} like ${normalizedLikePattern} escape '\\'`,
-			])
-		);
+				...(emailIdentity === undefined
+					? []
+					: [
+							eb(
+								sqliteEmailIdentity(
+									sql.ref('email_normalized')
+								),
+								'=',
+								emailIdentity
+							),
+							eb(
+								sqliteEmailIdentity(
+									sql.ref('email_pending_normalized')
+								),
+								'=',
+								emailIdentity
+							),
+						]),
+			]);
+		usersQuery = usersQuery.where(matchesSearch);
+		totalCountQuery = totalCountQuery.where(matchesSearch);
 	}
 	if (status !== undefined) {
 		usersQuery = usersQuery.where('status', '=', status);

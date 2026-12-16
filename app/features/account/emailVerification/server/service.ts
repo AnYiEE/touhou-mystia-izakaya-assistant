@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { type NextRequest } from 'next/server';
 
 import {
@@ -8,6 +9,14 @@ import {
 	type TEmailVerificationSendStatus,
 	USER_STATUS_MAP,
 } from '@/domain/account/contracts';
+import {
+	getEmailIdentity,
+	normalizeEmail,
+} from '@/domain/account/emailAddress';
+import {
+	CLEARED_PENDING_EMAIL,
+	CLEARED_VERIFIED_EMAIL,
+} from '@/domain/account/emailReset';
 
 import type {
 	IAccountEmailVerificationState,
@@ -37,12 +46,7 @@ import {
 import {
 	createEmailVerificationToken,
 	hashEmailVerificationToken,
-	normalizeEmail,
 } from '@/features/account/emailVerification/server/emailAddress';
-import {
-	CLEARED_PENDING_EMAIL,
-	CLEARED_VERIFIED_EMAIL,
-} from '@/features/account/emailVerification/server/emailReset';
 import { createLocalizedEmailVerificationMail } from '@/features/account/emailVerification/server/mailCopy';
 import { createAccountEmailVerificationState } from '@/features/account/emailVerification/server/presentation';
 import {
@@ -72,6 +76,7 @@ import {
 } from '@/features/account/server/presentation/emailPrivacy';
 
 import type { TUser } from '@/infrastructure/database/schema';
+import { sqliteEmailIdentity } from '@/infrastructure/database/sqlite/emailIdentity';
 import { TABLE_NAME_MAP } from '@/infrastructure/database/tableNames';
 import { createMainSiteUrl } from '@/infrastructure/http/siteUrl';
 import { getLogSafeErrorCode } from '@/infrastructure/logging/errorCode';
@@ -195,14 +200,17 @@ async function getStateForUser(
 ) {
 	const db = await getAccountDatabase();
 	await recoverStaleEmailVerificationSends(db, now);
+	const pendingEmailIdentity = getEmailIdentity(
+		user.email_pending_normalized
+	);
 	const [policy, recentSend, latestTargetSendAt] = await Promise.all([
 		getEmailVerificationPolicyInTransaction(db),
 		getLatestUserEmailVerificationSendForUserInTransaction(db, user.id),
-		user.email_pending_normalized === null
+		pendingEmailIdentity === null
 			? Promise.resolve(null)
 			: getLatestEmailVerificationSendForTargetInTransaction(
 					db,
-					user.email_pending_normalized
+					pendingEmailIdentity
 				),
 	]);
 	return createAccountEmailVerificationState({
@@ -242,7 +250,11 @@ async function checkEmailAvailableForUser({
 	const owner = await db
 		.selectFrom(USER_TABLE_NAME)
 		.select(['id'])
-		.where('email_normalized', '=', email.normalized)
+		.where(
+			sqliteEmailIdentity(sql.ref('email_normalized')),
+			'=',
+			email.normalized
+		)
 		.where('id', '!=', userId)
 		.executeTakeFirst();
 
@@ -426,7 +438,7 @@ async function recordEmailVerificationPreflightFailure({
 
 interface IPendingDomainSnapshot {
 	domain: string;
-	revision: number;
+	revision: string;
 }
 
 async function restorePendingEmailAfterFailedSend({
@@ -567,7 +579,8 @@ export async function sendEmailVerification({
 		}
 	}
 	const intendedPurpose =
-		initialUser.email_pending_normalized === email.normalized
+		getEmailIdentity(initialUser.email_pending_normalized) ===
+		email.normalized
 			? 'resend'
 			: initialUser.email_verified_at === null
 				? 'bind'
@@ -649,7 +662,8 @@ export async function sendEmailVerification({
 			}
 			if (
 				source === 'admin' &&
-				user.email_pending_normalized !== email.normalized
+				getEmailIdentity(user.email_pending_normalized) !==
+					email.normalized
 			) {
 				return createFailure(
 					EMAIL_VERIFICATION_ERROR_CODE_MAP.missingPending
@@ -658,7 +672,11 @@ export async function sendEmailVerification({
 			const owner = await trx
 				.selectFrom(USER_TABLE_NAME)
 				.select('id')
-				.where('email_normalized', '=', email.normalized)
+				.where(
+					sqliteEmailIdentity(sql.ref('email_normalized')),
+					'=',
+					email.normalized
+				)
 				.where('id', '!=', userId)
 				.executeTakeFirst();
 			if (owner !== undefined) {
@@ -685,7 +703,8 @@ export async function sendEmailVerification({
 			}
 
 			const purpose =
-				user.email_pending_normalized === email.normalized
+				getEmailIdentity(user.email_pending_normalized) ===
+				email.normalized
 					? ('resend' as const)
 					: user.email_verified_at === null
 						? ('bind' as const)
@@ -731,7 +750,8 @@ export async function sendEmailVerification({
 				.executeTakeFirstOrThrow();
 			if (request !== undefined) {
 				const didChangePendingEmail =
-					user.email_pending_normalized !== email.normalized;
+					getEmailIdentity(user.email_pending_normalized) !==
+					email.normalized;
 				if (adminId !== null || didChangePendingEmail) {
 					await writeAccountAuditLogInTransaction(
 						trx,
@@ -1011,7 +1031,7 @@ export async function inspectEmailVerificationToken(
 	const conflictingUser =
 		await findUserByVerifiedEmailNormalizedInTransaction(
 			db,
-			user.email_pending_normalized
+			pendingEmail.normalized
 		);
 	if (conflictingUser !== null && conflictingUser.id !== user.id) {
 		return { kind: 'email-conflict' };
@@ -1103,7 +1123,7 @@ export async function confirmEmailVerification({
 			const conflictingUser =
 				await findUserByVerifiedEmailNormalizedInTransaction(
 					trx,
-					user.email_pending_normalized
+					pendingEmail.normalized
 				);
 			if (conflictingUser !== null && conflictingUser.id !== user.id) {
 				return { status: 'email-conflict' as const };
@@ -1112,8 +1132,8 @@ export async function confirmEmailVerification({
 			const updatedUser = await trx
 				.updateTable(USER_TABLE_NAME)
 				.set(({ eb, ref }) => ({
-					email: user.email_pending,
-					email_normalized: user.email_pending_normalized,
+					email: pendingEmail.value,
+					email_normalized: pendingEmail.normalized,
 					email_pending: null,
 					email_pending_normalized: null,
 					email_token_invalidated_reason: null,
@@ -1340,7 +1360,8 @@ export async function verifyPendingEmailAsAdmin({
 			if (
 				user?.status !== USER_STATUS_MAP.active ||
 				user.email_pending === null ||
-				user.email_pending_normalized !== pendingEmail.normalized
+				getEmailIdentity(user.email_pending_normalized) !==
+					pendingEmail.normalized
 			) {
 				return { status: 'missing-pending' as const };
 			}
@@ -1350,7 +1371,11 @@ export async function verifyPendingEmailAsAdmin({
 			const owner = await trx
 				.selectFrom(USER_TABLE_NAME)
 				.select('id')
-				.where('email_normalized', '=', user.email_pending_normalized)
+				.where(
+					sqliteEmailIdentity(sql.ref('email_normalized')),
+					'=',
+					pendingEmail.normalized
+				)
 				.where('id', '!=', userId)
 				.executeTakeFirst();
 			if (owner !== undefined) {
@@ -1360,8 +1385,8 @@ export async function verifyPendingEmailAsAdmin({
 			await trx
 				.updateTable(USER_TABLE_NAME)
 				.set(({ eb, ref }) => ({
-					email: user.email_pending,
-					email_normalized: user.email_pending_normalized,
+					email: pendingEmail.value,
+					email_normalized: pendingEmail.normalized,
 					email_pending: null,
 					email_pending_normalized: null,
 					email_token_hash: null,

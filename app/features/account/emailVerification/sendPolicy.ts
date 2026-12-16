@@ -1,4 +1,5 @@
 import { EMAIL_VERIFICATION_TOKEN_STATE_MAP } from '@/domain/account/contracts';
+import { getEmailIdentity } from '@/domain/account/emailAddress';
 
 import { EMAIL_VERIFICATION_ERROR_CODE_MAP } from '@/features/account/emailVerification/contracts';
 
@@ -22,7 +23,7 @@ export function checkEmailVerificationTargetIsVerifiedEmail({
 }) {
 	return (
 		verifiedEmailNormalized !== null &&
-		emailNormalized === verifiedEmailNormalized
+		emailNormalized === getEmailIdentity(verifiedEmailNormalized)
 	);
 }
 
@@ -38,7 +39,7 @@ export function checkEmailVerificationSendRequiresReauthentication({
 	return !(
 		hasActiveLink &&
 		pendingEmailNormalized !== null &&
-		emailNormalized === pendingEmailNormalized
+		emailNormalized === getEmailIdentity(pendingEmailNormalized)
 	);
 }
 

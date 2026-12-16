@@ -93,6 +93,7 @@ const auditActionLabelMap: Record<string, string> = {
 	'admin-update-oauth-client': '管理员更新OAuth客户端',
 	'admin-update-oauth-client-secret': '管理员更新OAuth客户端密钥',
 	'admin-user-feature-access-updated': '管理员更新用户访问权限',
+	'email-verification-alias-conflict-revoked': '因邮箱别名重复撤销验证',
 	'email-verification-failed': '邮箱验证失败',
 	'email-verification-send-failed': '验证邮件发送失败',
 	'email-verification-sent': '验证邮件发送成功',
