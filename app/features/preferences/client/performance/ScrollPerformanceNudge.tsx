@@ -45,8 +45,10 @@ const PENDING_NUDGE_TTL_MS = 25_000;
 const TRANSIENT_SURFACE_CHECK_MS = 250;
 const NUDGE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
-function isInCooldown(lastShown: number | null) {
-	return lastShown !== null && Date.now() - lastShown < NUDGE_COOLDOWN_MS;
+function isInCooldown(lastDismissed: number | null) {
+	return (
+		lastDismissed !== null && Date.now() - lastDismissed < NUDGE_COOLDOWN_MS
+	);
 }
 
 export default function ScrollPerformanceNudge() {
@@ -68,8 +70,8 @@ export default function ScrollPerformanceNudge() {
 		pathname: string;
 	}>(null);
 	const [hasShown, setHasShown] = useState(false);
-	const lastShown =
-		globalStore.persistence.scrollPerformanceNudgeLastShownAt.use();
+	const lastDismissed =
+		globalStore.persistence.scrollPerformanceNudgeLastDismissedAt.use();
 	const idleFrameIntervalRef = useRef<number | undefined>(undefined);
 	const releaseCrossTabLockRef = useRef<(() => void) | null>(null);
 	const releaseNudge = useCallback(() => {
@@ -77,8 +79,12 @@ export default function ScrollPerformanceNudge() {
 		releaseCrossTabLockRef.current?.();
 		releaseCrossTabLockRef.current = null;
 	}, []);
+	const hasActiveCooldown = isInCooldown(lastDismissed);
 	const canObserve =
-		isDocumentVisible && isHighAppearance && !isTutorialActive;
+		isDocumentVisible &&
+		isHighAppearance &&
+		!isTutorialActive &&
+		!hasActiveCooldown;
 	const canShow = canObserve && isOverlayIdle;
 	const isVisible =
 		canShow &&
@@ -87,7 +93,7 @@ export default function ScrollPerformanceNudge() {
 		(hasShown || pending.pathname === pathname);
 
 	useEffect(() => {
-		if (!canShow || hasShown || isInCooldown(lastShown)) {
+		if (!canShow || hasShown) {
 			return;
 		}
 		let stopObserving: (() => void) | undefined;
@@ -109,10 +115,10 @@ export default function ScrollPerformanceNudge() {
 			clearTimeout(timer);
 			stopObserving?.();
 		};
-	}, [canShow, hasShown, lastShown, pathname]);
+	}, [canShow, hasShown, pathname]);
 
 	useEffect(() => {
-		if (!canObserve || hasShown || isInCooldown(lastShown)) {
+		if (!canObserve || hasShown) {
 			return;
 		}
 
@@ -125,7 +131,14 @@ export default function ScrollPerformanceNudge() {
 				});
 			}
 		);
-	}, [canObserve, hasShown, lastShown, pathname]);
+	}, [canObserve, hasShown, pathname]);
+
+	useEffect(() => {
+		if (hasActiveCooldown) {
+			setPending(null);
+			setHasShown(false);
+		}
+	}, [hasActiveCooldown]);
 
 	useEffect(() => {
 		if (!isVisible) {
@@ -142,8 +155,7 @@ export default function ScrollPerformanceNudge() {
 			pending === null ||
 			(!hasShown &&
 				(pending.pathname !== pathname ||
-					pending.expiresAt <= Date.now() ||
-					isInCooldown(lastShown)))
+					pending.expiresAt <= Date.now()))
 		) {
 			return;
 		}
@@ -160,10 +172,6 @@ export default function ScrollPerformanceNudge() {
 				);
 				return;
 			}
-			if (hasShown) {
-				claimBottomNudge('scroll-performance');
-				return;
-			}
 			void withCrossTabLock(
 				'scroll-performance-nudge',
 				() => {
@@ -171,17 +179,14 @@ export default function ScrollPerformanceNudge() {
 						isCancelled ||
 						document.visibilityState !== 'visible' ||
 						hasOpenTransientSurface() ||
-						pending.expiresAt <= Date.now() ||
+						(!hasShown && pending.expiresAt <= Date.now()) ||
 						isInCooldown(
-							globalStore.persistence.scrollPerformanceNudgeLastShownAt.get()
+							globalStore.persistence.scrollPerformanceNudgeLastDismissedAt.get()
 						) ||
 						!claimBottomNudge('scroll-performance')
 					) {
 						return;
 					}
-					globalStore.persistence.scrollPerformanceNudgeLastShownAt.set(
-						Date.now()
-					);
 					setHasShown(true);
 					return new Promise<void>((resolve) => {
 						releaseCrossTabLockRef.current = resolve;
@@ -202,21 +207,26 @@ export default function ScrollPerformanceNudge() {
 			isCancelled = true;
 			clearTimeout(timer);
 		};
-	}, [canShow, hasShown, lastShown, owner, pathname, pending, releaseNudge]);
-
-	const closeNudge = useCallback(() => {
-		setPending(null);
-		releaseNudge();
-	}, [releaseNudge]);
+	}, [canShow, hasShown, owner, pathname, pending, releaseNudge]);
 
 	const handleDismiss = useCallback(() => {
+		if (!isVisible || getBottomNudgeOwner() !== 'scroll-performance') {
+			return false;
+		}
 		vibrate();
-		closeNudge();
-	}, [closeNudge, vibrate]);
+		globalStore.persistence.scrollPerformanceNudgeLastDismissedAt.set(
+			Date.now()
+		);
+		setPending(null);
+		setHasShown(false);
+		releaseNudge();
+		return true;
+	}, [isVisible, releaseNudge, vibrate]);
 
 	const handleOpenSettings = useCallback(() => {
-		handleDismiss();
-		openPreferencesModal({ targetKey: 'appearance-high-appearance' });
+		if (handleDismiss()) {
+			openPreferencesModal({ targetKey: 'appearance-high-appearance' });
+		}
 	}, [handleDismiss]);
 
 	return (

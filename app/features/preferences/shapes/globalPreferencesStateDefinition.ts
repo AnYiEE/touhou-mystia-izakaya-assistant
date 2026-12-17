@@ -27,7 +27,7 @@ import { pinyinSort } from '@/shared/utilities/sort/pinyinSort';
 
 interface IGlobalStorePersistence extends TGlobalPreferencesSnapshot {
 	dirver: string[];
-	scrollPerformanceNudgeLastShownAt: number | null;
+	scrollPerformanceNudgeLastDismissedAt: number | null;
 	userId: string | null;
 	version: string | null;
 }
@@ -36,7 +36,7 @@ export function createDefaultGlobalStorePersistence(): IGlobalStorePersistence {
 	return {
 		...globalPreferencesShape.createDefault(),
 		dirver: [],
-		scrollPerformanceNudgeLastShownAt: null,
+		scrollPerformanceNudgeLastDismissedAt: null,
 		userId: null,
 		version: null,
 	};
@@ -47,7 +47,7 @@ export function normalizeGlobalStorePersistence(
 ): IGlobalStorePersistence {
 	const normalized = globalPreferencesShape.normalize(value);
 	const record = isObjectTagRecord(value) ? value : {};
-	const { scrollPerformanceNudgeLastShownAt } = record;
+	const { scrollPerformanceNudgeLastDismissedAt } = record;
 
 	return {
 		...normalized,
@@ -56,10 +56,10 @@ export function normalizeGlobalStorePersistence(
 					(item): item is string => typeof item === 'string'
 				)
 			: [],
-		scrollPerformanceNudgeLastShownAt: isNonNegativeSafeInteger(
-			scrollPerformanceNudgeLastShownAt
+		scrollPerformanceNudgeLastDismissedAt: isNonNegativeSafeInteger(
+			scrollPerformanceNudgeLastDismissedAt
 		)
-			? scrollPerformanceNudgeLastShownAt
+			? scrollPerformanceNudgeLastDismissedAt
 			: null,
 		userId:
 			record['userId'] === null || typeof record['userId'] === 'string'
