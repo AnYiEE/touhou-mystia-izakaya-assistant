@@ -148,8 +148,6 @@ export default memo<IProps>(function Content({ onModalClose }) {
 			/>
 			<AppearancePreferencesSection
 				highlightedPreferenceKey={highlightedPreferenceKey}
-				isReducedMotion={isReducedMotion}
-				onModalClose={onModalClose}
 			/>
 			<ExperiencePreferencesSection
 				highlightedPreferenceKey={highlightedPreferenceKey}

@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { releaseBottomNudge } from '@/design/ui/bottomNudgeCoordinator';
 import BottomNudge from '@/design/ui/components/bottomNudge';
 import Button from '@/design/ui/components/button';
+import { useBottomNudgeCountdown } from '@/design/ui/hooks/useBottomNudgeCountdown';
 
 import { useTrackedInteractionCount } from '@/features/analytics/client/interactionCount';
 import { trackEvent } from '@/features/analytics/client/trackEvent';
@@ -28,7 +29,6 @@ import {
 import {
 	SUPPORT_NUDGE_INTERVAL_MS,
 	SUPPORT_NUDGE_PENDING_TTL_MS,
-	SUPPORT_NUDGE_TIMEOUT_MS,
 	SUPPORT_NUDGE_VALUE_THRESHOLD,
 } from '@/features/donations/client/supportNudgePolicy';
 import {
@@ -42,7 +42,6 @@ import { useI18n } from '@/shared/i18n/useI18n';
 import { useDocumentVisibility } from '@/shared/react/useDocumentVisibility';
 import { siteMessages } from '@/shared/site/messages';
 
-const COUNTDOWN_INTERVAL_MS = 250;
 const SUPPORT_NUDGE_REQUEST_DELAY_MS = 100;
 
 function useHasBlockingLocalOverlay(isEnabled: boolean) {
@@ -127,11 +126,7 @@ export default function DonationNudge() {
 		pendingSince !== null || isVisible
 	);
 
-	const [remainingSeconds, setRemainingSeconds] = useState(
-		Math.ceil(SUPPORT_NUDGE_TIMEOUT_MS / 1000)
-	);
 	const [wakeupVersion, setWakeupVersion] = useState(0);
-	const remainingMsRef = useRef(SUPPORT_NUDGE_TIMEOUT_MS);
 
 	const hideCurrentNudge = useCallback(() => {
 		releaseBottomNudge('support');
@@ -246,50 +241,11 @@ export default function DonationNudge() {
 		}
 	}, [hideCurrentNudge, isMilestoneDue, isPwaNudgeVisible, isVisible]);
 
-	useEffect(() => {
-		if (isVisible) {
-			remainingMsRef.current = SUPPORT_NUDGE_TIMEOUT_MS;
-			setRemainingSeconds(Math.ceil(SUPPORT_NUDGE_TIMEOUT_MS / 1000));
-			return;
-		}
-
-		remainingMsRef.current = SUPPORT_NUDGE_TIMEOUT_MS;
-	}, [isVisible]);
-
-	useEffect(() => {
-		if (!isVisible || !isDocumentVisible) {
-			return;
-		}
-
-		const startedAt = Date.now();
-		const startingRemainingMs = remainingMsRef.current;
-		let didExpire = false;
-
-		const updateCountdown = () => {
-			const nextRemainingMs =
-				startingRemainingMs - (Date.now() - startedAt);
-			remainingMsRef.current = Math.max(0, nextRemainingMs);
-			if (nextRemainingMs <= 0) {
-				if (!didExpire) {
-					didExpire = true;
-					handleTimeout();
-				}
-				return;
-			}
-			setRemainingSeconds(Math.ceil(nextRemainingMs / 1000));
-		};
-
-		updateCountdown();
-		const interval = setInterval(updateCountdown, COUNTDOWN_INTERVAL_MS);
-
-		return () => {
-			clearInterval(interval);
-			remainingMsRef.current = Math.max(
-				0,
-				startingRemainingMs - (Date.now() - startedAt)
-			);
-		};
-	}, [handleTimeout, isDocumentVisible, isVisible]);
+	const remainingSeconds = useBottomNudgeCountdown({
+		isActive: isVisible,
+		isPaused: !isDocumentVisible,
+		onExpire: handleTimeout,
+	});
 
 	const title = t('donation.nudge.title');
 	const body = t('donation.nudge.body', {

@@ -245,7 +245,11 @@ interface IAppVersionSyncOptions<T> {
 
 interface ISyncOptions<T> {
 	appVersion?: IAppVersionSyncOptions<T>;
-	mergeRemoteState?: (current: T, remote: TRemoteState<T>) => T;
+	mergeRemoteState?: (
+		current: T,
+		remote: TRemoteState<T>,
+		mergeStoreSyncState: (current: T, remote: TRemoteState<T>) => T
+	) => T;
 	name: string;
 	normalizeRemoteState?: (state: unknown) => TRemoteState<T> | null;
 	remoteStateApplicationGuard: IRemoteStateApplicationGuard;
@@ -396,7 +400,7 @@ export function createStoreSyncMiddleware<T>(options: ISyncOptions<T>) {
 						set((state) =>
 							mergeRemoteState === undefined
 								? merge(state, remoteState)
-								: mergeRemoteState(state, remoteState)
+								: mergeRemoteState(state, remoteState, merge)
 						);
 					}
 				}

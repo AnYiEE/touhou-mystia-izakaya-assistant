@@ -414,13 +414,13 @@ export default function DonationModal() {
 								<tr>
 									<th
 										scope="col"
-										className="px-4 py-2.5 text-left"
+										className="whitespace-nowrap px-4 py-2.5 text-left"
 									>
 										{t('donation.expense.item')}
 									</th>
 									<th
 										scope="col"
-										className="px-4 py-2.5 text-right"
+										className="whitespace-nowrap px-4 py-2.5 text-right"
 									>
 										{t('donation.expense.amount')}
 									</th>
@@ -442,7 +442,7 @@ export default function DonationModal() {
 									</tr>
 									{group.expenses.map(({ amount, label }) => (
 										<tr key={label}>
-											<td className="px-4 py-2.5 text-foreground-600">
+											<td className="px-4 py-2.5 text-foreground-600 [overflow-wrap:anywhere]">
 												{t(label)}
 											</td>
 											<td className="whitespace-nowrap px-4 py-2.5 text-right font-medium text-foreground-600">

@@ -18,19 +18,12 @@ import {
 	getPreferenceTargetDataProps,
 } from './preferenceTarget';
 
-const PREFERENCES_APPEARANCE_SWITCH_SETTLE_MS = 800;
-const PREFERENCES_MODAL_EXIT_DELAY_MS = 300;
-
 interface IProps {
 	highlightedPreferenceKey: null | TPreferenceTargetKey;
-	isReducedMotion: boolean;
-	onModalClose?: (() => void) | undefined;
 }
 
 export default memo<IProps>(function AppearancePreferencesSection({
 	highlightedPreferenceKey,
-	isReducedMotion,
-	onModalClose,
 }) {
 	const { isHighAppearance } = useDesignPreferences();
 	const { locale, t } = useI18n(preferencesMessages);
@@ -39,31 +32,14 @@ export default memo<IProps>(function AppearancePreferencesSection({
 
 	const isShowTachie = globalStore.persistence.tachie.use();
 
-	const handleIsHighAppearanceChange = useCallback(
-		(value: boolean) => {
-			trackEvent(
-				trackEvent.category.click,
-				'preferences.toggleHighAppearance',
-				value ? 'enabled' : 'disabled'
-			);
-			globalStore.persistence.highAppearance.set(value);
-			// Wait for the appearance switch animation to settle before closing.
-			setTimeout(
-				() => {
-					onModalClose?.();
-					// Wait for the preferences modal exit animation before reloading.
-					setTimeout(
-						() => {
-							location.reload();
-						},
-						isReducedMotion ? 0 : PREFERENCES_MODAL_EXIT_DELAY_MS
-					);
-				},
-				isReducedMotion ? 0 : PREFERENCES_APPEARANCE_SWITCH_SETTLE_MS
-			);
-		},
-		[isReducedMotion, onModalClose]
-	);
+	const handleIsHighAppearanceChange = useCallback((value: boolean) => {
+		trackEvent(
+			trackEvent.category.click,
+			'preferences.toggleHighAppearance',
+			value ? 'enabled' : 'disabled'
+		);
+		globalStore.persistence.highAppearance.set(value);
+	}, []);
 
 	return (
 		<>
@@ -103,10 +79,6 @@ export default memo<IProps>(function AppearancePreferencesSection({
 							<span className="text-tiny text-foreground-500">
 								{t(
 									'preferences.appearance.highAppearance.notePerf'
-								)}
-								<br />
-								{t(
-									'preferences.appearance.highAppearance.noteReload'
 								)}
 							</span>
 						</span>

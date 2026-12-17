@@ -49,7 +49,7 @@ export default function BottomNudge({
 
 	const swipeAxisRef = useRef<'x' | 'y' | null>(null);
 
-	const handleDragStart = useCallback(() => {
+	const handlePointerDownCapture = useCallback(() => {
 		swipeAxisRef.current = null;
 	}, []);
 
@@ -120,7 +120,7 @@ export default function BottomNudge({
 						}
 						onDirectionLock={handleDirectionLock}
 						onDragEnd={handleDragEnd}
-						onDragStart={handleDragStart}
+						onPointerDownCapture={handlePointerDownCapture}
 					>
 						{children}
 					</motion.div>
