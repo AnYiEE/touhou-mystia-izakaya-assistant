@@ -8,6 +8,10 @@ import { SITE_METADATA } from '@/shared/site/metadata';
 
 import { createCatalogPreferencesProjection } from './catalogPreferencesProjection';
 import {
+	SMOOTH_SCROLL_SCRIPT_URL,
+	setSmoothScrollEnabled,
+} from './smoothScrollRuntime';
+import {
 	globalSettingKeyIsHighAppearance,
 	globalStore,
 } from './state/globalPersistenceStore';
@@ -16,6 +20,7 @@ const { version: appVersion } = SITE_METADATA;
 
 function applyHighAppearance(isEnabled: boolean) {
 	document.body.classList.toggle('bg-blend-mystia-pseudo', isEnabled);
+	setSmoothScrollEnabled(isEnabled, SMOOTH_SCROLL_SCRIPT_URL);
 	if (isEnabled) {
 		safeStorage.removeItem(globalSettingKeyIsHighAppearance);
 	} else {
@@ -53,6 +58,7 @@ export function startPreferencesClient() {
 	return () => {
 		stopVersion();
 		stopHighAppearance();
+		setSmoothScrollEnabled(false, SMOOTH_SCROLL_SCRIPT_URL);
 		stopCatalogProjection();
 	};
 }

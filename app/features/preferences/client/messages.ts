@@ -8,8 +8,6 @@ const PREFERENCES_MESSAGES_ZH_CN = {
 		'开启平滑滚动和磨砂效果',
 	'preferences.appearance.highAppearance.notePerf':
 		'（如因浏览器性能受限而感卡顿可关闭）',
-	'preferences.appearance.highAppearance.noteReload':
-		'（开启或关闭平滑滚动需刷新页面生效）',
 	'preferences.appearance.tachie': '顾客页面右下角的立绘',
 	'preferences.appearance.tachie.hideAria': '隐藏顾客页面立绘',
 	'preferences.appearance.tachie.note': '（宽屏可见）',
@@ -123,8 +121,6 @@ export const preferencesMessages = {
 			'Enable smooth scrolling and frosted glass',
 		'preferences.appearance.highAppearance.notePerf':
 			'(Turn off if your browser feels sluggish due to performance limits)',
-		'preferences.appearance.highAppearance.noteReload':
-			'(Toggling smooth scrolling takes effect after a page reload)',
 		'preferences.appearance.tachie':
 			'Character art at the bottom right of guest pages',
 		'preferences.appearance.tachie.hideAria':
@@ -261,8 +257,6 @@ export const preferencesMessages = {
 			'スムーズスクロールとすりガラス効果を有効にする',
 		'preferences.appearance.highAppearance.notePerf':
 			'（ブラウザの性能不足でカクつく場合はオフにできます）',
-		'preferences.appearance.highAppearance.noteReload':
-			'（スムーズスクロールの切り替えはページの再読み込みで反映されます）',
 		'preferences.appearance.tachie': 'お客様ページ右下の立ち絵',
 		'preferences.appearance.tachie.hideAria':
 			'お客様ページの立ち絵を非表示',
@@ -393,8 +387,6 @@ export const preferencesMessages = {
 			'부드러운 스크롤과 프로스트 글라스 효과 켜기',
 		'preferences.appearance.highAppearance.notePerf':
 			'(브라우저 성능 한계로 버벅거리면 끌 수 있습니다)',
-		'preferences.appearance.highAppearance.noteReload':
-			'(부드러운 스크롤 전환은 페이지를 새로고침해야 적용됩니다)',
 		'preferences.appearance.tachie': '손님 페이지 오른쪽 아래의 일러스트',
 		'preferences.appearance.tachie.hideAria': '손님 페이지 일러스트 숨기기',
 		'preferences.appearance.tachie.note': '(와이드 화면에서 표시)',
@@ -517,8 +509,6 @@ export const preferencesMessages = {
 			'開啟平滑捲動和磨砂效果',
 		'preferences.appearance.highAppearance.notePerf':
 			'（如因瀏覽器效能受限而感卡頓可關閉）',
-		'preferences.appearance.highAppearance.noteReload':
-			'（開啟或關閉平滑捲動需重新整理頁面生效）',
 		'preferences.appearance.tachie': '顧客頁面右下角的立繪',
 		'preferences.appearance.tachie.hideAria': '隱藏顧客頁面立繪',
 		'preferences.appearance.tachie.note': '（寬螢幕可見）',

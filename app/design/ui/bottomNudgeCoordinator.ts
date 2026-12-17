@@ -1,17 +1,34 @@
-type TBottomNudgeOwner = 'pwa' | 'support';
+type TBottomNudgeOwner = 'pwa' | 'scroll-performance' | 'support';
 
 let activeOwner: TBottomNudgeOwner | null = null;
+const listeners = new Set<() => void>();
+
+function setBottomNudgeOwner(owner: TBottomNudgeOwner | null) {
+	if (activeOwner === owner) {
+		return;
+	}
+	activeOwner = owner;
+	listeners.forEach((listener) => {
+		listener();
+	});
+}
+
+export function subscribeToBottomNudgeOwner(listener: () => void) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
 
 export function claimBottomNudge(owner: TBottomNudgeOwner) {
 	if (activeOwner === null || activeOwner === owner) {
-		activeOwner = owner;
+		setBottomNudgeOwner(owner);
 		return true;
 	}
 
-	// Installation prompts take the slot from support nudges. The PWA state
-	// update that follows this claim closes any current support instance.
+	// Installation prompts can take over the slot from another nudge.
 	if (owner === 'pwa') {
-		activeOwner = owner;
+		setBottomNudgeOwner(owner);
 		return true;
 	}
 
@@ -20,7 +37,7 @@ export function claimBottomNudge(owner: TBottomNudgeOwner) {
 
 export function releaseBottomNudge(owner: TBottomNudgeOwner) {
 	if (activeOwner === owner) {
-		activeOwner = null;
+		setBottomNudgeOwner(null);
 	}
 }
 

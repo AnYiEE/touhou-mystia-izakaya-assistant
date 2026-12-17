@@ -30,6 +30,11 @@ import DonationNudge from './features/donations/client/components/DonationNudge'
 import { LoginGateSessionBootstrap } from './features/loginGate/client/session/loginGateSessionRuntime';
 import { OverlayCoordinatorHost } from './features/overlays/client';
 import DesignPreferencesConnector from './features/preferences/client/designPreferencesConnector';
+import ScrollPerformanceNudge from './features/preferences/client/performance/ScrollPerformanceNudge';
+import {
+	SMOOTH_SCROLL_SCRIPT_URL,
+	setSmoothScrollEnabled,
+} from './features/preferences/client/smoothScrollRuntime';
 import { startPreferencesClient } from './features/preferences/client/startPreferencesClient';
 import {
 	globalSettingKeyIsHighAppearance,
@@ -43,12 +48,10 @@ import PwaInstallClient from './features/pwa/client/PwaInstallClient';
 import { startRecommendationClient } from './features/recommendations/client';
 import SiteStatusProvider from './features/siteStatus/client/SiteStatusProvider';
 import SpecialGuestTutorial from './features/tutorials/specialGuest/client/SpecialGuestTutorial';
-import { PUBLIC_RUNTIME_CONFIG } from './infrastructure/environment/publicRuntimeConfig';
 import { type TLocale } from './shared/i18n/locale';
 import { I18nProvider } from './shared/i18n/useI18n';
 import { SITE_METADATA } from './shared/site/metadata';
 
-const { cdnUrl } = PUBLIC_RUNTIME_CONFIG;
 const { version } = SITE_METADATA;
 
 interface IProps {
@@ -175,50 +178,44 @@ export default function Providers({
 					<DonationModal />
 					<DonationNudge />
 					<PwaInstallClient />
+					<ScrollPerformanceNudge />
 				</>
 			)}
 		</ProviderStack>
 	);
 }
 
-const script = (cdnPrefix: string, settingKey: string) => {
-	let enable: boolean | undefined;
-
-	let isHighAppearance = null;
+const script = (
+	settingKey: string,
+	updateSmoothScroll: typeof setSmoothScrollEnabled,
+	smoothScrollScriptUrl: string
+) => {
+	let isEnabled = true;
 	try {
-		isHighAppearance = localStorage.getItem(settingKey);
-	} catch {
-		isHighAppearance = '1';
+		const storedValue = localStorage.getItem(settingKey);
+		isEnabled = storedValue === null || storedValue === '1';
+	} catch (error) {
+		// Browsers can block local storage. Keep the binding for older browsers.
+		void error;
 	}
-
-	if (isHighAppearance !== null) {
-		enable = isHighAppearance === '1';
-	}
-
-	if (enable !== false) {
-		const smoothScrollScript = document.createElement('script');
-		smoothScrollScript.src = `${cdnPrefix}/SmoothScroll.min.js`;
-		smoothScrollScript.async = true;
-		document.head.append(smoothScrollScript);
+	if (isEnabled) {
 		document.body.classList.add('bg-blend-mystia-pseudo');
+		updateSmoothScroll(true, smoothScrollScriptUrl);
 	}
 };
 
-/**
- * @description Add `bg-blend-mystia-pseudo` class to body and add smooth scroll effect,
- * if the `globalStorage.highAppearance` setting is enabled.
- */
 export function AddHighAppearance() {
-	const scriptArgs = JSON.stringify([
-		cdnUrl,
-		globalSettingKeyIsHighAppearance,
-	]).slice(1, -1);
+	const settingKey = JSON.stringify(globalSettingKeyIsHighAppearance);
+	const scriptUrl = JSON.stringify(SMOOTH_SCROLL_SCRIPT_URL).replaceAll(
+		'<',
+		String.raw`\u003c`
+	);
 
 	return (
 		<script
 			suppressHydrationWarning
 			dangerouslySetInnerHTML={{
-				__html: `(${script.toString()})(${scriptArgs})`,
+				__html: `(${script.toString()})(${settingKey}, ${setSmoothScrollEnabled.toString()}, ${scriptUrl})`,
 			}}
 		/>
 	);

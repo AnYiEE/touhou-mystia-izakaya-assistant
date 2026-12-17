@@ -19,6 +19,7 @@ import type { TGlobalPreferencesSnapshot } from '@/features/account/sync/shapes/
 import type { TPreferenceTargetKey } from '@/features/preferences/contracts';
 
 import { generateRange } from '@/shared/utilities/collections/generateRange';
+import { isNonNegativeSafeInteger } from '@/shared/utilities/numbers/check';
 import { toGetValueCollection } from '@/shared/utilities/objects/convertCollection';
 import { isObjectTagRecord } from '@/shared/utilities/objects/isObjectTagRecord';
 import { numberSort } from '@/shared/utilities/sort/numberSort';
@@ -26,6 +27,7 @@ import { pinyinSort } from '@/shared/utilities/sort/pinyinSort';
 
 interface IGlobalStorePersistence extends TGlobalPreferencesSnapshot {
 	dirver: string[];
+	scrollPerformanceNudgeLastShownAt: number | null;
 	userId: string | null;
 	version: string | null;
 }
@@ -34,6 +36,7 @@ export function createDefaultGlobalStorePersistence(): IGlobalStorePersistence {
 	return {
 		...globalPreferencesShape.createDefault(),
 		dirver: [],
+		scrollPerformanceNudgeLastShownAt: null,
 		userId: null,
 		version: null,
 	};
@@ -44,6 +47,7 @@ export function normalizeGlobalStorePersistence(
 ): IGlobalStorePersistence {
 	const normalized = globalPreferencesShape.normalize(value);
 	const record = isObjectTagRecord(value) ? value : {};
+	const { scrollPerformanceNudgeLastShownAt } = record;
 
 	return {
 		...normalized,
@@ -52,6 +56,11 @@ export function normalizeGlobalStorePersistence(
 					(item): item is string => typeof item === 'string'
 				)
 			: [],
+		scrollPerformanceNudgeLastShownAt: isNonNegativeSafeInteger(
+			scrollPerformanceNudgeLastShownAt
+		)
+			? scrollPerformanceNudgeLastShownAt
+			: null,
 		userId:
 			record['userId'] === null || typeof record['userId'] === 'string'
 				? record['userId']

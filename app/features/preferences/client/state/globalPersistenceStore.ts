@@ -174,6 +174,26 @@ export const globalStore = store(state, {
 				current: SITE_METADATA.version,
 				readRemoteState: readGlobalAppVersionRemoteState,
 			},
+			mergeRemoteState(current, remote, mergeStoreSyncState) {
+				const lastShown =
+					current.persistence.scrollPerformanceNudgeLastShownAt;
+				if (
+					remote.persistence === undefined ||
+					lastShown === null ||
+					(remote.persistence.scrollPerformanceNudgeLastShownAt ??
+						0) >= lastShown
+				) {
+					return mergeStoreSyncState(current, remote);
+				}
+
+				return mergeStoreSyncState(current, {
+					...remote,
+					persistence: {
+						...remote.persistence,
+						scrollPerformanceNudgeLastShownAt: lastShown,
+					},
+				});
+			},
 			name: storeName,
 			normalizeRemoteState: normalizeGlobalStoreRemoteState,
 			remoteStateApplicationGuard: accountRemoteStateApplicationGuard,
