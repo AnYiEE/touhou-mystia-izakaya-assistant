@@ -341,7 +341,6 @@ export default memo<IProps>(function AnnouncementCarousel({
 										key={displayedContentKey}
 										item={displayedItem}
 										className="col-start-1 row-start-1"
-										isMarqueeDisabled={isReducedMotion}
 										isMarqueeLooping
 										isPaused={isPaused}
 										onMarqueeComplete={

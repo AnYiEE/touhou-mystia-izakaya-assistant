@@ -491,6 +491,7 @@ export function useAccountAuthentication({
 	const handleAuthTermsAcceptedChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			const { checked } = event.currentTarget;
+			vibrate();
 			setHasAcceptedAuthTerms(checked);
 			if (checked) {
 				setShouldHighlightAuthTerms(false);
@@ -502,7 +503,7 @@ export function useAccountAuthentication({
 				);
 			}
 		},
-		[setMessage]
+		[setMessage, vibrate]
 	);
 
 	const handleAuthTermsLabelPointerDown = useCallback(
