@@ -19,7 +19,6 @@ import {
 const { version: appVersion } = SITE_METADATA;
 
 function applyHighAppearance(isEnabled: boolean) {
-	document.body.classList.toggle('bg-blend-mystia-pseudo', isEnabled);
 	setSmoothScrollEnabled(isEnabled, SMOOTH_SCROLL_SCRIPT_URL);
 	if (isEnabled) {
 		safeStorage.removeItem(globalSettingKeyIsHighAppearance);

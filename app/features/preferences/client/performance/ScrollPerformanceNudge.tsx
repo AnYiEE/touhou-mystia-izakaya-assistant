@@ -9,7 +9,6 @@ import {
 	useSyncExternalStore,
 } from 'react';
 
-import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import {
 	claimBottomNudge,
 	getBottomNudgeOwner,
@@ -54,7 +53,7 @@ function isInCooldown(lastDismissed: number | null) {
 export default function ScrollPerformanceNudge() {
 	const { t } = useI18n(scrollPerformanceMessages);
 	const { t: tPreferences } = useI18n(preferencesMessages);
-	const { isHighAppearance } = useDesignPreferences();
+	const isHighAppearance = globalStore.persistence.highAppearance.use();
 	const vibrate = useVibrate();
 	const isDocumentVisible = useDocumentVisibility();
 	const isTutorialActive = useIsTutorialActive();
