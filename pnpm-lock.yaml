@@ -51,16 +51,17 @@ patchedDependencies:
   '@heroui/link': 82bcddcda2271f139c254fe283afc96f597f64761e5f6b27bd2ca08608544922
   '@heroui/popover': 862b7f0b7755cd26965fecd97b41bb7d1dd3ab56cb837489fe8ea7b6d625d161
   '@heroui/ripple': 644c27497983c608149b8a5660f20dc2a3996ce9b8e3e1e4496e7cc3a40c9f58
-  '@heroui/select': 32ce2bff8e9a382fce98fce3408298fc7120961cdd4fc0ab80ddaad3c11d7768
+  '@heroui/select': 26e982afd729b5fe9868704f6f0210d3ec9083c05bd78bd942afaaa8c9172ce4
   '@heroui/shared-utils': bed3fca790e783bf384d2b3699c3bfee3450dc2b5642082fcd540e336db4060e
   '@heroui/system-rsc': 09fce66bc3c9077b3a4f786991023594c866f955c1a4abb92f03284fa8fc9bc1
   '@heroui/table': 44b0214b0ca1ada936a25c1bb9f7aad95fcbcc8faf7fc359f77ad1d13971cb74
-  '@heroui/tabs': 1f9c3e5a83d2e37ffbd337b82352847c0ea2f6e1abca309627363058e89b78bc
+  '@heroui/tabs': f4e1c4549846e468ab128878a0c5d71b83ffeaf505d20da58daa5d5a31246fa6
   '@heroui/theme': fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c
   '@heroui/tooltip': 6668407202310841501890dd5812dd7cc17cd2880fa5bbb7d18bd776d37aa053
   '@heroui/use-aria-button': 7a3aa5cf6240a0f0cf271bbad63dd35e1773239f64399690d077f0ec899968d4
   '@heroui/use-aria-link': 148b1e3185e00bf66938968127f1879a5a02d24e064d985edee20571de621c74
   '@heroui/use-image': dc11e42f0dbfe946ad562dc95a7c746324ea42f4b6b5bc8346f524dfed49c758
+  '@react-aria/tooltip': 37fbb3c062f3a16b2ce0ab44a6379c42f14b0849bce1547e93b14e8dc60ab3ad
   next: e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345
 
 importers:
@@ -144,7 +145,7 @@ importers:
         version: 2.3.6(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/select':
         specifier: 2.4.10
-        version: 2.4.10(patch_hash=32ce2bff8e9a382fce98fce3408298fc7120961cdd4fc0ab80ddaad3c11d7768)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.4.10(patch_hash=26e982afd729b5fe9868704f6f0210d3ec9083c05bd78bd942afaaa8c9172ce4)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/snippet':
         specifier: 2.2.11
         version: 2.2.11(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -162,7 +163,7 @@ importers:
         version: 2.2.9(patch_hash=44b0214b0ca1ada936a25c1bb9f7aad95fcbcc8faf7fc359f77ad1d13971cb74)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/tabs':
         specifier: 2.2.8
-        version: 2.2.8(patch_hash=1f9c3e5a83d2e37ffbd337b82352847c0ea2f6e1abca309627363058e89b78bc)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.2.8(patch_hash=f4e1c4549846e468ab128878a0c5d71b83ffeaf505d20da58daa5d5a31246fa6)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/theme':
         specifier: 2.4.6
         version: 2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1))
@@ -7328,7 +7329,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@heroui/select@2.4.10(patch_hash=32ce2bff8e9a382fce98fce3408298fc7120961cdd4fc0ab80ddaad3c11d7768)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@heroui/select@2.4.10(patch_hash=26e982afd729b5fe9868704f6f0210d3ec9083c05bd78bd942afaaa8c9172ce4)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@heroui/aria-utils': 2.2.8(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/form': 2.1.9(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7456,7 +7457,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@heroui/tabs@2.2.8(patch_hash=1f9c3e5a83d2e37ffbd337b82352847c0ea2f6e1abca309627363058e89b78bc)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@heroui/tabs@2.2.8(patch_hash=f4e1c4549846e468ab128878a0c5d71b83ffeaf505d20da58daa5d5a31246fa6)(@heroui/system@2.4.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@heroui/aria-utils': 2.2.8(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@heroui/framer-utils': 2.1.7(@heroui/theme@2.4.6(patch_hash=fb0d75d37bc94345a4f3ffda1d0462745e537c631d6c4a9c67df40c7e912366c)(tailwindcss@3.4.19(tsx@4.23.15)(yaml@2.9.1)))(framer-motion@15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7502,7 +7503,7 @@ snapshots:
       '@heroui/use-safe-layout-effect': 2.1.2(react@19.3.1)
       '@react-aria/interactions': 3.22.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-aria/overlays': 3.25.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@react-aria/tooltip': 3.7.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@react-aria/tooltip': 3.7.10(patch_hash=37fbb3c062f3a16b2ce0ab44a6379c42f14b0849bce1547e93b14e8dc60ab3ad)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-aria/utils': 3.27.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-stately/tooltip': 3.5.0(react@19.3.1)
       '@react-types/overlays': 3.8.12(react@19.3.1)
@@ -8389,7 +8390,7 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
-  '@react-aria/tooltip@3.7.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@react-aria/tooltip@3.7.10(patch_hash=37fbb3c062f3a16b2ce0ab44a6379c42f14b0849bce1547e93b14e8dc60ab3ad)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@react-aria/focus': 3.19.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-aria/interactions': 3.22.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

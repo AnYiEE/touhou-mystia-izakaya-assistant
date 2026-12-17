@@ -1,0 +1,64 @@
+diff --git a/dist/useTooltipTrigger.main.js b/dist/useTooltipTrigger.main.js
+index 98a6dd76618928802acb42879a4ade7580cb246b..9fdbb62040a751a82ce82783574611c5a646e2ac 100644
+--- a/dist/useTooltipTrigger.main.js
++++ b/dist/useTooltipTrigger.main.js
+@@ -40,7 +40,10 @@
+             // dismiss tooltip on esc key press
+             {
+                 if (e.key === 'Escape') {
+-                    e.stopPropagation();
++                    // Let other focused controls handle Escape after dismissing this tooltip.
++                    if (e.target instanceof Node && ref.current.contains(e.target)) {
++                        e.stopPropagation();
++                    }
+                     state.close(true);
+                 }
+             }
+diff --git a/dist/useTooltipTrigger.mjs b/dist/useTooltipTrigger.mjs
+index d0832a1bfc9916cd1915d4b7b1a77a0dd89f0df5..e284271a563561af001617cc21d08498bf4539a0 100644
+--- a/dist/useTooltipTrigger.mjs
++++ b/dist/useTooltipTrigger.mjs
+@@ -34,7 +34,10 @@
+             // dismiss tooltip on esc key press
+             {
+                 if (e.key === 'Escape') {
+-                    e.stopPropagation();
++                    // Let other focused controls handle Escape after dismissing this tooltip.
++                    if (e.target instanceof Node && ref.current.contains(e.target)) {
++                        e.stopPropagation();
++                    }
+                     state.close(true);
+                 }
+             }
+diff --git a/dist/useTooltipTrigger.module.js b/dist/useTooltipTrigger.module.js
+index d0832a1bfc9916cd1915d4b7b1a77a0dd89f0df5..e284271a563561af001617cc21d08498bf4539a0 100644
+--- a/dist/useTooltipTrigger.module.js
++++ b/dist/useTooltipTrigger.module.js
+@@ -34,7 +34,10 @@
+             // dismiss tooltip on esc key press
+             {
+                 if (e.key === 'Escape') {
+-                    e.stopPropagation();
++                    // Let other focused controls handle Escape after dismissing this tooltip.
++                    if (e.target instanceof Node && ref.current.contains(e.target)) {
++                        e.stopPropagation();
++                    }
+                     state.close(true);
+                 }
+             }
+diff --git a/src/useTooltipTrigger.ts b/src/useTooltipTrigger.ts
+index 14becae8ed476a7e54d1bf309e56a182d3847d96..29cbe7fbcc2cfcf68bdd40d1229dcddaf5ea4282 100644
+--- a/src/useTooltipTrigger.ts
++++ b/src/useTooltipTrigger.ts
+@@ -63,7 +63,10 @@
+         // Escape after clicking something can give it keyboard focus
+         // dismiss tooltip on esc key press
+         if (e.key === 'Escape') {
+-          e.stopPropagation();
++          // Let other focused controls handle Escape after dismissing this tooltip.
++          if (e.target instanceof Node && ref.current.contains(e.target)) {
++            e.stopPropagation();
++          }
+           state.close(true);
+         }
+       }
