@@ -2,8 +2,11 @@
 
 import { type PropsWithChildren, useEffect, useMemo, useState } from 'react';
 
-import { DesignPreferencesProvider } from '@/design/preferences/DesignPreferencesContext';
-import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
+import {
+	AnimationEnabledContext,
+	DesignPreferencesProvider,
+} from '@/design/preferences/DesignPreferencesContext';
+import { useSystemReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 import { MOTION_DURATION_MS } from '@/design/ui/motion';
 
 import { useHydrated } from '@/shared/react/useHydrated';
@@ -14,7 +17,11 @@ export default function DesignPreferencesConnector({
 	children,
 }: PropsWithChildren) {
 	const isHydrated = useHydrated();
-	const isReducedMotion = useReducedMotion();
+	const isSystemReducedMotion = useSystemReducedMotion();
+	const persistedIsAnimationEnabled =
+		globalStore.persistence.isAnimationEnabled.use();
+	const isAnimationEnabled = !isHydrated || persistedIsAnimationEnabled;
+	const isReducedMotion = isSystemReducedMotion || !isAnimationEnabled;
 	const persistedIsHighAppearance =
 		globalStore.persistence.highAppearance.use();
 	const [appliedIsHighAppearance, setAppliedIsHighAppearance] = useState<
@@ -67,7 +74,9 @@ export default function DesignPreferencesConnector({
 
 	return (
 		<DesignPreferencesProvider value={designPreferences}>
-			{children}
+			<AnimationEnabledContext value={isAnimationEnabled}>
+				{children}
+			</AnimationEnabledContext>
 		</DesignPreferencesProvider>
 	);
 }

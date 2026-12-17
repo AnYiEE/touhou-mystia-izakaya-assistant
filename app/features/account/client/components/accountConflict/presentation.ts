@@ -27,6 +27,7 @@ const CONFLICT_FIELD_LABEL_KEYS: Record<string, TAccountMessageKey> = {
 	guestCardTagsTooltip: 'account.conflict.field.guestCardTagsTooltip',
 	hiddenItems: 'account.conflict.field.hiddenItems',
 	highAppearance: 'account.conflict.field.highAppearance',
+	isAnimationEnabled: 'account.conflict.field.isAnimationEnabled',
 	items: 'account.conflict.field.items',
 	lightPalette: 'account.conflict.field.lightPalette',
 	locale: 'account.conflict.field.locale',

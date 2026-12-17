@@ -12,11 +12,24 @@ import {
 	setSmoothScrollEnabled,
 } from './smoothScrollRuntime';
 import {
+	globalSettingKeyDisableAnimations,
 	globalSettingKeyIsHighAppearance,
 	globalStore,
 } from './state/globalPersistenceStore';
 
 const { version: appVersion } = SITE_METADATA;
+
+function applyAnimationPreference(isEnabled: boolean) {
+	document.documentElement.toggleAttribute(
+		'data-animations-disabled',
+		!isEnabled
+	);
+	if (isEnabled) {
+		safeStorage.removeItem(globalSettingKeyDisableAnimations);
+	} else {
+		safeStorage.setItem(globalSettingKeyDisableAnimations, '1');
+	}
+}
 
 function applyHighAppearance(isEnabled: boolean) {
 	setSmoothScrollEnabled(isEnabled, SMOOTH_SCROLL_SCRIPT_URL);
@@ -44,9 +57,14 @@ function handleVersionChange(version: string | null) {
 }
 
 export function startPreferencesClient() {
+	applyAnimationPreference(globalStore.persistence.isAnimationEnabled.get());
 	applyHighAppearance(globalStore.persistence.highAppearance.get());
 	handleVersionChange(globalStore.persistence.version.get());
 
+	const stopAnimationPreference =
+		globalStore.persistence.isAnimationEnabled.onChange(
+			applyAnimationPreference
+		);
 	const stopHighAppearance =
 		globalStore.persistence.highAppearance.onChange(applyHighAppearance);
 	const stopVersion =
@@ -56,6 +74,7 @@ export function startPreferencesClient() {
 
 	return () => {
 		stopVersion();
+		stopAnimationPreference();
 		stopHighAppearance();
 		setSmoothScrollEnabled(false, SMOOTH_SCROLL_SCRIPT_URL);
 		stopCatalogProjection();

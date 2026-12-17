@@ -37,6 +37,11 @@ const BASE_PREFERENCE_SEARCH_ITEMS = [
 		label: '平滑滚动和磨砂效果',
 	},
 	{
+		description: '开启或关闭界面动画和过渡效果',
+		key: 'appearance-animation',
+		label: '动画效果',
+	},
+	{
 		description: '显示或隐藏顾客页面右下角的立绘',
 		key: 'appearance-tachie',
 		label: '顾客页面右下角的立绘',
@@ -245,6 +250,10 @@ const LOCALIZED_PREFERENCE_SEARCH_ITEM_TEXT: Record<
 			],
 			label: 'Account sync',
 		},
+		'appearance-animation': {
+			description: 'Turn interface animations and transitions on or off',
+			label: 'Animations',
+		},
 		'appearance-high-appearance': {
 			description: 'Turn smooth scrolling and frosted glass on or off',
 			label: 'Smooth scrolling and frosted glass',
@@ -377,6 +386,10 @@ const LOCALIZED_PREFERENCE_SEARCH_ITEM_TEXT: Record<
 				'今すぐ同期',
 			],
 			label: 'アカウント同期',
+		},
+		'appearance-animation': {
+			description: '画面のアニメーションや切り替え効果のオン/オフ',
+			label: 'アニメーション効果',
 		},
 		'appearance-high-appearance': {
 			description: 'スムーズスクロールとすりガラス効果のオン/オフ',
@@ -514,6 +527,10 @@ const LOCALIZED_PREFERENCE_SEARCH_ITEM_TEXT: Record<
 			],
 			label: '계정 동기화',
 		},
+		'appearance-animation': {
+			description: '화면의 애니메이션과 전환 효과 켜기/끄기',
+			label: '애니메이션 효과',
+		},
 		'appearance-high-appearance': {
 			description: '부드러운 스크롤과 프로스트 글라스 효과 켜기/끄기',
 			label: '부드러운 스크롤과 프로스트 글라스 효과',
@@ -647,6 +664,10 @@ const LOCALIZED_PREFERENCE_SEARCH_ITEM_TEXT: Record<
 				'立即同步',
 			],
 			label: '帳號同步',
+		},
+		'appearance-animation': {
+			description: '開啟或關閉介面動畫和轉場效果',
+			label: '動畫效果',
 		},
 		'appearance-high-appearance': {
 			description: '開啟或關閉平滑捲動和磨砂效果',

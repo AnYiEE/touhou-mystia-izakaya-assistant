@@ -1,6 +1,8 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
+
+import { AnimationEnabledContext } from '@/design/preferences/DesignPreferencesContext';
 
 import { addSafeMediaQueryEventListener } from '@/infrastructure/browser/compatibility/mediaQuery';
 
@@ -33,6 +35,27 @@ function getServerSnapshot() {
 	return false;
 }
 
-export function useReducedMotion() {
+export function useSystemReducedMotion() {
 	return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+export function useReducedMotion() {
+	const isSystemReducedMotion = useSystemReducedMotion();
+	const isAnimationEnabled = useContext(AnimationEnabledContext);
+	return isSystemReducedMotion || !isAnimationEnabled;
+}
+
+export function useReducedMotionWhenOpening(isOpen: boolean) {
+	const prefersReducedMotion = useReducedMotion();
+	const [isReducedMotion, setIsReducedMotion] =
+		useState(prefersReducedMotion);
+
+	useEffect(() => {
+		// Some HeroUI overlays replace their content when animation mode changes.
+		if (!isOpen) {
+			setIsReducedMotion(prefersReducedMotion);
+		}
+	}, [isOpen, prefersReducedMotion]);
+
+	return isReducedMotion;
 }

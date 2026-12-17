@@ -8,7 +8,7 @@ import {
 	type IModalProps,
 	ModalPresentation,
 } from '@/design/ui/components/modal';
-import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
+import { useReducedMotionWhenOpening } from '@/design/ui/hooks/useReducedMotion';
 
 import type {
 	IOverlayShortcutDefinition,
@@ -46,7 +46,7 @@ export default memo<IProps>(function CoordinatedModal({
 	onOpenChange,
 	...props
 }) {
-	const isReducedMotion = useReducedMotion();
+	const isReducedMotion = useReducedMotionWhenOpening(isOpen);
 
 	const coordinationId = coordination.id;
 	const getRootElement = useCallback(

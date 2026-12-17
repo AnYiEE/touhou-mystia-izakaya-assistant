@@ -1,15 +1,4 @@
-import type { TBeverageId } from '@/domain/data/beverages/types';
-import type { TFoodId } from '@/domain/data/foods/types';
-import type { TIngredientId } from '@/domain/data/ingredients/types';
-import { type TRecommendationSortProfile } from '@/domain/recommendations/sortProfiles';
-import type { IPopularTrend } from '@/domain/trends/types';
-
-import {
-	type TBeverageTableColumnKey,
-	type TFoodTableColumnKey,
-} from '@/features/catalog/guests/shared/state/tableDescriptors';
-
-import { type TLocalePreference } from '@/shared/i18n/locale';
+import type { TGlobalPreferencesSnapshot } from '@/features/account/sync/shapes/globalPreferencesTypes';
 
 import { globalStore } from './globalPersistenceStore';
 
@@ -19,47 +8,13 @@ export interface IGlobalPreferencesPersistenceSource {
 	guestCardTagsTooltip: unknown;
 	hiddenItems: unknown;
 	highAppearance: unknown;
+	isAnimationEnabled: unknown;
 	locale: unknown;
 	popularTrend: unknown;
 	suggestMeals: unknown;
 	table: unknown;
 	tachie: unknown;
 	vibrate: unknown;
-}
-
-export interface IGlobalPreferencesPersistenceSnapshot {
-	donationModal: {
-		interactionCount: number;
-		lastMilestoneShown: number;
-		lastShown: number | null;
-	};
-	famousShop: boolean;
-	guestCardTagsTooltip: boolean;
-	hiddenItems: { dlcs: string[] };
-	highAppearance: boolean;
-	locale: TLocalePreference;
-	popularTrend: IPopularTrend;
-	suggestMeals: {
-		enabled: boolean;
-		maxExtraIngredients: number | null;
-		maxRating: number;
-		maxResults: number;
-		sortProfile: TRecommendationSortProfile;
-	};
-	table: {
-		columns: {
-			beverage: TBeverageTableColumnKey[];
-			recipe: TFoodTableColumnKey[];
-		};
-		hiddenItems: {
-			beverages: TBeverageId[];
-			foods: TFoodId[];
-			ingredients: TIngredientId[];
-		};
-		row: number;
-	};
-	tachie: boolean;
-	vibrate: boolean;
 }
 
 export function readGlobalPreferencesPersistenceSource(): IGlobalPreferencesPersistenceSource {
@@ -71,6 +26,7 @@ export function readGlobalPreferencesPersistenceSource(): IGlobalPreferencesPers
 		guestCardTagsTooltip: persistence.guestCardTagsTooltip,
 		hiddenItems: persistence.hiddenItems,
 		highAppearance: persistence.highAppearance,
+		isAnimationEnabled: persistence.isAnimationEnabled,
 		locale: persistence.locale,
 		popularTrend: persistence.popularTrend,
 		suggestMeals: persistence.suggestMeals,
@@ -81,7 +37,7 @@ export function readGlobalPreferencesPersistenceSource(): IGlobalPreferencesPers
 }
 
 export function replaceGlobalPreferencesPersistenceSnapshot(
-	snapshot: IGlobalPreferencesPersistenceSnapshot
+	snapshot: TGlobalPreferencesSnapshot
 ): void {
 	globalStore.persistence.assign({
 		donationModal: snapshot.donationModal,
@@ -89,6 +45,7 @@ export function replaceGlobalPreferencesPersistenceSnapshot(
 		guestCardTagsTooltip: snapshot.guestCardTagsTooltip,
 		hiddenItems: snapshot.hiddenItems,
 		highAppearance: snapshot.highAppearance,
+		isAnimationEnabled: snapshot.isAnimationEnabled,
 		locale: snapshot.locale,
 		popularTrend: snapshot.popularTrend,
 		suggestMeals: snapshot.suggestMeals,

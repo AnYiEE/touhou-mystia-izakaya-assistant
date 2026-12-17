@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { type PropsWithChildren, useEffect } from 'react';
 import { ProgressBar, ProgressBarProvider } from 'react-transition-progress';
 
+import { useReducedMotion } from './design/ui/hooks/useReducedMotion';
 import { accountGate } from './features/account/client/accountGate';
 import AccountInitialStateHydrator from './features/account/client/components/AccountInitialStateHydrator';
 import AccountOAuthGrantInitialDataHydrator from './features/account/client/components/AccountOAuthGrantInitialDataHydrator';
@@ -37,6 +38,7 @@ import {
 } from './features/preferences/client/smoothScrollRuntime';
 import { startPreferencesClient } from './features/preferences/client/startPreferencesClient';
 import {
+	globalSettingKeyDisableAnimations,
 	globalSettingKeyIsHighAppearance,
 	globalStore,
 } from './features/preferences/client/state/globalPersistenceStore';
@@ -90,12 +92,30 @@ function AccountInitialDataHydrators({
 	);
 }
 
+function AppUiProvider({
+	children,
+	locale,
+}: PropsWithChildren<{ locale: TLocale }>) {
+	const router = useRouter();
+	const isReducedMotion = useReducedMotion();
+
+	return (
+		<HeroUIProvider
+			disableAnimation={isReducedMotion}
+			locale={locale}
+			navigate={router.push}
+			skipFramerMotionAnimations={false}
+		>
+			<ProgressBarProvider>{children}</ProgressBarProvider>
+		</HeroUIProvider>
+	);
+}
+
 function ProviderStack({
 	children,
 	initialLocale,
 	routeLocale,
 }: PropsWithChildren<{ initialLocale: TLocale; routeLocale: TLocale | null }>) {
-	const router = useRouter();
 	const locale = useHydratedLocale(initialLocale, routeLocale);
 
 	return (
@@ -104,11 +124,9 @@ function ProviderStack({
 			<SiteStatusProvider>
 				<DesignPreferencesConnector>
 					<I18nProvider locale={locale}>
-						<HeroUIProvider locale={locale} navigate={router.push}>
-							<ProgressBarProvider>
-								{children}
-							</ProgressBarProvider>
-						</HeroUIProvider>
+						<AppUiProvider locale={locale}>
+							{children}
+						</AppUiProvider>
 					</I18nProvider>
 				</DesignPreferencesConnector>
 			</SiteStatusProvider>
@@ -186,13 +204,17 @@ export default function Providers({
 }
 
 const script = (
-	settingKey: string,
+	animationSettingKey: string,
+	appearanceSettingKey: string,
 	updateSmoothScroll: typeof setSmoothScrollEnabled,
 	smoothScrollScriptUrl: string
 ) => {
 	let isEnabled = true;
 	try {
-		const storedValue = localStorage.getItem(settingKey);
+		if (localStorage.getItem(animationSettingKey) === '1') {
+			document.documentElement.dataset['animationsDisabled'] = '';
+		}
+		const storedValue = localStorage.getItem(appearanceSettingKey);
 		isEnabled = storedValue === null || storedValue === '1';
 	} catch (error) {
 		// Browsers can block local storage. Keep the binding for older browsers.
@@ -205,7 +227,12 @@ const script = (
 };
 
 export function AddHighAppearance() {
-	const settingKey = JSON.stringify(globalSettingKeyIsHighAppearance);
+	const animationSettingKey = JSON.stringify(
+		globalSettingKeyDisableAnimations
+	);
+	const appearanceSettingKey = JSON.stringify(
+		globalSettingKeyIsHighAppearance
+	);
 	const scriptUrl = JSON.stringify(SMOOTH_SCROLL_SCRIPT_URL).replaceAll(
 		'<',
 		String.raw`\u003c`
@@ -215,7 +242,7 @@ export function AddHighAppearance() {
 		<script
 			suppressHydrationWarning
 			dangerouslySetInnerHTML={{
-				__html: `(${script.toString()})(${settingKey}, ${setSmoothScrollEnabled.toString()}, ${scriptUrl})`,
+				__html: `(${script.toString()})(${animationSettingKey}, ${appearanceSettingKey}, ${setSmoothScrollEnabled.toString()}, ${scriptUrl})`,
 			}}
 		/>
 	);

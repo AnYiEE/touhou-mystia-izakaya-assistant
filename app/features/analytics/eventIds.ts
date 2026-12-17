@@ -339,6 +339,7 @@ export type TClickEventId =
 	| 'preferences.openHiddenFoods'
 	| 'preferences.openHiddenIngredients'
 	| 'preferences.selectPopularTrendTag'
+	| 'preferences.toggleAnimation'
 	| 'preferences.toggleFamousShop'
 	| 'preferences.toggleGuestTagTooltip'
 	| 'preferences.toggleHighAppearance'

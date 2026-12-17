@@ -118,7 +118,7 @@ Host 的处理顺序：
 
 ### 2. 通用退出完成协议
 
-以下退出 token/真实完成信号仍是待实施设计。当前代码使用登记的 `exitDelayMs` 推进交接，并额外提供 `requestOverlayCloseAndWait(id)` 供 NavbarMenu 普通导航等待同一兜底时长；尚无 `exitingOverlayId`、`exitToken` 或 `reportOverlayExitComplete`。
+以下退出 token/真实完成信号仍是待实施设计。当前代码在交接时调用登记的 `getExitDelayMs()` 读取退出时长，动画偏好变化无需重新登记覆盖层。`requestOverlayCloseAndWait(id)` 供 NavbarMenu 普通导航等待同一兜底时长。尚无 `exitingOverlayId`、`exitToken` 或 `reportOverlayExitComplete`。
 
 目标设计中，协调器为每次退出创建单调递增的退出周期 token。只有同时匹配覆盖层 ID 和 token 的完成信号才能推进当前交接，迟到的旧动画回调会被忽略。
 

@@ -3,6 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
+// Finish CSS animations promptly so animationend-based UI can still settle.
+:root[data-animations-disabled] {
+	*,
+	*::before,
+	*::after {
+		animation-delay: 0s !important;
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-delay: 0s !important;
+		transition-duration: 0s !important;
+	}
+}
+
 @layer base {
 	button {
 		// Reset the default background color of buttons to avoid unexpected styles, compatibility with Safari 14 and earlier versions.

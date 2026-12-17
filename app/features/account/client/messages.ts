@@ -61,6 +61,7 @@ const ACCOUNT_MESSAGES_ZH_CN = {
 	'account.conflict.field.guestCardTagsTooltip': '顾客卡片中标签的浮动提示',
 	'account.conflict.field.hiddenItems': '启用或禁用的酒水、料理和食材',
 	'account.conflict.field.highAppearance': '平滑滚动和磨砂效果',
+	'account.conflict.field.isAnimationEnabled': '动画效果',
 	'account.conflict.field.items': '保存的营业预设',
 	'account.conflict.field.lightPalette': '浅色主题配色',
 	'account.conflict.field.locale': '界面语言',
@@ -577,6 +578,7 @@ export const accountMessages = {
 			'Enabled or disabled beverages, foods and ingredients',
 		'account.conflict.field.highAppearance':
 			'Smooth scrolling and frosted glass',
+		'account.conflict.field.isAnimationEnabled': 'Animations',
 		'account.conflict.field.items': 'Saved business plans',
 		'account.conflict.field.lightPalette': 'Light theme palette',
 		'account.conflict.field.locale': 'Interface language',
@@ -1158,6 +1160,7 @@ export const accountMessages = {
 			'有効/無効にする飲み物・料理・食材',
 		'account.conflict.field.highAppearance':
 			'スムーズスクロールとすりガラス効果',
+		'account.conflict.field.isAnimationEnabled': 'アニメーション効果',
 		'account.conflict.field.items': '保存済みの営業プリセット',
 		'account.conflict.field.lightPalette': 'ライトテーマの配色',
 		'account.conflict.field.locale': '表示言語',
@@ -1737,6 +1740,7 @@ export const accountMessages = {
 			'활성화 또는 비활성화한 음료, 요리, 재료',
 		'account.conflict.field.highAppearance':
 			'부드러운 스크롤과 프로스트 글라스 효과',
+		'account.conflict.field.isAnimationEnabled': '애니메이션 효과',
 		'account.conflict.field.items': '저장된 영업 프리셋',
 		'account.conflict.field.lightPalette': '라이트 테마 색상',
 		'account.conflict.field.locale': '인터페이스 언어',
@@ -2303,6 +2307,7 @@ export const accountMessages = {
 			'顧客卡片中標籤的浮動提示',
 		'account.conflict.field.hiddenItems': '啟用或停用的酒水、料理和食材',
 		'account.conflict.field.highAppearance': '平滑捲動和磨砂效果',
+		'account.conflict.field.isAnimationEnabled': '動畫效果',
 		'account.conflict.field.items': '已儲存的營業預設',
 		'account.conflict.field.lightPalette': '淺色主題配色',
 		'account.conflict.field.locale': '介面語言',
