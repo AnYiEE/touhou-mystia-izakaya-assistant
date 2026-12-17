@@ -3,14 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
-// Finish CSS animations promptly so animationend-based UI can still settle.
+// Finish CSS animations promptly, except for scrolling that reveals announcement text.
 :root[data-animations-disabled] {
-	*,
+	:not(.announcement-marquee-track-running),
 	*::before,
 	*::after {
 		animation-delay: 0s !important;
 		animation-duration: 1ms !important;
 		animation-iteration-count: 1 !important;
+	}
+
+	*,
+	*::before,
+	*::after {
 		transition-delay: 0s !important;
 		transition-duration: 0s !important;
 	}
