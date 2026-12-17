@@ -9,15 +9,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { NavbarItem } from '@heroui/navbar';
 import { cn } from '@heroui/theme';
-import debounce from 'lodash/debounce.js';
-import {
-	type Key,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from 'react';
+import { type Key, useCallback, useMemo, useState } from 'react';
 
 import { PALETTE_MESSAGE_KEYS, themeMessages } from '@/design/theme/messages';
 import Button from '@/design/ui/components/button';
@@ -45,7 +37,6 @@ import {
 
 import { SYSTEM_LOCALE_PREFERENCE } from '@/shared/i18n/locale';
 import { useI18n } from '@/shared/i18n/useI18n';
-import { checkA11yConfirmKey } from '@/shared/utilities/interaction/checkA11yConfirmKey';
 
 import {
 	NAVIGATION_CARD_BASE_CLASS_NAME,
@@ -127,7 +118,6 @@ export default function AccountThemeMenu({
 	const localePreference = useLocalePreference();
 
 	const [isOpen, setIsOpen] = useState(false);
-	const menuElementRef = useRef<HTMLElement | null>(null);
 
 	const isAccountActionDisabled = accountMenuDisabledKeys.includes('account');
 
@@ -159,53 +149,13 @@ export default function AccountThemeMenu({
 				);
 				return;
 			}
-			if (String(key) !== 'account') {
-				onAction(key);
-			}
-		},
-		[onAction]
-	);
-
-	const handleMenuClickCapture = useCallback(
-		(event: MouseEvent) => {
-			const { target } = event;
-			if (
-				target instanceof Element &&
-				target.closest('[data-account-action="true"]') !== null
-			) {
+			if (key === 'account') {
 				handleAccountAction();
+				return;
 			}
+			onAction(key);
 		},
-		[handleAccountAction]
-	);
-
-	const setMenuElementRef = useCallback(
-		(menuElement: HTMLElement | null) => {
-			menuElementRef.current?.removeEventListener(
-				'click',
-				handleMenuClickCapture,
-				true
-			);
-			menuElement?.addEventListener(
-				'click',
-				handleMenuClickCapture,
-				true
-			);
-			menuElementRef.current = menuElement;
-		},
-		[handleMenuClickCapture]
-	);
-
-	const accountActionKeyDown = useMemo(
-		() => debounce(checkA11yConfirmKey(handleAccountAction)),
-		[handleAccountAction]
-	);
-
-	useEffect(
-		() => () => {
-			accountActionKeyDown.cancel();
-		},
-		[accountActionKeyDown]
+		[handleAccountAction, onAction]
 	);
 
 	const selectedKeys = useMemo(
@@ -234,7 +184,6 @@ export default function AccountThemeMenu({
 
 	const menu = (
 		<DropdownMenu
-			ref={setMenuElementRef}
 			disabledKeys={accountMenuDisabledKeys}
 			disallowEmptySelection
 			onAction={handleMenuAction}
@@ -276,8 +225,6 @@ export default function AccountThemeMenu({
 								<DropdownItem
 									key="account"
 									closeOnSelect={false}
-									data-account-action="true"
-									onKeyDown={accountActionKeyDown}
 									textValue={accountActionLabel}
 								>
 									<span

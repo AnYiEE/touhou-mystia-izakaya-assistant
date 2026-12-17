@@ -1,8 +1,27 @@
 diff --git a/dist/chunk-B4ETW6ZK.mjs b/dist/chunk-B4ETW6ZK.mjs
-index 54025aee7c66de7bcb0cc8db28b70bf0dbcd07ca..a660c287a6a19bfb7bf24039c8e31d6758d3de18 100644
+index 54025aee7c66de7bcb0cc8db28b70bf0dbcd07ca..ac2a22b1fd9df871bc57e6fd75cd5ad10c292640 100644
 --- a/dist/chunk-B4ETW6ZK.mjs
 +++ b/dist/chunk-B4ETW6ZK.mjs
-@@ -170,12 +170,13 @@ function useSelect(originalProps) {
+@@ -159,7 +159,17 @@
+     triggerRef
+   );
+   const isInvalid = originalProps.isInvalid || validationState === "invalid" || isAriaInvalid;
+-  const { isPressed, buttonProps } = useAriaButton(triggerProps, triggerRef);
++  const { isPressed, buttonProps } = useAriaButton({
++    ...triggerProps,
++    onPressStart(event) {
++      // The trigger handles pointer toggling itself so blur cannot close and reopen it.
++      if (state.isOpen && event.pointerType !== "touch" && event.pointerType !== "keyboard") {
++        state.close();
++        return;
++      }
++      if (triggerProps.onPressStart) triggerProps.onPressStart(event);
++    }
++  }, triggerRef);
+   const { focusProps, isFocused, isFocusVisible } = useFocusRing();
+   const { isHovered, hoverProps } = useHover({ isDisabled: originalProps.isDisabled });
+   const labelPlacement = useMemo(() => {
+@@ -170,12 +180,13 @@
      return (_a2 = originalProps.labelPlacement) != null ? _a2 : "inside";
    }, [originalProps.labelPlacement, label]);
    const hasPlaceholder = !!placeholder;
@@ -17,7 +36,7 @@ index 54025aee7c66de7bcb0cc8db28b70bf0dbcd07ca..a660c287a6a19bfb7bf24039c8e31d67
    const baseStyles = clsx(classNames == null ? void 0 : classNames.base, className);
    const slots = useMemo(
      () => select({
-@@ -187,17 +188,6 @@ function useSelect(originalProps) {
+@@ -187,17 +198,6 @@
      }),
      [objectToDeps(variantProps), isInvalid, labelPlacement, disableAnimation, className]
    );
@@ -35,7 +54,7 @@ index 54025aee7c66de7bcb0cc8db28b70bf0dbcd07ca..a660c287a6a19bfb7bf24039c8e31d67
    const errorMessage = typeof props.errorMessage === "function" ? props.errorMessage({ isInvalid, validationErrors, validationDetails }) : props.errorMessage || (validationErrors == null ? void 0 : validationErrors.join(" "));
    const hasHelper = !!description || !!errorMessage;
    useEffect(() => {
-@@ -215,12 +205,13 @@ function useSelect(originalProps) {
+@@ -215,12 +215,13 @@
        "data-has-label": dataAttr(hasLabel),
        "data-has-helper": dataAttr(hasHelper),
        "data-invalid": dataAttr(isInvalid),
@@ -50,11 +69,49 @@ index 54025aee7c66de7bcb0cc8db28b70bf0dbcd07ca..a660c287a6a19bfb7bf24039c8e31d67
    );
    const getTriggerProps = useCallback(
      (props2 = {}) => {
+@@ -362,8 +363,17 @@
+           })
+         },
+         ...popoverProps2,
++        onKeyDownCapture(event) {
++          if (popoverProps2.onKeyDownCapture) popoverProps2.onKeyDownCapture(event);
++          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && !popoverProps2.isKeyboardDismissDisabled) {
++            // Close the select before the listbox can clear its current selection.
++            event.preventDefault();
++            event.stopPropagation();
++            state.close();
++          }
++        },
+         offset: state.selectedItems && state.selectedItems.length > 0 ? state.selectedItems.length * 1e-8 + (((_a2 = slotsProps.popoverProps) == null ? void 0 : _a2.offset) || 0) : (_b2 = slotsProps.popoverProps) == null ? void 0 : _b2.offset,
+-        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => ariaShouldCloseOnInteractOutside(element, domRef, state)
++        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => ariaShouldCloseOnInteractOutside(element, triggerRef, state)
+       };
+     },
+     [
 diff --git a/dist/index.js b/dist/index.js
-index 4ee9904933d705efe60bbd2c099ca7d72a3f99ea..88d3d269b130e98ab9d556065a7be56b50004c92 100644
+index 4ee9904933d705efe60bbd2c099ca7d72a3f99ea..1dea67c69d2275cfde2f9fa2ed68486027d7aa9a 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -211,12 +211,13 @@ function useSelect(originalProps) {
+@@ -200,7 +200,17 @@
+     triggerRef
+   );
+   const isInvalid = originalProps.isInvalid || validationState === "invalid" || isAriaInvalid;
+-  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)(triggerProps, triggerRef);
++  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)({
++    ...triggerProps,
++    onPressStart(event) {
++      // The trigger handles pointer toggling itself so blur cannot close and reopen it.
++      if (state.isOpen && event.pointerType !== "touch" && event.pointerType !== "keyboard") {
++        state.close();
++        return;
++      }
++      if (triggerProps.onPressStart) triggerProps.onPressStart(event);
++    }
++  }, triggerRef);
+   const { focusProps, isFocused, isFocusVisible } = (0, import_focus.useFocusRing)();
+   const { isHovered, hoverProps } = (0, import_interactions.useHover)({ isDisabled: originalProps.isDisabled });
+   const labelPlacement = (0, import_react.useMemo)(() => {
+@@ -211,12 +221,13 @@
      return (_a2 = originalProps.labelPlacement) != null ? _a2 : "inside";
    }, [originalProps.labelPlacement, label]);
    const hasPlaceholder = !!placeholder;
@@ -69,7 +126,7 @@ index 4ee9904933d705efe60bbd2c099ca7d72a3f99ea..88d3d269b130e98ab9d556065a7be56b
    const baseStyles = (0, import_shared_utils.clsx)(classNames == null ? void 0 : classNames.base, className);
    const slots = (0, import_react.useMemo)(
      () => (0, import_theme.select)({
-@@ -228,17 +229,6 @@ function useSelect(originalProps) {
+@@ -228,17 +239,6 @@
      }),
      [(0, import_shared_utils.objectToDeps)(variantProps), isInvalid, labelPlacement, disableAnimation, className]
    );
@@ -87,7 +144,7 @@ index 4ee9904933d705efe60bbd2c099ca7d72a3f99ea..88d3d269b130e98ab9d556065a7be56b
    const errorMessage = typeof props.errorMessage === "function" ? props.errorMessage({ isInvalid, validationErrors, validationDetails }) : props.errorMessage || (validationErrors == null ? void 0 : validationErrors.join(" "));
    const hasHelper = !!description || !!errorMessage;
    (0, import_react.useEffect)(() => {
-@@ -256,12 +246,13 @@ function useSelect(originalProps) {
+@@ -256,12 +256,13 @@
        "data-has-label": (0, import_shared_utils.dataAttr)(hasLabel),
        "data-has-helper": (0, import_shared_utils.dataAttr)(hasHelper),
        "data-invalid": (0, import_shared_utils.dataAttr)(isInvalid),
@@ -102,11 +159,49 @@ index 4ee9904933d705efe60bbd2c099ca7d72a3f99ea..88d3d269b130e98ab9d556065a7be56b
    );
    const getTriggerProps = (0, import_react.useCallback)(
      (props2 = {}) => {
+@@ -403,8 +404,17 @@
+           })
+         },
+         ...popoverProps2,
++        onKeyDownCapture(event) {
++          if (popoverProps2.onKeyDownCapture) popoverProps2.onKeyDownCapture(event);
++          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && !popoverProps2.isKeyboardDismissDisabled) {
++            // Close the select before the listbox can clear its current selection.
++            event.preventDefault();
++            event.stopPropagation();
++            state.close();
++          }
++        },
+         offset: state.selectedItems && state.selectedItems.length > 0 ? state.selectedItems.length * 1e-8 + (((_a2 = slotsProps.popoverProps) == null ? void 0 : _a2.offset) || 0) : (_b2 = slotsProps.popoverProps) == null ? void 0 : _b2.offset,
+-        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, domRef, state)
++        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, triggerRef, state)
+       };
+     },
+     [
 diff --git a/dist/select.js b/dist/select.js
-index 2f88dd459c6e8ac2f9f4a031a876f3e48bc58bd7..951ca1a9ec6018f70b687b9fc312e82fe790cf65 100644
+index 2f88dd459c6e8ac2f9f4a031a876f3e48bc58bd7..58275dd6a686892af47736e48dc39170657a364e 100644
 --- a/dist/select.js
 +++ b/dist/select.js
-@@ -221,17 +221,6 @@ function useSelect(originalProps) {
+@@ -193,7 +193,17 @@
+     triggerRef
+   );
+   const isInvalid = originalProps.isInvalid || validationState === "invalid" || isAriaInvalid;
+-  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)(triggerProps, triggerRef);
++  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)({
++    ...triggerProps,
++    onPressStart(event) {
++      // The trigger handles pointer toggling itself so blur cannot close and reopen it.
++      if (state.isOpen && event.pointerType !== "touch" && event.pointerType !== "keyboard") {
++        state.close();
++        return;
++      }
++      if (triggerProps.onPressStart) triggerProps.onPressStart(event);
++    }
++  }, triggerRef);
+   const { focusProps, isFocused, isFocusVisible } = (0, import_focus.useFocusRing)();
+   const { isHovered, hoverProps } = (0, import_interactions.useHover)({ isDisabled: originalProps.isDisabled });
+   const labelPlacement = (0, import_react.useMemo)(() => {
+@@ -221,17 +231,6 @@
      }),
      [(0, import_shared_utils.objectToDeps)(variantProps), isInvalid, labelPlacement, disableAnimation, className]
    );
@@ -124,11 +219,49 @@ index 2f88dd459c6e8ac2f9f4a031a876f3e48bc58bd7..951ca1a9ec6018f70b687b9fc312e82f
    const errorMessage = typeof props.errorMessage === "function" ? props.errorMessage({ isInvalid, validationErrors, validationDetails }) : props.errorMessage || (validationErrors == null ? void 0 : validationErrors.join(" "));
    const hasHelper = !!description || !!errorMessage;
    (0, import_react.useEffect)(() => {
+@@ -396,8 +395,17 @@
+           })
+         },
+         ...popoverProps2,
++        onKeyDownCapture(event) {
++          if (popoverProps2.onKeyDownCapture) popoverProps2.onKeyDownCapture(event);
++          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && !popoverProps2.isKeyboardDismissDisabled) {
++            // Close the select before the listbox can clear its current selection.
++            event.preventDefault();
++            event.stopPropagation();
++            state.close();
++          }
++        },
+         offset: state.selectedItems && state.selectedItems.length > 0 ? state.selectedItems.length * 1e-8 + (((_a2 = slotsProps.popoverProps) == null ? void 0 : _a2.offset) || 0) : (_b2 = slotsProps.popoverProps) == null ? void 0 : _b2.offset,
+-        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, domRef, state)
++        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, triggerRef, state)
+       };
+     },
+     [
 diff --git a/dist/use-select.js b/dist/use-select.js
-index fb43419c1dcaac933a6ea39f4809dc7214552259..073ddfbff383dfc32501515fed55a6c4264a580f 100644
+index fb43419c1dcaac933a6ea39f4809dc7214552259..143284882eb0fcad3b3c8318b76055daf4223da0 100644
 --- a/dist/use-select.js
 +++ b/dist/use-select.js
-@@ -188,12 +188,13 @@ function useSelect(originalProps) {
+@@ -177,7 +177,17 @@
+     triggerRef
+   );
+   const isInvalid = originalProps.isInvalid || validationState === "invalid" || isAriaInvalid;
+-  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)(triggerProps, triggerRef);
++  const { isPressed, buttonProps } = (0, import_use_aria_button.useAriaButton)({
++    ...triggerProps,
++    onPressStart(event) {
++      // The trigger handles pointer toggling itself so blur cannot close and reopen it.
++      if (state.isOpen && event.pointerType !== "touch" && event.pointerType !== "keyboard") {
++        state.close();
++        return;
++      }
++      if (triggerProps.onPressStart) triggerProps.onPressStart(event);
++    }
++  }, triggerRef);
+   const { focusProps, isFocused, isFocusVisible } = (0, import_focus.useFocusRing)();
+   const { isHovered, hoverProps } = (0, import_interactions.useHover)({ isDisabled: originalProps.isDisabled });
+   const labelPlacement = (0, import_react.useMemo)(() => {
+@@ -188,12 +198,13 @@
      return (_a2 = originalProps.labelPlacement) != null ? _a2 : "inside";
    }, [originalProps.labelPlacement, label]);
    const hasPlaceholder = !!placeholder;
@@ -143,7 +276,7 @@ index fb43419c1dcaac933a6ea39f4809dc7214552259..073ddfbff383dfc32501515fed55a6c4
    const baseStyles = (0, import_shared_utils.clsx)(classNames == null ? void 0 : classNames.base, className);
    const slots = (0, import_react.useMemo)(
      () => (0, import_theme.select)({
-@@ -205,17 +206,6 @@ function useSelect(originalProps) {
+@@ -205,17 +216,6 @@
      }),
      [(0, import_shared_utils.objectToDeps)(variantProps), isInvalid, labelPlacement, disableAnimation, className]
    );
@@ -161,7 +294,7 @@ index fb43419c1dcaac933a6ea39f4809dc7214552259..073ddfbff383dfc32501515fed55a6c4
    const errorMessage = typeof props.errorMessage === "function" ? props.errorMessage({ isInvalid, validationErrors, validationDetails }) : props.errorMessage || (validationErrors == null ? void 0 : validationErrors.join(" "));
    const hasHelper = !!description || !!errorMessage;
    (0, import_react.useEffect)(() => {
-@@ -233,12 +223,13 @@ function useSelect(originalProps) {
+@@ -233,12 +233,13 @@
        "data-has-label": (0, import_shared_utils.dataAttr)(hasLabel),
        "data-has-helper": (0, import_shared_utils.dataAttr)(hasHelper),
        "data-invalid": (0, import_shared_utils.dataAttr)(isInvalid),
@@ -176,3 +309,22 @@ index fb43419c1dcaac933a6ea39f4809dc7214552259..073ddfbff383dfc32501515fed55a6c4
    );
    const getTriggerProps = (0, import_react.useCallback)(
      (props2 = {}) => {
+@@ -380,8 +381,17 @@
+           })
+         },
+         ...popoverProps2,
++        onKeyDownCapture(event) {
++          if (popoverProps2.onKeyDownCapture) popoverProps2.onKeyDownCapture(event);
++          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && !popoverProps2.isKeyboardDismissDisabled) {
++            // Close the select before the listbox can clear its current selection.
++            event.preventDefault();
++            event.stopPropagation();
++            state.close();
++          }
++        },
+         offset: state.selectedItems && state.selectedItems.length > 0 ? state.selectedItems.length * 1e-8 + (((_a2 = slotsProps.popoverProps) == null ? void 0 : _a2.offset) || 0) : (_b2 = slotsProps.popoverProps) == null ? void 0 : _b2.offset,
+-        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, domRef, state)
++        shouldCloseOnInteractOutside: (popoverProps2 == null ? void 0 : popoverProps2.shouldCloseOnInteractOutside) ? popoverProps2.shouldCloseOnInteractOutside : (element) => (0, import_aria_utils.ariaShouldCloseOnInteractOutside)(element, triggerRef, state)
+       };
+     },
+     [

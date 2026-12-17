@@ -1,8 +1,30 @@
+diff --git a/dist/chunk-7ARJTFQR.mjs b/dist/chunk-7ARJTFQR.mjs
+index a22b3dc9e4e5c9b7ace229ecbbe5470f4eb8edec..8f567d21d706a7f84941f19ba3e314c1cf4baac6 100644
+--- a/dist/chunk-7ARJTFQR.mjs
++++ b/dist/chunk-7ARJTFQR.mjs
+@@ -3,7 +3,7 @@
+ // src/tab-panel.tsx
+ import { forwardRef } from "@heroui/system";
+ import { useDOMRef } from "@heroui/react-utils";
+-import { clsx, getInertValue } from "@heroui/shared-utils";
++import { clsx } from "@heroui/shared-utils";
+ import { mergeProps } from "@react-aria/utils";
+ import { useTabPanel } from "@react-aria/tabs";
+ import { useFocusRing } from "@react-aria/focus";
+@@ -29,7 +29,7 @@
+       "data-focus": isFocused,
+       "data-focus-visible": isFocusVisible,
+       "data-inert": !isSelected ? "true" : void 0,
+-      inert: getInertValue(!isSelected),
++      inert: !isSelected,
+       ...isSelected && mergeProps(tabPanelProps, focusProps, otherProps),
+       className: (_b = slots.panel) == null ? void 0 : _b.call(slots, { class: tabPanelStyles }),
+       "data-slot": "panel",
 diff --git a/dist/chunk-TTZQXKQZ.mjs b/dist/chunk-TTZQXKQZ.mjs
 index f7f5c72f32e94213f48dc1d80186be536665a394..ac53f49ac4f6a1200e07d0e56de1708c5a524d48 100644
 --- a/dist/chunk-TTZQXKQZ.mjs
 +++ b/dist/chunk-TTZQXKQZ.mjs
-@@ -54,7 +54,6 @@ var Tab = forwardRef((props, ref) => {
+@@ -54,7 +54,6 @@
      rerender: true
    });
    const handleClick = () => {
@@ -10,7 +32,7 @@ index f7f5c72f32e94213f48dc1d80186be536665a394..ac53f49ac4f6a1200e07d0e56de1708c
      if (!(domRef == null ? void 0 : domRef.current) || !(listRef == null ? void 0 : listRef.current))
        return;
      scrollIntoView(domRef.current, {
-@@ -87,7 +86,7 @@ var Tab = forwardRef((props, ref) => {
+@@ -87,7 +86,7 @@
            enabled: shouldFilterDOMProps,
            omitPropNames: /* @__PURE__ */ new Set(["title"])
          }),
@@ -20,10 +42,10 @@ index f7f5c72f32e94213f48dc1d80186be536665a394..ac53f49ac4f6a1200e07d0e56de1708c
        className: (_a = slots.tab) == null ? void 0 : _a.call(slots, { class: tabStyles }),
        title: otherProps == null ? void 0 : otherProps.titleValue,
 diff --git a/dist/index.js b/dist/index.js
-index 8ff210aa74c8e7fc8162e252a5f0b4270121e83d..bb801909c9e0ede48fd9a374b91bd89ae270683d 100644
+index 8ff210aa74c8e7fc8162e252a5f0b4270121e83d..f892f51c4ce2197d77c4b084c665f341f9827f91 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -206,7 +206,6 @@ var Tab = (0, import_system2.forwardRef)((props, ref) => {
+@@ -206,7 +206,6 @@
      rerender: true
    });
    const handleClick = () => {
@@ -31,7 +53,7 @@ index 8ff210aa74c8e7fc8162e252a5f0b4270121e83d..bb801909c9e0ede48fd9a374b91bd89a
      if (!(domRef == null ? void 0 : domRef.current) || !(listRef == null ? void 0 : listRef.current))
        return;
      (0, import_scroll_into_view_if_needed.default)(domRef.current, {
-@@ -239,7 +238,7 @@ var Tab = (0, import_system2.forwardRef)((props, ref) => {
+@@ -239,7 +238,7 @@
            enabled: shouldFilterDOMProps,
            omitPropNames: /* @__PURE__ */ new Set(["title"])
          }),
@@ -40,11 +62,33 @@ index 8ff210aa74c8e7fc8162e252a5f0b4270121e83d..bb801909c9e0ede48fd9a374b91bd89a
        ),
        className: (_a = slots.tab) == null ? void 0 : _a.call(slots, { class: tabStyles }),
        title: otherProps == null ? void 0 : otherProps.titleValue,
+@@ -306,7 +305,7 @@
+       "data-focus": isFocused,
+       "data-focus-visible": isFocusVisible,
+       "data-inert": !isSelected ? "true" : void 0,
+-      inert: (0, import_shared_utils3.getInertValue)(!isSelected),
++      inert: !isSelected,
+       ...isSelected && (0, import_utils3.mergeProps)(tabPanelProps, focusProps, otherProps),
+       className: (_b = slots.panel) == null ? void 0 : _b.call(slots, { class: tabPanelStyles }),
+       "data-slot": "panel",
+diff --git a/dist/tab-panel.js b/dist/tab-panel.js
+index 33c827e8fc2ccb9eacbd681146d790beb4bae4a6..8f24e4a057f3989ceea5a77ca12dfd2988fb7d00 100644
+--- a/dist/tab-panel.js
++++ b/dist/tab-panel.js
+@@ -52,7 +52,7 @@
+       "data-focus": isFocused,
+       "data-focus-visible": isFocusVisible,
+       "data-inert": !isSelected ? "true" : void 0,
+-      inert: (0, import_shared_utils.getInertValue)(!isSelected),
++      inert: !isSelected,
+       ...isSelected && (0, import_utils.mergeProps)(tabPanelProps, focusProps, otherProps),
+       className: (_b = slots.panel) == null ? void 0 : _b.call(slots, { class: tabPanelStyles }),
+       "data-slot": "panel",
 diff --git a/dist/tab.js b/dist/tab.js
 index 09588a6f0244285bb3efe34d07be53176e624faa..310bf00e6314d98e0342bed1325683cde516d2d6 100644
 --- a/dist/tab.js
 +++ b/dist/tab.js
-@@ -83,7 +83,6 @@ var Tab = (0, import_system.forwardRef)((props, ref) => {
+@@ -83,7 +83,6 @@
      rerender: true
    });
    const handleClick = () => {
@@ -52,7 +96,7 @@ index 09588a6f0244285bb3efe34d07be53176e624faa..310bf00e6314d98e0342bed1325683cd
      if (!(domRef == null ? void 0 : domRef.current) || !(listRef == null ? void 0 : listRef.current))
        return;
      (0, import_scroll_into_view_if_needed.default)(domRef.current, {
-@@ -116,7 +115,7 @@ var Tab = (0, import_system.forwardRef)((props, ref) => {
+@@ -116,7 +115,7 @@
            enabled: shouldFilterDOMProps,
            omitPropNames: /* @__PURE__ */ new Set(["title"])
          }),
@@ -62,10 +106,10 @@ index 09588a6f0244285bb3efe34d07be53176e624faa..310bf00e6314d98e0342bed1325683cd
        className: (_a = slots.tab) == null ? void 0 : _a.call(slots, { class: tabStyles }),
        title: otherProps == null ? void 0 : otherProps.titleValue,
 diff --git a/dist/tabs.js b/dist/tabs.js
-index 61765e340621ba9cda81e19b6ce612fe160fa747..876a91ae6afb13678136e13656de4ffe90546f7f 100644
+index 61765e340621ba9cda81e19b6ce612fe160fa747..b167d68a23ce0d44ed8a4db8dc6ea9fe396a5019 100644
 --- a/dist/tabs.js
 +++ b/dist/tabs.js
-@@ -202,7 +202,6 @@ var Tab = (0, import_system2.forwardRef)((props, ref) => {
+@@ -202,7 +202,6 @@
      rerender: true
    });
    const handleClick = () => {
@@ -73,7 +117,7 @@ index 61765e340621ba9cda81e19b6ce612fe160fa747..876a91ae6afb13678136e13656de4ffe
      if (!(domRef == null ? void 0 : domRef.current) || !(listRef == null ? void 0 : listRef.current))
        return;
      (0, import_scroll_into_view_if_needed.default)(domRef.current, {
-@@ -235,7 +234,7 @@ var Tab = (0, import_system2.forwardRef)((props, ref) => {
+@@ -235,7 +234,7 @@
            enabled: shouldFilterDOMProps,
            omitPropNames: /* @__PURE__ */ new Set(["title"])
          }),
@@ -82,3 +126,12 @@ index 61765e340621ba9cda81e19b6ce612fe160fa747..876a91ae6afb13678136e13656de4ffe
        ),
        className: (_a = slots.tab) == null ? void 0 : _a.call(slots, { class: tabStyles }),
        title: otherProps == null ? void 0 : otherProps.titleValue,
+@@ -302,7 +301,7 @@
+       "data-focus": isFocused,
+       "data-focus-visible": isFocusVisible,
+       "data-inert": !isSelected ? "true" : void 0,
+-      inert: (0, import_shared_utils3.getInertValue)(!isSelected),
++      inert: !isSelected,
+       ...isSelected && (0, import_utils3.mergeProps)(tabPanelProps, focusProps, otherProps),
+       className: (_b = slots.panel) == null ? void 0 : _b.call(slots, { class: tabPanelStyles }),
+       "data-slot": "panel",
