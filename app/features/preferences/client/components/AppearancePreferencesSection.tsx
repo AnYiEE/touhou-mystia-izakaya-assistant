@@ -1,7 +1,6 @@
 import { cn } from '@heroui/theme';
 import { memo, useCallback } from 'react';
 
-import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import Heading from '@/design/ui/components/heading';
 
 import { trackEvent } from '@/features/analytics/client/trackEvent';
@@ -25,7 +24,7 @@ interface IProps {
 export default memo<IProps>(function AppearancePreferencesSection({
 	highlightedPreferenceKey,
 }) {
-	const { isHighAppearance } = useDesignPreferences();
+	const isHighAppearance = globalStore.persistence.highAppearance.use();
 	const { locale, t } = useI18n(preferencesMessages);
 	const isChinese = isChineseLocale(locale);
 	const isJapanese = locale === 'ja';
