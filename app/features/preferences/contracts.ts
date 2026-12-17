@@ -7,6 +7,7 @@ export type TPreferenceTargetKey =
 	| 'account-login-register'
 	| 'account-security'
 	| 'account-sync'
+	| 'appearance-animation'
 	| 'appearance-high-appearance'
 	| 'appearance-tachie'
 	| 'data-manager'

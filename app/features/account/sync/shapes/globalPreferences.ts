@@ -83,6 +83,7 @@ const currentRootKeys = new Set([
 	'guestCardTagsTooltip',
 	'hiddenItems',
 	'highAppearance',
+	'isAnimationEnabled',
 	'locale',
 	'popularTrend',
 	'suggestMeals',
@@ -141,6 +142,7 @@ function createDefaultGlobalPreferencesSnapshot(): TGlobalPreferencesSnapshot {
 		guestCardTagsTooltip: true,
 		hiddenItems: { dlcs: [] },
 		highAppearance: true,
+		isAnimationEnabled: true,
 		locale: SYSTEM_LOCALE_PREFERENCE,
 		popularTrend: { isNegative: false, tag: null },
 		suggestMeals: {
@@ -303,12 +305,17 @@ function migrateGlobalPreferencesV3ToV4(value: unknown) {
 	};
 }
 
+function migrateGlobalPreferencesV4ToV5(value: unknown) {
+	return { ...getPlainObject(value), isAnimationEnabled: true };
+}
+
 const globalPreferencesMigrator = createVersionedMigrator({
-	currentVersion: 4,
+	currentVersion: 5,
 	migrations: {
 		1: migrateGlobalPreferencesV1ToV2,
 		2: migrateGlobalPreferencesV2ToV3,
 		3: migrateGlobalPreferencesV3ToV4,
+		4: migrateGlobalPreferencesV4ToV5,
 	},
 	minVersion: 1,
 });
@@ -316,9 +323,6 @@ const globalPreferencesMigrator = createVersionedMigrator({
 export const globalPreferencesShape = {
 	createDefault: createDefaultGlobalPreferencesSnapshot,
 	migrate(value: unknown, version: number): TGlobalPreferencesSnapshot {
-		if (version !== 1 && version !== 2 && version !== 3 && version !== 4) {
-			throw new Error('unsupported-global-preferences-schema-version');
-		}
 		const migratedData = globalPreferencesMigrator(value, version);
 		return globalPreferencesShape.normalize(migratedData);
 	},
@@ -367,6 +371,10 @@ export const globalPreferencesShape = {
 			highAppearance: normalizeBoolean(
 				record['highAppearance'],
 				defaults.highAppearance
+			),
+			isAnimationEnabled: normalizeBoolean(
+				record['isAnimationEnabled'],
+				defaults.isAnimationEnabled
 			),
 			locale:
 				parseLocalePreference(record['locale']) ??
@@ -467,6 +475,7 @@ export const globalPreferencesShape = {
 			typeof value['famousShop'] === 'boolean' &&
 			typeof value['guestCardTagsTooltip'] === 'boolean' &&
 			typeof value['highAppearance'] === 'boolean' &&
+			typeof value['isAnimationEnabled'] === 'boolean' &&
 			isLocalePreference(value['locale']) &&
 			checkExactKeys(popularTrend, popularTrendKeys) &&
 			typeof popularTrend['isNegative'] === 'boolean' &&
@@ -580,14 +589,19 @@ function sanitizeGlobalPreferences(data: unknown) {
 
 function createSchema2Defaults() {
 	const defaults = createDefaultGlobalPreferencesSnapshot();
+	const { isAnimationEnabled: _isAnimationEnabled, ...schema4Defaults } =
+		defaults;
 	const { sortProfile: _sortProfile, ...suggestMeals } =
-		defaults.suggestMeals;
-	return { ...defaults, suggestMeals };
+		schema4Defaults.suggestMeals;
+	return { ...schema4Defaults, suggestMeals };
 }
 
 function createSchema3Defaults() {
-	const { locale: _locale, ...schema3Defaults } =
-		createDefaultGlobalPreferencesSnapshot();
+	const {
+		isAnimationEnabled: _isAnimationEnabled,
+		locale: _locale,
+		...schema3Defaults
+	} = createDefaultGlobalPreferencesSnapshot();
 	return schema3Defaults;
 }
 

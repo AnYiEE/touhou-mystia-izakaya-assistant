@@ -15,7 +15,7 @@ import { useProgress } from 'react-transition-progress';
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
 import { THEME_MAP } from '@/design/theme/runtime/constants';
 import { useTheme } from '@/design/theme/runtime/useTheme';
-import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
+import { useReducedMotionWhenOpening } from '@/design/ui/hooks/useReducedMotion';
 
 import { getAccountActionLabel } from '@/features/account/client/copy';
 import { accountMessages } from '@/features/account/client/messages';
@@ -75,7 +75,6 @@ export default function Navbar() {
 
 	const { isHighAppearance } = useDesignPreferences();
 	const isHydrated = useHydrated();
-	const isReducedMotion = useReducedMotion();
 	const [
 		theme,
 		setTheme,
@@ -89,6 +88,7 @@ export default function Navbar() {
 
 	const [isApplePlatform, setIsApplePlatform] = useState(false);
 	const [isMenuOpened, setIsMenuOpened] = useState(false);
+	const isReducedMotion = useReducedMotionWhenOpening(isMenuOpened);
 	const menuCloseActionVersionRef = useRef(0);
 
 	const accountBootstrapStatus = accountStore.shared.bootstrapStatus.use();

@@ -63,6 +63,7 @@ isProject: false
 - `famousShop`
 - `popularTrend`
 - `highAppearance`
+- `isAnimationEnabled`
 - `tachie`
 - `vibrate`
 
@@ -147,7 +148,8 @@ export type TSyncNamespace =
 - 本地字段等于默认值且云端已有值时，不把本地默认值视为修改。
 - 不同字段并发修改时自动合并。
 - 同一字段并发修改时后提交服务端的快照胜出。
-- `highAppearance` 远端写回时通过 store 监听立即同步 body class 和本地设置，不强制刷新页面。
+- `highAppearance` 和 `isAnimationEnabled` 远端写回后在当前页面生效。动画只同步站内开关的选择，系统的减少动态效果偏好仍由每台设备独立应用。
+- `global.preferences` 的 schema v5 增加 `isAnimationEnabled`，旧快照迁移时默认开启动画，并保留其余字段。
 
 ## 八、主题与教程
 

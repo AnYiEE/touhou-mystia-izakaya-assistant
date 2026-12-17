@@ -62,6 +62,8 @@ export function useCoordinatedOverlay({
 	canActivateRef.current = canActivate;
 	const dismissableRef = useRef(dismissable);
 	dismissableRef.current = dismissable;
+	const exitDelayMsRef = useRef(exitDelayMs);
+	exitDelayMsRef.current = exitDelayMs;
 	const getRootElementRef = useRef(getRootElement);
 	getRootElementRef.current = getRootElement;
 	const onRequestCloseRef = useRef(onRequestClose);
@@ -79,6 +81,7 @@ export function useCoordinatedOverlay({
 		return registerOverlay({
 			canActivate: () => canActivateRef.current?.() ?? true,
 			dismissable: () => dismissableRef.current,
+			getExitDelayMs: () => exitDelayMsRef.current,
 			getRootElement: () => getRootElementRef.current?.() ?? null,
 			id,
 			onRequestClose: () => {
@@ -88,9 +91,8 @@ export function useCoordinatedOverlay({
 			get shortcuts() {
 				return shortcutsRef.current;
 			},
-			...(exitDelayMs === undefined ? {} : { exitDelayMs }),
 		});
-	}, [exitDelayMs, id, requestOwnership]);
+	}, [id, requestOwnership]);
 
 	useEffect(() => {
 		if (id === undefined) {

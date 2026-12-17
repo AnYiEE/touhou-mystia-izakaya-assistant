@@ -50,7 +50,7 @@ export interface IOverlayDefinition {
 export interface IOverlayRegistration {
 	canActivate?: () => boolean;
 	dismissable?: () => boolean;
-	exitDelayMs?: number;
+	getExitDelayMs?: () => number | undefined;
 	getRootElement?: () => HTMLElement | null;
 	id: TOverlayId;
 	onRequestClose?: (reason: TOverlayCloseReason) => void;

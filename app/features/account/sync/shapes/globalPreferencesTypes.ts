@@ -21,6 +21,7 @@ export interface TGlobalPreferencesSnapshot {
 	guestCardTagsTooltip: boolean;
 	hiddenItems: { dlcs: string[] };
 	highAppearance: boolean;
+	isAnimationEnabled: boolean;
 	locale: TLocalePreference;
 	popularTrend: IPopularTrend;
 	suggestMeals: {

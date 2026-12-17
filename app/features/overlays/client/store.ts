@@ -173,7 +173,7 @@ function getExitDelayMs(id: null | TOverlayId) {
 	}
 
 	return (
-		registrations.get(id)?.registration.exitDelayMs ??
+		registrations.get(id)?.registration.getExitDelayMs?.() ??
 		OVERLAY_DEFINITION_MAP[id].exitDelayMs
 	);
 }

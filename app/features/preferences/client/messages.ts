@@ -1,6 +1,10 @@
 import { type TLocalizedMessageTable } from '@/shared/i18n/messages';
 
 const PREFERENCES_MESSAGES_ZH_CN = {
+	'preferences.appearance.animation': '动画效果',
+	'preferences.appearance.animation.description':
+		'（弹窗、菜单等界面的过渡动画）',
+	'preferences.appearance.animation.systemNote': '（系统已开启减少动态效果）',
 	'preferences.appearance.highAppearance': '平滑滚动和磨砂效果',
 	'preferences.appearance.highAppearance.disableAria':
 		'关闭平滑滚动和磨砂效果',
@@ -113,6 +117,11 @@ export type TPreferencesMessageKey = keyof typeof PREFERENCES_MESSAGES_ZH_CN;
 
 export const preferencesMessages = {
 	en: {
+		'preferences.appearance.animation': 'Animations',
+		'preferences.appearance.animation.description':
+			' (Transitions for dialogs and menus)',
+		'preferences.appearance.animation.systemNote':
+			' (Reduced motion is enabled in your system settings)',
 		'preferences.appearance.highAppearance':
 			'Smooth scrolling and frosted glass',
 		'preferences.appearance.highAppearance.disableAria':
@@ -249,6 +258,11 @@ export const preferencesMessages = {
 		'preferences.title': 'Settings',
 	},
 	ja: {
+		'preferences.appearance.animation': 'アニメーション効果',
+		'preferences.appearance.animation.description':
+			'（ダイアログやメニューの開閉時など）',
+		'preferences.appearance.animation.systemNote':
+			'（システム設定で動きを減らすように設定されています）',
 		'preferences.appearance.highAppearance':
 			'スムーズスクロールとすりガラス効果',
 		'preferences.appearance.highAppearance.disableAria':
@@ -379,6 +393,11 @@ export const preferencesMessages = {
 		'preferences.title': '設定',
 	},
 	ko: {
+		'preferences.appearance.animation': '애니메이션 효과',
+		'preferences.appearance.animation.description':
+			' (대화상자와 메뉴의 전환 효과)',
+		'preferences.appearance.animation.systemNote':
+			'(시스템에서 동작 줄이기가 켜져 있습니다)',
 		'preferences.appearance.highAppearance':
 			'부드러운 스크롤과 프로스트 글라스 효과',
 		'preferences.appearance.highAppearance.disableAria':
@@ -502,6 +521,11 @@ export const preferencesMessages = {
 	},
 	'zh-CN': PREFERENCES_MESSAGES_ZH_CN,
 	'zh-TW': {
+		'preferences.appearance.animation': '動畫效果',
+		'preferences.appearance.animation.description':
+			'（彈窗、選單等介面的轉場動畫）',
+		'preferences.appearance.animation.systemNote':
+			'（系統已開啟減少動態效果）',
 		'preferences.appearance.highAppearance': '平滑捲動和磨砂效果',
 		'preferences.appearance.highAppearance.disableAria':
 			'關閉平滑捲動和磨砂效果',

@@ -46,6 +46,7 @@ export const GLOBAL_PERSISTENCE_STORE_VERSION = {
 	locale: 21,
 	removeLegacyBackupCode: 22,
 	scrollPerformanceDismissal: 23,
+	siteAnimations: 24,
 } as const;
 
 export function migrateGlobalPersistedState<T>(

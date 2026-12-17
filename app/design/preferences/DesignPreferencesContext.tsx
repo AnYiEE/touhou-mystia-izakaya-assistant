@@ -11,6 +11,8 @@ const DEFAULT_DESIGN_PREFERENCES: IDesignPreferences = {
 	isHighAppearance: true,
 };
 
+export const AnimationEnabledContext = createContext(true);
+
 const DesignPreferencesContext = createContext<IDesignPreferences>(
 	DEFAULT_DESIGN_PREFERENCES
 );

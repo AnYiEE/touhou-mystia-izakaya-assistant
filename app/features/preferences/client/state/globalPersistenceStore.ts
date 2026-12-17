@@ -197,8 +197,7 @@ export const globalStore = store(state, {
 			name: storeName,
 			normalizeRemoteState: normalizeGlobalStoreRemoteState,
 			remoteStateApplicationGuard: accountRemoteStateApplicationGuard,
-			storeVersion:
-				GLOBAL_PERSISTENCE_STORE_VERSION.scrollPerformanceDismissal,
+			storeVersion: GLOBAL_PERSISTENCE_STORE_VERSION.siteAnimations,
 			watch: ['persistence'],
 		}),
 		createPersistMiddleware<typeof state>({
@@ -237,8 +236,7 @@ export const globalStore = store(state, {
 					persistence: currentStore.persistence,
 				} as typeof currentStore;
 			},
-			version:
-				GLOBAL_PERSISTENCE_STORE_VERSION.scrollPerformanceDismissal,
+			version: GLOBAL_PERSISTENCE_STORE_VERSION.siteAnimations,
 		}),
 	],
 })
@@ -481,4 +479,5 @@ export const globalStore = store(state, {
 		},
 	}));
 
+export const globalSettingKeyDisableAnimations = 'setting-disable_animations';
 export const globalSettingKeyIsHighAppearance = 'setting-high_appearance';

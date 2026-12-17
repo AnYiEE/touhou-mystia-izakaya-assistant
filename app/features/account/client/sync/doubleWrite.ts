@@ -599,6 +599,13 @@ export function startAccountStoreSyncWatchers() {
 		})
 	);
 	watch(
+		globalStore.persistence.isAnimationEnabled.onChange(() => {
+			enqueueAccountSyncLocalSnapshotReconcile(
+				SYNC_NAMESPACE_MAP.globalPreferences
+			);
+		})
+	);
+	watch(
 		globalStore.persistence.tachie.onChange(() => {
 			enqueueAccountSyncLocalSnapshotReconcile(
 				SYNC_NAMESPACE_MAP.globalPreferences
