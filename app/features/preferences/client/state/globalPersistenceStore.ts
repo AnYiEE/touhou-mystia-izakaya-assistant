@@ -175,13 +175,13 @@ export const globalStore = store(state, {
 				readRemoteState: readGlobalAppVersionRemoteState,
 			},
 			mergeRemoteState(current, remote, mergeStoreSyncState) {
-				const lastShown =
-					current.persistence.scrollPerformanceNudgeLastShownAt;
+				const lastDismissed =
+					current.persistence.scrollPerformanceNudgeLastDismissedAt;
 				if (
 					remote.persistence === undefined ||
-					lastShown === null ||
-					(remote.persistence.scrollPerformanceNudgeLastShownAt ??
-						0) >= lastShown
+					lastDismissed === null ||
+					(remote.persistence.scrollPerformanceNudgeLastDismissedAt ??
+						0) >= lastDismissed
 				) {
 					return mergeStoreSyncState(current, remote);
 				}
@@ -190,14 +190,15 @@ export const globalStore = store(state, {
 					...remote,
 					persistence: {
 						...remote.persistence,
-						scrollPerformanceNudgeLastShownAt: lastShown,
+						scrollPerformanceNudgeLastDismissedAt: lastDismissed,
 					},
 				});
 			},
 			name: storeName,
 			normalizeRemoteState: normalizeGlobalStoreRemoteState,
 			remoteStateApplicationGuard: accountRemoteStateApplicationGuard,
-			storeVersion: GLOBAL_PERSISTENCE_STORE_VERSION.locale,
+			storeVersion:
+				GLOBAL_PERSISTENCE_STORE_VERSION.scrollPerformanceDismissal,
 			watch: ['persistence'],
 		}),
 		createPersistMiddleware<typeof state>({
@@ -236,7 +237,8 @@ export const globalStore = store(state, {
 					persistence: currentStore.persistence,
 				} as typeof currentStore;
 			},
-			version: GLOBAL_PERSISTENCE_STORE_VERSION.locale,
+			version:
+				GLOBAL_PERSISTENCE_STORE_VERSION.scrollPerformanceDismissal,
 		}),
 	],
 })

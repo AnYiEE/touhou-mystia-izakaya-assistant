@@ -45,13 +45,16 @@ export const GLOBAL_PERSISTENCE_STORE_VERSION = {
 	suggestMealsSortProfile: 20, // eslint-disable-next-line sort-keys
 	locale: 21,
 	removeLegacyBackupCode: 22,
+	scrollPerformanceDismissal: 23,
 } as const;
 
 export function migrateGlobalPersistedState<T>(
 	persistedState: T,
 	version: number
 ): T {
-	if (version >= GLOBAL_PERSISTENCE_STORE_VERSION.removeLegacyBackupCode) {
+	if (
+		version >= GLOBAL_PERSISTENCE_STORE_VERSION.scrollPerformanceDismissal
+	) {
 		return persistedState;
 	}
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
@@ -206,5 +209,6 @@ export function migrateGlobalPersistedState<T>(
 	if (version < GLOBAL_PERSISTENCE_STORE_VERSION.removeLegacyBackupCode) {
 		delete oldState.persistence.cloudCode;
 	}
+	delete oldState.persistence.scrollPerformanceNudgeLastShownAt;
 	return oldState as T;
 }
