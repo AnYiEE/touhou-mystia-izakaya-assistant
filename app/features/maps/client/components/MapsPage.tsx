@@ -57,7 +57,6 @@ import {
 	type IMapsVisit,
 	type IOpenedMapItem,
 	clearOpenedMapItem,
-	getMapsRoutePathname,
 	initializeMapsVisit,
 	isCurrentMapsRoute,
 	persistMapsVisitPreferences,
@@ -90,6 +89,7 @@ import {
 
 import { PUBLIC_RUNTIME_CONFIG } from '@/infrastructure/environment/publicRuntimeConfig';
 
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { useDocumentTitle } from '@/shared/react/useDocumentTitle';
 import { useHydrated } from '@/shared/react/useHydrated';
@@ -192,7 +192,8 @@ export default function MapsPage() {
 	const visibility = useDayMapVisibility(shouldIgnorePreferences);
 	const { isMapVisible } = visibility;
 
-	const [, , routeMapSegment] = getMapsRoutePathname(pathname).split('/');
+	const [, , routeMapSegment] =
+		getPathnameWithoutLocalePrefix(pathname).split('/');
 	const routeEntityId = params.get(MAP_SELECT_PARAM_NAME);
 	const routeHref = getMapsPageHref(routeMapSegment ?? null, routeEntityId);
 
@@ -416,7 +417,8 @@ export default function MapsPage() {
 	const selectEntity = useCallback(
 		(id: string | null) => {
 			if (
-				getMapsRoutePathname(location.pathname) !== getMapsPageHref(map)
+				getPathnameWithoutLocalePrefix(location.pathname) !==
+				getMapsPageHref(map)
 			) {
 				return;
 			}

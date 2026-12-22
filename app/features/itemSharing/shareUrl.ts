@@ -1,3 +1,5 @@
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
+
 import { ITEM_SHARE_PARAM_NAME } from './contracts';
 
 const ITEM_SHARE_RECORD_ID_PATTERN = /^(?:0|[1-9]\d*|-[1-9]\d*)$/u;
@@ -21,7 +23,7 @@ export function createItemShareUrl({
 
 	newParams.set(ITEM_SHARE_PARAM_NAME, String(recordId));
 
-	return `${resolvedOrigin}${pathname}?${newParams.toString()}`;
+	return `${resolvedOrigin}${getPathnameWithoutLocalePrefix(pathname)}?${newParams.toString()}`;
 }
 
 export function createItemShareData(text: string, url: string): ShareData {
