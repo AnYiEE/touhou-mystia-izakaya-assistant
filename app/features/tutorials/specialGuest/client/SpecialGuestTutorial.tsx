@@ -60,10 +60,7 @@ import {
 	SPECIAL_GUEST_TUTORIAL_SUGGESTED_MEALS_POSITION,
 } from '@/features/tutorials/specialGuest/constants';
 
-import {
-	buildLocalePath,
-	getPathnameWithoutLocalePrefix,
-} from '@/shared/i18n/routeLocales';
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
 import { useI18n } from '@/shared/i18n/useI18n';
 
 import {
@@ -172,7 +169,7 @@ function alignTutorialTargetWithSafeViewport(element: Element) {
 export default function SpecialGuestTutorial() {
 	const isLocalizationReady = useCatalogLocalizationReady();
 	const isReducedMotion = useReducedMotion();
-	const { locale, t } = useI18n(specialGuestTutorialMessages);
+	const { t } = useI18n(specialGuestTutorialMessages);
 	const { t: tAppShell } = useI18n(appShellMessages);
 	const { t: tCatalog } = useI18n(catalogGuestsMessages);
 	const { t: tPreferences } = useI18n(preferencesMessages);
@@ -919,10 +916,7 @@ export default function SpecialGuestTutorial() {
 				!isAllowedGlobalSearchPathname &&
 				!isAllowedSharedInfoPathname
 			) {
-				location.href = buildLocalePath(
-					locale,
-					SPECIAL_GUEST_TUTORIAL_PATHNAME
-				);
+				location.href = SPECIAL_GUEST_TUTORIAL_PATHNAME;
 			}
 		}
 		if (!isTargetPage) {
@@ -946,7 +940,6 @@ export default function SpecialGuestTutorial() {
 		isLocalizationReady,
 		isOverlayIdleForTutorial,
 		isTargetPage,
-		locale,
 		normalizedGlobalSearchSpecialGuestTutorialAllowedPathname,
 		resetTutorialDriver,
 	]);

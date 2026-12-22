@@ -15,7 +15,7 @@ import {
 	getMapsPageHref,
 } from '@/features/maps/links';
 
-import { isLocalePrefixSegment } from '@/shared/i18n/routeLocales';
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
 
 const MAPS_VISIT_HISTORY_KEY = 'mapsVisit';
 const OPENED_MAP_ITEM_HISTORY_KEY = 'openedMapItem';
@@ -54,15 +54,9 @@ export function readMapsVisit(): IMapsVisit | null {
 
 let pendingVisit: { href: string; visit: IMapsVisit } | null = null;
 
-/** @description Locale-prefixed entry URLs are rewritten by middleware but may remain in the browser pathname. */
-export function getMapsRoutePathname(pathname: string) {
-	const [, prefix = '', ...segments] = pathname.split('/');
-	return isLocalePrefixSegment(prefix) ? `/${segments.join('/')}` : pathname;
-}
-
 /** @description Native history changes before the router finishes rendering; an older render must not restore its URL or selection. */
 export function isCurrentMapsRoute(href: string) {
-	const pathname = getMapsRoutePathname(location.pathname);
+	const pathname = getPathnameWithoutLocalePrefix(location.pathname);
 	const [, , map] = pathname.split('/');
 	return (
 		(pathname === MAPS_PAGE_PATH ||
@@ -75,7 +69,7 @@ export function isCurrentMapsRoute(href: string) {
 }
 
 function getNextMapsVisit(): IMapsVisit {
-	const pathname = getMapsRoutePathname(location.pathname);
+	const pathname = getPathnameWithoutLocalePrefix(location.pathname);
 	const isOnMap =
 		pathname === MAPS_PAGE_PATH ||
 		pathname.startsWith(`${MAPS_PAGE_PATH}/`);

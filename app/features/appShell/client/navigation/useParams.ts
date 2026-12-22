@@ -1,12 +1,14 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 
+import { getPathnameWithoutLocalePrefix } from '@/shared/i18n/routeLocales';
+
 import { usePathname } from './usePathname';
 
 type TUpdateParams = (newParams: URLSearchParams) => void;
 
 function concatParams(pathname: string, params: URLSearchParams) {
-	return `${pathname}?${params.toString().replaceAll(/=(&|$)/gu, '$1')}`;
+	return `${getPathnameWithoutLocalePrefix(pathname)}?${params.toString().replaceAll(/=(&|$)/gu, '$1')}`;
 }
 
 export function useParams() {
