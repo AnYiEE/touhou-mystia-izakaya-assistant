@@ -1,6 +1,6 @@
 # 本地字体资源
 
-本目录保存根布局使用的 Noto Sans、Noto Sans Mono、Noto Sans JP、Noto Sans KR、Noto Sans SC 和 Noto Sans TC 可变字体。字体 CSS 与其引用的全部 472 个 WOFF2 Unicode 分片于 2026-10-11 从 Google Fonts CSS API 获取，共 18,516,020 字节：
+本目录保存根布局使用的 Noto Sans、Noto Sans Mono、Noto Sans JP、Noto Sans KR、Noto Sans SC 和 Noto Sans TC 可变字体。字体 CSS 与其引用的全部 472 个 WOFF2 Unicode 分片于 2026-12-27 从 Google Fonts CSS API 获取，共 18,516,020 字节：
 
 - `Noto Sans`: `family=Noto+Sans:wght@100..900&display=swap`
 - `Noto Sans Mono`: `family=Noto+Sans+Mono:wght@100..900&display=swap`

@@ -23,6 +23,7 @@ const registerOutputPath = resolve(publicPath, 'registerServiceWorker.js');
 const serviceWorkerOutputPath = resolve(publicPath, 'serviceWorker.js');
 const mapAssetsPath = resolve(rootPath, 'app/assets/maps');
 const staticAssetsPath = resolve(publicPath, 'assets');
+const fontAssetsPath = resolve(rootPath, '.next/static/media');
 
 async function listSubdirectories(path: string) {
 	try {
@@ -123,6 +124,26 @@ async function listStaticAssetDirectories() {
 	return directories;
 }
 
+async function listFontAssets() {
+	const entries = await readdir(fontAssetsPath, { withFileTypes: true });
+	const fonts = entries
+		.filter(
+			(entry) =>
+				entry.isFile() && /\.(?:woff2?|ttf|otf)$/iu.test(entry.name)
+		)
+		.map(({ name }) => name)
+		.sort();
+	if (fonts.length === 0) {
+		throw new Error('service-worker-font-assets-not-found');
+	}
+	if (
+		fonts.some((name) => !/\.[a-f\d]{8}\.(?:woff2?|ttf|otf)$/iu.test(name))
+	) {
+		throw new Error('service-worker-font-asset-not-content-hashed');
+	}
+	return fonts;
+}
+
 function normalizeRelativePath(path: string) {
 	return relative(rootPath, path).replaceAll('\\', '/');
 }
@@ -173,20 +194,24 @@ if (argv.includes('--self-check-paths')) {
 		serviceWorkerTemplate,
 		mapAssetDirectories,
 		staticAssetDirectories,
+		fontAssets,
 	] = await Promise.all([
 		readFile(registerTemplatePath, encoding),
 		readFile(serviceWorkerTemplatePath, encoding),
 		listMapAssetDirectories(),
 		listStaticAssetDirectories(),
+		listFontAssets(),
 	]);
 	const cdnUrlSlot = '{{cdnUrl}}';
 	const mapAssetDirectoriesSlot = '{{mapAssetDirectories}}';
 	const staticAssetDirectoriesSlot = '{{staticAssetDirectories}}';
 	const versionSlot = '{{version}}';
+	const fontAssetsSlot = '{{fontAssets}}';
 	const registerResult = registerTemplate.replace(versionSlot, sha);
 	const serviceWorkerResult = serviceWorkerTemplate
 		.replace(cdnUrlSlot, process.env.CDN_URL ?? '')
 		.replace(mapAssetDirectoriesSlot, JSON.stringify(mapAssetDirectories))
+		.replace(fontAssetsSlot, JSON.stringify(fontAssets))
 		.replace(
 			staticAssetDirectoriesSlot,
 			JSON.stringify(staticAssetDirectories)

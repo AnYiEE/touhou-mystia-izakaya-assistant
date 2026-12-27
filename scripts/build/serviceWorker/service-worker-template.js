@@ -18,6 +18,10 @@
 	const STATIC_ASSET_PATH = '/assets/';
 	/** @type {string[]} */
 	const STATIC_ASSET_DIRECTORIES = JSON.parse('{{staticAssetDirectories}}');
+	const FONT_CACHE = 'fonts/assets';
+	const FONT_ASSET_PATH = '/_next/static/media/';
+	/** @type {string[]} */
+	const FONT_ASSETS = JSON.parse('{{fontAssets}}');
 	const LOCALE_PREFIX_SEGMENTS = new Set([
 		'en',
 		'ja',
@@ -133,6 +137,14 @@
 		);
 	}
 
+	function checkCurrentFontAsset(/** @type {string} */ pathname) {
+		const index = pathname.indexOf(FONT_ASSET_PATH);
+		return (
+			index !== -1 &&
+			FONT_ASSETS.includes(pathname.slice(index + FONT_ASSET_PATH.length))
+		);
+	}
+
 	function getPathnameWithoutLocalePrefix(/** @type {string} */ pathname) {
 		const [, prefix = '', ...segments] = pathname.split('/');
 		return LOCALE_PREFIX_SEGMENTS.has(prefix)
@@ -182,6 +194,21 @@
 		);
 
 		await Promise.all(cachesToDelete.map(deleteCache));
+	}
+
+	async function deleteStaleFontAssets() {
+		const cache = await caches.open(FONT_CACHE);
+		const requests = await cache.keys();
+		const staleRequests = requests.filter((request) => {
+			const url = new URL(request.url);
+			return (
+				(url.host !== location.host && url.host !== CDN_HOST) ||
+				!checkCurrentFontAsset(url.pathname)
+			);
+		});
+		await Promise.all(
+			staleRequests.map((request) => cache.delete(request))
+		);
 	}
 
 	async function deleteSensitiveNavigationCacheEntries() {
@@ -417,6 +444,7 @@
 					deleteSensitiveNavigationCacheEntries(),
 					deleteStaleMapAssets(),
 					deleteStaleStaticAssets(),
+					deleteStaleFontAssets(),
 				])
 			);
 		}
@@ -473,11 +501,17 @@
 		}
 
 		const staticAssetPath = getStaticAssetPath(pathname);
+
 		if (
 			staticAssetPath !== null &&
 			checkCurrentStaticAsset(staticAssetPath)
 		) {
 			event.respondWith(cacheFirst(event.request, event, STATIC_CACHE));
+			return;
+		}
+
+		if (checkCurrentFontAsset(pathname)) {
+			event.respondWith(cacheFirst(event.request, event, FONT_CACHE));
 			return;
 		}
 

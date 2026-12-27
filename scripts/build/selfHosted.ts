@@ -50,8 +50,8 @@ interface IBuildCoordinatorOptions {
 }
 
 const BUILD_STAGES = [
-	'service-worker',
 	'next-build',
+	'service-worker',
 	'babel-transform',
 ] as const satisfies ReadonlyArray<TBuildStage>;
 const RETRY_DELAYS_MS = [50, 100, 250, 500] as const;
@@ -329,6 +329,18 @@ async function main() {
 					reject(new BuildStageError(stage, code ?? 1, signal));
 				});
 			});
+			if (stage === 'service-worker' && staticExportPaths !== null) {
+				await Promise.all(
+					['serviceWorker.js', 'registerServiceWorker.js'].map(
+						async (name) => {
+							await cp(
+								resolve(projectDirectory, 'public', name),
+								resolve(staticExportPaths.outputPath, name)
+							);
+						}
+					)
+				);
+			}
 		} finally {
 			if (shouldPrepareStaticRouter) {
 				await restoreStaticRouterReplacement(staticExportPaths);

@@ -67,8 +67,8 @@ async function main() {
 	const destination = resolve(projectDirectory, 'public/assets/maps');
 	await rm(destination, { force: true, recursive: true });
 	await cp(source, destination, { recursive: true });
-	await runCommand('tsx', ['scripts/build/serviceWorker/generate.ts']);
 	await runCommand('next', ['build']);
+	await runCommand('tsx', ['scripts/build/serviceWorker/generate.ts']);
 	await checkMapAssetsNotTraced();
 	await runCommand('tsx', ['scripts/build/babelTransform.ts']);
 }
