@@ -46,6 +46,7 @@ const ACCOUNT_CLIENT_ERROR_MESSAGE_KEYS: Readonly<
 	'invalid-username': 'account.error.invalid-username',
 	'local-takeover-failed': 'account.error.local-takeover-failed',
 	'passkey-not-found': 'account.error.passkey-not-found',
+	'passkey-required': 'account.error.passkey-required',
 	'password-already-set': 'account.error.password-already-set',
 	'password-must-change': 'account.error.password-must-change',
 	'password-not-set': 'account.error.password-not-set',

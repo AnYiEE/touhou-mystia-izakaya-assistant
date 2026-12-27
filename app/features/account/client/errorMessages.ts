@@ -32,6 +32,7 @@ const ACCOUNT_ERROR_MESSAGES_ZH_CN = {
 	'account.error.invalid-username': '用户名格式不符合要求',
 	'account.error.local-takeover-failed': '本地数据接管失败，请刷新页面后重试',
 	'account.error.passkey-not-found': '通行密钥不存在',
+	'account.error.passkey-required': '请使用通行密钥登录',
 	'account.error.password-already-set': '已设置登录密码，请使用修改密码',
 	'account.error.password-change-failed': '改密失败',
 	'account.error.password-must-change': '需要先更新密码后才能继续同步',
@@ -136,6 +137,7 @@ export const accountErrorMessages = {
 		'account.error.local-takeover-failed':
 			'Local data takeover failed; refresh the page and try again',
 		'account.error.passkey-not-found': 'The passkey does not exist',
+		'account.error.passkey-required': 'Use a passkey to sign in',
 		'account.error.password-already-set':
 			'A sign-in password is already set; use change password instead',
 		'account.error.password-change-failed': 'Password change failed',
@@ -247,6 +249,7 @@ export const accountErrorMessages = {
 		'account.error.local-takeover-failed':
 			'ローカルデータの引き継ぎに失敗しました。ページを更新して再試行してください',
 		'account.error.passkey-not-found': 'パスキーが存在しません',
+		'account.error.passkey-required': 'パスキーでログインしてください',
 		'account.error.password-already-set':
 			'ログインパスワードは設定済みです。「パスワード変更」を使用してください',
 		'account.error.password-change-failed': 'パスワード変更に失敗しました',
@@ -363,6 +366,7 @@ export const accountErrorMessages = {
 		'account.error.local-takeover-failed':
 			'로컬 데이터 인수에 실패했습니다. 페이지를 새로고침한 뒤 다시 시도하세요',
 		'account.error.passkey-not-found': '패스키가 존재하지 않습니다',
+		'account.error.passkey-required': '패스키로 로그인해 주세요',
 		'account.error.password-already-set':
 			'로그인 비밀번호가 이미 설정되어 있습니다. 비밀번호 변경을 사용하세요',
 		'account.error.password-change-failed': '비밀번호 변경 실패',
@@ -464,6 +468,7 @@ export const accountErrorMessages = {
 		'account.error.local-takeover-failed':
 			'本地資料接管失敗，請重新整理頁面後重試',
 		'account.error.passkey-not-found': '通行密鑰不存在',
+		'account.error.passkey-required': '請使用通行密鑰登入',
 		'account.error.password-already-set': '已設定登入密碼，請使用修改密碼',
 		'account.error.password-change-failed': '改密失敗',
 		'account.error.password-must-change': '需要先更新密碼後才能繼續同步',

@@ -113,6 +113,12 @@ export async function POST(request: NextRequest) {
 		if (result.message === 'credential-state-stale') {
 			return createCredentialStateStaleResponse();
 		}
+		if (result.message === 'passkey-required') {
+			return createNoStoreErrorResponse(
+				ACCOUNT_API_RESPONSE_CODE_MAP.passkeyRequired,
+				403
+			);
+		}
 		if (result.message === 'user-deleted') {
 			return createNoStoreErrorResponse(
 				ACCOUNT_API_RESPONSE_CODE_MAP.userDeleted,

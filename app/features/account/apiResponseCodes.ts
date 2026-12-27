@@ -15,6 +15,7 @@ export const ACCOUNT_API_RESPONSE_CODE_MAP = {
 	oauthGrantRevoked: 'oauth-grant-revoked',
 	passkeyDeleted: 'passkey-deleted',
 	passkeyNotFound: 'passkey-not-found',
+	passkeyRequired: 'passkey-required',
 	passwordAlreadySet: 'password-already-set',
 	passwordNotSet: 'password-not-set',
 	passwordReset: 'password-reset',

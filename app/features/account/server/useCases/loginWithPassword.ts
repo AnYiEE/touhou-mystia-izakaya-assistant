@@ -3,6 +3,7 @@ import { type NextRequest } from 'next/server';
 import { USER_STATUS_MAP } from '@/domain/account/contracts';
 import { getEmailIdentity } from '@/domain/account/emailAddress';
 
+import { checkAdminUserIdAuthorized } from '@/features/account/admin/server/auth';
 import {
 	ACCOUNT_AUDIT_ACTION_MAP,
 	createAccountAuditValueDigest,
@@ -30,6 +31,7 @@ import type { TUser } from '@/infrastructure/database/schema';
 type TLoginWithPasswordErrorMessage =
 	| 'credential-state-stale'
 	| 'invalid-credentials'
+	| 'passkey-required'
 	| 'user-deleted'
 	| 'user-disabled';
 
@@ -263,7 +265,9 @@ export async function loginWithPassword({
 					userId: user.id,
 				}),
 				auditNow
-			)
+			),
+		undefined,
+		checkAdminUserIdAuthorized(user.id)
 	);
 	if (session.status === 'credential-stale') {
 		await writeLoginFailure({
@@ -275,6 +279,17 @@ export async function loginWithPassword({
 			usernameNormalized,
 		});
 		return failure('credential-state-stale');
+	}
+	if (session.status === 'passkey-required') {
+		await writeLoginFailure({
+			identifierType,
+			reason: 'passkey-required',
+			request,
+			targetId: user.id,
+			username,
+			usernameNormalized,
+		});
+		return failure('passkey-required');
 	}
 	if (session.status === 'user-unavailable') {
 		await writeLoginFailure({

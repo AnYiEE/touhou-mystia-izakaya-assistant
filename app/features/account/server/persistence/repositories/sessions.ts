@@ -59,6 +59,13 @@ export type TAuthenticateSessionSnapshotResult =
 			user: TUser;
 	  };
 
+class PasskeyRequiredError extends Error {
+	constructor() {
+		super('passkey-required');
+		this.name = 'PasskeyRequiredError';
+	}
+}
+
 class WebauthnCredentialStaleError extends Error {
 	constructor() {
 		super('webauthn-credential-stale');
@@ -112,6 +119,7 @@ export async function createSession(session: TSessionNew) {
 
 export async function createSessionForActiveUser({
 	credentialPasswordHash,
+	denyPasswordWhenPasskeyExists,
 	session,
 	user,
 	userId,
@@ -119,6 +127,7 @@ export async function createSessionForActiveUser({
 	writeAuditLog,
 }: {
 	credentialPasswordHash?: TUserCredential['password_hash'];
+	denyPasswordWhenPasskeyExists?: boolean;
 	session: Omit<TSessionNew, 'user_id'>;
 	user: TActiveUserSessionPatch;
 	userId: TUser['id'];
@@ -174,6 +183,17 @@ export async function createSessionForActiveUser({
 				return { status: 'user-unavailable' as const };
 			}
 
+			if (denyPasswordWhenPasskeyExists) {
+				const credential = await trx
+					.selectFrom(USER_WEBAUTHN_CREDENTIAL_TABLE_NAME)
+					.select('id')
+					.where('user_id', '=', userId)
+					.executeTakeFirst();
+				if (credential !== undefined) {
+					throw new PasskeyRequiredError();
+				}
+			}
+
 			if (webauthnCredential !== undefined) {
 				const credentialUpdateResult = await trx
 					.updateTable(USER_WEBAUTHN_CREDENTIAL_TABLE_NAME)
@@ -204,6 +224,9 @@ export async function createSessionForActiveUser({
 			return { status: 'ok' as const };
 		});
 	} catch (error) {
+		if (error instanceof PasskeyRequiredError) {
+			return { status: 'passkey-required' as const };
+		}
 		if (error instanceof WebauthnCredentialStaleError) {
 			return { status: 'credential-stale' as const };
 		}

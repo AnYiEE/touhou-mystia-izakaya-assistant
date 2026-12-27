@@ -121,7 +121,8 @@ export async function createAccountSessionForActiveUser(
 		id: TUserWebauthnCredential['id'];
 		lastUsedAt: TUserWebauthnCredential['last_used_at'];
 		nextCounter: TUserWebauthnCredential['counter'];
-	}
+	},
+	denyPasswordWhenPasskeyExists = false
 ) {
 	const draft = createAccountSessionDraft(userId, request);
 	const { user_id: _userId, ...session } = draft.record;
@@ -130,6 +131,9 @@ export async function createAccountSessionForActiveUser(
 		...(credentialPasswordHash === undefined
 			? {}
 			: { credentialPasswordHash }),
+		...(denyPasswordWhenPasskeyExists
+			? { denyPasswordWhenPasskeyExists }
+			: {}),
 		session,
 		user,
 		userId,
