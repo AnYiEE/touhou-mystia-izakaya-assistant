@@ -62,7 +62,7 @@ patchedDependencies:
   '@heroui/use-aria-link': 148b1e3185e00bf66938968127f1879a5a02d24e064d985edee20571de621c74
   '@heroui/use-image': dc11e42f0dbfe946ad562dc95a7c746324ea42f4b6b5bc8346f524dfed49c758
   '@react-aria/tooltip': 37fbb3c062f3a16b2ce0ab44a6379c42f14b0849bce1547e93b14e8dc60ab3ad
-  next: e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345
+  next: 030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3
 
 importers:
 
@@ -217,7 +217,7 @@ importers:
         version: 1.5.0
       next:
         specifier: ^15.5.31
-        version: 15.5.31(patch_hash=e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 15.5.31(patch_hash=030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       next-qrcode:
         specifier: ^2.5.1
         version: 2.5.1(react@19.3.1)
@@ -232,7 +232,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-transition-progress:
         specifier: github:AnYiEE/react-transition-progress
-        version: https://codeload.github.com/AnYiEE/react-transition-progress/tar.gz/dc17185bdfd2b0453ea9da9293e9cdef0e57ecda(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@15.5.31(patch_hash=e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)
+        version: https://codeload.github.com/AnYiEE/react-transition-progress/tar.gz/dc17185bdfd2b0453ea9da9293e9cdef0e57ecda(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@15.5.31(patch_hash=030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)
       sanitize-html:
         specifier: ^2.19.0
         version: 2.19.0
@@ -10365,7 +10365,7 @@ snapshots:
       qrcode: 1.5.4
       react: 19.3.1
 
-  next@15.5.31(patch_hash=e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0):
+  next@15.5.31(patch_hash=030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0):
     dependencies:
       '@next/env': 15.5.31
       '@swc/helpers': 0.5.15
@@ -10873,12 +10873,12 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  react-transition-progress@https://codeload.github.com/AnYiEE/react-transition-progress/tar.gz/dc17185bdfd2b0453ea9da9293e9cdef0e57ecda(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@15.5.31(patch_hash=e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1):
+  react-transition-progress@https://codeload.github.com/AnYiEE/react-transition-progress/tar.gz/dc17185bdfd2b0453ea9da9293e9cdef0e57ecda(framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@15.5.31(patch_hash=030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1):
     dependencies:
       framer-motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
-      next: 15.5.31(patch_hash=e45bc1a0305bc4112a756af1c0112dc998b9284dbbbd6d7d5a45146be42d5345)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+      next: 15.5.31(patch_hash=030f07f5c966792e46c787860cf17e15559219095cc645fb8d5ca608cd6bedf3)(@babel/core@8.1.9)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
 
   react@19.3.1: {}
 
