@@ -59,8 +59,7 @@ function checkEndpoint(value: string) {
 	}
 	const endpoint = URL.parse(value);
 	return (
-		endpoint !== null &&
-		endpoint.protocol === 'wss:' &&
+		endpoint?.protocol === 'wss:' &&
 		endpoint.username === '' &&
 		endpoint.password === '' &&
 		endpoint.search === '' &&

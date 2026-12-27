@@ -111,8 +111,7 @@ function checkConflictSnapshotsEqual(
 	right: ISyncConflictItem
 ) {
 	return (
-		left !== null &&
-		left.revision === right.revision &&
+		left?.revision === right.revision &&
 		createSnapshotHash(left.cloud) === createSnapshotHash(right.cloud) &&
 		createSnapshotHash(left.local) === createSnapshotHash(right.local) &&
 		createSnapshotHash(left.merged) === createSnapshotHash(right.merged)

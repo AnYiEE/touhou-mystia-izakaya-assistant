@@ -693,10 +693,7 @@ export function recordAccountSyncDirtyQueueExternalMutation({
 	namespace,
 	userId,
 }: {
-	isLegacyKey?: boolean;
 	namespace: TSyncNamespace;
-	newValue: string | null;
-	oldValue: string | null;
 	userId: string;
 }) {
 	readDirtyQueueEntry(userId, namespace);

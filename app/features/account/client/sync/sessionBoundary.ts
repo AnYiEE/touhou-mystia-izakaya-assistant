@@ -126,7 +126,7 @@ export function setCurrentAccountUserStateEpoch(
 	}
 
 	const guestAdoption = getActiveGuestAdoptionContext();
-	if (guestAdoption !== null && guestAdoption.user.id === userId) {
+	if (guestAdoption?.user.id === userId) {
 		if (stateEpoch < guestAdoption.user.state_epoch) {
 			return false;
 		}
@@ -168,7 +168,7 @@ export function setCurrentAccountUserSyncState(
 	}
 
 	const guestAdoption = getActiveGuestAdoptionContext();
-	if (guestAdoption !== null && guestAdoption.user.id === userId) {
+	if (guestAdoption?.user.id === userId) {
 		if (
 			guestAdoption.user.sync_generation !== syncGeneration ||
 			guestAdoption.user.sync_status !== syncStatus

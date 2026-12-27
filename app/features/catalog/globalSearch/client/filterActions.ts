@@ -9,7 +9,6 @@ import {
 	getIngredientTypeLabel,
 } from '@/domain/catalog/localizedCategoryLabels';
 import type { TDlc } from '@/domain/data/shared/types';
-import type { TFoodTagId } from '@/domain/data/tags/types';
 import { getMapLabel } from '@/domain/places/localizedLabels';
 
 import {
@@ -423,7 +422,7 @@ function createFoodFilterAction(
 		const negativeMatch = resolveTypedAvailableValue(
 			foodsStore.availableNegativeTags.get(),
 			keyword,
-			({ value }) => getFoodTagLabel(value as TFoodTagId)
+			({ value }) => getFoodTagLabel(value)
 		);
 
 		if (positiveMatch !== null && negativeMatch === null) {

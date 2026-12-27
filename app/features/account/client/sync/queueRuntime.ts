@@ -202,8 +202,7 @@ export function checkFlushEntriesStillCurrent(
 		const currentEntry = readDirtyQueueEntry(userId, entry.namespace);
 
 		return (
-			currentEntry !== null &&
-			currentEntry.paused === null &&
+			currentEntry?.paused === null &&
 			currentEntry.clientMutationId === entry.clientMutationId &&
 			checkSnapshotHashesEquivalent(currentEntry, entry)
 		);

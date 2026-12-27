@@ -173,8 +173,7 @@ export function resolveAccountSyncConflictUnlocked({
 		const metaSource =
 			previousMeta ??
 			(currentUser?.id === userId &&
-			currentMeta !== null &&
-			currentMeta.state_epoch === currentUser.state_epoch &&
+			currentMeta?.state_epoch === currentUser.state_epoch &&
 			checkAccountSyncResetWriteAllowed({
 				expectedGeneration: generationToken,
 				userId,

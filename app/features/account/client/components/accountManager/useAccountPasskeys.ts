@@ -148,8 +148,7 @@ export function useAccountPasskeys({
 	const passkeysFetchRequestedUserIdRef = useRef<string | null>(null);
 
 	const isWebauthnSupported = webauthnSupportStatus === 'supported';
-	const webauthnRpId =
-		user !== null && passkeysUserId === user.id ? passkeysRpId : null;
+	const webauthnRpId = passkeysUserId === user?.id ? passkeysRpId : null;
 
 	const signalCurrentWebAuthnUserDetails = useCallback(
 		({

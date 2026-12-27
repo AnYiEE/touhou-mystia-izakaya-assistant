@@ -6,9 +6,7 @@ export function useItemPopoverState(
 	defaultOpenedPopover: IDefaultOpenedPopover | null
 ) {
 	const checkDefaultOpen = useCallback(
-		(recordId: number) =>
-			defaultOpenedPopover !== null &&
-			defaultOpenedPopover.recordId === recordId,
+		(recordId: number) => defaultOpenedPopover?.recordId === recordId,
 		[defaultOpenedPopover]
 	);
 

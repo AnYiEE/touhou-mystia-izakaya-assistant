@@ -370,10 +370,9 @@ export default memo<IProps>(function AccountManager({
 			: null;
 	const profileCurrentPasswordErrorMessage =
 		profileError === 'invalid-password' ? profileErrorMessage : null;
-	const isOAuthGrantsReady = user !== null && oauthGrantsUserId === user.id;
-	const isAccountSessionsReady =
-		user !== null && accountSessionsUserId === user.id;
-	const isPasskeyListReady = user !== null && passkeysUserId === user.id;
+	const isOAuthGrantsReady = oauthGrantsUserId === user?.id;
+	const isAccountSessionsReady = accountSessionsUserId === user?.id;
+	const isPasskeyListReady = passkeysUserId === user?.id;
 
 	return (
 		<section

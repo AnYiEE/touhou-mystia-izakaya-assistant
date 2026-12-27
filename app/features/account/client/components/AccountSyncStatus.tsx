@@ -146,10 +146,7 @@ export default memo<IProps>(function AccountSyncStatus() {
 		() =>
 			new Set(
 				sync.conflicts
-					.filter(
-						(conflict) =>
-							user !== null && conflict.userId === user.id
-					)
+					.filter((conflict) => conflict.userId === user?.id)
 					.map((conflict) => conflict.namespace)
 			),
 		[sync.conflicts, user]

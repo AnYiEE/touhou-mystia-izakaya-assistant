@@ -184,16 +184,12 @@ export default memo(function AccountEmailVerificationModal() {
 			hasVerifiedWhileOpen ||
 			user.email_verification.status === 'unverified');
 	const currentPendingEmail =
-		state !== null &&
-		user !== null &&
-		state.revision === user.email_verification.revision
+		state !== null && state.revision === user?.email_verification.revision
 			? state.pending_email
 			: (user?.email_verification.pending_email ?? null);
 	const hasPendingEmail = currentPendingEmail !== null;
 	const hasActiveLink =
-		state !== null &&
-		user !== null &&
-		state.revision === user.email_verification.revision
+		state !== null && state.revision === user?.email_verification.revision
 			? state.has_active_link
 			: user?.email_verification.has_active_link === true;
 	const shouldPollStatus =

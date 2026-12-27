@@ -446,8 +446,7 @@ function checkAnnouncementBodyMatchesProfile(
 
 	return (
 		body !== null &&
-		announcement !== null &&
-		body.audience === announcement.audience &&
+		body.audience === announcement?.audience &&
 		body.dismissible === announcement.dismissible &&
 		body.enabled === announcement.enabled &&
 		body.ends_at === announcement.ends_at &&

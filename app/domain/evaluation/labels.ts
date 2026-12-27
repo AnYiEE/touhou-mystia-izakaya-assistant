@@ -28,9 +28,7 @@ export const GUEST_EVALUATION_KEY_MAP = Object.fromEntries(
 
 export const GUEST_RATING_MAP = Object.fromEntries(
 	Object.entries(GUEST_EVALUATION_MAP).filter(([key]) =>
-		['exbad', 'bad', 'norm', 'good', 'exgood'].includes(
-			key as TEvaluationKey
-		)
+		['exbad', 'bad', 'norm', 'good', 'exgood'].includes(key)
 	)
 ) as TRatingMap;
 

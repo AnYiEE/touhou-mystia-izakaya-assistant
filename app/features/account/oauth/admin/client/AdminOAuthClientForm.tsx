@@ -185,8 +185,7 @@ function checkClientBodyMatchesClient(
 	client: IAdminOAuthClientProfile | null
 ) {
 	return (
-		client !== null &&
-		body.backchannel_logout_uri === client.backchannel_logout_uri &&
+		body.backchannel_logout_uri === client?.backchannel_logout_uri &&
 		checkOrderedArrayEqual(
 			body.custom_scheme_redirect_uris,
 			client.custom_scheme_redirect_uris

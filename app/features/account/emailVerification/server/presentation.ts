@@ -143,8 +143,7 @@ export function createAccountEmailVerificationState({
 		createAccountEmailVerificationRecentSend(recentSend)
 	);
 	const cooldownUntil =
-		effectiveCooldownSend !== null &&
-		effectiveCooldownSend.source === 'user' &&
+		effectiveCooldownSend?.source === 'user' &&
 		EMAIL_VERIFICATION_COOLDOWN_SEND_STATUS_SET.has(
 			effectiveCooldownSend.status
 		)

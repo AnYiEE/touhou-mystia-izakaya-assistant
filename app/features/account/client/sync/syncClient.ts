@@ -661,10 +661,7 @@ export function startAccountSyncClient() {
 			}
 			if (dirtyQueueStorageKeyMatch.kind === 'known') {
 				recordAccountSyncDirtyQueueExternalMutation({
-					isLegacyKey: dirtyQueueStorageKeyMatch.isLegacyKey,
 					namespace: dirtyQueueStorageKeyMatch.namespace,
-					newValue: event.newValue,
-					oldValue: event.oldValue,
 					userId: context.user.id,
 				});
 			}

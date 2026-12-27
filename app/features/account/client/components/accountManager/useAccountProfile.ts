@@ -105,14 +105,14 @@ export function useAccountProfile({
 		normalizedProfileUsername.length > 0 &&
 		!checkUsernamePolicy(normalizedProfileUsername);
 	const isProfileUsernameUnchanged =
-		user !== null &&
-		normalizedProfileUsername.toLowerCase() === user.username.toLowerCase();
+		normalizedProfileUsername.toLowerCase() ===
+		user?.username.toLowerCase();
 	const normalizedProfileNickname = normalizeNickname(profileNickname);
 	const isProfileNicknameInvalid =
 		normalizedProfileNickname !== null &&
 		!checkNicknamePolicy(normalizedProfileNickname);
 	const isProfileNicknameUnchanged =
-		user !== null && normalizedProfileNickname === user.nickname;
+		normalizedProfileNickname === user?.nickname;
 	const isProfileUnchanged =
 		isProfileUsernameUnchanged && isProfileNicknameUnchanged;
 	const isInitialPasswordSetup = user !== null && !hasPassword;

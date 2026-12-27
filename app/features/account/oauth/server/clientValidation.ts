@@ -192,8 +192,7 @@ export function checkOAuthHttpsRedirectUri(value: string) {
 
 	const url = URL.parse(value);
 	return (
-		url !== null &&
-		url.protocol === 'https:' &&
+		url?.protocol === 'https:' &&
 		url.hostname !== '' &&
 		url.username === '' &&
 		url.password === '' &&

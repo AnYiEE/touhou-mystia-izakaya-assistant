@@ -44,8 +44,7 @@ export function checkCurrentAccountWorkspacePendingAuth(
 	const pendingAuth = readAccountWorkspacePendingAuth();
 	return (
 		pendingAuth === value ||
-		(pendingAuth !== null &&
-			pendingAuth.authOperationId === value.authOperationId &&
+		(pendingAuth?.authOperationId === value.authOperationId &&
 			pendingAuth.user.id === value.user.id &&
 			pendingAuth.expectedWorkspaceGeneration ===
 				value.expectedWorkspaceGeneration)

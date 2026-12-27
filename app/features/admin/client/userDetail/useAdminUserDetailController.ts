@@ -805,8 +805,7 @@ export function useAdminUserDetailController(
 			!hasRequestedInitialOAuthGrantsRef.current &&
 			initialData.oauthGrants === null &&
 			admin !== null &&
-			detail !== null &&
-			detail.user.id === id
+			detail?.user.id === id
 		) {
 			hasRequestedInitialOAuthGrantsRef.current = true;
 			refreshOAuthGrants(1);

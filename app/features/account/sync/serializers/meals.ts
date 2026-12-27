@@ -464,7 +464,6 @@ export function mergeMealSnapshot<TMeal>({
 	local,
 	namespace,
 }: {
-	allowBaseNullAutoMerge?: boolean;
 	base: TMealSnapshot<TMeal> | null;
 	cloud: TMealSnapshot<TMeal> | null;
 	local: TMealSnapshot<TMeal>;
