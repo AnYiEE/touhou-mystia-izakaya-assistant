@@ -51,7 +51,7 @@ export function buildSelectionTip({
 
 	return {
 		action,
-		showCookerSuffix: !isDarkMatter && !hasMystiaCooker,
+		showCookerSuffix: hasSelectedFood && !isDarkMatter && !hasMystiaCooker,
 		targets,
 	};
 }
