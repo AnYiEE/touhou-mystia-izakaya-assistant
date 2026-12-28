@@ -26,6 +26,7 @@ jobs:
         environment: Production
         env:
             CI_DEPLOY_URL: ${{ vars.ASSISTANT_CI_DEPLOY_URL }}
+            GIT_LFS_SKIP_SMUDGE: '1'
             SELF_HOSTED: 'true'
             SKIP_LINT: 'true'
 
@@ -72,6 +73,30 @@ jobs:
 
                   echo "tag=${tag}" >> "$GITHUB_OUTPUT"
                   echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+
+            - name: Identify Git LFS objects
+              id: lfs
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  key="$(git lfs ls-files --long --include= --exclude= | sed 's/ [*-] / /' | sha256sum | cut -d ' ' -f 1)"
+                  echo "key=${key}" >> "$GITHUB_OUTPUT"
+
+            - name: Restore Git LFS objects
+              uses: actions/cache/restore@v6
+              with:
+                  path: .git/lfs/objects
+                  key: lfs-assistant-v1-${{ steps.lfs.outputs.key }}
+                  restore-keys: |
+                      lfs-assistant-v1-
+
+            - name: Materialize Git LFS objects
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  bash scripts/ci/fetchGitLfs.sh
+                  git -c lfs.fetchinclude= -c lfs.fetchexclude= lfs checkout
+                  git lfs fsck --objects HEAD
 
             - name: Setup pnpm
               uses: pnpm/action-setup@v6

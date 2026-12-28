@@ -1,0 +1,65 @@
+name: Cache Git LFS objects
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "**.avif"
+      - "**.bmp"
+      - "**.eot"
+      - "**.gif"
+      - "**.ico"
+      - "**.jpeg"
+      - "**.jpg"
+      - "**.otf"
+      - "**.png"
+      - "**.ttf"
+      - "**.webp"
+      - "**.woff"
+      - "**.woff2"
+      - "**.zip"
+      - ".gitattributes"
+      - ".github/workflows/cache-lfs.yml"
+      - "scripts/ci/fetchGitLfs.sh"
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Identify Git LFS objects
+        id: lfs
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$(git lfs ls-files --long --include= --exclude= | sed 's/ [*-] / /' | sha256sum | cut -d ' ' -f 1)"
+          echo "key=${key}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v6
+        with:
+          path: .git/lfs/objects
+          key: lfs-assistant-v1-${{ steps.lfs.outputs.key }}
+          restore-keys: |
+            lfs-assistant-v1-
+
+      - name: Fetch and verify Git LFS objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci/fetchGitLfs.sh
+          git lfs fsck --objects HEAD
