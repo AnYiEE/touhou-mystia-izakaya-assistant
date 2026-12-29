@@ -7,22 +7,22 @@
  * 先向源站发送同路径 HEAD；仅 HEAD 200 时读取函数内 Cache API，未命中再
  * GET 源站。HEAD 非 200 时直接回源并返回真实错误。
  *
- * 地图图片 URL 不带 query，使用 ESA 默认 URL 缓存键即可；
- * 不依赖自定义 Cache Key。客户端的 Cache-Control 和请求头不会进入默认 URL key。
- * fetch 模式会以函数运行环境回源，因此函数使用边缘节点提供的
- * Ali-Cdn-Real-Ip 覆盖转发来源头，并修正最终响应中的 client-ip。
+ * 图片缓存使用同域名合成路径作为 Cache API 键，不包含客户端请求头。
+ * fetch 模式会以函数运行环境回源，因此使用 request.info 中的客户端
+ * IP 构造回源标头，并按当前请求设置响应中的客户端信息。
  */
 
 const MAP_ASSET_API_PREFIX = '/api/v1/maps/assets/';
 const MAP_IMAGE_PATH_REGEXP = /\.(?:png|webp)$/iu;
 const PUBLIC_IMAGE_CACHE_CONTROL =
 	'public, max-age=31536000, s-maxage=31536000, immutable';
-const TRUSTED_CLIENT_IP_HEADER = 'ali-cdn-real-ip';
 /** @type {ReadonlySet<string>} */
 const EMPTY_DROPPED_HEADERS = new Set();
 
 // 逐跳头与由边缘/代理重新生成的归属头不能直接进入源站。
 const DROPPED_UPSTREAM_HEADERS = new Set([
+	'ali-cdn-real-ip',
+	'ali-real-client-ip',
 	'connection',
 	'content-length',
 	'forwarded',
@@ -48,11 +48,27 @@ const DROPPED_AUTH_HEADERS = new Set([
 	'range',
 ]);
 
-/**
- * @param {Request} request
- */
+/** @param {Request} request */
+function getClientInfo(request) {
+	return (
+		/** @type {Request & { info?: { remote_addr?: string, ip_country_en?: string, ip_region_id?: string, ip_region_en?: string, ip_city_en?: string, ip_isp_id?: string, ip_isp_en?: string } }} */ (
+			request
+		).info ?? {}
+	);
+}
+
+/** @param {unknown} value */
+function getKnownValue(value) {
+	if (typeof value !== 'string') {
+		return '';
+	}
+	const text = value.trim();
+	return text.toLowerCase() === 'unknown' ? '' : text;
+}
+
+/** @param {Request} request */
 function getTrustedClientIp(request) {
-	return request.headers.get(TRUSTED_CLIENT_IP_HEADER)?.trim() ?? '';
+	return getKnownValue(getClientInfo(request).remote_addr);
 }
 
 /**
@@ -223,14 +239,28 @@ function createBadGatewayResponse() {
  */
 function createClientResponse(request, response) {
 	const nextResponse = new Response(response.body, response);
-	const clientIp = getTrustedClientIp(request);
+	const info = getClientInfo(request);
+	/** @type {Array<[string, unknown]>} */
+	const values = [
+		['client-ip', info.remote_addr],
+		['client-country', info.ip_country_en],
+		['client-region-id', info.ip_region_id],
+		['client-region', info.ip_region_en],
+		['client-city', info.ip_city_en],
+		['client-isp-id', info.ip_isp_id],
+		['client-isp', info.ip_isp_en],
+		['client-asn-num', undefined],
+		['client-asn-org', undefined],
+	];
 
-	if (clientIp === '') {
-		nextResponse.headers.delete('client-ip');
-	} else {
-		nextResponse.headers.set('client-ip', clientIp);
+	// 缓存中的源站标头可能属于其他访客，必须按当前请求重设。
+	for (const [name, value] of values) {
+		nextResponse.headers.delete(name);
+		const known = getKnownValue(value);
+		if (known !== '') {
+			nextResponse.headers.set(name, known);
+		}
 	}
-
 	return nextResponse;
 }
 
