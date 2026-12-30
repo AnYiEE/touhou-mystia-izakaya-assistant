@@ -171,7 +171,7 @@ export default function DonationModal() {
 		{ email: JOB_REFERRAL_EMAIL }
 	).split(JOB_REFERRAL_EMAIL);
 	const supportLinks = (
-		<div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+		<div className="flex flex-wrap justify-center gap-x-6 gap-y-1">
 			{!shouldShowChinaSurfaces && (
 				<Button
 					as={Link}
@@ -194,8 +194,8 @@ export default function DonationModal() {
 			)}
 			<div
 				className={cn(
-					'flex max-w-full justify-center',
-					shouldShowChinaSurfaces && 'w-32 shrink-0'
+					'flex shrink-0 justify-center',
+					shouldShowChinaSurfaces && 'w-32'
 				)}
 			>
 				<Button
@@ -219,7 +219,7 @@ export default function DonationModal() {
 					}}
 					role="link"
 					title={t('donation.other.githubStar')}
-					className="h-auto min-h-0 min-w-0 gap-1 whitespace-normal bg-transparent px-1 py-0 text-center text-small font-normal text-foreground transition-opacity data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
+					className="h-auto min-h-0 shrink-0 gap-1 bg-transparent px-1 py-0 text-small font-normal text-foreground transition-opacity data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
 				>
 					{t('donation.other.githubStar')}
 				</Button>
