@@ -23,6 +23,7 @@ export const SITE_LINKS = {
 		label: process.env.ICP_FILING ?? '',
 	},
 	index: { href: '/', label: '首页' },
+	koFi: { href: getShortUrl('YolmeW'), label: 'Ko-fi捐赠链接' },
 	qqGroup1: { href: getShortUrl('l40oUu'), label: 'QQ一群' },
 	qqGroup2: { href: getShortUrl('KCo1fT'), label: 'QQ二群' },
 	steam: {

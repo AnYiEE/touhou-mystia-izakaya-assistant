@@ -1,7 +1,9 @@
 'use client';
 
 import { faGithub, faQq } from '@fortawesome/free-brands-svg-icons';
+import { faMugSaucer } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { cn } from '@heroui/theme';
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { useDesignPreferences } from '@/design/preferences/DesignPreferencesContext';
@@ -162,7 +164,6 @@ export default function DonationModal() {
 	const shouldShowChinaSurfaces = isChinaSurfaceLocale(locale);
 	const shouldShowJobReferral = locale === DEFAULT_LOCALE;
 	const shouldShowMilestoneLayout = source === 'milestone';
-	const mainlandNote = t('donation.mainlandNote');
 	const introMessageKey =
 		milestone > 0 ? 'donation.introMilestone' : 'donation.introEarly';
 	const [jobReferralBeforeEmail = '', jobReferralAfterEmail = ''] = t(
@@ -170,8 +171,33 @@ export default function DonationModal() {
 		{ email: JOB_REFERRAL_EMAIL }
 	).split(JOB_REFERRAL_EMAIL);
 	const supportLinks = (
-		<div className="flex flex-wrap justify-center gap-x-6 gap-y-1">
-			<div className="flex w-32 shrink-0 justify-center">
+		<div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+			{!shouldShowChinaSurfaces && (
+				<Button
+					as={Link}
+					isExternal
+					animationUnderline={false}
+					href={links.koFi.href}
+					size="sm"
+					startContent={
+						<span className="inline-flex h-[15px] w-[19px] shrink-0 items-center justify-center">
+							<FontAwesomeIcon
+								icon={faMugSaucer}
+								className="h-full w-full"
+							/>
+						</span>
+					}
+					className="gap-[5px] rounded-xl bg-[#72a4f2] !bg-opacity-100 px-3 text-small font-medium leading-9 tracking-[-0.15px] text-white shadow-[1px_1px_0_rgba(0,0,0,0.2)] data-[pressed=true]:scale-100 data-[hover=true]:!text-[#f5f5f5] data-[pressed=true]:text-[#f5f5f5] data-[hover=true]:!opacity-[0.85] data-[hover=true]:brightness-100 data-[pressed=true]:brightness-100"
+				>
+					{t('donation.koFiButton')}
+				</Button>
+			)}
+			<div
+				className={cn(
+					'flex max-w-full justify-center',
+					shouldShowChinaSurfaces && 'w-32 shrink-0'
+				)}
+			>
 				<Button
 					as={Link}
 					isExternal
@@ -193,7 +219,7 @@ export default function DonationModal() {
 					}}
 					role="link"
 					title={t('donation.other.githubStar')}
-					className="h-auto min-h-0 shrink-0 gap-1 bg-transparent px-1 py-0 text-small font-normal text-foreground transition-opacity data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
+					className="h-auto min-h-0 min-w-0 gap-1 whitespace-normal bg-transparent px-1 py-0 text-center text-small font-normal text-foreground transition-opacity data-[hover=true]:bg-transparent data-[pressed=true]:bg-transparent data-[hover=true]:opacity-hover data-[pressed=true]:opacity-hover"
 				>
 					{t('donation.other.githubStar')}
 				</Button>
@@ -382,22 +408,48 @@ export default function DonationModal() {
 					)}
 				</div>
 				<div className="space-y-3">
-					<div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-3">
-						<div className="w-32">
-							<QRCode text={links.alipay.href} className="w-28">
+					<div
+						className={cn(
+							'mx-auto grid w-full gap-x-2 sm:gap-x-6',
+							shouldShowChinaSurfaces
+								? 'max-w-[17.5rem] grid-cols-2'
+								: 'max-w-[27rem] grid-cols-3'
+						)}
+					>
+						{!shouldShowChinaSurfaces && (
+							<div className="min-w-0">
+								<QRCode
+									text={links.koFi.href}
+									className="w-full max-w-28"
+								>
+									<Link
+										isExternal
+										animationUnderline={false}
+										href={links.koFi.href}
+										className="inline-link-underline rounded-small text-tiny"
+									>
+										Ko-fi
+									</Link>
+									<br />
+									<span className="text-foreground-500">
+										{t('donation.koFiPayment')}
+									</span>
+								</QRCode>
+							</div>
+						)}
+						<div className="min-w-0">
+							<QRCode
+								text={links.alipay.href}
+								className="w-full max-w-28"
+							>
 								{tAppShell('appShell.links.alipayQrCode')}
-								{mainlandNote !== '' && (
-									<>
-										<br />
-										<span className="text-foreground-500">
-											{mainlandNote}
-										</span>
-									</>
-								)}
 							</QRCode>
 						</div>
-						<div className="w-32">
-							<QRCode text={links.wechat.href} className="w-28">
+						<div className="min-w-0">
+							<QRCode
+								text={links.wechat.href}
+								className="w-full max-w-28"
+							>
 								{tAppShell('appShell.links.wechatQrCode')}
 							</QRCode>
 						</div>

@@ -98,7 +98,7 @@ export const aboutMessages = {
 			'The following is a summary of updates; visit ',
 		'about.changelog.subTitle.suffix': ' to view the full commit history',
 		'about.changelog.title': 'Changelog',
-		'about.introduction.donateLink': 'donate via Alipay (mainland China)',
+		'about.introduction.donateLink': 'donating',
 		'about.introduction.githubLink': 'GitHub repository',
 		'about.introduction.p1.prefix':
 			'The “{name}” website (hereafter “this website” or “{shortName}”) is an assistant tool developed by the developer of this ',
@@ -191,7 +191,7 @@ export const aboutMessages = {
 		'about.changelog.subTitle.prefix': '以下は更新概要です。',
 		'about.changelog.subTitle.suffix': 'で完全なコミット履歴を確認できます',
 		'about.changelog.title': '更新履歴',
-		'about.introduction.donateLink': 'Alipay（中国本土）で支援する',
+		'about.introduction.donateLink': '寄付する',
 		'about.introduction.githubLink': 'GitHubリポジトリ',
 		'about.introduction.p1.prefix':
 			'「{name}」（英語：{enName}）ウェブサイト（以下「本サイト」または「{shortName}」）は、この',
@@ -281,7 +281,7 @@ export const aboutMessages = {
 		'about.changelog.subTitle.suffix':
 			'에서 전체 커밋 기록을 볼 수 있습니다',
 		'about.changelog.title': '업데이트 내역',
-		'about.introduction.donateLink': 'Alipay(중국 본토)로 후원하기',
+		'about.introduction.donateLink': '후원',
 		'about.introduction.githubLink': 'GitHub 저장소',
 		'about.introduction.p1.prefix':
 			'“{name}”(영어: {enName}) 웹사이트(이하 “본 사이트” 또는 “{shortName}”)는 이 ',
@@ -370,7 +370,7 @@ export const aboutMessages = {
 		'about.changelog.subTitle.prefix': '以下是更新摘要，可在',
 		'about.changelog.subTitle.suffix': '查看完整提交記錄',
 		'about.changelog.title': '更新日誌',
-		'about.introduction.donateLink': '透過支付寶（中國大陸）捐贈',
+		'about.introduction.donateLink': '向我捐贈',
 		'about.introduction.githubLink': 'GitHub倉庫',
 		'about.introduction.p1.prefix':
 			'「{name}」（英語：{enName}）網站（下文中稱「本網站」或「{shortName}」）是由',

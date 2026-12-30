@@ -3,7 +3,7 @@ import { type TLocale } from '@/shared/i18n/locale';
 /**
  * @description Display languages for the China-facing community entries: the
  * QQ group links and the APP guide link. Donation entries are shown in every
- * language and labelled as mainland-China Alipay and WeChat instead. This is a
+ * language, with Ko-fi also offered outside this set. This is a
  * deliberate hard-coded configuration: changing the list is a code change, and
  * languages outside the list never see these entries.
  */
