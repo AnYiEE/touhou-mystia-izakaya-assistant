@@ -591,7 +591,7 @@ export default function MapsPage() {
 		}
 		isClosingRef.current = true;
 		vibrate();
-		if (isReducedMotion) {
+		if (isReducedMotion || !shouldAnimateEntrance) {
 			completeClose();
 			return;
 		}
@@ -603,6 +603,7 @@ export default function MapsPage() {
 		enterTransition,
 		isReducedMotion,
 		panelControls,
+		shouldAnimateEntrance,
 		vibrate,
 	]);
 
