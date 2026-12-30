@@ -118,8 +118,8 @@ export default memo<IAccountPasskeysPanelProps>(
 			<AccountPanel>
 				<AccountPanelTitle
 					{...(addPasskeyAction === undefined
-						? {}
-						: { action: addPasskeyAction })}
+						? { className: 'mt-1.5' }
+						: { action: addPasskeyAction, className: 'mb-2.5' })}
 					icon={faFingerprint}
 				>
 					{t('account.manager.field.passkey')}
@@ -185,7 +185,7 @@ export default memo<IAccountPasskeysPanelProps>(
 				<AccountAnimatedList>
 					{isWebauthnSupported ? (
 						isPasskeyListLoading && !isPasskeyListReady ? (
-							<AccountAnimatedListItem key="loading">
+							<AccountAnimatedListItem key="status">
 								<p className="text-small leading-5 text-foreground-500">
 									{t(
 										ACCOUNT_MANAGER_STATUS_LABEL_KEYS.readingPasskeys
@@ -193,7 +193,7 @@ export default memo<IAccountPasskeysPanelProps>(
 								</p>
 							</AccountAnimatedListItem>
 						) : visiblePasskeys.length === 0 ? (
-							<AccountAnimatedListItem key="empty">
+							<AccountAnimatedListItem key="status">
 								<p className="text-small leading-5 text-foreground-500">
 									{t(
 										ACCOUNT_MANAGER_STATUS_LABEL_KEYS.noPasskeys

@@ -53,7 +53,7 @@ export default memo<IAccountOAuthGrantsPanelProps>(
 		} = props;
 
 		return (
-			<div className="mt-4 space-y-2 border-t border-default-200/80 pt-4">
+			<div className="mt-4 space-y-2.5 border-t border-default-200/80 pt-4">
 				<div className="flex min-h-8 items-center justify-between gap-3">
 					<div className="flex min-w-0 items-center gap-2">
 						<FontAwesomeIcon
@@ -100,7 +100,7 @@ export default memo<IAccountOAuthGrantsPanelProps>(
 				<FeatureAccessNotice moduleKey="oauth.use" />
 				<AccountAnimatedList>
 					{isOAuthGrantListLoading && !isOAuthGrantsReady ? (
-						<AccountAnimatedListItem key="loading">
+						<AccountAnimatedListItem key="status">
 							<p className="text-small leading-5 text-foreground-500">
 								{t(
 									ACCOUNT_MANAGER_STATUS_LABEL_KEYS.readingOAuthGrants
@@ -108,7 +108,7 @@ export default memo<IAccountOAuthGrantsPanelProps>(
 							</p>
 						</AccountAnimatedListItem>
 					) : visibleOAuthGrants.length === 0 ? (
-						<AccountAnimatedListItem key="empty">
+						<AccountAnimatedListItem key="status">
 							<p className="text-small leading-5 text-foreground-500">
 								{t(
 									ACCOUNT_MANAGER_STATUS_LABEL_KEYS.noOAuthGrants

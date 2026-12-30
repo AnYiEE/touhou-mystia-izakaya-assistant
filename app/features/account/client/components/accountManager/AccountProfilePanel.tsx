@@ -382,6 +382,7 @@ export default memo<IAccountProfilePanelProps>(function AccountProfilePanel({
 									'account.manager.profile.newPasswordPlaceholder'
 								)
 					}
+					startContent={<AccountInputIcon icon={faKey} />}
 					type="password"
 					value={newPassword}
 					onValueChange={setNewPassword}

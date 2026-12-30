@@ -75,7 +75,7 @@ export const AccountPanelTitle = memo<IAccountPanelTitleProps>(
 		return (
 			<div
 				className={cn(
-					'mb-3 flex items-center gap-2 text-small font-medium text-foreground-700',
+					'mb-4 flex items-center gap-2 text-small font-medium text-foreground-700',
 					className
 				)}
 			>
