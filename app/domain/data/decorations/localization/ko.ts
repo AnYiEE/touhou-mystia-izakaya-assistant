@@ -107,4 +107,6 @@ export const DECORATION_LOCALIZATION_KO = {
 		effect: '밤에 손님이 찾아오는 순서와 시점을 초 단위로 편집할 수 있습니다.',
 		name: '창조주의 상자',
 	},
+	11000: { description: null, effect: null, name: null },
+	11001: { description: null, effect: null, name: null },
 } as const satisfies Readonly<Partial<Record<number, ILocalizedEffectText>>>;

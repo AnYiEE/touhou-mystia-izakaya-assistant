@@ -103,4 +103,6 @@ export const DECORATION_LOCALIZATION_ZH_TW = {
 		effect: '可以以秒為單位，編輯夜晚顧客前來的次序和時間點。',
 		name: '造物者之盒',
 	},
+	11000: { description: null, effect: null, name: null },
+	11001: { description: null, effect: null, name: null },
 } as const satisfies Readonly<Partial<Record<number, ILocalizedEffectText>>>;

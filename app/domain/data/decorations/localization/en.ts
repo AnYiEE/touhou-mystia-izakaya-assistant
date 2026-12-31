@@ -110,4 +110,6 @@ export const DECORATION_LOCALIZATION_EN = {
 		effect: 'Allows you to edit the order and timing (in seconds) of guests arriving at night.',
 		name: 'Box of Creation',
 	},
+	11000: { description: null, effect: null, name: null },
+	11001: { description: null, effect: null, name: null },
 } as const satisfies Readonly<Partial<Record<number, ILocalizedEffectText>>>;

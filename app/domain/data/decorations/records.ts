@@ -176,5 +176,21 @@ export const DECORATION_LIST = [
 			},
 		},
 	},
+	{
+		id: 11000,
+		name: '达摩雪雪',
+		description: '雪雪和舞舞一起设计的吉祥物，放在店里就会带来好运。',
+		dlc: 9,
+		effect: '营业时每当出现黑暗料理，获得30秒「不倒翁七転八起」：制作料理时有20%概率返还食材，烹饪时间降低20%。再次触发时刷新持续时间。',
+		from: { bond: { level: 5, specialGuest: 11000 } },
+	},
+	{
+		id: 11001,
+		name: '小鸽子挂坠',
+		description: '舞曾经一直挂在裙子上的白鸽挂件。',
+		dlc: 9,
+		effect: '白天移动速度提高0.12；营业时移动速度、伙伴工作效率和伙伴移动速度提高20%。',
+		from: { bond: { level: 5, specialGuest: 11001 } },
+	},
 ] as const satisfies IDecoration[];
 /* eslint-enable sort-keys */

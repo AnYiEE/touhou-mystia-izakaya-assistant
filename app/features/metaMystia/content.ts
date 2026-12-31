@@ -3,8 +3,10 @@ import { FoodCatalog } from '@/domain/catalog/food/FoodCatalog';
 import { IngredientCatalog } from '@/domain/catalog/food/IngredientCatalog';
 import { SpecialGuestCatalog } from '@/domain/catalog/guests/SpecialGuestCatalog';
 import { ClothesCatalog } from '@/domain/catalog/items/ClothesCatalog';
+import { DecorationCatalog } from '@/domain/catalog/items/DecorationCatalog';
 import type { TBeverageId } from '@/domain/data/beverages/types';
 import type { TClothesId } from '@/domain/data/clothes/types';
+import type { TDecorationId } from '@/domain/data/decorations/types';
 import type { TFoodId } from '@/domain/data/foods/types';
 import type { TSpecialGuestId } from '@/domain/data/guests/special/types';
 import type { TIngredientId } from '@/domain/data/ingredients/types';
@@ -18,6 +20,7 @@ const foodCatalog = FoodCatalog.getInstance();
 const ingredientCatalog = IngredientCatalog.getInstance();
 const beverageCatalog = BeverageCatalog.getInstance();
 const clothesCatalog = ClothesCatalog.getInstance();
+const decorationCatalog = DecorationCatalog.getInstance();
 
 /** Display order: Shinki stands in the center with Yuki and Mai, her Makai companions, on her right. */
 export const META_MYSTIA_GUEST_IDS = [
@@ -40,7 +43,7 @@ export function getMetaMystiaGuestDisplayName(id: TSpecialGuestId) {
 }
 
 export type TMetaMystiaShowcaseTarget =
-	'beverage' | 'clothes' | 'food' | 'ingredient';
+	'beverage' | 'clothes' | 'decoration' | 'food' | 'ingredient';
 
 export interface IMetaMystiaShowcaseRecord<
 	T extends TMetaMystiaShowcaseTarget,
@@ -68,6 +71,13 @@ export const META_MYSTIA_SHOWCASE_GROUPS = {
 			.filter(({ dlc }) => dlc === META_MYSTIA_DLC)
 			.map(({ id }) => ({ id })),
 		target: 'clothes',
+	},
+	decorations: {
+		href: '/decorations',
+		records: decorationCatalog.data
+			.filter(({ dlc }) => dlc === META_MYSTIA_DLC)
+			.map(({ id }) => ({ id })),
+		target: 'decoration',
 	},
 	foods: {
 		href: '/foods',
@@ -100,6 +110,11 @@ export function getMetaMystiaShowcaseDisplayName(
 			);
 		case 'clothes':
 			return clothesCatalog.getDisplayPropsById(id as TClothesId, 'name');
+		case 'decoration':
+			return decorationCatalog.getDisplayPropsById(
+				id as TDecorationId,
+				'name'
+			);
 		case 'food':
 			return foodCatalog.getDisplayPropsById(id as TFoodId, 'name');
 		case 'ingredient':

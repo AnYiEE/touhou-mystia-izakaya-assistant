@@ -106,4 +106,6 @@ export const DECORATION_LOCALIZATION_JA = {
 		effect: '夜にお客様が来店する順番とタイミングを秒単位で編集できる。',
 		name: '創造者の箱',
 	},
+	11000: { description: null, effect: null, name: null },
+	11001: { description: null, effect: null, name: null },
 } as const satisfies Readonly<Partial<Record<number, ILocalizedEffectText>>>;

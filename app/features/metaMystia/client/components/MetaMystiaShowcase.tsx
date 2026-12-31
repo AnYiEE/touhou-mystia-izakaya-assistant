@@ -39,7 +39,8 @@ import RevealOnView from './RevealOnView';
 
 const ITEM_SPRITE_SIZE = 2;
 const GUEST_SPRITE_SIZE = 3;
-const ITEM_GRID_CLASS_NAME = 'grid grid-cols-4 place-items-center gap-2';
+const ITEM_GRID_CLASS_NAME =
+	'grid grid-cols-[repeat(auto-fit,minmax(2rem,1fr))] place-items-center gap-2';
 const [FIRST_META_MYSTIA_GUEST] = META_MYSTIA_GUESTS;
 const META_MYSTIA_GUEST_HREF =
 	FIRST_META_MYSTIA_GUEST === undefined
@@ -56,12 +57,16 @@ const META_MYSTIA_STATS = [
 		value: META_MYSTIA_SHOWCASE_GROUPS.foods.records.length,
 	},
 	{
+		labelKey: 'metaMystia.showcase.groups.beverages',
+		value: META_MYSTIA_SHOWCASE_GROUPS.beverages.records.length,
+	},
+	{
 		labelKey: 'metaMystia.showcase.groups.ingredients',
 		value: META_MYSTIA_SHOWCASE_GROUPS.ingredients.records.length,
 	},
 	{
-		labelKey: 'metaMystia.showcase.groups.beverages',
-		value: META_MYSTIA_SHOWCASE_GROUPS.beverages.records.length,
+		labelKey: 'metaMystia.showcase.groups.decorations',
+		value: META_MYSTIA_SHOWCASE_GROUPS.decorations.records.length,
 	},
 	{
 		labelKey: 'metaMystia.showcase.groups.clothes',
@@ -107,7 +112,7 @@ function ShowcasePanel({
 	return (
 		<RevealOnView className="h-full" delay={delay}>
 			<Card shadow="sm" classNames={cardClassNames}>
-				<div className="flex items-baseline justify-between gap-2">
+				<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
 					<h3 className="font-semibold">{label}</h3>
 					<span className="whitespace-nowrap text-small tabular-nums text-foreground-500">
 						{t('metaMystia.showcase.total', { count, unit })}
@@ -328,23 +333,30 @@ export default function MetaMystiaShowcase() {
 					label={t('metaMystia.showcase.groups.foods')}
 					unit={t('metaMystia.showcase.units.foods')}
 				/>
-				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+				<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
 					<GroupPanel
 						delay={0.15}
-						gridClassName={ITEM_GRID_CLASS_NAME}
-						group={META_MYSTIA_SHOWCASE_GROUPS.ingredients}
-						label={t('metaMystia.showcase.groups.ingredients')}
-						unit={t('metaMystia.showcase.units.ingredients')}
-					/>
-					<GroupPanel
-						delay={0.2}
 						gridClassName={ITEM_GRID_CLASS_NAME}
 						group={META_MYSTIA_SHOWCASE_GROUPS.beverages}
 						label={t('metaMystia.showcase.groups.beverages')}
 						unit={t('metaMystia.showcase.units.beverages')}
 					/>
 					<GroupPanel
+						delay={0.2}
+						gridClassName={ITEM_GRID_CLASS_NAME}
+						group={META_MYSTIA_SHOWCASE_GROUPS.ingredients}
+						label={t('metaMystia.showcase.groups.ingredients')}
+						unit={t('metaMystia.showcase.units.ingredients')}
+					/>
+					<GroupPanel
 						delay={0.25}
+						gridClassName={ITEM_GRID_CLASS_NAME}
+						group={META_MYSTIA_SHOWCASE_GROUPS.decorations}
+						label={t('metaMystia.showcase.groups.decorations')}
+						unit={t('metaMystia.showcase.units.decorations')}
+					/>
+					<GroupPanel
+						delay={0.3}
 						gridClassName={ITEM_GRID_CLASS_NAME}
 						group={META_MYSTIA_SHOWCASE_GROUPS.clothes}
 						label={t('metaMystia.showcase.groups.clothes')}

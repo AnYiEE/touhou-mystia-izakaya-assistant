@@ -7,7 +7,7 @@ export const SPRITE_ASSET_HASHES = {
 	clothes: '9480e3906c85',
 	cooker: '3229187e0c0e',
 	currency_item: '1ca4d38a6b59',
-	decoration: 'fd3881785ae0',
+	decoration: '50b22817dbcf',
 	food: '3a67c6661831',
 	ingredient: 'd3e2c0cc97e8',
 	item: '24556269e0ca',
