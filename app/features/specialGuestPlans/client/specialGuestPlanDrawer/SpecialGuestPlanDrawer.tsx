@@ -3,6 +3,7 @@
 import { faBookmark, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
+import { FocusScope } from '@react-aria/focus';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -38,7 +39,6 @@ import SpecialGuestPlanControls from './SpecialGuestPlanControls';
 import SpecialGuestPlanDrawerSkeleton from './SpecialGuestPlanDrawerSkeleton';
 import SpecialGuestPlanHelpPopover from './SpecialGuestPlanHelpPopover';
 import SpecialGuestPlanResults from './SpecialGuestPlanResults';
-import { getFocusableElements } from './dom';
 import { getDrawerLayoutClassName } from './drawerLayout';
 
 const DRAWER_CONTENT_READY_DELAY =
@@ -224,63 +224,6 @@ export default function SpecialGuestPlanDrawer() {
 		};
 	}, [isActiveTask]);
 
-	useEffect(() => {
-		if (!isShellOpen || !isActiveTask) {
-			return;
-		}
-
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== 'Tab' || drawerPanelRef.current === null) {
-				return;
-			}
-
-			const focusableElements = getFocusableElements(
-				drawerPanelRef.current
-			);
-			if (focusableElements.length === 0) {
-				event.preventDefault();
-				drawerPanelRef.current.focus();
-				return;
-			}
-
-			const [firstElement] = focusableElements;
-			const lastElement = focusableElements.at(-1);
-			const { activeElement } = document;
-
-			if (firstElement === undefined || lastElement === undefined) {
-				event.preventDefault();
-				drawerPanelRef.current.focus();
-				return;
-			}
-
-			if (
-				activeElement === null ||
-				!drawerPanelRef.current.contains(activeElement)
-			) {
-				event.preventDefault();
-				firstElement.focus();
-				return;
-			}
-
-			if (event.shiftKey && activeElement === firstElement) {
-				event.preventDefault();
-				lastElement.focus();
-				return;
-			}
-
-			if (!event.shiftKey && activeElement === lastElement) {
-				event.preventDefault();
-				firstElement.focus();
-			}
-		};
-
-		globalThis.addEventListener('keydown', handleKeyDown);
-
-		return () => {
-			globalThis.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [isActiveTask, isShellOpen]);
-
 	const handleOpen = useCallback(() => {
 		vibrate();
 		trackEvent(trackEvent.category.click, 'specialGuestPlans.drawer.open');
@@ -388,137 +331,147 @@ export default function SpecialGuestPlanDrawer() {
 							type="button"
 							onClick={handleClose}
 						/>
-						<aside
-							ref={setDrawerPanelRef}
-							aria-label={t('plans.drawer.aria')}
-							aria-modal="true"
-							className={cn(
-								'absolute inset-0 flex flex-col border-r border-divider shadow-2xl ring-1 ring-default-100/70 dark:ring-default-50/10',
-								isHighAppearance
-									? 'bg-blend-mystia'
-									: 'bg-background dark:bg-content1'
-							)}
-							role="dialog"
-							tabIndex={-1}
-						>
-							<motion.div
-								animate={DRAWER_PANEL_VISIBLE}
-								className="flex h-full min-h-0 w-full transform-gpu flex-col will-change-transform"
-								exit={DRAWER_PANEL_HIDDEN}
-								initial={DRAWER_PANEL_HIDDEN}
-								transition={
-									isReducedMotion
-										? REDUCED_MOTION_TRANSITION
-										: DRAWER_PANEL_TRANSITION
-								}
-							>
-								<header
-									className={cn(
-										'flex min-h-16 items-center justify-between gap-3 border-b border-divider px-4 py-3',
-										isHighAppearance
-											? 'bg-content1/50 backdrop-blur-lg'
-											: 'bg-content1 dark:bg-content1/70'
-									)}
-								>
-									<div className="flex min-w-0 items-center gap-3">
-										<Link
-											animationUnderline={false}
-											color="foreground"
-											href={SITE_LINKS.index.href}
-											aria-label={tAppShell(
-												'appShell.links.index'
-											)}
-											className="flex min-w-0 select-none items-center justify-start gap-1 rounded-small hover:brightness-100 active:opacity-disabled"
-										>
-											<span
-												aria-hidden
-												title={tSite('site.shortName')}
-												className="image-rendering-pixelated h-10 w-10 shrink-0 rounded-full bg-logo bg-cover bg-no-repeat"
-											/>
-											{!isEnglish && (
-												<>
-													<p className="hidden truncate font-bold lg:inline-block">
-														{tSite('site.name')}
-													</p>
-													<SiteInfo
-														baseUrl={
-															PUBLIC_RUNTIME_CONFIG.baseURL
-														}
-														aria-hidden="false"
-														fontSize={16}
-														name={tSite(
-															'site.shortName'
-														)}
-														className="pointer-events-auto h-full max-w-[13rem] select-auto font-bold text-foreground lg:hidden"
-													/>
-												</>
-											)}
-										</Link>
-										{!isEnglish && (
-											<span
-												aria-hidden
-												className="h-8 w-px shrink-0 bg-divider"
-											/>
-										)}
-										<div className="flex min-w-0 items-center gap-1.5">
-											<FontAwesomeIcon
-												className="shrink-0 text-primary"
-												icon={faBookmark}
-												size="sm"
-											/>
-											<h2 className="min-w-0 truncate font-bold">
-												{t('plans.drawer.title')}
-											</h2>
-										</div>
-									</div>
-									<div className="flex shrink-0 items-center gap-1">
-										<SpecialGuestPlanHelpPopover
-											isOpen={isHelpPopoverOpen}
-											onOpenHiddenItemsSettings={
-												handleOpenHiddenItemsSettings
-											}
-											onOpenChange={
-												handleHelpPopoverOpenChange
-											}
-											onOpenRatingSettings={
-												handleOpenRatingSettings
-											}
-											portalContainerProps={
-												drawerPortalContainerProps
-											}
-											shouldCloseOnInteractOutside={
-												shouldCloseHelpPopoverOnInteractOutside
-											}
-										/>
-										<FontAwesomeIconButton
-											icon={faXmark}
-											variant="light"
-											aria-label={t('plans.drawer.close')}
-											onPress={handleClose}
-										/>
-									</div>
-								</header>
-
-								{isContentReady ? (
-									<div className={getDrawerLayoutClassName()}>
-										<SpecialGuestPlanControls
-											portalContainerProps={
-												drawerPortalContainerProps
-											}
-										/>
-										<SpecialGuestPlanResults
-											isHighAppearance={isHighAppearance}
-											isActiveTask={isActiveTask}
-											popoverPortalProps={
-												drawerPortalContainerProps
-											}
-										/>
-									</div>
-								) : (
-									<SpecialGuestPlanDrawerSkeleton />
+						<FocusScope contain={isShellOpen && isActiveTask}>
+							<aside
+								ref={setDrawerPanelRef}
+								aria-label={t('plans.drawer.aria')}
+								aria-modal="true"
+								className={cn(
+									'absolute inset-0 flex flex-col border-r border-divider shadow-2xl ring-1 ring-default-100/70 dark:ring-default-50/10',
+									isHighAppearance
+										? 'bg-blend-mystia'
+										: 'bg-background dark:bg-content1'
 								)}
-							</motion.div>
-						</aside>
+								role="dialog"
+								tabIndex={-1}
+							>
+								<motion.div
+									animate={DRAWER_PANEL_VISIBLE}
+									className="flex h-full min-h-0 w-full transform-gpu flex-col will-change-transform"
+									exit={DRAWER_PANEL_HIDDEN}
+									initial={DRAWER_PANEL_HIDDEN}
+									transition={
+										isReducedMotion
+											? REDUCED_MOTION_TRANSITION
+											: DRAWER_PANEL_TRANSITION
+									}
+								>
+									<header
+										className={cn(
+											'flex min-h-16 items-center justify-between gap-3 border-b border-divider px-4 py-3',
+											isHighAppearance
+												? 'bg-content1/50 backdrop-blur-lg'
+												: 'bg-content1 dark:bg-content1/70'
+										)}
+									>
+										<div className="flex min-w-0 items-center gap-3">
+											<Link
+												animationUnderline={false}
+												color="foreground"
+												href={SITE_LINKS.index.href}
+												aria-label={tAppShell(
+													'appShell.links.index'
+												)}
+												className="flex min-w-0 select-none items-center justify-start gap-1 rounded-small hover:brightness-100 active:opacity-disabled"
+											>
+												<span
+													aria-hidden
+													title={tSite(
+														'site.shortName'
+													)}
+													className="image-rendering-pixelated h-10 w-10 shrink-0 rounded-full bg-logo bg-cover bg-no-repeat"
+												/>
+												{!isEnglish && (
+													<>
+														<p className="hidden truncate font-bold lg:inline-block">
+															{tSite('site.name')}
+														</p>
+														<SiteInfo
+															baseUrl={
+																PUBLIC_RUNTIME_CONFIG.baseURL
+															}
+															aria-hidden="false"
+															fontSize={16}
+															name={tSite(
+																'site.shortName'
+															)}
+															className="pointer-events-auto h-full max-w-[13rem] select-auto font-bold text-foreground lg:hidden"
+														/>
+													</>
+												)}
+											</Link>
+											{!isEnglish && (
+												<span
+													aria-hidden
+													className="h-8 w-px shrink-0 bg-divider"
+												/>
+											)}
+											<div className="flex min-w-0 items-center gap-1.5">
+												<FontAwesomeIcon
+													className="shrink-0 text-primary"
+													icon={faBookmark}
+													size="sm"
+												/>
+												<h2 className="min-w-0 truncate font-bold">
+													{t('plans.drawer.title')}
+												</h2>
+											</div>
+										</div>
+										<div className="flex shrink-0 items-center gap-1">
+											<SpecialGuestPlanHelpPopover
+												isOpen={isHelpPopoverOpen}
+												onOpenHiddenItemsSettings={
+													handleOpenHiddenItemsSettings
+												}
+												onOpenChange={
+													handleHelpPopoverOpenChange
+												}
+												onOpenRatingSettings={
+													handleOpenRatingSettings
+												}
+												portalContainerProps={
+													drawerPortalContainerProps
+												}
+												shouldCloseOnInteractOutside={
+													shouldCloseHelpPopoverOnInteractOutside
+												}
+											/>
+											<FontAwesomeIconButton
+												icon={faXmark}
+												variant="light"
+												aria-label={t(
+													'plans.drawer.close'
+												)}
+												onPress={handleClose}
+											/>
+										</div>
+									</header>
+
+									{isContentReady ? (
+										<div
+											className={getDrawerLayoutClassName()}
+										>
+											<SpecialGuestPlanControls
+												portalContainerProps={
+													drawerPortalContainerProps
+												}
+											/>
+											<SpecialGuestPlanResults
+												isHighAppearance={
+													isHighAppearance
+												}
+												isActiveTask={isActiveTask}
+												popoverPortalProps={
+													drawerPortalContainerProps
+												}
+											/>
+										</div>
+									) : (
+										<SpecialGuestPlanDrawerSkeleton />
+									)}
+								</motion.div>
+							</aside>
+						</FocusScope>
 					</motion.div>
 				)}
 			</AnimatePresence>

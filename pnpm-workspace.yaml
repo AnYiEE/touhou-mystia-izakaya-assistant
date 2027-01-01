@@ -1,5 +1,7 @@
 publicHoistPattern:
   - "*@heroui/*"
+  - '@react-aria/focus'
+  - '@react-aria/interactions'
   - '@next/env'
   - "*eslint-plugin*"
   - color2k

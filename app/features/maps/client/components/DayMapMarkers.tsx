@@ -15,6 +15,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@heroui/theme';
+import { useFocus, useHover } from '@react-aria/interactions';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
 	type ReactNode,
@@ -22,6 +23,7 @@ import {
 	memo,
 	useCallback,
 	useContext,
+	useEffect,
 	useMemo,
 	useState,
 } from 'react';
@@ -119,11 +121,11 @@ export function getDayMapMarkerVisibility(art: IDayMapArt, zoom: number) {
 
 interface IOverlayMarkerInteraction {
 	isHovered: boolean;
-	onBlur: () => void;
-	onFocus: () => void;
-	onPointerEnter: () => void;
-	onPointerLeave: () => void;
+	setFocused: (source: TOverlayMarkerSource, isFocused: boolean) => void;
+	setHovered: (source: TOverlayMarkerSource, isHovered: boolean) => void;
 }
+
+type TOverlayMarkerSource = 'label' | 'visual';
 
 const OverlayMarkerInteractionContext =
 	createContext<IOverlayMarkerInteraction | null>(null);
@@ -131,34 +133,33 @@ const OverlayMarkerInteractionContext =
 const OverlayMarkerInteractionProvider = memo<{
 	children: ReactNodeWithoutBoolean;
 }>(function OverlayMarkerInteractionProvider({ children }) {
-	const [isHovered, setIsHovered] = useState(false);
-	const handleBlur = useCallback(() => {
-		setIsHovered(false);
-	}, []);
-	const handleFocus = useCallback(() => {
-		setIsHovered(true);
-	}, []);
-	const handlePointerEnter = useCallback(() => {
-		setIsHovered(true);
-	}, []);
-	const handlePointerLeave = useCallback(() => {
-		setIsHovered(false);
-	}, []);
+	const [hoveredSource, setHoveredSource] =
+		useState<TOverlayMarkerSource | null>(null);
+	const [focusedSource, setFocusedSource] =
+		useState<TOverlayMarkerSource | null>(null);
+	const setHovered = useCallback(
+		(source: TOverlayMarkerSource, isHovered: boolean) => {
+			setHoveredSource((current) =>
+				isHovered ? source : current === source ? null : current
+			);
+		},
+		[]
+	);
+	const setFocused = useCallback(
+		(source: TOverlayMarkerSource, isFocused: boolean) => {
+			setFocusedSource((current) =>
+				isFocused ? source : current === source ? null : current
+			);
+		},
+		[]
+	);
 	const value = useMemo(
 		() => ({
-			isHovered,
-			onBlur: handleBlur,
-			onFocus: handleFocus,
-			onPointerEnter: handlePointerEnter,
-			onPointerLeave: handlePointerLeave,
+			isHovered: hoveredSource !== null || focusedSource !== null,
+			setFocused,
+			setHovered,
 		}),
-		[
-			handleBlur,
-			handleFocus,
-			handlePointerEnter,
-			handlePointerLeave,
-			isHovered,
-		]
+		[focusedSource, hoveredSource, setFocused, setHovered]
 	);
 
 	return (
@@ -168,8 +169,34 @@ const OverlayMarkerInteractionProvider = memo<{
 	);
 });
 
-function useOverlayMarkerInteraction() {
-	return useContext(OverlayMarkerInteractionContext);
+function useOverlayMarkerInteraction(source: TOverlayMarkerSource) {
+	const interaction = useContext(OverlayMarkerInteractionContext);
+	const setHovered = interaction?.setHovered;
+	const setFocused = interaction?.setFocused;
+	const handleHoverChange = useCallback(
+		(isHovered: boolean) => setHovered?.(source, isHovered),
+		[setHovered, source]
+	);
+	const handleFocusChange = useCallback(
+		(isFocused: boolean) => setFocused?.(source, isFocused),
+		[setFocused, source]
+	);
+	const { hoverProps } = useHover({ onHoverChange: handleHoverChange });
+	const { focusProps } = useFocus({ onFocusChange: handleFocusChange });
+
+	useEffect(
+		() => () => {
+			setHovered?.(source, false);
+			setFocused?.(source, false);
+		},
+		[setFocused, setHovered, source]
+	);
+
+	return {
+		focusProps,
+		hoverProps,
+		isHovered: interaction?.isHovered ?? false,
+	};
 }
 
 function getOverlayLabelOffset(art: IDayMapArt, sprite: IDayMapOverlaySprite) {
@@ -224,8 +251,8 @@ const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 	const { t } = useI18n(mapsMessages);
 	const pxPerUnit = art.pixelsPerUnit;
 	const scale = pxPerUnit / sprite.pixelsPerUnit;
-	const interaction = useOverlayMarkerInteraction();
-	const isHovered = interaction?.isHovered ?? false;
+	const { focusProps, hoverProps, isHovered } =
+		useOverlayMarkerInteraction('visual');
 	const asset = useMapAsset(url, { priority: 'high' });
 	const isError = asset.status === 'error';
 	const handlePress = useCallback(() => {
@@ -256,10 +283,8 @@ const OverlaySpriteVisual = memo(function OverlaySpriteVisual({
 				type="button"
 				onClick={handlePress}
 				onDoubleClick={onDoubleClick}
-				onBlur={interaction?.onBlur}
-				onFocus={interaction?.onFocus}
-				onPointerEnter={interaction?.onPointerEnter}
-				onPointerLeave={interaction?.onPointerLeave}
+				{...focusProps}
+				{...hoverProps}
 				className={cn(
 					'absolute block cursor-pointer',
 					CLASSNAME_FOCUS_VISIBLE_OUTLINE
@@ -794,8 +819,8 @@ const ChipMarker = memo<IChipMarkerProps>(function ChipMarker({
 	onDoubleClick,
 	onSelect,
 }) {
-	const interaction = useOverlayMarkerInteraction();
-	const isHovered = interaction?.isHovered ?? false;
+	const { focusProps, hoverProps, isHovered } =
+		useOverlayMarkerInteraction('label');
 	const handleClick = useCallback(() => {
 		onSelect(id);
 	}, [id, onSelect]);
@@ -812,10 +837,8 @@ const ChipMarker = memo<IChipMarkerProps>(function ChipMarker({
 			type="button"
 			onClick={handleClick}
 			onDoubleClick={handleDoubleClick}
-			onBlur={interaction?.onBlur}
-			onFocus={interaction?.onFocus}
-			onPointerEnter={interaction?.onPointerEnter}
-			onPointerLeave={interaction?.onPointerLeave}
+			{...focusProps}
+			{...hoverProps}
 			className={cn(
 				'absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2',
 				MAP_LABEL_CONTENT_CLASS_NAME,

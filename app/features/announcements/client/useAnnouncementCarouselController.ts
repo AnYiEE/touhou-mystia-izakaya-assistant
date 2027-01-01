@@ -1,14 +1,11 @@
 'use client';
 
 import {
-	type FocusEvent as ReactFocusEvent,
-	type PointerEvent as ReactPointerEvent,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from 'react';
+	useFocusVisible,
+	useFocusWithin,
+	useHover,
+} from '@react-aria/interactions';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useReducedMotion } from '@/design/ui/hooks/useReducedMotion';
 
@@ -74,8 +71,6 @@ export function useAnnouncementCarouselController(
 	const accountUser = accountStore.shared.user.use();
 
 	const rootRef = useRef<HTMLElement>(null);
-	const isMouseHoveringRef = useRef(false);
-	const lastPointerInteractionAtRef = useRef(0);
 	const autoRotateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
 		null
 	);
@@ -89,7 +84,7 @@ export function useAnnouncementCarouselController(
 	const [items, setItems] = useState(serverAnnouncements);
 	const [announcementSource, setAnnouncementSource] =
 		useState(serverAnnouncements);
-	const [isPaused, setIsPaused] = useState(false);
+	const [isFocusWithin, setIsFocusWithin] = useState(false);
 	const [transitionDirection, setTransitionDirection] =
 		useState<TAnnouncementTransitionDirection>('next');
 	const [transition, setTransition] =
@@ -136,6 +131,15 @@ export function useAnnouncementCarouselController(
 	const isTransitioning = transition !== null;
 	const hasVisibleAnnouncement =
 		displayedItem !== null && visualItem !== null;
+	const { isFocusVisible } = useFocusVisible();
+	const { focusWithinProps } = useFocusWithin({
+		onFocusWithinChange: setIsFocusWithin,
+	});
+	const { hoverProps, isHovered } = useHover({
+		isDisabled: !hasVisibleAnnouncement,
+	});
+	const isPaused = isHovered || (isFocusWithin && isFocusVisible);
+	const rootHandlers = { ...focusWithinProps, ...hoverProps };
 	const shouldShowControls = itemCount > 1;
 	const currentMarqueeMetrics =
 		displayedMarqueeMetrics?.token === displayedToken
@@ -384,8 +388,7 @@ export function useAnnouncementCarouselController(
 
 	useEffect(() => {
 		if (!hasVisibleAnnouncement) {
-			isMouseHoveringRef.current = false;
-			setIsPaused(false);
+			setIsFocusWithin(false);
 			writeAnnouncementBarOffset(null);
 			return;
 		}
@@ -434,18 +437,6 @@ export function useAnnouncementCarouselController(
 			writeAnnouncementBarOffset(null);
 		};
 	}, [hasVisibleAnnouncement, writeAnnouncementBarOffset]);
-
-	useEffect(() => {
-		if (!hasVisibleAnnouncement) {
-			return;
-		}
-
-		const rootElement = rootRef.current;
-		const hasFocusVisible =
-			rootElement !== null &&
-			rootElement.querySelector(':focus-visible') !== null;
-		setIsPaused(isMouseHoveringRef.current || hasFocusVisible);
-	}, [hasVisibleAnnouncement, visualItem?.dismissed_token]);
 
 	useEffect(() => {
 		setDisplayedMarqueeMetrics(null);
@@ -617,11 +608,6 @@ export function useAnnouncementCarouselController(
 			pendingRemovalToken: pendingRemovalTokenRef.current,
 		});
 
-		if (selection.nextItem === null) {
-			isMouseHoveringRef.current = false;
-			setIsPaused(false);
-		}
-
 		pendingRemovalTokenRef.current = null;
 		updateItems(() => selection.nextItems);
 		setActiveToken(selection.nextItem?.dismissed_token ?? null);
@@ -653,68 +639,6 @@ export function useAnnouncementCarouselController(
 		visualItem,
 		writeDismissedCookie,
 	]);
-
-	const markPointerInteraction = useCallback(
-		(event: ReactPointerEvent<HTMLElement>) => {
-			lastPointerInteractionAtRef.current = Date.now();
-			if (event.pointerType !== 'mouse') {
-				setIsPaused(false);
-			}
-		},
-		[]
-	);
-
-	const handleFocus = useCallback((event: ReactFocusEvent<HTMLElement>) => {
-		const targetElement = event.target;
-		if (
-			Date.now() - lastPointerInteractionAtRef.current < 2000 ||
-			!(targetElement instanceof Element) ||
-			!targetElement.matches(':focus-visible')
-		) {
-			return;
-		}
-
-		setIsPaused(true);
-	}, []);
-
-	const rootHandlers = useMemo(
-		() => ({
-			onBlur: (event: ReactFocusEvent<HTMLElement>) => {
-				if (
-					event.currentTarget.contains(event.relatedTarget) ||
-					isMouseHoveringRef.current
-				) {
-					return;
-				}
-
-				setIsPaused(false);
-			},
-			onFocus: handleFocus,
-			onPointerCancel: markPointerInteraction,
-			onPointerDown: markPointerInteraction,
-			onPointerEnter: (event: ReactPointerEvent<HTMLElement>) => {
-				if (event.pointerType === 'mouse') {
-					isMouseHoveringRef.current = true;
-					setIsPaused(true);
-				}
-			},
-			onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => {
-				if (event.pointerType !== 'mouse') {
-					return;
-				}
-
-				isMouseHoveringRef.current = false;
-
-				if (
-					event.currentTarget.querySelector(':focus-visible') === null
-				) {
-					setIsPaused(false);
-				}
-			},
-			onPointerUp: markPointerInteraction,
-		}),
-		[handleFocus, markPointerInteraction]
-	);
 
 	return {
 		displayedItem,
