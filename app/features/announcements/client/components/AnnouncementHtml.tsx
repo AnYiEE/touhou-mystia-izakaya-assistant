@@ -27,6 +27,7 @@ const ANNOUNCEMENT_MARQUEE_MIN_DURATION_MS = 900;
 const ANNOUNCEMENT_MARQUEE_PX_PER_SECOND = 56;
 
 export interface IAnnouncementMarqueeMetrics {
+	contentWidth: number;
 	distance: number;
 	duration: string;
 	durationMs: number;
@@ -52,6 +53,7 @@ interface IAnnouncementHtmlProps {
 }
 
 const emptyMarqueeMetrics = {
+	contentWidth: 0,
 	distance: 0,
 	duration: '0s',
 	durationMs: 0,
@@ -158,6 +160,8 @@ export const AnnouncementHtml = memo<IAnnouncementHtmlProps>(
 
 					setMetrics((currentMetrics) => {
 						if (
+							currentMetrics.contentWidth ===
+								Math.ceil(contentWidth) &&
 							currentMetrics.distance === distance &&
 							currentMetrics.duration === duration &&
 							currentMetrics.durationMs === durationMs &&
@@ -168,6 +172,7 @@ export const AnnouncementHtml = memo<IAnnouncementHtmlProps>(
 						}
 
 						return {
+							contentWidth: Math.ceil(contentWidth),
 							distance,
 							duration,
 							durationMs,

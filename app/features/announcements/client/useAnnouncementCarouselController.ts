@@ -42,6 +42,8 @@ import { useAnnouncementViewerSync } from './useAnnouncementViewerSync';
 
 export const ANNOUNCEMENT_ROTATE_INTERVAL = 5000;
 export const ANNOUNCEMENT_SWITCH_MS = 620;
+const ANNOUNCEMENT_MAX_READING_DURATION_MS = 10000;
+const ANNOUNCEMENT_READING_PX_PER_SECOND = 96;
 
 export function scheduleAnnouncementTimer(
 	callback: () => void,
@@ -150,9 +152,18 @@ export function useAnnouncementCarouselController(
 			? currentMarqueeMetrics.totalDurationMs +
 				ANNOUNCEMENT_ROTATE_INTERVAL
 			: 0;
+	const readingDurationMs = Math.min(
+		ANNOUNCEMENT_MAX_READING_DURATION_MS,
+		Math.ceil(
+			((currentMarqueeMetrics?.contentWidth ?? 0) /
+				ANNOUNCEMENT_READING_PX_PER_SECOND) *
+				1000
+		)
+	);
 	const playbackDurationMs = Math.max(
 		ANNOUNCEMENT_ROTATE_INTERVAL,
-		marqueeDuration
+		marqueeDuration,
+		currentMarqueeMetrics?.isOverflowing === false ? readingDurationMs : 0
 	);
 	const maintenanceItem = useMemo(
 		() =>
@@ -553,6 +564,7 @@ export function useAnnouncementCarouselController(
 			setDisplayedMarqueeMetrics((current) => {
 				if (
 					current?.token === displayedToken &&
+					current.contentWidth === metrics.contentWidth &&
 					current.distance === metrics.distance &&
 					current.duration === metrics.duration &&
 					current.durationMs === metrics.durationMs &&
